@@ -6279,7 +6279,7 @@ export interface EmergencyPlace extends RecoveryKitLocation {
 /** Why a step of an emergency was refused: its 30 minutes are over, this
  *  server has backups of its own, it already uses that key, the key opened
  *  none of the places, backups were written under the key that was taken
- *  over, the typed key is not 64 hex characters, or the backup key is locked. */
+ *  over, no password was typed, or the backup key is locked. */
 export type EmergencyRefusal =
   | "emergency-ended"
   | "adopt-own-backups"
@@ -6318,6 +6318,9 @@ export interface EmergencySession {
   /** Which of this server's own sign-ins storing the kit's would replace.
    *  With either true, storeEmergencySignIns needs `replace`. */
   replaces: { cloudSignIn: boolean; rcloneConfig: boolean };
+  /** This server had backups or settings of its own before the emergency,
+   *  which going on would replace. */
+  setUp: boolean;
   /** What adopting would be refused with, absent when it would go through. */
   refusal?: EmergencyRefusal;
 }
@@ -6388,12 +6391,14 @@ export function readEmergencyKit(kit: string, identity?: string): Promise<Emerge
   return fetchJSON("/api/emergency/read", { method: "POST", body: JSON.stringify({ kit, identity: identity ?? "" }) });
 }
 
-/** POST /api/emergency/read with a typed APP_KEY and the places to try it
- *  on: folders below the host mount or restic addresses, with their sign-in. */
-export function readEmergencyKey(key: string, places: string[], creds?: CloudCreds): Promise<EmergencyAnswer> {
+/** POST /api/emergency/read with the old server's login password, or its
+ *  64-character key, and the one place its backups are at: a folder below the
+ *  host mount or a restic address, with its sign-in. The answer's places are
+ *  the sections found there, or the place itself when there are none. */
+export function readEmergencyKey(key: string, place: string, creds?: CloudCreds): Promise<EmergencyAnswer> {
   return fetchJSON("/api/emergency/read", {
     method: "POST",
-    body: JSON.stringify({ key, places, creds: creds ?? null }),
+    body: JSON.stringify({ key, place, creds: creds ?? null }),
   });
 }
 

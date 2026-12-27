@@ -408,6 +408,7 @@ const KIT_SESSION = {
   cloudSignIn: true,
   rcloneConfig: true,
   replaces: { cloudSignIn: false, rcloneConfig: false },
+  setUp: false,
 };
 
 /**
@@ -423,6 +424,9 @@ async function stageEmergency(page: Page, start: StagedEmergency = { backupKey: 
     const res = await route.fetch();
     await route.fulfill({ response: res, json: { ...(await res.json()), backupKey: state.backupKey } });
   });
+  // The old settings are staged, and the restart that applies them is left to the person.
+  await page.route("**/api/settings", (route) => (route.request().method() === "PUT" ? route.fulfill({ json: { ok: true } }) : route.fallback()));
+  await page.route("**/api/config/restore", (route) => route.fulfill({ json: { ok: true, staged: true, autoRestart: false } }));
   await page.route(
     (url) => url.pathname.startsWith("/api/emergency"),
     (route) => {
@@ -508,21 +512,29 @@ const RECOVERY_CODE = "ABCDE-FGHJK-MNPQR-STVWX";
 
 /** Picks the deposit the group keeps and types the recovery code for it. */
 async function pickDeposit(page: Page): Promise<void> {
-  await wizard(page).getByRole("radio", { name: /^Über die Gruppe/ }).click();
+  await wizard(page).getByRole("button", { name: "Meine Gruppe fragen" }).click();
   await page.getByTestId("emergency-deposit").getByRole("button", { name: "Diese nehmen" }).click();
   await wizard(page).getByLabel("Wiederherstellungscode").fill("abcde fghjk mnpqr stvwx");
   await expect(wizard(page).getByLabel("Wiederherstellungscode")).toHaveValue(RECOVERY_CODE);
 }
 
-/** Shows the wizard a sealed kit and opens it with its identity. */
+/** Shows the wizard a sealed kit and opens it with its identity. The wizard
+ *  goes on by itself and stops at the place that is missing. */
 async function showKit(page: Page): Promise<void> {
-  await wizard(page).getByRole("radio", { name: /^Recovery-Kit hochladen/ }).click();
+  await wizard(page).getByRole("button", { name: "Ich habe das Recovery-Kit" }).click();
   await page.getByTestId("kit-file").setInputFiles({ name: "bombvault-recovery-kit.md.age", mimeType: "text/plain", buffer: Buffer.from(SEALED_KIT) });
   const identity = wizard(page).getByLabel("age-Identität");
   await expect(identity).toHaveAttribute("type", "password");
   await identity.fill(IDENTITY);
   await wizard(page).getByRole("button", { name: "Kit öffnen" }).click();
-  await expect(page.getByTestId("emergency-place")).toHaveCount(KIT_PLACES.length);
+  await expect(page.getByTestId("emergency-place")).toHaveCount(1);
+}
+
+/** Goes on without the missing place, which takes the key over and stages the
+ *  old settings. */
+async function goOn(page: Page): Promise<void> {
+  await wizard(page).getByRole("button", { name: "Weiter", exact: true }).click();
+  await expect(wizard(page).getByText(/^Deine Einstellungen sind bereitgestellt\./)).toBeVisible();
 }
 
 async function edges(page: Page) {
@@ -762,7 +774,7 @@ test("the old address leads to the page and keeps what the link asked for", asyn
   await stage(page);
   await page.goto("/recovery?emergency=settings");
   await expect(page).toHaveURL(/\/restore\?emergency=settings$/);
-  await expect(wizard(page).getByRole("radio", { name: /^Einstellungen zurückholen/ })).toBeVisible();
+  await expect(wizard(page).getByRole("button", { name: "Einstellungen zurückholen" })).toBeVisible();
 });
 
 test("the emergency and the other sources open their windows", async ({ page }, testInfo) => {
@@ -771,10 +783,9 @@ test("the emergency and the other sources open their windows", async ({ page }, 
   await openPage(page);
 
   await page.getByTestId("page-actions").getByRole("button", { name: "Notfall-Assistent starten" }).click();
-  await expect(wizard(page).getByRole("radio", { name: "Zugang" })).toHaveAttribute("aria-checked", "true");
-  await wizard(page).getByRole("button", { name: "Weiter" }).click();
-  await expect(wizard(page).getByRole("radio", { name: "Einstellungen", exact: true })).toHaveAttribute("aria-checked", "true");
-  await wizard(page).getByRole("button", { name: "Zurück", exact: true }).click();
+  await expect(wizard(page).getByRole("radio", { name: "Öffnen" })).toHaveAttribute("aria-checked", "true");
+  await expect(wizard(page).getByLabel("Passwort des alten Servers")).toBeVisible();
+  await expect(wizard(page).getByRole("button", { name: "Öffnen", exact: true })).toBeDisabled();
   await wizard(page).getByRole("button", { name: "Abbrechen" }).click();
   await expect(wizard(page)).toBeHidden();
   await expect(page).toHaveURL(/\/restore$/);
@@ -814,7 +825,7 @@ test("the emergency stays shut on Back once Cancel or Back closed it", async ({ 
   await expect(page).toHaveURL(/\/dashboard$/);
 });
 
-test("the emergency reads a sealed recovery kit, takes its key over when told to and undoes that on the way out", async ({ page }, testInfo) => {
+test("the emergency reads a sealed recovery kit, goes on by itself and undoes the takeover on the way out", async ({ page }, testInfo) => {
   test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "the desktop layout");
   await stage(page);
   const asked = await stageEmergency(page);
@@ -823,32 +834,17 @@ test("the emergency reads a sealed recovery kit, takes its key over when told to
   await expect(wizard(page).getByLabel("age-Identität")).toHaveCount(0);
   await showKit(page);
   await expect(wizard(page).getByLabel("age-Identität")).toHaveCount(0);
-  await expect(wizard(page).getByText("Sein Schlüssel öffnet 2 von 4 Speicherorten.")).toBeVisible();
-  await expect(wizard(page).getByText(/Noch ist nichts gespeichert\. Der Schlüssel bleibt noch 30 Minuten/)).toBeVisible();
-  await expect(page.getByTestId("emergency-place").nth(2)).toContainText("Anmeldedaten fehlen");
+  await expect(page.getByTestId("emergency-place")).toContainText("/mnt/disks/usb/bombvault/files");
   await expect(wizard(page).getByTestId("emergency-kit")).toHaveText(/^Recovery-Kit von tower, geschrieben /);
-  await expect(wizard(page).getByRole("button", { name: "Weiter" })).toHaveCount(0);
-  expect(asked).toEqual(["POST /read", "POST /read"]);
+  expect(asked).toEqual(["POST /read", "POST /read", "POST /sign-ins"]);
 
-  await wizard(page).getByRole("button", { name: "Schlüssel übernehmen" }).click();
-  await expect(wizard(page).getByText("Dieser Server sichert dann damit, und bis zur ersten Sicherung kannst du das rückgängig machen.", { exact: true })).toBeVisible();
-  expect(asked).toEqual(["POST /read", "POST /read"]);
-  await wizard(page).getByRole("button", { name: "Schlüssel wirklich übernehmen?" }).click();
-  await expect(wizard(page).getByText(/^Schlüssel übernommen\./)).toBeVisible();
-  await wizard(page).getByRole("button", { name: "Anmeldedaten speichern" }).click();
-  await expect(wizard(page).getByText("Anmeldedaten gespeichert, die Speicherorte wurden neu geprüft.")).toBeVisible();
-  await expect(page.getByTestId("emergency-place").nth(2)).toContainText("lesbar");
-
-  await wizard(page).getByRole("button", { name: "Weiter" }).click();
-  await expect(wizard(page).getByText(/Die Anmeldung dieses Servers bleibt/)).toBeVisible();
-  await expect(wizard(page).locator("input").first()).toHaveValue("backups/bombvault/config");
-
-  await wizard(page).getByRole("button", { name: "Zurück", exact: true }).click();
+  await goOn(page);
+  expect(asked).toEqual(["POST /read", "POST /read", "POST /sign-ins", "POST /adopt"]);
   await wizard(page).getByRole("button", { name: "Abbrechen" }).click();
   await expect(wizard(page).getByText(/Dieser Server hat den Schlüssel übernommen\./)).toBeVisible();
   await wizard(page).getByRole("button", { name: "Übernahme rückgängig machen" }).click();
   await expect(wizard(page)).toBeHidden();
-  expect(asked).toEqual(["POST /read", "POST /read", "POST /adopt", "POST /sign-ins", "POST /undo"]);
+  expect(asked).toEqual(["POST /read", "POST /read", "POST /sign-ins", "POST /adopt", "POST /undo"]);
   await expect(page.getByTestId("key-adopted")).toHaveCount(0);
 });
 
@@ -859,8 +855,7 @@ test("the emergency through the group waits for the instance that keeps the key 
   const asked = await stageEmergency(page);
   await page.goto("/restore?emergency=access");
 
-  await expect(wizard(page).getByRole("radio", { name: /^Über die Gruppe/ })).toContainText("die zwölf Wörter der Gruppe, deinen Wiederherstellungscode und jemanden an dieser Instanz");
-  await wizard(page).getByRole("radio", { name: /^Über die Gruppe/ }).click();
+  await wizard(page).getByRole("button", { name: "Meine Gruppe fragen" }).click();
   await expect(page.getByTestId("emergency-deposit")).toContainText("tower");
   await expect(page.getByTestId("emergency-deposit")).toContainText("verwahrt von nas");
   await expect(wizard(page).getByText(/^Keine Antwort von dachboden\./)).toBeVisible();
@@ -875,7 +870,6 @@ test("the emergency through the group waits for the instance that keeps the key 
 
   // The request stays with the keeper while the window is gone. The code does not.
   await page.goto("/restore?emergency=access");
-  await expect(wizard(page).getByRole("radio", { name: /^Über die Gruppe/ })).toContainText("Bei nas wartet eine Anfrage.");
   await expect(wizard(page).getByText(/^Deine Anfrage wartet bei nas\./)).toBeVisible();
   await expect(wizard(page).getByLabel("Wiederherstellungscode")).toHaveValue("");
   await wizard(page).getByLabel("Wiederherstellungscode").fill(RECOVERY_CODE);
@@ -884,9 +878,9 @@ test("the emergency through the group waits for the instance that keeps the key 
   expect(asked[asked.length - 1]).toBe(`group look ${RECOVERY_CODE}`);
 
   keeper.allows = true;
-  await expect(page.getByTestId("emergency-place")).toHaveCount(KIT_PLACES.length, { timeout: 15_000 });
-  await expect(wizard(page).getByText("Hinterlegung geöffnet. Ihr Schlüssel öffnet 2 von 4 Speicherorten.")).toBeVisible();
-  await expect(wizard(page).getByRole("button", { name: "Schlüssel übernehmen" })).toBeEnabled();
+  await expect(page.getByTestId("emergency-place")).toHaveCount(1, { timeout: 15_000 });
+  await expect(wizard(page).getByRole("button", { name: "Weiter", exact: true })).toBeEnabled();
+  expect(asked).not.toContain("POST /adopt");
   expect(asked.every((step) => !step.startsWith("group ask") || step === asked[0])).toBe(true);
 });
 
@@ -898,7 +892,7 @@ test("an install in no group is led to the pairing and back to the group way", a
   await stageEmergency(page);
   await page.goto("/restore?emergency=access");
 
-  await wizard(page).getByRole("radio", { name: /^Über die Gruppe/ }).click();
+  await wizard(page).getByRole("button", { name: "Meine Gruppe fragen" }).click();
   await expect(wizard(page).getByText(/^Diese Installation ist noch in keiner Gruppe\./)).toBeVisible();
   await wizard(page).getByRole("button", { name: "Zur Kopplung" }).click();
   await expect(page).toHaveURL(/\/settings\/pairing\?for=emergency$/);
@@ -906,7 +900,7 @@ test("an install in no group is led to the pairing and back to the group way", a
 
   await page.getByRole("button", { name: "Zurück zum Notfall-Assistenten" }).click();
   await expect(page).toHaveURL(/\/restore\?emergency=access&way=group$/);
-  await expect(wizard(page).getByRole("radio", { name: /^Über die Gruppe/ })).toHaveAttribute("aria-checked", "true");
+  await expect(wizard(page).getByText(/^Diese Installation ist noch in keiner Gruppe\./)).toBeVisible();
 });
 
 test("a key that was taken over is named on the page with the day it came", async ({ page }, testInfo) => {
@@ -930,7 +924,7 @@ test("a key that no longer opens stands first under what needs the person and le
   await expect(need).toContainText("Der Schlüssel lässt sich nicht mehr öffnen");
   await need.getByRole("button", { name: "Notfall-Assistent starten" }).click();
   await expect(page).toHaveURL(/\/restore\?emergency=access$/);
-  await expect(wizard(page).getByText(/Der übernommene Schlüssel lässt sich nicht mehr öffnen/)).toBeVisible();
+  await expect(wizard(page).getByText(/Dieser Server kann den übernommenen Schlüssel nicht mehr öffnen/)).toBeVisible();
 });
 
 for (const width of [320, 360]) {
@@ -947,11 +941,9 @@ for (const width of [320, 360]) {
     expect(read.docPan, "the document scrolls horizontally").toBeLessThanOrEqual(1);
     expect(read.clipped, "the places clip the edge").toEqual([]);
 
-    await wizard(page).getByRole("button", { name: "Schlüssel übernehmen" }).click();
-    await wizard(page).getByRole("button", { name: "Schlüssel wirklich übernehmen?" }).click();
-    await expect(wizard(page).getByRole("button", { name: "Anmeldedaten speichern" })).toBeVisible();
+    await goOn(page);
     await settle(page);
-    expect((await edges(page)).clipped, "the taken-over key clips the edge").toEqual([]);
+    expect((await edges(page)).clipped, "the manual restart clips the edge").toEqual([]);
 
     await wizard(page).getByRole("button", { name: "Abbrechen" }).click();
     await expect(wizard(page).getByRole("button", { name: "Schlüssel behalten und schließen" })).toBeVisible();
@@ -969,7 +961,7 @@ for (const width of [320, 360]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/restore?emergency=access");
 
-    await wizard(page).getByRole("radio", { name: /^Über die Gruppe/ }).click();
+    await wizard(page).getByRole("button", { name: "Meine Gruppe fragen" }).click();
     await expect(page.getByTestId("emergency-deposit")).toBeVisible();
     await settle(page);
     const listed = await edges(page);
@@ -1023,8 +1015,9 @@ for (const width of [320, 360]) {
     await stack.getByRole("button", { name: "Abbrechen" }).click();
 
     await page.goto("/restore?emergency=access");
-    await wizard(page).getByRole("radio", { name: /^Schlüssel eintippen/ }).click();
-    await expect(wizard(page).getByRole("button", { name: "Verbinden und prüfen" })).toBeVisible();
+    await wizard(page).getByRole("tab", { name: "Remote-Adresse" }).click();
+    await wizard(page).getByRole("textbox", { name: "Remote-Adresse" }).fill("s3:https://s3.example.com/bucket/bombvault");
+    await expect(wizard(page).getByLabel("Region (optional)")).toBeVisible();
     await settle(page);
     const inWizard = await edges(page);
     expect(inWizard.docPan, "the document scrolls horizontally").toBeLessThanOrEqual(1);
@@ -1145,7 +1138,6 @@ test("restore on a phone: the eye of a secret field is big enough to tap", async
   await stage(page);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/restore?emergency=access");
-  await wizard(page).getByRole("radio", { name: /^Schlüssel eintippen/ }).click();
 
   const eye = wizard(page).getByRole("button", { name: "Wert anzeigen" }).first();
   await eye.scrollIntoViewIfNeeded();
@@ -1205,13 +1197,9 @@ test("pictures of the page", async ({ page }, testInfo) => {
     await wizard(page).getByRole("button", { name: "Andere Hinterlegung wählen" }).click();
     await expect(page.getByTestId("emergency-deposit")).toBeVisible();
     await page.screenshot({ path: join(SHOTS!, `emergency-group-list-${name}.png`) });
-    await wizard(page).getByRole("radio", { name: /^Recovery-Kit hochladen/ }).click();
-    await page.screenshot({ path: join(SHOTS!, `emergency-ways-${name}.png`) });
     await showKit(page);
     await page.screenshot({ path: join(SHOTS!, `emergency-read-${name}.png`) });
-    await wizard(page).getByRole("button", { name: "Schlüssel übernehmen" }).click();
-    await wizard(page).getByRole("button", { name: "Schlüssel wirklich übernehmen?" }).click();
-    await expect(wizard(page).getByRole("button", { name: "Anmeldedaten speichern" })).toBeVisible();
+    await goOn(page);
     await page.screenshot({ path: join(SHOTS!, `emergency-taken-${name}.png`) });
     await page.goto("/restore");
     await expect(page.getByTestId("key-adopted")).toBeVisible();

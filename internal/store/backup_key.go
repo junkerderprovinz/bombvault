@@ -97,6 +97,27 @@ func (r *Repo) BackupsWrittenSince(since int64) (bool, error) {
 	return n > 0, nil
 }
 
+// HasOwnSetup reports whether this install has backups, entries, storage
+// locations or schedules, or keeps its backups in other folders than a new one.
+func (r *Repo) HasOwnSetup() (bool, error) {
+	var own bool
+	err := r.db.QueryRow(`
+		SELECT EXISTS (SELECT 1 FROM runs WHERE kind IN ('backup', 'import'))
+			OR EXISTS (SELECT 1 FROM targets) OR EXISTS (SELECT 1 FROM vms) OR EXISTS (SELECT 1 FROM file_sets)
+			OR EXISTS (SELECT 1 FROM zfs_datasets) OR EXISTS (SELECT 1 FROM disk_sets) OR EXISTS (SELECT 1 FROM offsite_targets)
+			OR EXISTS (SELECT 1 FROM settings WHERE
+				containers_path <> 'user/bombvault/container' OR vms_path <> 'user/bombvault/vms'
+				OR flash_path <> 'user/bombvault/flash' OR config_path <> 'user/bombvault/config'
+				OR files_path <> 'user/bombvault/files' OR zfs_path <> 'user/bombvault/zfs'
+				OR containers_schedule <> 'off' OR vms_schedule <> 'off' OR flash_schedule <> 'off'
+				OR config_schedule <> 'off' OR files_schedule <> 'off' OR zfs_schedule <> 'off'
+				OR everything_schedule <> 'off')`).Scan(&own)
+	if err != nil {
+		return false, fmt.Errorf("HasOwnSetup: %w", err)
+	}
+	return own, nil
+}
+
 // RepoEstablishedSince lists the repositories this install created or
 // opened for a backup at or after since. They outlive the runs of an entry
 // that was deleted.

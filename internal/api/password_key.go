@@ -49,7 +49,7 @@ type heardPassword struct {
 
 // errPasswordNoKey is a repository whose password opens it and leads nowhere
 // else, such as one restic made with a password of its own.
-var errPasswordNoKey = errors.New("this password opens the repository, but it does not lead to the key of the server that made it. Use that server's APP_KEY or its recovery kit")
+var errPasswordNoKey = errors.New("this password opens the repository, but it does not lead to the key of the server that made it. Use that server's recovery kit")
 
 // serverKeys are the two keys a restore needs: the one the backups and the
 // definitions are under, and the APP_KEY the settings are sealed with. They

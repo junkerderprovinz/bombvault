@@ -34,7 +34,6 @@ const MUST_BE_FORWARD = [
   "storage.conn.save",
   "fleet.mesh.accept",
   "recovery.foreignConnect",
-  "recovery.configRestore",
 ];
 const MUST_BE_HOLD = [
   "offsite.targets.cancel",
@@ -44,7 +43,6 @@ const MUST_BE_HOLD = [
   "backupOrder.reset",
   "fleet.mesh.decline",
   "recovery.foreignClose",
-  "recovery.configSkip",
 ];
 
 function keyOf(props: string): string | null {

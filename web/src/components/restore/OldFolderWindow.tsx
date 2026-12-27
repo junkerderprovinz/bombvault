@@ -1,7 +1,7 @@
 // Restores single entries out of the repository of another BombVault
-// instance, opened read-only with that instance's key. Nothing is stored: the
-// session lives in the server's memory for half an hour and is closed when
-// the window goes, so the foreign key does not linger.
+// instance, opened read-only with that instance's password or kit. Nothing is
+// stored: the session lives in the server's memory for half an hour and is
+// closed when the window goes, so the foreign key does not linger.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -23,7 +23,7 @@ import {
 } from "../../lib/api";
 import type { EntryKind } from "../../lib/backupEntry";
 import { fireAndWaitRun } from "../../lib/backupWatch";
-import { refusalText } from "../../lib/emergency";
+import { refusalText, signInKind } from "../../lib/emergency";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { FOREIGN_APPDATA_DEST_HINT_LTR_FRAGMENTS, withLtrFragments, withLtrIsolates } from "../../lib/ltrFragments";
 import { anyActive, useProgress } from "../../lib/progress";
@@ -36,7 +36,7 @@ import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { KindGlyph } from "../backups/kinds";
 import { Button } from "../Button";
 import { FolderBrowser } from "../FolderBrowser";
-import { IconBack, IconConfirm, IconLink } from "../glyphs";
+import { IconBack, IconConfirm, IconImport, IconKey, IconLink } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import { Rows, SettingRow } from "../storage/rows";
 import { IconClose, IconGear, IconRestore } from "../navGlyphs";
@@ -47,6 +47,7 @@ import { SnapshotFileTree } from "../SnapshotFileTree";
 import { Toggle } from "../Toggle";
 import { KitIdentityField, KitPicker, takeIdentity } from "./KitPicker";
 import { RestoreCheckPanel } from "./RestoreCheckPanel";
+import { NO_SIGN_IN, SignInFields, typedSignIn } from "./SignInFields";
 import { StepBar } from "./StepBar";
 import { dateLocale } from "../../lib/dateLocale";
 
@@ -527,9 +528,9 @@ export function OldFolderWindow({
   const [folder, setFolder] = useState(onPhone ? restoreFolderFor(folders, "files") : "");
   const [url, setUrl] = useState("");
   const [key, setKey] = useState("");
-  // The key comes with the old instance's recovery kit or is typed. The kit
-  // is held like the typed key: while the window is open, for a reconnect.
-  const [via, setVia] = useState<"kit" | "key">("kit");
+  // The key comes with a password or with the recovery kit. The kit is held
+  // like the password: while the window is open, for a reconnect.
+  const [via, setVia] = useState<"kit" | "key">("key");
   const kit = useRef("");
   const [kitName, setKitName] = useState<string | null>(null);
   const [sealed, setSealed] = useState(false);
@@ -537,10 +538,8 @@ export function OldFolderWindow({
   // The credentials of the foreign repository, held for one session. This
   // instance's own are never offered: lending them to an address somebody
   // typed would hand them to whoever runs it.
-  const [creds, setCreds] = useState({ s3KeyId: "", s3Secret: "", s3Region: "", restUser: "", restPassword: "" });
+  const [creds, setCreds] = useState(NO_SIGN_IN);
   const revealKey = useReveal();
-  const revealSecret = useReveal();
-  const revealPassword = useReveal();
 
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
@@ -569,9 +568,8 @@ export function OldFolderWindow({
   );
 
   const location = (remote ? url : folder).trim();
-  // Which credential a remote repository needs depends on its backend, so any
-  // one unlocks Connect and the server says what is missing.
-  const hasCreds = [creds.s3KeyId, creds.s3Secret, creds.restUser, creds.restPassword].some((v) => v.trim() !== "");
+  const kind = remote ? signInKind(url) : null;
+  const signIn = typedSignIn(kind, creds);
   const lacksKey = via === "kit" ? (kitName === null ? t("oldFolder.needsKit") : undefined) : key.trim() === "" ? t("oldFolder.needsKey") : undefined;
   const lacks = location === "" ? t("oldFolder.needsAddress") : lacksKey;
 
@@ -585,10 +583,7 @@ export function OldFolderWindow({
       setInventory(null);
     }
     try {
-      // A mounted folder needs no credentials, so none travel for it.
-      const sent = remote
-        ? { ...creds, s3KeyId: creds.s3KeyId.trim(), s3Region: creds.s3Region.trim(), restUser: creds.restUser.trim(), s3StorageClass: "" }
-        : undefined;
+      const sent = typedSignIn(kind, creds);
       const res =
         via === "kit"
           ? await foreignOpenWithKit(location, kit.current, sent, takeIdentity(identity))
@@ -623,7 +618,7 @@ export function OldFolderWindow({
     } finally {
       setConnecting(false);
     }
-  }, [location, key, via, remote, creds, t]);
+  }, [location, key, via, kind, creds, t]);
 
   async function reopen() {
     if (!opened) return;
@@ -663,32 +658,12 @@ export function OldFolderWindow({
   const empty = groups.length === 0 && dumps === 0;
   const browsing = session !== null && inventory !== null;
 
-  const credField = (name: keyof typeof creds, label: TranslationKey, hint?: TranslationKey) => (
-    <SettingRow label={t(label)} hint={hint && t(hint)} htmlFor={`old-folder-cred-${name}`}>
-      <input
-        id={`old-folder-cred-${name}`}
-        value={creds[name]}
-        spellCheck={false}
-        autoComplete="off"
-        onChange={(e) => setCreds((prev) => ({ ...prev, [name]: e.target.value }))}
-        className={`w-72 max-w-full ${FIELD}`}
-      />
-    </SettingRow>
-  );
-  const secretField = (name: "s3Secret" | "restPassword", label: TranslationKey, reveal: ReturnType<typeof useReveal>) => (
-    <SettingRow label={t(label)} htmlFor={`old-folder-cred-${name}`}>
-      <RevealInput
-        {...reveal}
-        id={`old-folder-cred-${name}`}
-        value={creds[name]}
-        spellCheck={false}
-        autoComplete="off"
-        onChange={(e) => setCreds((prev) => ({ ...prev, [name]: e.target.value }))}
-        wrapperClassName="w-72 max-w-full"
-        className={FIELD}
-      />
-    </SettingRow>
-  );
+  // A remote place that takes a sign-in stays locked without one, and the
+  // server says what is still missing from it.
+  const canConnect = !connecting && lacks === undefined && (kind === null || signIn !== undefined);
+  const connectOnEnter = () => {
+    if (canConnect) void connect();
+  };
 
   let foot: ReactNode;
   if (!browsing) {
@@ -701,7 +676,7 @@ export function OldFolderWindow({
           glyph={<IconLink />}
           tone="accent"
           onClick={() => void connect()}
-          disabled={connecting || lacks !== undefined || (remote && !hasCreds)}
+          disabled={!canConnect}
           busy={connecting}
           hint={lacks}
         />
@@ -736,68 +711,23 @@ export function OldFolderWindow({
 
       {!browsing && (
         <>
-          <SettingRow label={t("recovery.foreignLocation")} hint={t("recovery.foreignLocationHint")}>
-            <Selector
-              items={[
-                { id: "folder", label: t("oldFolder.folder") },
-                { id: "remote", label: t("oldFolder.remote") },
-              ]}
-              label={t("recovery.foreignLocation")}
-              select="one"
-              active={remote ? "remote" : "folder"}
-              onChange={(id) => setRemote(id === "remote")}
-              inline
-            />
-          </SettingRow>
-          {remote ? (
-            <>
-              <input
-                aria-label={t("oldFolder.remote")}
-                value={url}
+          {via === "key" ? (
+            <SettingRow label={t("recovery.foreignKey")} hint={t("emergency.passwordHint")} htmlFor="old-folder-key">
+              <RevealInput
+                {...revealKey}
+                id="old-folder-key"
+                value={key}
                 spellCheck={false}
                 autoComplete="off"
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder={t("oldFolder.remotePlaceholder")}
-                dir="ltr"
-                className={`${FIELD} text-start`}
+                onChange={(e) => setKey(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") connectOnEnter();
+                }}
+                wrapperClassName="w-72 max-w-full"
+                className={FIELD}
               />
-              <p className="rounded-card bg-stone-surface2 px-3 py-2.5 text-xs leading-relaxed text-stone-textSub">
-                {t("recovery.foreignCredsIntro")}
-              </p>
-              <Rows>
-                {credField("s3KeyId", "recovery.foreignS3KeyId")}
-                {secretField("s3Secret", "recovery.foreignS3Secret", revealSecret)}
-                {credField("s3Region", "recovery.foreignS3Region")}
-                {credField("restUser", "recovery.foreignRestUser", "recovery.foreignRestHint")}
-                {secretField("restPassword", "recovery.foreignRestPassword", revealPassword)}
-              </Rows>
-            </>
+            </SettingRow>
           ) : (
-            <>
-              <FolderBrowser
-                label={t("oldFolder.folder")}
-                value={folder}
-                hostMountRoot={hostMountRoot}
-                onChange={setFolder}
-                hint={t("oldFolder.folderHint")}
-              />
-              {onPhone && <p className="text-xs leading-relaxed text-stone-textSub">{t("oldFolder.phoneFolderHint")}</p>}
-            </>
-          )}
-          <SettingRow label={t("oldFolder.keyVia")} hint={t("recovery.foreignKeyHint")}>
-            <Selector
-              items={[
-                { id: "kit", label: t("oldFolder.viaKit") },
-                { id: "key", label: t("oldFolder.viaKey") },
-              ]}
-              label={t("oldFolder.keyVia")}
-              select="one"
-              active={via}
-              onChange={(id) => setVia(id as "kit" | "key")}
-              inline
-            />
-          </SettingRow>
-          {via === "kit" ? (
             <>
               <KitPicker
                 name={kitName}
@@ -815,20 +745,66 @@ export function OldFolderWindow({
                 </>
               )}
             </>
-          ) : (
-            <SettingRow label={t("recovery.foreignKey")} htmlFor="old-folder-key">
-              <RevealInput
-                {...revealKey}
-                id="old-folder-key"
-                value={key}
+          )}
+          <SettingRow label={t("emergency.entrySource")} hint={t("recovery.foreignLocationHint")}>
+            <Selector
+              items={[
+                { id: "folder", label: t("oldFolder.folder") },
+                { id: "remote", label: t("oldFolder.remote") },
+              ]}
+              label={t("emergency.entrySource")}
+              select="one"
+              active={remote ? "remote" : "folder"}
+              onChange={(id) => setRemote(id === "remote")}
+              inline
+            />
+          </SettingRow>
+          {remote ? (
+            <>
+              <input
+                aria-label={t("oldFolder.remote")}
+                value={url}
                 spellCheck={false}
                 autoComplete="off"
-                onChange={(e) => setKey(e.target.value)}
-                wrapperClassName="w-72 max-w-full"
-                className={FIELD}
+                onChange={(e) => setUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") connectOnEnter();
+                }}
+                placeholder={t("oldFolder.remotePlaceholder")}
+                dir="ltr"
+                className={`${FIELD} text-start`}
               />
-            </SettingRow>
+              {kind && (
+                <p className="rounded-card bg-stone-surface2 px-3 py-2.5 text-xs leading-relaxed text-stone-textSub">
+                  {t("recovery.foreignCredsIntro")}
+                </p>
+              )}
+              <SignInFields kind={kind} value={creds} onChange={setCreds} onEnter={connectOnEnter} />
+            </>
+          ) : (
+            <>
+              <FolderBrowser
+                label={t("oldFolder.folder")}
+                value={folder}
+                hostMountRoot={hostMountRoot}
+                onChange={setFolder}
+                hint={t("oldFolder.folderHint")}
+              />
+              {onPhone && <p className="text-xs leading-relaxed text-stone-textSub">{t("oldFolder.phoneFolderHint")}</p>}
+            </>
           )}
+          <div>
+            <Button
+              label={t(via === "key" ? "emergency.way.kit" : "emergency.way.password")}
+              labelKey={null}
+              glyph={via === "key" ? <IconImport /> : <IconKey />}
+              tone="subtle"
+              onClick={() => {
+                setVia(via === "key" ? "kit" : "key");
+                setConnectError(null);
+              }}
+            />
+          </div>
           {connectError && (
             <p className="rounded-card bg-statusFailBgSoft px-3 py-2.5 text-xs leading-relaxed text-statusFail wrap-break-word">
               {connectError}

@@ -1,18 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import type { EmergencyPlace, EmergencyState } from "./api";
+import type { EmergencyPlace, EmergencySession, EmergencyState } from "./api";
 import {
   lossText,
-  minutesLeft,
+  isStop,
+  nextStep,
   placeAdvice,
   placeName,
+  problemPlaces,
   recoveryCodeComplete,
   recoveryCodeShown,
   refusalText,
   selfBackupPlace,
   sessionKeyInUse,
   settingsOfPlaces,
+  signInKind,
   takenOver,
+  type Stop,
 } from "./emergency";
 import { countText, en, type TranslationKey } from "./i18n";
 
@@ -26,14 +30,18 @@ function state(over: Partial<EmergencyState>): EmergencyState {
   return { backupKey: "own", undoable: false, ...over };
 }
 
-const session = (refusal?: "adopt-same-key" | "adopt-own-backups") => ({
-  source: "kit" as const,
+const session = (over: Partial<EmergencySession> = {}): EmergencySession => ({
+  id: "s1",
+  source: "kit",
+  kit: {},
   encrypted: true,
   places: [],
   expiresAt: 0,
   cloudSignIn: false,
   rcloneConfig: false,
-  refusal,
+  replaces: { cloudSignIn: false, rcloneConfig: false },
+  setUp: false,
+  ...over,
 });
 
 describe("refusalText", () => {
@@ -104,20 +112,41 @@ describe("placeName", () => {
 
 describe("placeAdvice", () => {
   it("has nothing to say about a place that opened", () => {
-    expect(placeAdvice(t, place({}))).toBeUndefined();
+    expect(placeAdvice(t, place({}), "kit")).toBeUndefined();
   });
 
   it("names the folder that was looked for, or says that there was none to look for", () => {
-    expect(placeAdvice(t, place({ state: "missing", folder: "old/vms" }))).toBe(en["emergency.place.missingDo"].replace("{folder}", "old/vms"));
-    expect(placeAdvice(t, place({ state: "missing" }))).toBe(en["emergency.place.missingOutside"]);
+    expect(placeAdvice(t, place({ state: "missing", folder: "old/vms" }), "kit")).toBe(en["emergency.place.missingDo"].replace("{folder}", "old/vms"));
+    expect(placeAdvice(t, place({ state: "missing" }), "kit")).toBe(en["emergency.place.missingOutside"]);
+    expect(placeAdvice(t, place({ state: "missing", kind: "offsite", location: "rest:http://box/tower" }), "typed")).toBe(
+      en["emergency.place.missingRemote"]
+    );
+  });
+
+  it("tells a wrong password from the key of another server", () => {
+    expect(placeAdvice(t, place({ state: "wrong-key" }), "typed")).toBe(en["emergency.place.wrong-passwordDo"]);
+    expect(placeAdvice(t, place({ state: "wrong-key" }), "kit")).toBe(en["emergency.place.wrong-keyDo"]);
   });
 
   it.each([
-    ["wrong-key", "emergency.place.wrong-keyDo"],
     ["unreachable", "emergency.place.unreachableDo"],
     ["sign-in", "emergency.place.sign-inDo"],
   ] as const)("says what to do about a place that answered %s", (answered, key) => {
-    expect(placeAdvice(t, place({ state: answered }))).toBe(en[key]);
+    expect(placeAdvice(t, place({ state: answered }), "typed")).toBe(en[key]);
+  });
+});
+
+describe("signInKind", () => {
+  it.each([
+    ["s3:https://s3.example/bucket", "s3"],
+    [" B2:bucket:path", "b2"],
+    ["rest:https://box:8000/tower", "rest"],
+    ["rest:https://bv:secret@box:8000/tower", null],
+    ["sftp:user@box:/backups", null],
+    ["rclone:box:bombvault", null],
+    ["user/bombvault", null],
+  ])("of %s is %s", (address, kind) => {
+    expect(signInKind(address)).toBe(kind);
   });
 });
 
@@ -149,6 +178,15 @@ describe("settingsOfPlaces", () => {
     ).toEqual({});
   });
 
+  it("prefers the place that opened where two hold one section", () => {
+    expect(
+      settingsOfPlaces([
+        place({ domain: "containers", folder: "user/bombvault/container" }),
+        place({ domain: "containers", folder: "user/bombvault/containers", state: "wrong-key" }),
+      ])
+    ).toEqual({ containersPath: "user/bombvault/container" });
+  });
+
   it("keeps an own folder that lies at a remote address", () => {
     expect(settingsOfPlaces([place({ domain: "files", location: "rest:http://box:8000/files" })])).toEqual({
       filesPath: "rest:http://box:8000/files",
@@ -158,53 +196,121 @@ describe("settingsOfPlaces", () => {
 
 describe("selfBackupPlace", () => {
   const dead = place({ domain: "config", location: "/host/user/old/config", folder: "old/config", state: "missing" });
-  const inLocation = place({ domain: "config", kind: "destination", name: "Box", location: "rest:http://box/selfbackup", state: "readable" });
+  const inLocation = place({ domain: "config", kind: "destination", name: "Box", location: "rest:http://box/selfbackup" });
 
-  it("goes to the place the key opened", () => {
-    expect(selfBackupPlace([dead, inLocation])).toEqual({ source: "offsite", address: "rest:http://box/selfbackup", readable: true });
+  it("is the place the key opened", () => {
+    expect(selfBackupPlace([dead, inLocation])).toEqual({ source: "offsite", at: "rest:http://box/selfbackup" });
   });
 
   it("prefers a local folder the key opened", () => {
-    expect(selfBackupPlace([inLocation, { ...dead, state: "readable" }])).toEqual({ source: "local", readable: true });
+    expect(selfBackupPlace([inLocation, { ...dead, state: "readable" }])).toEqual({ source: "local", at: "old/config" });
   });
 
   it("reads an own folder in a storage location as an off-site copy", () => {
-    const own = place({ domain: "config", location: "rest:http://box/config", state: "readable" });
-    expect(selfBackupPlace([own])).toEqual({ source: "offsite", address: "rest:http://box/config", readable: true });
+    expect(selfBackupPlace([place({ domain: "config", location: "rest:http://box/config" })])).toEqual({
+      source: "offsite",
+      at: "rest:http://box/config",
+    });
   });
 
-  it("stays on the local folder the kit names when nothing opened", () => {
-    expect(selfBackupPlace([dead, { ...inLocation, state: "sign-in" }])).toEqual({ source: "local", readable: false });
-  });
-
-  it("has nothing to say without a place of the self-backup", () => {
+  it("is none while no place of it opened", () => {
+    expect(selfBackupPlace([dead, { ...inLocation, state: "sign-in" }])).toBeUndefined();
     expect(selfBackupPlace([place({ domain: "files", location: "rest:http://box/files" })])).toBeUndefined();
   });
 });
 
-describe("minutesLeft", () => {
-  it("counts the minutes that have begun and stops at none", () => {
-    expect(minutesLeft(1_000 + 1800, 1_000_000)).toBe(30);
-    expect(minutesLeft(1_000 + 61, 1_000_000)).toBe(2);
-    expect(minutesLeft(1_000 + 1, 1_000_000)).toBe(1);
-    expect(minutesLeft(1_000, 1_000_000)).toBe(0);
-    expect(minutesLeft(900, 1_000_000)).toBe(0);
+describe("problemPlaces", () => {
+  it("leaves out a place whose section opened elsewhere", () => {
+    const lost = place({ domain: "vms", folder: "old/vms", state: "missing" });
+    const named = place({ kind: "named", name: "Photos", state: "unreachable" });
+    expect(
+      problemPlaces([
+        place({ domain: "containers", folder: "old/containers", state: "missing" }),
+        place({ domain: "containers", kind: "offsite", location: "rest:https://box/containers" }),
+        lost,
+        named,
+      ])
+    ).toEqual([lost, named]);
+  });
+});
+
+describe("nextStep", () => {
+  const local = place({ domain: "containers", folder: "old/containers" });
+  const remote = place({ domain: "vms", kind: "offsite", location: "rclone:box:vms", state: "sign-in" });
+  const next = (over: Partial<EmergencySession>, ctx: { agreed?: Stop[]; signInsSaved?: boolean; reopening?: boolean } = {}) =>
+    nextStep(state({ session: session({ places: [local], ...over }) }), {
+      agreed: new Set(ctx.agreed),
+      signInsSaved: ctx.signInsSaved ?? false,
+      reopening: ctx.reopening ?? false,
+    });
+
+  it("takes the key over and brings the settings back without asking on a new server", () => {
+    expect(next({})).toBe("adopt");
+    expect(next({ refusal: "adopt-same-key" })).toBe("bring-back");
+  });
+
+  it("asks before it replaces anything of a server that is set up, also under its own key", () => {
+    expect(next({ setUp: true })).toBe("set-up");
+    expect(next({ setUp: true, refusal: "adopt-same-key" })).toBe("set-up");
+    expect(next({ setUp: true, places: [local, remote], cloudSignIn: true })).toBe("set-up");
+    expect(next({ setUp: true }, { agreed: ["set-up"] })).toBe("adopt");
+  });
+
+  it("goes no further on a server with backups of its own, whatever was agreed to", () => {
+    expect(next({ setUp: true, refusal: "adopt-own-backups" }, { agreed: ["set-up", "places"] })).toBe("own-backups");
+  });
+
+  it("saves the kit's sign-ins by itself unless they replace some of this server", () => {
+    const carried = { places: [local, remote], rcloneConfig: true };
+    expect(next(carried)).toBe("save-sign-ins");
+    expect(next({ ...carried, replaces: { cloudSignIn: false, rcloneConfig: true } })).toBe("replace-sign-ins");
+    expect(next(carried, { signInsSaved: true })).toBe("sign-in");
+    expect(next({ rcloneConfig: true })).toBe("adopt");
+  });
+
+  it("stops at what did not open until the person goes on without it", () => {
+    const gone = place({ domain: "vms", folder: "old/vms", state: "missing" });
+    expect(next({ places: [local, gone] })).toBe("places");
+    expect(next({ places: [local, gone] }, { agreed: ["places"] })).toBe("adopt");
+    expect(next({ places: [gone], refusal: "adopt-nothing-readable" }, { agreed: ["places"] })).toBe("nothing");
+  });
+
+  it("sends a refused sign-in back to where it was typed", () => {
+    const refused = place({ kind: "offsite", location: "rest:http://box/tower", state: "sign-in" });
+    expect(next({ source: "typed", places: [refused] })).toBe("nothing");
+    expect(next({ source: "typed", places: [{ ...refused, location: "rclone:box:" }] })).toBe("sign-in");
+  });
+
+  it("stops at what a kit says about itself before anything is stored", () => {
+    expect(next({ kit: { newerWith: "attic" }, setUp: true })).toBe("kit");
+    expect(next({ places: [{ ...local, kind: "shared", held: true }] })).toBe("kit");
+    expect(next({ kit: { newerWith: "attic" } }, { agreed: ["kit"] })).toBe("adopt");
+  });
+
+  it("gives a locked server its key back and leaves its settings alone", () => {
+    expect(next({ setUp: true, places: [local, remote], cloudSignIn: true }, { reopening: true })).toBe("adopt");
+    expect(next({ setUp: true, refusal: "adopt-same-key" }, { reopening: true })).toBe("done");
+  });
+
+  it("tells a stop from what goes on by itself", () => {
+    expect(isStop("set-up")).toBe(true);
+    expect(isStop("adopt")).toBe(false);
   });
 });
 
 describe("the key of an emergency", () => {
   it("is undecided while it is only shown", () => {
     expect(sessionKeyInUse(state({ session: session() }))).toBe(false);
-    expect(sessionKeyInUse(state({ session: session("adopt-own-backups") }))).toBe(false);
+    expect(sessionKeyInUse(state({ session: session({ refusal: "adopt-own-backups" }) }))).toBe(false);
     expect(sessionKeyInUse(null)).toBe(false);
   });
 
   it("is taken over once the server backs up under it as an adopted key", () => {
-    expect(takenOver(state({ backupKey: "adopted", session: session("adopt-same-key") }))).toBe(true);
+    expect(takenOver(state({ backupKey: "adopted", session: session({ refusal: "adopt-same-key" }) }))).toBe(true);
   });
 
   it("is in use without a takeover when APP_KEY was set to it by hand", () => {
-    const byHand = state({ session: session("adopt-same-key") });
+    const byHand = state({ session: session({ refusal: "adopt-same-key" }) });
     expect(sessionKeyInUse(byHand)).toBe(true);
     expect(takenOver(byHand)).toBe(false);
   });

@@ -936,11 +936,16 @@ func destinationLocation(base, domain string) string {
 	if domain == "config" {
 		folder = "selfbackup"
 	}
-	base = strings.TrimRight(strings.TrimSpace(base), "/")
-	if strings.HasSuffix(base, ":") {
-		return base + folder
+	return folderBelow(strings.TrimSpace(base), folder)
+}
+
+// folderBelow is a folder at place, which can be the root of an rclone remote.
+func folderBelow(place, folder string) string {
+	place = strings.TrimRight(place, "/")
+	if strings.HasSuffix(place, ":") {
+		return place + folder
 	}
-	return base + "/" + folder
+	return place + "/" + folder
 }
 
 // handleOffsiteProviders lists the providers the wizard offers and how

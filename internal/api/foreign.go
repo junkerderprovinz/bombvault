@@ -147,7 +147,7 @@ func checkForeignCreds(location string, creds *CloudCreds) error {
 
 // errForeignWrongKey is a repository that none of what was typed opens, or a
 // location that holds none.
-var errForeignWrongKey = errors.New("could not open the repository: wrong APP_KEY or login password, or the location is not a BombVault or restic repository")
+var errForeignWrongKey = errors.New("could not open the repository: wrong password, or the location is not a BombVault or restic repository")
 
 // errForeignNoAnswer is a location that let nobody find out whether the
 // password opens the repository there.
