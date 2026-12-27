@@ -7,6 +7,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "../../lib/i18n";
 import type { ApiTokensResponse, McpKeyView } from "../../lib/api";
+import { splitLead } from "../../lib/splitLead";
 
 const listApiTokens = vi.fn();
 const createApiToken = vi.fn();
@@ -113,7 +114,7 @@ describe("ApiTokensCard", () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: new RegExp(en["api.createToken"]) }));
     await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(2));
     const ask = screen.getAllByRole("dialog")[1];
-    expect(ask.textContent).toContain(en["secrets.ownLoginNeeded"]);
+    expect(ask.textContent).toContain(splitLead(en["secrets.ownLoginNeeded"]).question);
     expect(within(ask).getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
     expect(screen.queryByText("sign in at this instance's web interface")).toBeNull();
   });

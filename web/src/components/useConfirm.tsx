@@ -32,6 +32,8 @@ export interface ConfirmOptions {
   /** Translation key behind confirmLabel, so the confirm button shows its glyph. */
   confirmLabelKey?: string;
   confirmGlyph?: ReactNode;
+  /** What is about to happen, drawn above the question. */
+  picture?: ReactNode;
   /** A switch or two the answer needs, shown under the question. */
   extra?: ReactNode;
 }
@@ -85,6 +87,7 @@ export function useConfirm(text: ConfirmText) {
           confirmGlyph={pending.confirmGlyph}
           cancelLabel={text.cancel}
           extra={pending.extra}
+          picture={pending.picture}
           onConfirm={() => settle(true)}
           onCancel={() => settle(false)}
         />,

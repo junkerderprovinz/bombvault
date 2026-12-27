@@ -34,6 +34,7 @@ import type { EmergencyStep, EmergencyWay } from "../../lib/restorePlan";
 import { RESTORE_NO_RUNTIME } from "../../lib/runReason";
 import { ToastProvider } from "../../lib/toast";
 import { SETTINGS, containerView, fileSetView, vmView } from "../../pages/backupEntry.testsupport";
+import { splitLead } from "../../lib/splitLead";
 
 class NoopEventSource {
   onmessage: ((e: MessageEvent) => void) | null = null;
@@ -830,7 +831,7 @@ describe("a step the server refuses", () => {
     await upload("kit");
     await waitFor(() => expect(screen.getAllByRole("dialog").length).toBeGreaterThan(1));
     const ask = screen.getAllByRole("dialog").at(-1)!;
-    expect(ask.textContent).toContain(en["secrets.ownLoginNeeded"]);
+    expect(ask.textContent).toContain(splitLead(en["secrets.ownLoginNeeded"]).question);
     expect(within(ask).getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
     expect(screen.queryByText(/server said own-login-needed/)).toBeNull();
     expect(putSettings).not.toHaveBeenCalled();

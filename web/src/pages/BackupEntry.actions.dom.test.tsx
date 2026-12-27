@@ -37,6 +37,7 @@ import {
   vmView,
   type Staged,
 } from "./backupEntry.testsupport";
+import { splitLead } from "../lib/splitLead";
 
 vi.mock("../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/api")>();
@@ -754,7 +755,7 @@ describe("a delete the server refuses over the login", () => {
     await choose(en["entry.deleteLocal"]);
     await choose(en["entry.deleteLocalAsk"]);
     const ask = within(await screen.findByRole("dialog"));
-    expect(ask.getByText(en["secrets.ownLoginNeeded"])).toBeTruthy();
+    expect(ask.getByText(splitLead(en["secrets.ownLoginNeeded"]).question)).toBeTruthy();
     expect(ask.getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
     expect(pushed).toEqual([]);
   });

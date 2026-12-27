@@ -156,7 +156,6 @@ export function RoleAskDialog({
             label={named("instances.role.where")}
             select="one"
             activation="manual"
-            inline
             active={store}
             onChange={(id) => setStore(id as RoleStore)}
             // What was allowed was allowed for the place it named.

@@ -60,7 +60,7 @@ export function AppsPage() {
       <PageTitle>{t("android.apps.title")}</PageTitle>
       {status && <Access status={status} />}
       {status && status.run.total > 0 && <RunLine run={status.run} />}
-      <Selector items={tabs} label={t("android.apps.title")} select="one" active={tab} onChange={(id) => setTab(id as Tab)} fit />
+      <Selector items={tabs} label={t("android.apps.title")} select="one" active={tab} onChange={(id) => setTab(id as Tab)} equalWidth />
       {tab === "apps" ? (
         <>
           <AppList root={status?.root ?? false} shizuku={status?.shizuku ?? false} running={running} onStarted={load} />

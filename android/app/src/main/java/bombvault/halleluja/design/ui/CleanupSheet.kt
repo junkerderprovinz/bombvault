@@ -30,7 +30,8 @@ fun CleanupSheet(c: AppController, lot: Lot?, close: () -> Unit) {
     val choosing = ui.phase == CleanupUi.Phase.Choose && !empty
     BottomSheet(
         stringResource(if (lot == null) R.string.ui_clean else R.string.ui_quick_gone), close,
-        sub = if (lot == null) roomText(room) else null,
+        sub = if (lot == null) roomText(room) else stringResource(R.string.ui_quick_gone_tip).takeIf { choosing },
+        picture = PhonePictures.thrownAway,
         actions = { leave ->
             Btn(stringResource(if (choosing) R.string.ui_cancel else R.string.ui_close), GlimGlyphs.close, leave)
             if (choosing) {
@@ -52,7 +53,7 @@ fun CleanupSheet(c: AppController, lot: Lot?, close: () -> Unit) {
         when (ui.phase) {
             CleanupUi.Phase.Loading, CleanupUi.Phase.Done -> repeat(3) { GlimSkeletonRow(index = it) }
             CleanupUi.Phase.Choose -> {
-                if (!empty) Quiet(stringResource(if (lot == null) R.string.ui_clean_tip else R.string.ui_quick_gone_tip))
+                if (!empty && lot == null) Quiet(stringResource(R.string.ui_clean_tip))
                 Quiet(
                     when {
                         empty -> stringResource(R.string.ui_clean_empty)

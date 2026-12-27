@@ -76,7 +76,6 @@ export function PathModeSwitch({
           card line up; FolderBrowser's own label is turned off below. */}
       <SettingRow label={label}>
         <Selector
-          inline
           items={[
             {
               id: "local",

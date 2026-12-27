@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { catalogPicker, confirmPress, watchArmed } from "@glimstone/core";
+import { catalogPicker } from "@glimstone/core";
 import { MCP_PROVIDERS } from "@glimstone/core/mcpProviders";
 import { PickerWindow } from "@glimstone/react/PickerWindow";
 import { ConnectionRow } from "@glimstone/react/ConnectionRow";
@@ -158,7 +158,6 @@ export function McpServerCard({
   const [lists, setLists] = useState(0);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [askedRevoke, setAskedRevoke] = useState<string | null>(null);
   // busy reaches the card's buttons only with the next render, so a call
   // started in between would run twice.
   const inFlight = useRef(false);
@@ -276,21 +275,6 @@ export function McpServerCard({
       inFlight.current = false;
       setBusy(false);
     }
-  }
-
-  // The row's action cannot be a ConfirmButton, so the first press turns its
-  // label into the question and the same watch disarms it again.
-  useEffect(() => {
-    if (askedRevoke === null) return;
-    const button = document.querySelector<HTMLElement>(`[data-key-id="${askedRevoke}"] [data-connection="revoke"]`);
-    if (!button) return;
-    return watchArmed(button, () => setAskedRevoke(null));
-  }, [askedRevoke]);
-
-  function pressRevoke(k: McpKeyView) {
-    const press = confirmPress(askedRevoke === k.id);
-    setAskedRevoke(press.armed ? k.id : null);
-    if (press.fire) void act(`revoke:${k.id}`, () => revokeMcpKey(k.id), t("mcp.revoked"));
   }
 
   function showFresh(res: McpKeySecretResponse) {
@@ -621,12 +605,12 @@ export function McpServerCard({
                           },
                           {
                             id: "revoke",
-                            label: askedRevoke === k.id ? t("mcp.revokeAsk") : t("mcp.revoke"),
+                            label: t("mcp.revoke"),
                             labelKey: "mcp.revoke",
                             glyph: <IconKeyRevoke />,
-                            title: askedRevoke === k.id ? t("mcp.revokeAsk") : undefined,
+                            ask: { question: t("mcp.revokeAsk") },
                             disabled: busy,
-                            onClick: () => pressRevoke(k),
+                            onClick: () => void act(`revoke:${k.id}`, () => revokeMcpKey(k.id), t("mcp.revoked")),
                           },
                         ]}
                         text={{ test: "", edit: "", remove: "" }}

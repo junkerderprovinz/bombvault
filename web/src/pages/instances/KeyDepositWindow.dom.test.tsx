@@ -12,6 +12,7 @@ import { ToastProvider } from "../../lib/toast";
 import { depositRelease, deposits, keptDeposit, NO_SELF_ROLES, NOW_S, sentDeposit } from "./instances.testsupport";
 import type { InstancesState } from "./useInstances";
 import { dateLocale } from "../../lib/dateLocale";
+import { splitLead } from "../../lib/splitLead";
 
 const NEW_CODE = "B4TXW-8JHQZ-R2MKC-6YPDN";
 const SINCE = new Date(2026, 2, 9, 12).toISOString();
@@ -332,7 +333,7 @@ describe("a request to hand a deposit out", () => {
     await open({ releases: [depositRelease()] });
     await click(within(request("rel1")).getByRole("button", { name: en["zfs.receive.allow"] }));
     const ask = screen.getAllByRole("dialog").at(-1)!;
-    expect(ask.textContent).toContain(en["secrets.ownLoginNeeded"]);
+    expect(ask.textContent).toContain(splitLead(en["secrets.ownLoginNeeded"]).question);
     expect(within(ask).getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
     expect(screen.queryByText("sign in at this instance's web interface")).toBeNull();
   });

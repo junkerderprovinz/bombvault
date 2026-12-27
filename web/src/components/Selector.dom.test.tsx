@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { Selector, MAX_PINNED_WIDTH, MIN_PINNED_WIDTH, selectorTabId, type SelectorItem } from "./Selector";
+import { Selector, selectorTabId, type SelectorItem } from "./Selector";
 import { settle } from "./selectField.testsupport";
 import { RAINBOW_OFF, applyRainbow } from "../lib/appearance";
 import { setLabelMode } from "../lib/controls";
@@ -263,7 +263,7 @@ describe("Selector as a big well beside a button", () => {
   const routes = [ITEMS[0], { id: "g", label: "Glyph", icon: <svg /> }];
 
   it("takes the button height instead of the page-level one", () => {
-    render(<Selector items={routes} label="Test strip" active="a" onChange={() => {}} size="lg" equalWidth inline buttonHeight />);
+    render(<Selector items={routes} label="Test strip" active="a" onChange={() => {}} size="lg" equalWidth buttonHeight />);
     for (const name of ["Alpha", "Glyph"]) {
       const seg = screen.getByRole("tab", { name }).className.split(/\s+/);
       expect(seg).toContain("glim-seg-btn");
@@ -272,16 +272,18 @@ describe("Selector as a big well beside a button", () => {
   });
 
   it("keeps the page-level height without it", () => {
-    render(<Selector items={routes} label="Test strip" active="a" onChange={() => {}} size="lg" equalWidth inline />);
+    render(<Selector items={routes} label="Test strip" active="a" onChange={() => {}} size="lg" equalWidth />);
     expect(screen.getByRole("tab", { name: "Alpha" }).className.split(/\s+/)).toContain("glim-seg");
   });
 });
 
+const GLYPH_WIDTH = 40;
+
 // jsdom lays nothing out, so the room and each segment's one-line width are
 // stubbed: the track, the box that contains its inline size, reports the room
 // as its clientWidth, and a segment measured at max-content reports its entry
-// in `widths`. `room` is read on every call, so a test can change it and fire
-// a resize.
+// in `widths`, or GLYPH_WIDTH while its label is off screen. `room` is read on
+// every call, so a test can change it and fire a resize.
 function layOut(room: number | (() => number), widths: Record<string, number>) {
   const roomNow = typeof room === "number" ? () => room : room;
   const clientWidth = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")!;
@@ -305,8 +307,10 @@ function layOut(room: number | (() => number), widths: Record<string, number>) {
       paddingLeft: "0px",
       paddingRight: "0px",
       columnGap: "3.2px",
+      height: "32px",
     };
-    if (w !== undefined && (el as HTMLElement).style.width === "max-content") overrides.width = `${w}px`;
+    const glyphAlone = el.querySelector("[data-sel-label].sr-only") !== null;
+    if (w !== undefined && (el as HTMLElement).style.width === "max-content") overrides.width = `${glyphAlone ? GLYPH_WIDTH : w}px`;
     // A browser computes no style for a node outside the document.
     if (!el.isConnected) overrides.width = "";
     return new Proxy(style, {
@@ -362,10 +366,11 @@ describe("Selector on one row", () => {
   it("hugs a strip whose labels fit, ending the track where its segments do", () => {
     const restore = layOut(400, oneLine(90, 106, 64));
     try {
-      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} inline />);
+      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} />);
       for (const id of ["a", "b", "c"]) expect(seg(id).style.flex).toBe("1 0 auto");
       // The labels, two gaps and a pixel against rounding.
-      expect(parseFloat(screen.getByRole("tablist").style.width)).toBeCloseTo(90 + 106 + 64 + 2 * 3.2 + 1);
+      expect(screen.getByRole("tablist").style.width).toBe("100%");
+      expect(parseFloat(screen.getByRole("tablist").style.maxWidth)).toBeCloseTo(90 + 106 + 64 + 2 * 3.2 + 1);
     } finally {
       restore();
     }
@@ -374,7 +379,7 @@ describe("Selector on one row", () => {
   it("cuts the long labels of a strip of many short in even shares of the box, the whole label in the bubble", () => {
     const restore = layOut(230, oneLine(90, 106, 64));
     try {
-      render(<Selector items={ITEMS} label="Test strip" select="many" active={new Set(["a"])} onChange={() => {}} inline />);
+      render(<Selector items={ITEMS} label="Test strip" select="many" active={new Set(["a"])} onChange={() => {}} />);
       expect(screen.getByRole("group").style.width).toBe("100%");
       for (const id of ["a", "b", "c"]) {
         expect(seg(id).style.flex).toBe("1 1 0px");
@@ -390,7 +395,7 @@ describe("Selector on one row", () => {
   it("gives a label that still fits its share no bubble of its own", () => {
     const restore = layOut(230, oneLine(90, 106, 64));
     try {
-      render(<Selector items={ITEMS} label="Test strip" select="many" active={new Set(["a"])} onChange={() => {}} inline />);
+      render(<Selector items={ITEMS} label="Test strip" select="many" active={new Set(["a"])} onChange={() => {}} />);
       expect(bubbleOn("c")).toBeUndefined();
     } finally {
       restore();
@@ -411,11 +416,10 @@ describe("Selector on one row", () => {
           onChange={() => {}}
           size="lg"
           equalWidth
-          inline
           buttonHeight
         />,
       );
-      expect(screen.getByRole("radiogroup").style.width).toBe("100%");
+      expect(parseFloat(screen.getByRole("radiogroup").style.maxWidth)).toBeCloseTo(3 * GLYPH_WIDTH + 2 * 3.2 + 1);
       for (const id of ["a", "b", "c"]) {
         expect(labelOf(id).className).toContain("sr-only");
         expect(seg(id).style.flex).toBe("1 1 0px");
@@ -440,14 +444,13 @@ describe("Selector on one row", () => {
           active="open"
           onChange={() => {}}
           equalWidth
-          inline
         />,
       );
       for (const id of ["open", "closed"]) {
         expect(seg(id).style.flex).toBe("1 0 auto");
         expect(labelOf(id).className).toContain("truncate");
       }
-      expect(parseFloat(screen.getByRole("tablist").style.width)).toBeCloseTo(260 + 3.2 + 1);
+      expect(parseFloat(screen.getByRole("tablist").style.maxWidth)).toBeCloseTo(260 + 3.2 + 1);
       expect(bubbleOn("closed")).toBeUndefined();
     } finally {
       restore();
@@ -510,7 +513,6 @@ describe("Selector as a dropdown", () => {
         label="Ablageort"
         select="one"
         activation={activation}
-        inline
         active={place}
         onChange={(id) => {
           setPlace(id);
@@ -632,23 +634,18 @@ describe("Selector as a dropdown", () => {
 });
 
 describe("Selector width", () => {
-  it("spans its box at both scales and in both stylings", () => {
-    for (const props of [{}, { equalWidth: true }, { variant: "chip" as const }]) {
-      cleanup();
-      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} {...props} />);
-      const list = screen.getByRole("tablist");
-      expect(classes(list)).toContain("w-full");
-      expect(list.style.width).toBe("");
-    }
-  });
-
-  it("hugs its segments with `inline`, for a toolbar row", () => {
+  it("is as wide as its segments at both scales and in both stylings", () => {
     const restore = layOut(900, oneLine(90, 106, 64));
     try {
-      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} inline />);
-      const list = screen.getByRole("tablist");
-      expect(classes(list)).toContain("max-w-full");
-      expect(parseFloat(list.style.width)).toBeLessThan(900);
+      for (const [props, segments] of [
+        [{}, 90 + 106 + 64],
+        [{ equalWidth: true }, 3 * 106],
+        [{ variant: "chip" as const }, 90 + 106 + 64],
+      ] as const) {
+        cleanup();
+        render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} {...props} />);
+        expect(parseFloat(screen.getByRole("tablist").style.maxWidth)).toBeCloseTo(segments + 2 * 3.2 + 1);
+      }
     } finally {
       restore();
     }
@@ -657,9 +654,9 @@ describe("Selector width", () => {
   it("shows the labels of a strip in a box sized by its content, which gives the track no room", () => {
     const restore = layOut(0, oneLine(90, 106, 64));
     try {
-      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} inline />);
+      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} />);
       const list = screen.getByRole("tablist");
-      expect(parseFloat(list.style.width)).toBeGreaterThan(0);
+      expect(parseFloat(list.style.containIntrinsicInlineSize)).toBeCloseTo(90 + 106 + 64 + 2 * 3.2 + 1);
       expect(list.hasAttribute("data-listed")).toBe(false);
     } finally {
       restore();
@@ -677,41 +674,18 @@ describe("Selector width", () => {
     expect(list).not.toContain("self-start");
   });
 
-  it("lets an unpinned segment grow from its label into the row", () => {
+  it("sizes an unpinned segment by its label", () => {
     render(<OneOfThree />);
     expect(screen.getByRole("tab", { name: "Alpha" }).style.flex).toBe("1 0 auto");
   });
 });
 
 describe("Selector equalWidth", () => {
-  it("pins every segment to the widest label and grows it into its share of the row", () => {
+  it("pins every segment to the widest label", () => {
     const restore = layOut(900, oneLine(220, 180, 260));
     try {
       render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} equalWidth />);
-      for (const id of ["a", "b", "c"]) {
-        expect(seg(id).style.minWidth).toBe("260px");
-        expect(seg(id).style.flex).toBe("1 1 0px");
-      }
-    } finally {
-      restore();
-    }
-  });
-
-  it("never pins narrower than MIN_PINNED_WIDTH while the row has room for it", () => {
-    const restore = layOut(900, oneLine(60, 40, 80));
-    try {
-      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} equalWidth />);
-      for (const id of ["a", "b", "c"]) expect(seg(id).style.minWidth).toBe(`${MIN_PINNED_WIDTH}px`);
-    } finally {
-      restore();
-    }
-  });
-
-  it("lets the floor give way to an even share of a narrow row, keeping the options side by side", () => {
-    const restore = layOut(320, oneLine(90, 97, 80));
-    try {
-      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} equalWidth />);
-      expect(seg("a").style.minWidth).toBe(`${Math.floor((320 - 2 * 3.2) / 3)}px`);
+      for (const id of ["a", "b", "c"]) expect(seg(id).style.flex).toBe("1 0 260px");
     } finally {
       restore();
     }
@@ -766,31 +740,21 @@ describe("Selector equalWidth", () => {
       );
       const wrapper = seg("b").parentElement!;
       expect(wrapper.tagName).toBe("SPAN");
-      expect(wrapper.style.minWidth).toBe("260px");
+      expect(wrapper.style.flex).toBe("1 0 260px");
     } finally {
       restore();
     }
   });
 
-  it("ends a hugging strip where its pinned segments do", () => {
-    const restore = layOut(900, oneLine(60, 40, 80));
-    try {
-      render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} equalWidth inline variant="chip" />);
-      for (const id of ["a", "b", "c"]) expect(seg(id).style.flex).toBe(`1 0 ${MIN_PINNED_WIDTH}px`);
-      expect(parseFloat(screen.getByRole("tablist").style.width)).toBeCloseTo(3 * MIN_PINNED_WIDTH + 2 * 3.2 + 1);
-    } finally {
-      restore();
-    }
-  });
-
-  it("gives a hugging strip that runs out of room its whole box", () => {
+  it("takes its whole box once it runs out of room", () => {
     const eight = ["a", "b", "c", "d", "e", "f", "g", "h"].map((id) => ({ id, label: id.toUpperCase() }));
     const restore = layOut(900, Object.fromEntries(eight.map((i) => [i.id, 150])));
     try {
       render(
-        <Selector items={eight} label="Test strip" select="many" active={new Set(["a"])} onChange={() => {}} equalWidth inline variant="chip" />,
+        <Selector items={eight} label="Test strip" select="many" active={new Set(["a"])} onChange={() => {}} equalWidth variant="chip" />,
       );
       expect(screen.getByRole("group").style.width).toBe("100%");
+      expect(screen.getByRole("group").style.maxWidth).toBe("");
       for (const item of eight) expect(seg(item.id).style.flex).toBe("1 1 0px");
     } finally {
       restore();
@@ -808,10 +772,10 @@ describe("Selector equalWidth", () => {
       const { rerender } = render(strip(false));
       rerender(strip(true));
       watch.resize();
-      expect(seg("a").parentElement!.style.minWidth).toBe("260px");
+      expect(seg("a").parentElement!.style.flex).toBe("1 0 260px");
       rerender(strip(false));
       watch.resize();
-      for (const id of ["a", "b", "c"]) expect(seg(id).style.minWidth).toBe("260px");
+      for (const id of ["a", "b", "c"]) expect(seg(id).style.flex).toBe("1 0 260px");
     } finally {
       watch.restore();
       restore();
@@ -851,26 +815,16 @@ describe("Selector equalWidth", () => {
   });
 });
 
-describe("Selector fit", () => {
+describe("Selector without room for its labels", () => {
   const ICON_TWO: SelectorItem[] = [
     { id: "a", label: "Alpha", icon: <span /> },
     { id: "b", label: "Beta", icon: <span /> },
   ];
 
-  it("shares the row evenly up to MAX_PINNED_WIDTH", () => {
-    render(<Selector items={ICON_TWO} label="Test strip" active="a" onChange={() => {}} fit />);
-    const list = screen.getByRole("tablist");
-    expect(classes(list)).toContain("flex-nowrap");
-    expect(classes(list)).toContain("w-full");
-    const tab = screen.getByRole("tab", { name: "Alpha" });
-    expect(tab.style.flex).toBe("1 1 0px");
-    expect(tab.style.maxWidth).toBe(`${MAX_PINNED_WIDTH}px`);
-  });
-
   it("drops every segment to its glyph once the labels together no longer fit the row", () => {
     const restore = layOut(200, oneLine(500, 90));
     try {
-      render(<Selector items={ICON_TWO} label="Test strip" active="a" onChange={() => {}} fit />);
+      render(<Selector items={ICON_TWO} label="Test strip" active="a" onChange={() => {}} />);
       expect(labelOf("a").className).toContain("sr-only");
       expect(seg("a").style.flex).toBe("1 1 0px");
       expect(bubbleOn("a")).toBe("Alpha");
@@ -879,23 +833,23 @@ describe("Selector fit", () => {
     }
   });
 
-  it("keeps the labels on screen while they fit the row together, even when one is wider than an even share", () => {
-    const restore = layOut(400, oneLine(250, 90));
+  it("shares the box where not even the glyphs fit it", () => {
+    const restore = layOut(60, oneLine(500, 90));
     try {
-      render(<Selector items={ICON_TWO} label="Test strip" active="a" onChange={() => {}} fit />);
-      expect(labelOf("a").className).not.toContain("sr-only");
-      expect(seg("a").style.flex).toBe("1 0 auto");
+      render(<Selector items={ICON_TWO} label="Test strip" active="a" onChange={() => {}} />);
+      expect(labelOf("a").className).toContain("sr-only");
+      expect(screen.getByRole("tablist").style.maxWidth).toBe("");
     } finally {
       restore();
     }
   });
 
-  it("shares the row evenly while the widest label fits an even share", () => {
-    const restore = layOut(400, oneLine(150, 90));
+  it("keeps the labels on screen while they fit the row together", () => {
+    const restore = layOut(400, oneLine(250, 90));
     try {
-      render(<Selector items={ICON_TWO} label="Test strip" active="a" onChange={() => {}} fit />);
+      render(<Selector items={ICON_TWO} label="Test strip" active="a" onChange={() => {}} />);
       expect(labelOf("a").className).not.toContain("sr-only");
-      expect(seg("a").style.flex).toBe("1 1 0px");
+      expect(seg("a").style.flex).toBe("1 0 auto");
     } finally {
       restore();
     }
@@ -904,7 +858,7 @@ describe("Selector fit", () => {
   it("turns into the dropdown instead where an item has no glyph to fall back to", () => {
     const restore = layOut(120, oneLine(500, 90));
     try {
-      render(<Selector items={ITEMS.slice(0, 2)} label="Test strip" active="a" onChange={() => {}} fit />);
+      render(<Selector items={ITEMS.slice(0, 2)} label="Test strip" active="a" onChange={() => {}} />);
       expect(labelOf("a").className).not.toContain("sr-only");
       expect(document.querySelector("[data-sel-list] [role='combobox']")).not.toBeNull();
     } finally {

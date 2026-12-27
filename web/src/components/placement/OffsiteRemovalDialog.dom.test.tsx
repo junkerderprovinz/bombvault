@@ -41,22 +41,24 @@ describe("OffsiteRemovalDialog", () => {
   beforeEach(() => fake.reset());
   afterEach(cleanup);
 
-  it("leaves the delete neutral and Cancel the one accent", async () => {
+  it("makes the delete the one accent and leaves Cancel neutral", async () => {
     open();
     const del = await screen.findByRole("button", { name: "Delete in B2" });
-    expect(del.className).not.toContain("bg-accent");
-    expect(screen.getByRole("button", { name: "Cancel" }).className).toContain("bg-accent");
+    expect(del.className).toContain("bg-accent");
+    expect(screen.getByRole("button", { name: "Cancel" }).className).not.toContain("bg-accent");
   });
 
   it("asks with the count when nothing exists only at the target", async () => {
     const { onDone } = open();
-    expect(await screen.findByText("Delete every copy of vaultwarden in B2? Copies: 14.")).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Delete every copy of vaultwarden in B2?", description: "Copies: 14." })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete in B2" }));
+    expect(fake.callsTo("deleteAtTarget")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(14));
     expect(fake.callsTo("deleteAtTarget")).toEqual([[item, "t-b2", [], ""]]);
   });
 
-  it("asks a second time for snapshots found only there", async () => {
+  it("lists the snapshots found only there", async () => {
     fake.reply("getOffsiteRemoval", {
       ok: true,
       ...removalPreview({ onlyThere: [{ id: "b9aa", time: "2026-09-01T03:00:00Z" }] }),
@@ -79,7 +81,7 @@ describe("OffsiteRemovalDialog", () => {
       ...removalPreview({ name: "win10-gaming", onlyThere: [{ id: "b9aa", time: "2026-09-01T03:00:00Z" }] }),
     });
     const { onDone } = open({ item: vm, name: "Windows 10" });
-    expect(await screen.findByText("Delete every copy of Windows 10 in B2? Copies: 14.")).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Delete every copy of Windows 10 in B2?" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete in B2" }));
     fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
@@ -127,6 +129,7 @@ describe("OffsiteRemovalDialog", () => {
     fake.reply("deleteAtTarget", { ok: false, code: "append-only", error: "server sentence" });
     const { onClose } = open();
     fireEvent.click(await screen.findByRole("button", { name: "Delete in B2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(await screen.findByText("The target is append-only. Nothing here may delete from it.")).toBeTruthy();
   });
@@ -135,6 +138,7 @@ describe("OffsiteRemovalDialog", () => {
     fake.reply("deleteAtTarget", { ok: false, error: "B2 could not be reached" });
     const { onClose } = open();
     fireEvent.click(await screen.findByRole("button", { name: "Delete in B2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(await screen.findByText("B2 could not be reached")).toBeTruthy();
   });
@@ -143,6 +147,7 @@ describe("OffsiteRemovalDialog", () => {
     fake.reply("deleteAtTarget", { ok: false, code: "own-login-needed", error: "sign in at this instance's web interface" });
     const { onClose, onDone } = open();
     fireEvent.click(await screen.findByRole("button", { name: "Delete in B2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     expect(await screen.findByRole("button", { name: "Sign in here" })).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));

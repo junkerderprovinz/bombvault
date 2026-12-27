@@ -34,7 +34,6 @@ import type { EntryKind } from "../../lib/backupEntry";
 import { useT } from "../../lib/i18n";
 import { tLtr } from "../../lib/ltrFragments";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { DESKTOP } from "../../lib/usePlatform";
 import { useReveal } from "../../lib/useReveal";
 import { useTestVerdict } from "../../lib/useTestVerdict";
@@ -432,17 +431,12 @@ function ChannelRow({
   children: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
-  const { confirm, confirmDialog } = useConfirm();
   const check = useChannelTest(c, t);
   const title = c.name?.trim() || t(KIND_LABEL[c.kind]);
   const editTitle = t("common.editTitle").replace("{name}", () => title);
   const hint = KIND_HINT[c.kind];
   const target = channelTarget(c);
   const status = check.outcome ?? (c.enabled ? t(ON_LABEL[c.on || "failure"]) : t("notify.statusOff"));
-
-  async function remove() {
-    if (await confirm(t("confirmButton.remove"), { title, confirmKey: "notify.remove" })) onRemove();
-  }
 
   return (
     <>
@@ -463,9 +457,9 @@ function ChannelRow({
           <Toggle key={switchShake} hideLabel label={title} checked={c.enabled} onChange={onSwitch} className={switchShake ? "glim-shake" : undefined} />
         }
         actions={[
-          { ...check.face, id: "test", label: t("notify.test"), labelKey: "notify.test", glyph: <IconCheck />, compact: true, onClick: check.run },
-          { id: "edit", label: t("common.edit"), labelKey: "common.edit", glyph: <IconPencil />, compact: true, onClick: () => setEditing(true) },
-          { id: "remove", label: t("notify.remove"), labelKey: "notify.remove", glyph: <IconTrash />, compact: true, onClick: () => void remove() },
+          { ...check.face, id: "test", label: t("notify.test"), labelKey: "notify.test", glyph: <IconCheck />, onClick: check.run },
+          { id: "edit", label: t("common.edit"), labelKey: "common.edit", glyph: <IconPencil />, onClick: () => setEditing(true) },
+          { id: "remove", label: t("notify.remove"), labelKey: "notify.remove", glyph: <IconTrash />, ask: { verb: "remove" }, onClick: onRemove },
         ]}
         text={{ test: "", edit: "", remove: "" }}
       >
@@ -494,7 +488,6 @@ function ChannelRow({
           {children}
         </Window>
       )}
-      {confirmDialog}
     </>
   );
 }
@@ -951,7 +944,6 @@ function ChannelForm({
               select="one"
               active={c.on || "failure"}
               onChange={(id) => edit((ch) => ({ ...ch, on: id as NotifyChannel["on"] }), "on", false)}
-              inline
               className={shakeOf("on") ? "glim-shake" : undefined}
             />
           </SettingRow>

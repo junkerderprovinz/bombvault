@@ -47,7 +47,7 @@ const WORDS: SelectorItem[] = [
 ];
 
 function strip(items: SelectorItem[], variant?: SelectorVariant) {
-  return <Selector items={items} label="Glyphs" select="one" active={items[0]!.id} onChange={() => {}} variant={variant} inline />;
+  return <Selector items={items} label="Glyphs" select="one" active={items[0]!.id} onChange={() => {}} variant={variant} />;
 }
 
 const heights = () => screen.getAllByRole("tab").map((seg) => getComputedStyle(seg).height);

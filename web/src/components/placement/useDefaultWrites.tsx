@@ -30,6 +30,7 @@ import { useToast } from "../../lib/toast";
 import { useConfirm, type ConfirmOptions } from "../../lib/useConfirm";
 import { useLocalNames } from "../../lib/useLocalName";
 import { useNamedRepos } from "../../lib/useNamedRepos";
+import { AskArt } from "../askArt";
 import { InfoBubble } from "../InfoBubble";
 import { DirectRepoDialog } from "./DirectRepoDialog";
 
@@ -145,9 +146,10 @@ export function useDefaultWrites(): DefaultWrites {
   }
 
   function asking(home: string | undefined, extra?: ReactNode): ConfirmOptions {
+    const picture = <AskArt name="move" />;
     return home !== undefined
-      ? { extra, confirmLabel: t("placement.saveHome"), confirmLabelKey: "placement.saveHome", cancelTone: "neutral" }
-      : { extra, cancelTone: "neutral" };
+      ? { picture, extra, confirmLabel: t("placement.saveHome"), confirmLabelKey: "placement.saveHome" }
+      : { picture, extra };
   }
 
   // A change that neither moves the location nor changes what a target
@@ -175,19 +177,19 @@ export function useDefaultWrites(): DefaultWrites {
     const failed = err instanceof ApiError ? err : undefined;
     const reason = failed?.message ?? t("apiError.serverFailed");
     const detail = failed?.detail;
-    const said = detail && <InfoBubble tip={t("apiError.said").replace("{said}", () => detail)} />;
+    const hint = detail && t("apiError.said").replace("{said}", () => detail);
     if (failed && failed.status >= 400 && failed.status < 500 && failed.status !== 408) {
-      return [reason, { extra: said, confirmBlocked: reason, cancelTone: "neutral" }];
+      return [reason, { ...asking(undefined), hint, confirmBlocked: reason }];
     }
     const note = t("placementDefaults.previewFailed").replace("{reason}", () => reason);
-    if (home === undefined) return [note, asking(undefined, said)];
+    if (home === undefined) return [note, { ...asking(undefined), hint }];
     return [
       homeLead(ctx, home),
       asking(
         home,
         <p className="flex items-start gap-1 text-sm text-stone-textSub">
           <span>{note}</span>
-          {said}
+          {hint && <InfoBubble tip={hint} />}
         </p>
       ),
     ];

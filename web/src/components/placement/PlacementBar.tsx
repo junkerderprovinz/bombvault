@@ -82,7 +82,7 @@ export function PlacementBar({
       {desktopApp ? (
         <MarkedButtons items={items} destinations={destinations} active={active} disabled={disabled} onPress={press} />
       ) : (
-        <Selector items={items} label={t("placement.title")} select="many" inline active={active} disabled={disabled} onChange={press} />
+        <Selector items={items} label={t("placement.title")} select="many" active={active} disabled={disabled} onChange={press} />
       )}
       {b.local && localHomes.length > 1 && (
         <HomeSelect

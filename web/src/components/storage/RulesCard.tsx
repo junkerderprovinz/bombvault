@@ -125,7 +125,6 @@ function RulesWindow({ edit, section, onClose }: { edit: LocationEdit; section: 
               label={t("storage.keep.title")}
               select="one"
               activation="manual"
-              inline
               active={custom ? "custom" : LIKE}
               onChange={(id) => (id === LIKE ? void keepLike() : setCustom(true))}
               disabled={busy}
@@ -150,7 +149,6 @@ function RulesWindow({ edit, section, onClose }: { edit: LocationEdit; section: 
               ]}
               label={t("settings.compression")}
               size="sm"
-              inline
               select="one"
               activation="manual"
               active={section.own.includes("compression") ? section.compression : LIKE}

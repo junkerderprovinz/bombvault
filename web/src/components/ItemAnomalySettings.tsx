@@ -118,7 +118,6 @@ function PrefsFields({ item, globals, t }: { item: AnomalyItem; globals: Anomaly
           label={t("anomaly.items.sensitivity")}
           select="one"
           activation="manual"
-          inline
           active={sensitivity || FOLLOW}
           onChange={(id) => {
             const before = sensitivity;
@@ -134,7 +133,6 @@ function PrefsFields({ item, globals, t }: { item: AnomalyItem; globals: Anomaly
             label={t("anomaly.items.notifyMin")}
             select="one"
             activation="manual"
-            inline
             active={notifyMin || FOLLOW}
             onChange={(id) => {
               const before = notifyMin;

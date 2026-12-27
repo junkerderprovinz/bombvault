@@ -16,6 +16,7 @@ import { DOMAIN_LABEL } from "../../lib/storageLocations";
 import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
 import { ToggleRow } from "../../pages/settings/shared";
+import { AskArt } from "../askArt";
 import { Button } from "../Button";
 import { InfoBubble } from "../InfoBubble";
 import { IconConfirm } from "../glyphs";
@@ -109,10 +110,10 @@ export function PausedDefault({ domain }: { domain: PlacementDomain }) {
         />
       );
       const go = await confirm(t("placementDefaults.confirmAsk"), {
+        picture: <AskArt name="move" />,
         extra: lines,
         confirmLabel: t("copyDecision.take"),
         confirmLabelKey: "copyDecision.take",
-        cancelTone: "neutral",
       });
       if (!go) return;
       const res = await confirmPlacementDefault(domain, excluded).catch(failed);

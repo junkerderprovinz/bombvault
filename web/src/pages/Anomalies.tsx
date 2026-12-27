@@ -287,7 +287,6 @@ export function Anomalies() {
             active={view}
             onChange={(id) => setView(id as View)}
             variant="well"
-            inline
             className="min-h-(--btn-h)"
           />
         </div>

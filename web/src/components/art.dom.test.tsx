@@ -20,6 +20,7 @@ import { PlacementPicture } from "../pages/instances/placementArt";
 import { PhrasePicture, RouteDiagram, StepPicture } from "../pages/settings/pairing/pairingArt";
 import { CryptScene, PackGrid, SandboxPicture } from "../pages/settings/pictures";
 import { Kit, Lit, TOP_LAYER } from "./art";
+import { AskArt } from "./askArt";
 import { EmptyArt } from "./emptyArt";
 
 afterEach(cleanup);
@@ -65,6 +66,7 @@ const PICTURES: [string, ReactNode][] = [
   ["the sandbox", <SandboxPicture startTest />],
   ["the encryption scene", <CryptScene sealed />],
   ...(["calendar", "yard", "screens", "runs", "clear", "dumps", "plugins", "snapshots", "keys", "log", "signin", "switch", "unreadable"] as const).map((name): [string, ReactNode] => [`the empty picture ${name}`, <EmptyArt name={name} />]),
+  ...(["delete", "everywhere", "offsite", "move", "upload", "restore"] as const).map((name): [string, ReactNode] => [`the question picture ${name}`, <AskArt name={name} />]),
   [
     "the net of instances",
     <NetPicture

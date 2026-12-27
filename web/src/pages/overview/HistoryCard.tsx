@@ -187,7 +187,6 @@ export function HistoryCard({
         active={view}
         onChange={(id) => onView(id as HistoryView)}
         variant="well"
-        inline
       />
       {view === "runs" && runs.length > 0 && (
         <>

@@ -116,7 +116,6 @@ function PlanFields({
       <div className="py-3 first:pt-0">
         <CadenceBuilder
           label={t("hostSnap.plans.when")}
-          inline
           row
           value={settings.cadence}
           modes={ALL_CADENCE_MODES.filter((m) => m !== "off")}

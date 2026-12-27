@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Badge } from "./Badge";
+import { PAYPAL_LOGO_SVG } from "@glimstone/core/appMarks";
+import { BrandMark } from "@glimstone/react/ReadmeButton";
 import { Button } from "./Button";
+import { IconClose } from "./navGlyphs";
 import { Selector } from "./Selector";
 import { SettingRow } from "./storage/rows";
+import { WindowLead } from "./WindowLead";
 import { useT } from "../lib/i18n";
 import { PAYPAL, PAYPAL_AMOUNTS, PAYPAL_DEFAULT_AMOUNT, PAYPAL_DESCRIPTION } from "../lib/donate";
 import { parseAmount, type GiveFrequency } from "../lib/paypal";
@@ -70,18 +73,22 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="paypal-window-title"
-        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-card bg-overlay shadow-(--elevation-modal)"
+        className="glim-modal-card glim-window glim-window--picture"
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4">
-          <h2 id="paypal-window-title" className="flex items-center">
-            <Badge tone="heading" size="heading" wrap>PayPal</Badge>
-          </h2>
-        </div>
+        <WindowLead
+          id="paypal-window-title"
+          named
+          picture={
+            <span className="glim-window-logo glim-window-logo--wordmark glim-tile-paypal-own">
+              <BrandMark svg={PAYPAL_LOGO_SVG} />
+            </span>
+          }
+          title="PayPal"
+          sub={t("about.donateAppeal")}
+          hint={t("about.paypalIntro")}
+        />
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
-          <p className="text-sm text-stone-text">{t("about.donateAppeal")}</p>
-          <p className="text-sm text-stone-textSub">{t("about.paypalIntro")}</p>
-
+        <div className="glim-give-body glim-give-body--scroll">
           <SettingRow label={t("about.paypalFrequency")}>
             <Selector
               items={FREQUENCIES.map((f) => ({ id: f, label: labels[f] }))}
@@ -93,7 +100,6 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
                 setStatus("idle");
               }}
               buttonHeight
-              inline
             />
           </SettingRow>
 
@@ -144,8 +150,8 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
           {status === "failed" && <p className="text-sm text-statusFail">{t("about.paypalFailed")}</p>}
         </div>
 
-        <div className="flex justify-end gap-2 px-5 pb-5">
-          <Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={onClose} />
+        <div className="glim-modal-foot">
+          <Button label={t("common.close")} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />
         </div>
       </div>
     </div>,

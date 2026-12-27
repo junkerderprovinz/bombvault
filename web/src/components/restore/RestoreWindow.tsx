@@ -851,7 +851,6 @@ function RestoreForm({
                   select="one"
                   active={mark.place}
                   onChange={setPlacePick}
-                  inline
                 />
               </SettingRow>
             )}
@@ -875,7 +874,6 @@ function RestoreForm({
                   select="one"
                   active={what}
                   onChange={(id) => setWhat(id as RestoreWhat)}
-                  inline
                 />
               </SettingRow>
             )}

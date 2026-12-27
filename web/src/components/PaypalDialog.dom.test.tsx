@@ -217,6 +217,13 @@ it("says so when the SDK does not load", async () => {
   expect(screen.getByText(en["about.paypalFailed"])).toBeTruthy();
 });
 
+it("leads with PayPal's own logo and puts the intro in its (i)", async () => {
+  const en = await open();
+  const dialog = screen.getByRole("dialog", { name: "PayPal" });
+  expect(dialog.querySelector(".glim-window-picture > .glim-tile-paypal-own svg")).toBeTruthy();
+  expect(within(dialog).getByRole("img", { name: en["about.paypalIntro"] })).toBeTruthy();
+});
+
 it("gives no element the id paypal, which would shadow the SDK's global", async () => {
   await open();
   await loadSdk();

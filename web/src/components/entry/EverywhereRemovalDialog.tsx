@@ -14,6 +14,7 @@ import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
 import { useLocalName } from "../../lib/useLocalName";
 import { useOwnLogin } from "../../lib/useOwnLogin";
+import { AskArt } from "../askArt";
 
 function usePlaceName(domain: string) {
   const local = useLocalName(domain);
@@ -86,9 +87,9 @@ export function EverywhereRemovalDialog({
           return;
         }
         const yes = await confirm(t("removeEverywhere.ask").replace("{name}", () => name), {
+          picture: <AskArt name="everywhere" />,
           confirmLabel: t("removeEverywhere.go"),
           confirmLabelKey: "removeEverywhere.go",
-          confirmTone: "neutral",
           extra: <Places places={preview.places} domain={item.domain} />,
           twoClick: true,
         });

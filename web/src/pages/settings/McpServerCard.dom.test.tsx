@@ -11,6 +11,7 @@ import { countText, en } from "../../lib/i18n";
 import type { McpKeyView, McpKeysResponse } from "../../lib/api";
 import { MCP_MARKS } from "@glimstone/core/mcpMarks";
 import { DESKTOP_QUERY } from "../../lib/useMediaQuery";
+import { splitLead } from "../../lib/splitLead";
 
 const listMcpKeys = vi.fn();
 const createMcpKey = vi.fn();
@@ -305,7 +306,7 @@ describe("a client's setup dialog", () => {
     createMcpKey.mockResolvedValue({ ok: false, code: "own-login-needed", error: "sign in at this instance's web interface" });
     const dialog = await openClient("Claude Code");
     fireEvent.click(within(dialog).getByRole("button", { name: en["mcp.createKey"] }));
-    await waitFor(() => expect(screen.getAllByRole("dialog").at(-1)!.textContent).toContain(en["secrets.ownLoginNeeded"]));
+    await waitFor(() => expect(screen.getAllByRole("dialog").at(-1)!.textContent).toContain(splitLead(en["secrets.ownLoginNeeded"]).question));
     expect(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
   });
 

@@ -293,7 +293,6 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
               active={view.afterBackup ? "after" : "own"}
               onChange={(id) => change({ afterBackup: id === "after" })}
               activation="manual"
-              inline
             />
           </SettingRow>
           {!view.afterBackup && (

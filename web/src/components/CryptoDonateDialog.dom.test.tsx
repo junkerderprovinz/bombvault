@@ -124,6 +124,16 @@ it("asks for a currency, where the coffee and PayPal windows ask for a coin", ()
   expect(dialog.textContent).not.toContain(en["about.donateAppeal"]);
 });
 
+it("leads with the picked coin on its own colour", () => {
+  open();
+  const logo = () => document.querySelector<HTMLElement>('[role="dialog"] > .glim-window-picture > .glim-window-logo')!;
+  for (const [i, coin] of CRYPTO_COINS.entries()) {
+    fireEvent.click(coinTiles().getAllByRole("option")[i]!);
+    expect(logo().style.getPropertyValue("--tile"), coin.id).toBe(coin.tile.color);
+    expect(logo().querySelector("svg"), coin.id).toBeTruthy();
+  }
+});
+
 it("closes on Escape and on the button", () => {
   const onClose = vi.fn();
   open(onClose);

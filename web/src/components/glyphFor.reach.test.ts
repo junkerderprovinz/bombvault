@@ -6,6 +6,7 @@
 //
 // Every branch of a ternary labelKey has to resolve, since either may be on
 // screen. A key held in a variable is reported rather than skipped.
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buttonTags } from "./buttonTags.testsupport";
@@ -66,6 +67,16 @@ for (const tag of TAGS) {
   }
 }
 
+/** The keys the questions put on the button that answers them, which no <Button> tag shows. */
+function confirmKeys(): string[] {
+  const files = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx$/.test(f) && !/\.test\.|useConfirm/.test(f));
+  return files.flatMap((f) =>
+    Array.from(readFileSync(join(SRC, f), "utf8").matchAll(/\bconfirm(?:Label)?Key: ([^,\n]+)/g)).flatMap((m) =>
+      Array.from(m[1].matchAll(/"([^"]+)"/g)).map((k) => k[1]),
+    ),
+  );
+}
+
 describe("glyph reach", () => {
   // A broken parser would report perfect coverage of nothing.
   it("finds the buttons and their keys", () => {
@@ -94,5 +105,11 @@ describe("glyph reach", () => {
         `A key held in a variable has to be resolved by hand or given an explicit\n` +
         `glyph; this guard cannot follow it, and saying so beats skipping it.`,
     ).toEqual([]);
+  });
+
+  it("reaches a glyph for the button that answers a question", () => {
+    const keys = confirmKeys();
+    expect(keys.length).toBeGreaterThan(8);
+    expect(keys.filter((k) => glyphFor(k) === undefined)).toEqual([]);
   });
 });

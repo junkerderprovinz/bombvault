@@ -15,7 +15,6 @@ import { Rows, SettingRow } from "../../components/storage/rows";
 import type { RegistryAuthEntry } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { REGISTRY_KINDS, registryKind, type RegistryKind } from "../../lib/registries";
-import { useConfirm } from "../../lib/useConfirm";
 import { useReveal } from "../../lib/useReveal";
 import { type SaveState } from "./shared";
 import { useSettings } from "./settingsStore";
@@ -234,7 +233,6 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
   const [open, setOpen] = useState<Open | null>(null);
   const [, setSaveState] = useState<SaveState>("idle");
   const [, setSaveError] = useState<string | null>(null);
-  const { confirm, confirmDialog } = useConfirm();
   const entries = settings.registryAuths;
 
   // A token is sent once and never read back, so the list on screen keeps the
@@ -243,12 +241,6 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
     return save({ registryAuths: next }, setSaveState, setSaveError, () => ({
       registryAuths: next.map((a) => ({ ...a, token: "", tokenSet: a.tokenSet || a.token !== "" })),
     }));
-  }
-
-  async function remove(entry: RegistryAuthEntry, name: string) {
-    if (await confirm(t("confirmButton.remove"), { title: name, confirmKey: "settings.registryRemove" })) {
-      await store(entries.filter((e) => e !== entry));
-    }
   }
 
   return (
@@ -281,7 +273,8 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
                   text={{ test: t("offsite.test"), edit: t("common.edit"), remove: t("settings.registryRemove") }}
                   labelKeys={{ edit: "common.edit", remove: "offsite.targets.remove" }}
                   onEdit={() => setOpen({ at: "edit", index: i })}
-                  onRemove={() => void remove(entry, name)}
+                  onRemove={() => void store(entries.filter((e) => e !== entry))}
+                  removeAsk={{}}
                 />
               </li>
             );
@@ -297,7 +290,6 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
           onClose={() => setOpen(null)}
         />
       )}
-      {confirmDialog}
     </>
   );
 }

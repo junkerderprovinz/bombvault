@@ -9,11 +9,9 @@
 // setting takes activation="manual" and is a radio group instead, since a tab
 // strip promises a panel that changes.
 //
-// The strip spans its box and its segments share the width, so a card of
-// stacked selectors ends in one edge. A strip that shares a toolbar row with a
-// search field or buttons passes `inline` and hugs its segments instead. Every
-// strip keeps to one row: it never wraps or scrolls and no label takes a
-// second line. Where the labels do not fit, a strip with a glyph on every
+// The strip is as wide as its segments, wherever it stands.
+// It keeps to one row: it never wraps or scrolls and no label takes a second
+// line. Where the labels do not fit, a strip with a glyph on every
 // segment shows the glyphs alone. A strip of one then turns into SelectField,
 // every label whole in its list, and a strip of many cuts its long labels
 // short, since a dropdown holds one value.
@@ -94,18 +92,11 @@ interface SelectorCommon {
    *  value and takes its colour from its place on the page. */
   hueOffset?: number;
   variant?: SelectorVariant;
-  /** Pin every segment to the widest one's measured width, at least
-   *  MIN_PINNED_WIDTH where the row has room for it, instead of letting each
-   *  hug its label. Under "well" it also fixes the height at `--badge-md`,
+  /** Pin every segment to the widest one's measured width instead of letting
+   *  each hug its label. Under "well" it also fixes the height at `--badge-md`,
    *  which makes the big page-level picker. Where the pinned widths do not
    *  fit the row, the segments share it by their labels. */
   equalWidth?: boolean;
-  /** Hug the segments instead of spanning the box, for a strip that shares a
-   *  toolbar row with a search field or buttons. */
-  inline?: boolean;
-  /** Share the row evenly without a pinned width, up to MAX_PINNED_WIDTH
-   *  each, for page tabs. Overrides `equalWidth` and `inline`. */
-  fit?: boolean;
   /** Disables every item (e.g. SourceToggle mid-restore). A per-item
    *  `disabled` still applies on top of this. */
   disabled?: boolean;
@@ -172,25 +163,9 @@ const WELL_TOUCH = "pointer-coarse:min-h-(--btn-h-key)";
 // the box gives what it has.
 const WHOLE_ROOM = "100vw";
 
-// MIN_PINNED_WIDTH is the narrowest a pinned segment gets. The shared floor
-// keeps the pinned strips on one page at one width instead of each following
-// its own widest label; a label that needs more still gets it, up to
-// MAX_PINNED_WIDTH, so one long translation does not widen every segment of
-// its strip. Past that the row is laid out by its labels.
-export const MIN_PINNED_WIDTH = 200;
+// One long translation does not widen every segment of a pinned strip: past
+// this width the row is laid out by its labels.
 export const MAX_PINNED_WIDTH = 352;
-
-/**
- * pinnedWidth is the width every pinned segment gets: the widest label within
- * the cap, and the shared floor where the row holds that many. On a phone the
- * floor gives way to an even share of the row, so two short options sit side
- * by side instead of one above the other. The share is rounded down, since an
- * exact one comes back a hair short of fitting.
- */
-export function pinnedWidth(widest: number, count: number, room: number, gap: number): number {
-  const share = Math.floor((room - gap * (count - 1)) / count);
-  return Math.min(Math.max(widest, Math.min(MIN_PINNED_WIDTH, share)), MAX_PINNED_WIDTH);
-}
 
 /**
  * segmentWidths measures each segment with its label on one line. The
@@ -207,12 +182,21 @@ function segmentWidths(segs: HTMLElement[]): number[] {
   return oneLine;
 }
 
+/** glyphSide is the side of the square each glyph gets once every label is off screen. */
+function glyphSide(track: HTMLElement, segs: HTMLElement[]): number {
+  const labels = Array.from(track.querySelectorAll("[data-sel-label]"));
+  for (const l of labels) l.classList.add("sr-only");
+  const side = Math.max(...segmentWidths(segs), ...segs.map((s) => parseFloat(getComputedStyle(s).height)));
+  for (const l of labels) l.classList.remove("sr-only");
+  return side;
+}
+
 /**
  * How a strip holds its one row. `pinned` is the width its segments are
  * pinned to while they fit at it, or 0 for a strip that does not pin. `row`
- * is the width of its segments side by side, and `hug` that of a hugging
- * track around them; both are 0 once they do not fit and the track takes the
- * whole box.
+ * is the width of its segments side by side, as words or as glyphs alone, and
+ * `hug` that of the track around them; both are 0 once they do not fit and
+ * the track takes the whole box.
  */
 export interface SelectorLayout extends SegmentFit {
   pinned: number;
@@ -232,46 +216,34 @@ const sameLayout = (a: SelectorLayout | null, b: SelectorLayout) =>
  * selectorFlex is the flex style of every segment and the style of the track,
  * from the measured layout.
  *
- * Pinned segments that fit keep the pinned width as their floor and grow into
- * an even share of a spanning track; in a hugging track they start from it
- * and the track ends where they do. Segments laid out by their labels start
- * from them and share out what is left, so a long name such as
- * "Benachrichtigungen" keeps its words while the short ones give up room.
- * Squeezed or cut short, they take even shares of the row, and their floor
- * gives way so the row never overflows its box. Behind a dropdown they are
- * hidden, and the track takes the whole box as it does for cut labels.
+ * Pinned segments that fit start from the pinned width, and segments laid out
+ * by their labels from those. Squeezed or cut short, they take even shares of
+ * the row, and their floor gives way so the row never overflows its box.
+ * Behind a dropdown they are hidden, and the track takes the whole box as it
+ * does for cut labels.
  *
- * The track's labels do not size it (`contain: inline-size`), so a hugging
- * track is given its width here: its segments side by side while they fit,
- * the whole box once they do not. A box that sizes to its content, such as
- * SettingRow's control box, would then size to nothing, so the track also
- * names the width it wants: its row while that fits, and the screen's once it
- * does not, which such a box caps at the room it has.
+ * The track's labels do not size it (`contain: inline-size`), so it is given
+ * its width here: its segments side by side while they fit as words or as
+ * glyphs, the whole box once they do not. A fixed width would hold a grid
+ * column open as the window narrows, so it is a limit on the box's width. A
+ * box that sizes to its content, such as SettingRow's control box, would then
+ * size to nothing, so the track also names the width it wants: its row while
+ * that fits, and the screen's once it does not, which such a box caps at the
+ * room it has.
  */
-export function selectorFlex({ layout, inline, fit }: { layout: SelectorLayout | null; inline: boolean; fit: boolean }): {
-  segment: Record<string, string>;
-  track: Record<string, string>;
-} {
-  const mode = layout?.fit ?? "even";
-  const pinned = layout?.pinned ?? 0;
-  const cap: Record<string, string> = fit ? { maxWidth: `${MAX_PINNED_WIDTH}px` } : {};
+export function selectorFlex(layout: SelectorLayout | null): { segment: Record<string, string>; track: Record<string, string> } {
+  if (!layout) return { segment: { flex: "1 0 auto" }, track: {} };
+  const { fit, pinned, row, hug } = layout;
   const segment: Record<string, string> =
-    mode === "squeezed" || mode === "list" || mode === "truncated"
-      ? { flex: "1 1 0", minWidth: "0", ...cap }
-      : fit
-        ? { flex: mode === "content" ? "1 0 auto" : "1 1 0", minWidth: "0", ...cap }
-        : mode === "even" && pinned > 0
-          ? inline
-            ? { flex: `1 0 ${pinned}px` }
-            : { flex: "1 1 0", minWidth: `${pinned}px` }
-          : { flex: "1 0 auto" };
-  const track: Record<string, string> = layout
-    ? {
-        containIntrinsicInlineSize: layout.row ? `${layout.row}px` : WHOLE_ROOM,
-        ...(inline && { width: layout.hug ? `${layout.hug}px` : "100%" }),
-      }
-    : {};
-  return { segment, track };
+    fit === "even" ? { flex: `1 0 ${pinned}px` } : fit === "content" ? { flex: "1 0 auto" } : { flex: "1 1 0", minWidth: "0" };
+  return {
+    segment,
+    track: {
+      containIntrinsicInlineSize: row ? `${row}px` : WHOLE_ROOM,
+      width: "100%",
+      ...(hug ? { maxWidth: `${hug}px` } : {}),
+    },
+  };
 }
 
 // The navigation math is pure so Selector.test.ts can cover it without a DOM.
@@ -457,8 +429,6 @@ export function Selector(props: SelectorProps) {
     hueOffset,
     variant = "well",
     equalWidth = false,
-    inline = false,
-    fit = false,
     disabled = false,
     activation = "auto",
     panelId,
@@ -466,7 +436,6 @@ export function Selector(props: SelectorProps) {
     className = "",
   } = props;
   const well = variant === "well";
-  const hugs = inline && !fit;
 
   // `lg` strips are the page-level tabs and pickers and follow the Tabs label
   // mode; smaller strips sit in form rows beside buttons and follow the Buttons
@@ -476,13 +445,12 @@ export function Selector(props: SelectorProps) {
   // Pinning is decided for the whole row, so the strip reads the mode as well.
   const labelModeForStrip = useLabelMode(labelAxis);
 
-  // A strip whose labels are all off screen does not pin: the pinned width is
-  // measured from text and floored at MIN_PINNED_WIDTH, which around a lone
-  // glyph is only empty pill. The `lg` tabs are exempt, so the Settings tab row
-  // stays a row of equal tabs in glyph mode.
+  // A strip whose labels are all off screen does not pin: around a lone glyph
+  // the width of a word is only empty pill. The `lg` tabs are exempt, so the
+  // Settings tab row stays a row of equal tabs in glyph mode.
   const labelsOffScreen = hidesLabel(labelModeForStrip) && items.every((i) => !!i.icon);
   const reactiveStrip = labelModeForStrip === "reactive" && items.every((i) => !!i.icon && !i.iconOnly);
-  const pinWidth = equalWidth && !fit && !(labelsOffScreen && size !== "lg");
+  const pinWidth = equalWidth && !(labelsOffScreen && size !== "lg");
   // A strip can only drop its labels where they are on screen and every
   // segment has a glyph to show instead.
   const canSqueeze = labelModeForStrip === "textGlyph" && items.every((i) => !!i.icon);
@@ -530,35 +498,36 @@ export function Selector(props: SelectorProps) {
       for (const l of hidden) l.classList.remove("sr-only");
       const asList = el.hasAttribute("data-listed");
       el.removeAttribute("data-listed");
-      // A hugging track is only as wide as its segments, and a box sized to
-      // its content only as wide as the track; given the whole box and
+      // The track is only as wide as its segments, and a box sized to its
+      // content only as wide as the track; given the whole box and
       // wanting the whole screen for the reading, the track shows the room it
       // could take.
-      const { width, minWidth, containIntrinsicInlineSize } = el.style;
-      Object.assign(el.style, { width: "100%", minWidth: "0", containIntrinsicInlineSize: WHOLE_ROOM });
+      const { width, minWidth, maxWidth, containIntrinsicInlineSize } = el.style;
+      Object.assign(el.style, { width: "100%", minWidth: "0", maxWidth: "none", containIntrinsicInlineSize: WHOLE_ROOM });
       const oneLine = segmentWidths(segs);
       const own = getComputedStyle(el);
       const inset = parseFloat(own.paddingLeft) + parseFloat(own.paddingRight);
       const room = el.clientWidth - inset;
       const gap = parseFloat(own.columnGap) || 0;
-      Object.assign(el.style, { width, minWidth, containIntrinsicInlineSize });
-      for (const l of hidden) l.classList.add("sr-only");
-      if (asList) el.setAttribute("data-listed", "");
       // A box sized by its content leaves the track no room, as the labels do
-      // not size the track. The row then takes all the room it asks for, and a
-      // hugging track hands that width to the box.
+      // not size the track. The row then takes all the room it asks for, and the
+      // track hands that width to the box.
       const open = room > 0 ? room : Infinity;
       const count = segs.length;
-      const pinned = pinWidth ? pinnedWidth(Math.max(...oneLine), count, open, gap) : 0;
-      const even = pinned || (fit && room > 0 ? Math.floor((room - gap * (count - 1)) / count) : null);
-      const fits = segmentFit(open, even, oneLine, gap, canSqueeze, !many);
-      const segmentsWidth =
-        fits.fit === "even" ? (even ?? 0) * count : fits.fit === "content" ? oneLine.reduce((sum, w) => sum + w, 0) : 0;
+      const pinned = pinWidth ? Math.min(Math.max(...oneLine), MAX_PINNED_WIDTH) : 0;
+      const fits = segmentFit(open, pinned || null, oneLine, gap, canSqueeze, !many);
+      const squares = fits.fit === "squeezed" ? glyphSide(el, segs) * count : 0;
+      const glyphs = squares + gap * (count - 1) + 1 <= open ? squares : 0;
+      Object.assign(el.style, { width, minWidth, maxWidth, containIntrinsicInlineSize });
+      for (const l of hidden) l.classList.add("sr-only");
+      if (asList) el.setAttribute("data-listed", "");
+      const byLabels = oneLine.reduce((sum, w) => sum + w, 0);
+      const segmentsWidth = fits.fit === "even" ? pinned * count : fits.fit === "content" ? byLabels : glyphs;
       // A pixel over, so rounding cannot leave the last segment short of room.
       const row = segmentsWidth && segmentsWidth + gap * (count - 1) + 1;
       const next: SelectorLayout = { ...fits, pinned, row, hug: row && row + inset };
       // What the labels need side by side, for the row the strip stands in.
-      el.dataset.stripRoom = String(Math.ceil(oneLine.reduce((sum, w) => sum + w, inset + gap * (count - 1) + 1)));
+      el.dataset.stripRoom = String(Math.ceil(byLabels + inset + gap * (count - 1) + 1));
       if (sameLayout(last, next)) return;
       last = next;
       setLayout(next);
@@ -570,9 +539,9 @@ export function Selector(props: SelectorProps) {
     for (const seg of segments()) watch.observe(seg);
     void document.fonts?.ready.then(measure);
     return () => watch.disconnect();
-  }, [pinWidth, fit, canSqueeze, many, itemsKey, disabledKey, size, labelModeForStrip]);
+  }, [pinWidth, canSqueeze, many, itemsKey, disabledKey, size, labelModeForStrip]);
 
-  const flex = selectorFlex({ layout, inline: hugs, fit });
+  const flex = selectorFlex(layout);
   const listed = layout?.fit === "list";
 
   const isOn = (id: string) => (chosen ? chosen.has(id) : only === id);
@@ -633,15 +602,14 @@ export function Selector(props: SelectorProps) {
       // does not fit gives way inside its box, where a grid or flex parent
       // would otherwise grow to hold it and the strip would never see that it
       // ran out of room. `min-w-0` lets a flex parent shrink it below the
-      // width it asks for (selectorFlex), which then reads as less room. A
-      // hugging track takes its width from selectorFlex too; `self-start`
-      // would hug, but it top-aligns the strip in rows that centre a label
-      // beside it. Behind the dropdown the segments and the groove go, and
-      // the measuring lifts data-listed to read them as the strip shows them.
+      // width it asks for (selectorFlex), which then reads as less room.
+      // `self-start` would hug the segments too, but it top-aligns the strip in
+      // rows that centre a label beside it. Behind the dropdown the segments
+      // and the groove go, and the measuring lifts data-listed to read them as
+      // the strip shows them.
       className={[
-        "flex flex-nowrap items-center [contain:inline-size] w-full min-w-0",
+        "flex flex-nowrap items-center [contain:inline-size] w-full min-w-0 max-w-full",
         "data-listed:[&>:not([data-sel-list])]:hidden",
-        hugs ? "max-w-full" : "",
         well
           ? "gap-[0.2rem] rounded-pill bg-stone-surface3 p-[0.2rem] data-listed:bg-transparent data-listed:p-0"
           : "gap-1",

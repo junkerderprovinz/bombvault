@@ -793,8 +793,7 @@
 }
 [data-row-control][data-shared] { flex: none; }
 [data-field-row][data-stacked] > :first-child { flex: 1 0 100%; }
-[data-field-row][data-stacked] > [data-row-control] { flex: 1 0 100%; }
-[data-field-row][data-stacked] [data-strip-room] { min-width: 100%; }
+[data-field-row][data-stacked] > [data-row-control] { flex: 1 0 100%; justify-content: flex-start; }
 [data-row-fill] {
   width: 100%;
   min-width: 0;
@@ -819,6 +818,14 @@
   width: 0.875rem;
   height: 0.875rem;
   flex: none;
+}
+/* The answers of a window stand under a large question, where a glyph as
+   tall as the words looks lost. The ring of a busy button takes the same
+   size, so the button keeps its width. */
+:is(.glim-modal-foot, [data-dialog-actions]) { --foot-glyph: 1.125rem; }
+:is(.glim-modal-foot, [data-dialog-actions]) .glim-btn-glyph > svg {
+  width: var(--foot-glyph);
+  height: var(--foot-glyph);
 }
 
 /* A key control is the same button, taller. */
@@ -928,11 +935,13 @@
   margin-block: -0.15em;
 }
 
-/* A row of buttons short of room (watchButtonRowFit). "tight" moves them
-   closer together and "words" drops the glyphs beside the words as well. A
-   busy button's ring then stands over its words, so its width stays. */
-[data-row-fit] { gap: var(--space-4); }
-[data-row-fit] .glim-btn.glim-btn {
+/* A row of buttons short of room (watchButtonRowFit). "glyphs" takes a
+   window's glyphs back to the words' size, "tight" moves the buttons closer
+   together too, and "words" drops the glyphs beside the words as well. A busy
+   button's ring then stands over its words, so its width stays. */
+[data-row-fit] { --foot-glyph: 0.875rem; }
+:is([data-row-fit="tight"], [data-row-fit="words"]) { gap: var(--space-4); }
+:is([data-row-fit="tight"], [data-row-fit="words"]) .glim-btn.glim-btn {
   min-width: 0;
   padding-inline: var(--space-4);
   gap: var(--space-3);
@@ -1883,7 +1892,7 @@
   --surface-overlay:    oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
 }
 /* The ring fades in below an OKLCH lightness of 0.3 of the tile's colour. */
-:where([data-theme="dark"][data-oled]) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own, .glim-give-network--own) {
+:where([data-theme="dark"][data-oled]) :where(.glim-brand-tile, .glim-connection-tile, .glim-window-logo, .glim-give-coin--own, .glim-give-network--own) {
   --tile-edge: oklch(from var(--tile) 1 0 0 / clamp(0, calc((0.3 - l) * 100), 0.2));
 }
 
@@ -1899,7 +1908,7 @@
     --stone-border:       oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
     --surface-overlay:    oklch(from var(--tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tone-strength)) h);
   }
-  :where(:root[data-oled]:not([data-theme])) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own, .glim-give-network--own) {
+  :where(:root[data-oled]:not([data-theme])) :where(.glim-brand-tile, .glim-connection-tile, .glim-window-logo, .glim-give-coin--own, .glim-give-network--own) {
     --tile-edge: oklch(from var(--tile) 1 0 0 / clamp(0, calc((0.3 - l) * 100), 0.2));
   }
 }
@@ -3174,6 +3183,8 @@ a.glim-version-number {
 .glim-tile-github { --tile: #181717; --tile-ink: #ffffff; } /* 17.9:1 */
 .glim-tile-discord { --tile: #5865f2; --tile-ink: #ffffff; } /* 4.6:1 */
 .glim-tile-paypal { --tile: #003087; --tile-ink: #ffffff; } /* 13.4:1 */
+/* PayPal's mark keeps its own three blues at the head of its window. */
+.glim-tile-paypal-own { --tile: #ffffff; --tile-ink: #002991; }
 .glim-tile-bitcoin { --tile: #f7931a; --tile-ink: #161616; } /* 7.9:1 */
 .glim-tile-android { --tile: #32de84; --tile-ink: #161616; } /* 10.3:1 */
 .glim-tile-play    { --tile: #01875f; --tile-ink: #ffffff; } /* 4.5:1 */
@@ -3591,6 +3602,8 @@ a.glim-version-number {
     border-radius: var(--radius-card) var(--radius-card) 0 0;
     background-color: var(--surface-overlay);
   }
+  .glim-window-ask,
+  .glim-give-body,
   .glim-window > .glim-window-title,
   .glim-window > .glim-window-body,
   .glim-window > .glim-modal-foot {
@@ -4018,6 +4031,7 @@ a.glim-version-number {
   .glim-busy-ring--small { --ring-size: 0.875rem; }
   .glim-busy-ring--large { --ring-size: 2rem; }
   .glim-btn-glyph > .glim-busy-ring { color: currentColor; }
+  :is(.glim-modal-foot, [data-dialog-actions]) .glim-btn-glyph > .glim-busy-ring { --ring-size: var(--foot-glyph); }
   .glim-busy-ring-arc {
     position: absolute;
     inset: 0;
@@ -4296,35 +4310,28 @@ a.glim-version-number {
     font-size: var(--text-subline);
     color: var(--status-fail-text);
   }
-  /* The backup password row: the field is as wide as a password needs and
-     shares its line with Keep or Change and with Remove, which wrap under it
-     only where the three do not fit. An error goes under all three. */
-  .glim-backup-password {
-    display: flex;
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-4) var(--space-6);
-    min-width: 0;
-  }
-  .glim-backup-password > .glim-secret {
-    flex: 1 1 12rem;
-    min-width: min(12rem, 100%);
-    max-width: 16rem;
-  }
-  .glim-backup-password > .glim-field-error {
-    order: 1;
-    flex-basis: 100%;
-  }
 }
 
-/* The crypto window (GlimStone's CryptoDonateDialog): the address in a well,
-   its chains under it and the coins as square tiles. Networks and coins wear
-   the neutral button's fill and edge at rest and the accent with its sheen and
-   halo once chosen, so on a card of the same lightness they still read as
-   something to press. The rules come from its tokens.css. */
+/* The three ways to give sit in a window led by the service's logo, with a
+   body of their own for what the donor picks. In the crypto window
+   (GlimStone's CryptoDonateDialog) that is the address in a well, its chains
+   under it and the coins as square tiles. Networks and coins wear the neutral
+   button's fill and edge at rest and the accent with its sheen and halo once
+   chosen, so on a card of the same lightness they still read as something to
+   press. The rules come from its tokens.css. */
 @layer components {
+  .glim-give-body {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-height: 0;
+    padding: 0 var(--space-10);
+  }
+  @media (max-width: 640px) {
+    .glim-give-body { padding-inline: var(--space-9); }
+  }
+  .glim-give-body--scroll { overflow-y: auto; }
   .glim-give-well {
     display: flex;
     flex-direction: column;
@@ -4335,10 +4342,10 @@ a.glim-version-number {
     background-color: var(--stone-surface2);
   }
   /* The code gives up height first on a short window, so the window fits
-     without scrolling, and keeps enough size for a camera. 37rem is what the
-     rest of the window takes around it. */
+     without scrolling, and keeps enough size for a camera. --give-rest is what
+     the rest of the window and the room around it take. */
   .glim-give-qr {
-    width: clamp(8rem, 85vh - 37rem, 15rem);
+    width: clamp(8rem, 100dvh - var(--give-rest, 46.5rem), 15rem);
     max-width: 100%;
     height: auto;
     aspect-ratio: 1;
@@ -4389,12 +4396,16 @@ a.glim-version-number {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-4);
   }
+  /* No taller than 6rem, so two rows of coins leave the window's height to the
+     code. */
   .glim-give-coin {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     aspect-ratio: 1;
+    width: 100%;
+    max-height: 6rem;
     gap: var(--space-2);
     padding: var(--space-6) var(--space-4);
     border-radius: var(--radius-control);
@@ -6847,6 +6858,11 @@ a.glim-version-number {
   background-color: var(--accent-raised);
   color: var(--accent-contrast);
 }
+/* A choice without a glyph beside others that have one: its words start at the
+   field's edge, and the empty slot moves after them, so a steady trigger keeps
+   its width. */
+.glim-select-trigger :is(.glim-select-glyph:empty, .glim-select-indicator) { order: 1; }
+.glim-select--hug .glim-select-glyph:empty { display: none; }
 .glim-select-item .glim-select-glyph { display: inline-flex; flex: none; color: var(--stone-text-muted); }
 .glim-select-item[data-highlighted]:not([data-disabled]) :is(.glim-select-glyph, .glim-select-check) { color: inherit; }
 .glim-select-item[data-state="checked"] { font-weight: 600; }
@@ -7463,10 +7479,8 @@ a.glim-version-number {
     flex-wrap: nowrap;
     align-items: center;
     width: 100%;
-    contain: inline-size;
-  }
-  .glim-sel--inline {
     max-width: 100%;
+    contain: inline-size;
   }
   .glim-sel--well {
     gap: 0.2rem;
@@ -7684,6 +7698,110 @@ a.glim-version-number {
     justify-content: flex-end;
     gap: inherit;
   }
+  /* A window that asks leads with a picture of what is about to happen, on a
+     band as wide as the card, and the question under it takes the notch's
+     place. One quieter line may follow it, and the rest waits in its (i). A
+     screen too short for the picture keeps the question and the foot in view. */
+  .glim-window--picture { overflow: hidden; }
+  .glim-window--picture:not(.glim-window--large, .glim-window--wide, .glim-window--full) { max-width: 37rem; }
+  .glim-window-picture {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-height: 8.5rem;
+    padding: var(--space-10) var(--space-10) var(--space-8);
+    background-color: var(--stone-surface2);
+  }
+  .glim-window-picture > * { display: block; width: 8.5rem; }
+  .glim-window-picture svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .glim-window-ask {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-9) var(--space-10) 0;
+  }
+  .glim-window-question-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .glim-window-question {
+    margin: 0;
+    color: var(--stone-text);
+    font-size: var(--text-heading);
+    font-weight: var(--font-weight-strong);
+    line-height: 1.25;
+    letter-spacing: var(--tracking-status);
+    text-align: start;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .glim-window-sub {
+    margin: 0;
+    color: var(--stone-text-sub);
+    line-height: 1.45;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+  .glim-window-sub-hint {
+    display: inline-flex;
+    margin-inline-start: var(--space-3);
+    vertical-align: middle;
+  }
+  /* A logo that spells its name out is the title already, so the heading is
+     left to screen readers wherever the logo is in view. */
+  @media not all and (max-height: 30rem) {
+    .glim-window-question--drawn {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  .glim-window--picture > :is(.glim-window-body, .glim-give-body) { padding-top: var(--space-8); }
+  .glim-window--picture > .glim-modal-foot { padding-inline: var(--space-10); }
+  /* The box, and not its press area, lines up with the question. */
+  .glim-window--picture .glim-window-start > .glim-checkbox { margin-inline-start: calc(-1 * var(--space-3)); }
+  /* A window about one service shows that service's logo there, and the band
+     takes the brand's colour from edge to edge. */
+  .glim-window-picture:has(> .glim-window-logo) {
+    place-items: stretch;
+    min-height: 9rem;
+    padding: 0;
+  }
+  .glim-window-picture > .glim-window-logo {
+    display: grid;
+    place-items: center;
+    width: auto;
+    background-color: var(--tile, var(--accent));
+    color: var(--tile-ink, var(--accent-contrast));
+    box-shadow: inset 0 -1px 0 0 var(--tile-edge, transparent);
+    --mark-ink: currentColor;
+    --mark-cut: var(--tile, var(--accent));
+  }
+  .glim-window-logo svg { width: 4.5rem; height: 4.5rem; }
+  .glim-window-logo--wordmark svg { width: 15rem; height: 3.25rem; }
+  .glim-window-logo .glim-mark-rest { display: none; }
+  .glim-window-logo .glim-mark-hover { display: grid; place-items: center; }
+  .glim-window--picture > .glim-window-body:empty { display: none; }
+  /* A giving window holds more than a question does, so it may use the whole
+     height of the scrim, and on a short screen its logo gives up some first. */
+  .glim-window--picture:has(> .glim-give-body) { max-height: 100%; }
+  @media (max-height: 58rem) {
+    .glim-window--picture:has(> .glim-give-body) { --give-rest: 44rem; }
+    .glim-window--picture:has(> .glim-give-body) > .glim-window-picture { min-height: 6.5rem; }
+    .glim-window--picture:has(> .glim-give-body) .glim-window-logo:not(.glim-window-logo--wordmark) svg { width: 3.25rem; height: 3.25rem; }
+  }
+  @media (max-height: 30rem) {
+    .glim-window-picture { display: none; }
+  }
+  @media (max-width: 640px) {
+    .glim-window-ask,
+    .glim-window--picture > .glim-modal-foot { padding-inline: var(--space-9); }
+  }
   .glim-pill {
     display: inline-flex;
     flex: none;
@@ -7744,6 +7862,15 @@ a.glim-version-number {
     font-size: var(--text-subline);
     text-overflow: ellipsis;
   }
+  /* A path reads left to right in every language and stands where the other
+     fields' text does. A GlyphField's box keeps its glyph at the start, so only
+     its input turns. */
+  :is(.glim-input--mono:not(.glim-glyph-field), .glim-input--mono .glim-glyph-field-input) { direction: ltr; }
+  [dir="rtl"] :is(.glim-input--mono:not(.glim-glyph-field), .glim-input--mono .glim-glyph-field-input) { text-align: right; }
+  /* A placeholder in words keeps its language's direction. Firefox reads this
+     from the field, Chromium from the placeholder. */
+  :is(.glim-input--mono, .glim-input--mono .glim-glyph-field-input)::placeholder,
+  :is(.glim-input--mono, .glim-input--mono .glim-glyph-field-input):placeholder-shown { unicode-bidi: plaintext; }
   .glim-input--area {
     display: block;
     height: auto;
@@ -7796,7 +7923,6 @@ a.glim-version-number {
   .glim-field-row[data-stacked] > .glim-field-row-name { flex-basis: 100%; }
   .glim-field-row[data-stacked]:not(:last-child) { padding-bottom: var(--space-4); }
   .glim-field-row[data-stacked] > :is(.glim-input, .glim-secret, .glim-select, .glim-combobox, .glim-date, .glim-tags, .glim-copy, .glim-path, .glim-slider, .glim-num-wrap, .glim-time, .glim-rate) { flex: 1 1 6rem; }
-  .glim-field-row[data-stacked] > .glim-sel { min-width: 100%; }
   .glim-field-row > .glim-select > div > .glim-select-trigger { width: 100%; }
   /* A slider in a row: the track in the line, its value after it in a column of its own. */
   .glim-field-row > .glim-slider {
@@ -7898,6 +8024,7 @@ a.glim-version-number {
   }
   .glim-secret-confirm-label {
     margin-inline-end: auto;
+    font-size: var(--text-body);
   }
   .glim-secret-confirm-box {
     display: block;
@@ -8731,6 +8858,7 @@ a.glim-version-number {
     gap: var(--space-2);
   }
   .glim-signin-tile-rows > .glim-field-row-group { padding-block: var(--space-4) var(--space-6); }
+  .glim-signin-tile-rows > .glim-field-row-group:last-child { padding-bottom: 0; }
   .glim-signin-tile-text,
     .glim-signin-tile-quiet,
     .glim-signin-tile-said {
@@ -11439,9 +11567,10 @@ a.glim-version-number {
   }
 }
 
-/* The kit's grey bodies stand on the tile's own surface, so they take a
-   step that reads there in both themes. */
-.glim-choice-art .glim-art {
+/* The kit's grey bodies stand on the tile's own surface, or on the band of a
+   window that asks, so they take a step that reads there in both themes. */
+.glim-choice-art .glim-art,
+.glim-window-picture .glim-art {
   --art-stone: color-mix(in oklab, var(--stone-text-muted) 62%, var(--stone-surface2));
   --art-stone-shade: color-mix(in oklab, var(--art-stone) 70%, var(--stone-ground));
 }
@@ -11528,7 +11657,7 @@ a.glim-version-number {
     .glim-art {
       --art-accent-shade: light-dark(color-mix(in oklab, var(--accent), color-mix(in oklab, var(--accent-ink), black 20%)), color-mix(in oklab, var(--art-accent) 76%, black));
     }
-    :where([data-oled]) :where(.glim-brand-tile, .glim-connection-tile, .glim-give-coin--own, .glim-give-network--own) {
+    :where([data-oled]) :where(.glim-brand-tile, .glim-connection-tile, .glim-window-logo, .glim-give-coin--own, .glim-give-network--own) {
       --tile-edge: transparent;
     }
     :where(:root[data-layout="flat"]) :is(.glim-card, .glim-panel) {

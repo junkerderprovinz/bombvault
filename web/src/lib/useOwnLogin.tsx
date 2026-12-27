@@ -5,6 +5,8 @@
 // opened through the relay cannot sign in, so there the person is only told
 // where to go.
 import type { ReactNode } from "react";
+import { ServiceLogo } from "../components/ServiceLogo";
+import { InstanceMark } from "../pages/instances/InstanceCard";
 import { logout, openedThroughRelay } from "./api";
 import { useT } from "./i18n";
 import { useToast } from "./toast";
@@ -32,6 +34,7 @@ export function useOwnLogin(): {
       return;
     }
     const yes = await confirm(t("secrets.ownLoginNeeded"), {
+      picture: <ServiceLogo mark={<InstanceMark className="[--instance-logo:4.5rem]" />} />,
       confirmLabel: t("secrets.signInHere"),
       confirmLabelKey: "auth.signIn",
     });

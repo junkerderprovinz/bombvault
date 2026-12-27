@@ -108,7 +108,7 @@ const RULES: Rule[] = [
   [/replicate|sync|refreshStatus|pollNow/i, () => <IconSync />],
 
   // Destructive and corrective actions.
-  [/\.(delete|remove)|confirmRemove|removeExclusion|assistRemove|forget/i, () => <IconTrash />],
+  [/\.(delete|remove)|^removeEverywhere\.go$|confirmRemove|registryRemove|removeExclusion|assistRemove|forget/i, () => <IconTrash />],
   [/prune|reclaim/i, () => <IconPrune />],
   [/unlock/i, () => <IconUnlock />],
 
@@ -118,7 +118,7 @@ const RULES: Rule[] = [
   // Agreeing and refusing: taking over or using the one shown applies it, and
   // Done, Got it, accepting and allowing confirm. Above the creation rules,
   // which zfs.add.done would otherwise match.
-  [/apply|\.takeOver$|takeover\.accept|adopt\.take|primary\.use|folder\.use|useThis|useLocal|settingsIO\.confirm/i, () => <IconApply />],
+  [/apply|^placement\.follow$|\.takeOver$|takeover\.accept|adopt\.take|primary\.use|folder\.use|useThis|useLocal|settingsIO\.confirm/i, () => <IconApply />],
   [/decline|deny|reject|refuse/i, () => <IconReject />],
   [/\bdone\b|gotIt|dismissKey|confirm(?!Password)|accept|approve|\.allow$|cameraAllow|acknowledge|resolveAll|markAll|\.stored$|recoverySaved/i, () => <IconConfirm />],
 

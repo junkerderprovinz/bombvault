@@ -9,6 +9,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 
 import { I18nProvider, en } from "./i18n";
 import { secretsSentence } from "./secretsRefusal";
+import { splitLead } from "./splitLead";
 import { ToastProvider } from "./toast";
 
 const logout = vi.fn(() => Promise.resolve({ ok: true }));
@@ -63,7 +64,9 @@ describe("a call refused to the phone app's session", () => {
     await call("own-login-needed");
     expect(handled).toBe(true);
     const ask = screen.getByRole("dialog");
-    expect(ask.textContent).toContain(en["secrets.ownLoginNeeded"]);
+    const { question, detail } = splitLead(en["secrets.ownLoginNeeded"]);
+    expect(within(ask).getByRole("heading", { name: question })).toBeTruthy();
+    expect(within(ask).getByText(detail)).toBeTruthy();
     await act(async () => {
       fireEvent.click(within(ask).getByRole("button", { name: en["secrets.signInHere"] }));
     });

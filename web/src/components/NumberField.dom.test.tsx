@@ -134,3 +134,11 @@ describe("NumberField, the steppers under a coarse pointer", () => {
     }
   });
 });
+
+it("keeps its arrows in place when the page around it renders again", () => {
+  const { container, rerender } = render(<NumberField defaultValue={5} aria-label="n" />);
+  const arrows = [...container.querySelectorAll("svg")];
+  rerender(<NumberField defaultValue={5} aria-label="n" />);
+  expect([...container.querySelectorAll("svg")]).toEqual(arrows);
+  expect(arrows.every((a) => a.isConnected)).toBe(true);
+});

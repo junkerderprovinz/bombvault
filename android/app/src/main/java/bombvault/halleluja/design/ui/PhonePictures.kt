@@ -63,4 +63,42 @@ object PhonePictures {
             ), part = 5, layer = 3),
         ))
     }
+
+    /** A backup on its way into an open bin. */
+    val thrownAway: GlimArtData by lazy {
+        GlimArtData("phone-thrown-away", floatArrayOf(0f, 0f, 120f, 100f), scene = true, listOf(
+            ArtGroup(listOf(
+                ArtGroup(listOf(
+                    ArtGroup(listOf(
+                        ArtShape("M74 0H106A8 8 0 0 1 114 8V12A8 8 0 0 1 106 20H74A8 8 0 0 1 66 12V8A8 8 0 0 1 74 0Z", fill = ArtPaint.Detail, layer = 1),
+                        ArtGroup(listOf(
+                            ArtShape("M12 12H168A12 12 0 0 1 180 24V28A12 12 0 0 1 168 40H12A12 12 0 0 1 0 28V24A12 12 0 0 1 12 12Z", fill = ArtPaint.StoneShade, layer = 1),
+                            ArtShape("M0 12L180 12L0 40Z", fill = ArtPaint.Stone, layer = 1),
+                        ), layer = 1, clip = "M12 12H168A12 12 0 0 1 180 24V28A12 12 0 0 1 168 40H12A12 12 0 0 1 0 28V24A12 12 0 0 1 12 12Z"),
+                    ), layer = 1, matrix = floatArrayOf(0.0673f, 0.2511f, -0.2511f, 0.0673f, 73f, 1.36f)),
+                ), layer = 1, motion = ArtMotion.POP),
+            ), part = 2, layer = 1),
+            ArtGroup(listOf(
+                ArtGroup(listOf(
+                    ArtGroup(listOf(
+                        ArtShape("M44.32 33H59.68A4.32 4.32 0 0 1 64 37.32V52.68A4.32 4.32 0 0 1 59.68 57H44.32A4.32 4.32 0 0 1 40 52.68V37.32A4.32 4.32 0 0 1 44.32 33Z", fill = ArtPaint.AccentShade, layer = 2),
+                        ArtShape("M40 33L64 33L40 57Z", fill = ArtPaint.Accent, layer = 2),
+                    ), layer = 2, clip = "M44.32 33H59.68A4.32 4.32 0 0 1 64 37.32V52.68A4.32 4.32 0 0 1 59.68 57H44.32A4.32 4.32 0 0 1 40 52.68V37.32A4.32 4.32 0 0 1 44.32 33Z"),
+                    ArtShape("M40 40.2H64V42.36H40Z", fill = ArtPaint.AccentShade, layer = 2),
+                    ArtShape("M48.16 46.44H55.84A1.44 1.44 0 0 1 57.28 47.88V47.88A1.44 1.44 0 0 1 55.84 49.32H48.16A1.44 1.44 0 0 1 46.72 47.88V47.88A1.44 1.44 0 0 1 48.16 46.44Z", fill = ArtPaint.Cut, layer = 2),
+                ), layer = 2, motion = ArtMotion.POP or ArtMotion.IDLE),
+            ), part = 3, layer = 2),
+            ArtGroup(listOf(
+                ArtGroup(listOf(
+                    ArtGroup(listOf(
+                        ArtShape("M14 46H166L152 202Q150 216 136 216H44Q30 216 28 202Z", fill = ArtPaint.StoneShade, layer = 3),
+                        ArtShape("M14 46H166L14 216Z", fill = ArtPaint.Stone, layer = 3),
+                    ), layer = 3, clip = "M14 46H166L152 202Q150 216 136 216H44Q30 216 28 202Z"),
+                    ArtShape("M64 72H64A4 4 0 0 1 68 76V184A4 4 0 0 1 64 188H64A4 4 0 0 1 60 184V76A4 4 0 0 1 64 72Z", fill = ArtPaint.Detail, layer = 3),
+                    ArtShape("M90 72H90A4 4 0 0 1 94 76V184A4 4 0 0 1 90 188H90A4 4 0 0 1 86 184V76A4 4 0 0 1 90 72Z", fill = ArtPaint.Detail, layer = 3),
+                    ArtShape("M116 72H116A4 4 0 0 1 120 76V184A4 4 0 0 1 116 188H116A4 4 0 0 1 112 184V76A4 4 0 0 1 116 72Z", fill = ArtPaint.Detail, layer = 3),
+                ), layer = 3, matrix = floatArrayOf(0.26f, 0f, 0f, 0.26f, 32.6f, 40.8f)),
+            ), part = 4, layer = 3),
+        ))
+    }
 }

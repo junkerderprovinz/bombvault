@@ -241,7 +241,6 @@ export function ExportWindow({
             label={t("entry.export.format")}
             select="one"
             variant="well"
-            inline
             active={form}
             onChange={(id) => setForm(id as Form)}
           />
@@ -256,7 +255,6 @@ export function ExportWindow({
               label={t("backups.title")}
               select="one"
               variant="well"
-              inline
               active={every ? "every" : "one"}
               onChange={(id) => setEvery(id === "every")}
             />

@@ -97,7 +97,6 @@ export function KeepCard({ edit, retention, hueIndex }: { edit: LocationEdit; re
       label={t("storage.keep.title")}
       select="one"
       activation="manual"
-      inline
       active={mode}
       onChange={(id) => pick(id as Mode)}
       disabled={busy}

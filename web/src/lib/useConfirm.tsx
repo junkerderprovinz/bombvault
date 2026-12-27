@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { ButtonTone } from "../components/Button";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ConfirmSheet } from "../components/mobile/ConfirmSheet";
 import { useDialogKeys } from "../components/useConfirm";
@@ -37,6 +36,16 @@ export interface ConfirmOptions {
   /** Translation key behind confirmLabel, so the confirm button shows its glyph. */
   confirmLabelKey?: string;
   cancelLabel?: string;
+  /** What is about to happen, drawn above the question, which then leads the
+   *  window in place of the title. */
+  picture?: ReactNode;
+  /** With a picture: the quieter line under the question, in place of what
+   *  follows the question in the message. */
+  sub?: string;
+  /** With a picture: the explanation in the (i) beside the question. */
+  hint?: string;
+  /** With a picture: a checkbox at the start of the foot, such as "Don't ask again". */
+  start?: ReactNode;
   /** Lines or switches the answer needs, shown under the question. */
   extra?: ReactNode;
   /** Why the action cannot go ahead; disables Confirm. */
@@ -46,10 +55,6 @@ export interface ConfirmOptions {
   twoClick?: boolean;
   /** The question the second click asks; the delete question when left out. */
   verb?: ConfirmVerb;
-  /** Surface of the confirm button; a delete that leaves Cancel the one accent passes "neutral". */
-  confirmTone?: ButtonTone;
-  /** Surface of Cancel; a question whose answer is the one accent passes "neutral". */
-  cancelTone?: ButtonTone;
 }
 
 interface PendingConfirm extends ConfirmOptions {
@@ -116,14 +121,16 @@ export function useConfirm() {
   const surface = pending && {
     title: pending.title ?? t("confirmDialog.title"),
     message: pending.message,
+    picture: pending.picture,
+    sub: pending.sub,
+    hint: pending.hint,
+    start: pending.start,
     confirmLabel: pending.confirmLabel ?? t(pending.confirmKey ?? "common.confirm"),
     confirmLabelKey: pending.confirmLabelKey ?? pending.confirmKey ?? "common.confirm",
     cancelLabel: pending.cancelLabel ?? t("common.cancel"),
     confirmAsk: pending.twoClick ? { verb: pending.verb } : undefined,
     extra: pending.extra,
     confirmBlocked: pending.confirmBlocked,
-    confirmTone: pending.confirmTone,
-    cancelTone: pending.cancelTone ?? (pending.twoClick ? "neutral" : undefined),
     onConfirm: () => settle(true),
     onCancel: () => settle(false),
   };

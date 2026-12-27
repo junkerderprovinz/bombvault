@@ -136,7 +136,8 @@ describe("PlacementRow", () => {
     expect(fake.callsTo("setItemPlacement")).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Set" }));
     const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain("Back up nginx to Cold · mounted from now on? The location is fixed from the first backup on.");
+    expect(within(dialog).getByRole("heading", { name: "Back up nginx to Cold · mounted from now on?" })).toBeTruthy();
+    expect(dialog.textContent).toContain("The location is fixed from the first backup on.");
     expect(accentButtons(dialog)).toEqual(["Set"]);
     fireEvent.click(within(dialog).getByRole("button", { name: "Set" }));
     await waitFor(() => expect(fake.callsTo("setItemPlacement")).toEqual([[item, { home: { repo: "repo-cold" } }]]));
@@ -327,7 +328,8 @@ describe("PlacementRow", () => {
     expect(await screen.findByText("Location set: NAS Keller · mounted")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Follow the default" }));
     const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain("Should nginx follow the default? New backups then go to Local and B2. The earlier ones stay where they are.");
+    expect(within(dialog).getByRole("heading", { name: "Should nginx follow the default?" })).toBeTruthy();
+    expect(dialog.textContent).toContain("New backups then go to Local and B2. The earlier ones stay where they are.");
     expect(dialog.textContent).toContain("Hetzner keeps its copies (4)");
     expect(dialog.textContent).toContain("B2: about 40");
     expect(fake.callsTo("setItemPlacement")).toEqual([]);

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -98,7 +99,7 @@ fun <T> Strip(label: String, choices: List<Choice<T>>, value: T, onPick: (T) -> 
 fun <T> GlyphStrip(label: String, choices: List<Choice<T>>, value: T, onPick: (T) -> Unit, modifier: Modifier = Modifier) = Segments(label, modifier) {
     choices.forEach { o ->
         val on = o.value == value
-        Segment(on, { onPick(o.value) }, Modifier.weight(1f), Role.RadioButton) {
+        Segment(on, { onPick(o.value) }, Role.RadioButton) {
             GlimGlyph(o.glyph!!, Modifier.semantics { contentDescription = o.label }, size = 16.dp, color = if (on) GlimTheme.colors.accentContrast else GlimTheme.colors.stoneTextSub)
         }
     }
@@ -111,30 +112,32 @@ fun DayStrip(days: Set<DayOfWeek>, onToggle: (DayOfWeek) -> Unit) {
     Segments(stringResource(R.string.ui_sched_days)) {
         DayOfWeek.entries.forEach { day ->
             val on = day in days
-            Segment(on, { onToggle(day) }, Modifier.weight(1f), Role.Checkbox) {
+            Segment(on, { onToggle(day) }, Role.Checkbox) {
                 GlimText(day.getDisplayName(TextStyle.SHORT_STANDALONE, locale).trimEnd('.'), step = GlimTextStep.Meta, weight = GlimType.medium, color = if (on) GlimTheme.colors.accentContrast else GlimTheme.colors.stoneTextSub, maxLines = 1)
             }
         }
     }
 }
 
+/** A track as wide as its equal segments, which share the room there is once they do not fit. */
 @Composable
 private fun Segments(label: String, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) = Hued(modifier) {
     val c = GlimTheme.colors
     Row(
-        Modifier.fillMaxWidth().glimSurface(c.stoneSurface3, glimOutline(c.shape.pill)).padding(GlimMetrics.space2).semantics { contentDescription = label },
+        Modifier.width(IntrinsicSize.Max).glimSurface(c.stoneSurface3, glimOutline(c.shape.pill)).padding(GlimMetrics.space2).semantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space2),
         content = content,
     )
 }
 
 @Composable
-private fun Segment(on: Boolean, onClick: () -> Unit, modifier: Modifier, role: Role, content: @Composable () -> Unit) {
+private fun RowScope.Segment(on: Boolean, onClick: () -> Unit, role: Role, content: @Composable () -> Unit) {
     val c = GlimTheme.colors
     val pill = glimOutline(c.shape.pill)
     Box(
-        modifier
-            .heightIn(min = GlimMetrics.btnHKey)
+        Modifier
+            .weight(1f)
+            .sizeIn(minWidth = GlimMetrics.btnHKey, minHeight = GlimMetrics.btnHKey)
             .then(if (on) Modifier.glimSurface(c.accent, pill, GlimTheme.lighting.accent, GlimTheme.lighting.sheen) else Modifier)
             .clickable(remember { MutableInteractionSource() }, indication = null, role = role, onClick = onClick)
             .semantics { selected = on },

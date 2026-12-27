@@ -34,7 +34,7 @@ import type {
   SelfRoles,
 } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { FLEET_REFRESH_MS, scorecardDue, type InstancesData, type ItemReplica } from "./instancesModel";
+import { FLEET_REFRESH_MS, SCORECARD_STALE_S, scorecardDue, type InstancesData, type ItemReplica } from "./instancesModel";
 
 /** Which of the modules behind the page are switched on. */
 export interface Modules {
@@ -119,7 +119,10 @@ export function useInstances(modules: Modules | null): InstancesState {
   const [groupReceivers, setGroupReceivers] = useState<GroupReceiver[] | null>(null);
   const [replicas, setReplicas] = useState<ItemReplica[]>([]);
   const [failed, setFailed] = useState<Record<string, string>>({});
-  const polling = useRef(new Set<string>());
+  // When this page last asked each member. A refused poll, or a clock ahead of
+  // the server's, leaves the scorecard stale, and asking again at once would
+  // never end.
+  const polledAt = useRef(new Map<string, number>());
 
   const ready = modules !== null;
   const fleet = modules?.fleet ?? false;
@@ -310,14 +313,11 @@ export function useInstances(modules: Modules | null): InstancesState {
     if (!fleet) return;
     const nowS = Date.now() / 1000;
     for (const p of peers) {
-      if (!scorecardDue(p, nowS) || polling.current.has(p.id)) continue;
-      polling.current.add(p.id);
+      if (!scorecardDue(p, nowS) || nowS - (polledAt.current.get(p.id) ?? 0) < SCORECARD_STALE_S) continue;
+      polledAt.current.set(p.id, nowS);
       void pollFleetPeer(p.id)
         .catch(() => undefined)
-        .finally(() => {
-          polling.current.delete(p.id);
-          void reloadPeers();
-        });
+        .finally(() => void reloadPeers());
     }
   }, [fleet, peers, reloadPeers]);
 

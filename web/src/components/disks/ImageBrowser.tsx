@@ -156,7 +156,6 @@ export function ImageBrowser({ images, startImage, hostMountRoot, startFolder = 
         label={t("disks.pickState")}
         select="one"
         activation="manual"
-        inline
         active={imageId}
         onChange={setImageId}
       />

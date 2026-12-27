@@ -327,7 +327,6 @@ export function SignInBody({ draft, providerLabel }: { draft: DestinationDraftSt
               ]}
               label={t("storage.credentials")}
               size="sm"
-              inline
               select="one"
               active={usingSaved ? "saved" : "new"}
               onChange={(id) => draft.setCredsRef(id === "saved" ? (defaultSignIn(saved) ?? saved[0]).id : "")}

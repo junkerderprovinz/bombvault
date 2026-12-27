@@ -731,7 +731,6 @@ export function EmergencyOpen({
                   select="one"
                   active={remote ? "remote" : "folder"}
                   onChange={(id) => setRemote(id === "remote")}
-                  inline
                 />
               </SettingRow>
               {remote ? (
