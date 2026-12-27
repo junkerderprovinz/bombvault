@@ -191,6 +191,10 @@ func (s *Service) inFlightBackups() int {
 // uses it to label aborts; it is not a health flag.
 func (s *Service) IsShuttingDown() bool { return s.shuttingDown.Load() }
 
+// stopping reports whether the process is on its way out. The server ends the
+// stop context before BeginShutdown runs.
+func (s *Service) stopping() bool { return s.shuttingDown.Load() || s.StopContext().Err() != nil }
+
 // EndDetachedWork cancels the stop context, which ends the work requests wait
 // on after their own context is detached. The server calls it before it waits
 // for those requests; BeginShutdown calls it again.

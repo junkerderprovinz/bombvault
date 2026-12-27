@@ -497,7 +497,9 @@ function finishedLineText(resolveName: ResolveName, run: Run, domain: LogDomain,
       ? { status: "success", text: resolveName("activityLog.lineDrillSuccess", { domain: domainText }) }
       : run.status === "failed"
         ? { status: "failed", text: resolveName("activityLog.lineDrillFailed", { domain: domainText, error: reasonText(run.error, resolveName) }) }
-        : { status: "info", text: resolveName("activityLog.lineOther", { name: domainText, kind: run.kind, status: run.status }) };
+        : run.status === "cancelled"
+          ? { status: "info", text: resolveName("activityLog.lineDrillStopped", { domain: domainText }) }
+          : { status: "info", text: resolveName("activityLog.lineOther", { name: domainText, kind: run.kind, status: run.status }) };
   }
 
   if (run.kind === "drdrill") {
@@ -512,7 +514,9 @@ function finishedLineText(resolveName: ResolveName, run: Run, domain: LogDomain,
       ? { status: "success", text: resolveName("activityLog.lineDRDrillSuccess", { domain: what }) }
       : run.status === "failed"
         ? { status: "failed", text: resolveName("activityLog.lineDRDrillFailed", { domain: what, error: reasonText(run.error, resolveName) }) }
-        : { status: "info", text: resolveName("activityLog.lineOther", { name: what, kind: run.kind, status: run.status }) };
+        : run.status === "cancelled"
+          ? { status: "info", text: resolveName("activityLog.lineDRDrillStopped", { domain: what }) }
+          : { status: "info", text: resolveName("activityLog.lineOther", { name: what, kind: run.kind, status: run.status }) };
   }
 
   if (run.kind === "tamper") {

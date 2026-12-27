@@ -316,6 +316,7 @@ func run() error {
 		defer cancel()
 		svc.CleanupStartTestLeftovers(cctx)
 	}()
+	svc.SweepDrillSandboxes()
 	svc.SweepAppdataImportLeftovers()
 	svc.SweepFlashZipScratch()
 	if node {
@@ -338,10 +339,12 @@ func run() error {
 			log.Printf("schedule: catch-up skipped, could not read settings: %v", sErr)
 			return
 		}
-		if !settings.CatchUpMissed {
-			return
+		if settings.CatchUpMissed {
+			scheduler.CatchUpMissed(time.Now())
 		}
-		scheduler.CatchUpMissed(time.Now())
+		// The restore checks a restart cut short come after the backups, which
+		// matter more.
+		scheduler.ResumeDrills(settings)
 	}()
 
 	handler := api.NewHandler(cfg, st, dc, svc, scheduler, spike.DefaultProbes())
@@ -678,6 +681,7 @@ func newScheduler(mode config.Mode, svc *api.Service, st *store.Repo) *schedule.
 	// must be wired before Reload, the same ordering rule as the SetXJob calls it
 	// sits with.
 	scheduler.SetJobRunStore(st)
+	scheduler.SetDrillQueue(st)
 	// Overdue-backup watchdog: a daily currency check (fixed cadence, gated on
 	// WatchdogEnabled inside Reload) that notifies ONCE per overdue episode via
 	// the same fan-out — the dashboard's red RPO state, pushed.

@@ -793,3 +793,28 @@ func TestCleanupLeavesSandboxesOfOtherInstancesAlone(t *testing.T) {
 		}
 	}
 }
+
+func TestTheStartRemovesTheCopyAKilledRestoreCheckLeft(t *testing.T) {
+	s, _, _ := newStartTestService(t, &startTestDocker{}, whoamiRecipe())
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	left, _, err := s.newDrillSandbox(settings, "bombvault-drill-files")
+	if err != nil {
+		t.Fatal(err)
+	}
+	foreign := filepath.Join(filepath.Dir(left), "bombvault-drill-mine")
+	if err := os.Mkdir(foreign, 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	<-s.SweepDrillSandboxes()
+
+	if _, err := os.Stat(left); !os.IsNotExist(err) {
+		t.Fatalf("the restored copy is still there: %v", err)
+	}
+	if _, err := os.Stat(foreign); err != nil {
+		t.Fatalf("a folder without the marker was touched: %v", err)
+	}
+}

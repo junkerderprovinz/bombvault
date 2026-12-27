@@ -483,6 +483,21 @@ describe("buildLogLines DR drill and skipped tamper", () => {
     expect(lines[0].text).toContain("error=boom");
   });
 
+  it("says that a check a restart cut short runs again", () => {
+    const stopped = { status: "cancelled", error: "aborted: BombVault was shut down", targetId: "files", target: "" };
+    const lines = buildLogLines(
+      [makeRun({ ...stopped, id: "r-sub", kind: "drill" }), makeRun({ ...stopped, id: "r-dr", kind: "drdrill", snapshotId: "" })],
+      {},
+      [],
+      resolveName,
+      5_000_000,
+    );
+    expect(lines.map((l) => [l.status, l.text])).toEqual([
+      ["info", "activityLog.lineDrillStopped domain=activityLog.domainFiles"],
+      ["info", "activityLog.lineDRDrillStopped domain=activityLog.domainFiles"],
+    ]);
+  });
+
   it("names the container and the snapshot a DR drill restored", () => {
     const run = makeRun({ id: "r-drdrill-o", kind: "drdrill", targetId: "containers", target: "plex", subject: "plex", snapshotId: "cccc3333" });
     const [line] = buildLogLines([run], {}, [], resolveName, 5_000_000);

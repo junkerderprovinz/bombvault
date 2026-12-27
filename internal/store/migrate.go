@@ -4466,6 +4466,21 @@ ALTER TABLE deferred_backups ADD COLUMN leader TEXT NOT NULL DEFAULT '';`,
   at     INTEGER NOT NULL DEFAULT 0
 );`,
 	},
+	{
+		// The restore checks still to do, so a restart does not lose them.
+		version:          passwordKeysMigration + 1,
+		name:             "pending_drills",
+		alreadySatisfied: tablePresent("pending_drills"),
+		sql: `CREATE TABLE IF NOT EXISTS pending_drills (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  domain    TEXT    NOT NULL,
+  source    TEXT    NOT NULL,
+  kind      TEXT    NOT NULL,
+  scheduled INTEGER NOT NULL DEFAULT 0,
+  starts    INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (domain, source, kind)
+);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

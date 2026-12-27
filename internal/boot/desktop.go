@@ -68,6 +68,7 @@ func FolderScheduler(ctx context.Context, svc *api.Service, st *store.Repo, gate
 	// The every-N-days cadences of the drills and the digest read their last
 	// run from here, and skip every fire without it.
 	scheduler.SetJobRunStore(st)
+	scheduler.SetDrillQueue(st)
 	scheduler.SetWatchdogJob(func() error { return svc.RunWatchdog(context.Background()) })
 
 	settings, err := st.GetSettings()

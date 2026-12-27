@@ -798,6 +798,11 @@ type Scheduler struct {
 	// those jobs skips every fire; see jobLastRun.
 	jobRuns JobRunStore
 
+	// drillQueue keeps the restore checks that are still to do; see
+	// SetDrillQueue. drillPass is held by whoever works through them.
+	drillQueue DrillQueue
+	drillPass  sync.Mutex
+
 	// mu guards entries and catchUps, which a reload writes while NextRuns and
 	// CatchUpMissed read them. It is never held while calling into cron, which
 	// has its own lock, so the two cannot deadlock.
@@ -1563,30 +1568,7 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 					log.Print("schedule: drills job skipped, drills not wired (SetDrillJob)")
 					return
 				}
-				attempted := 0
-				for _, tk := range tasks {
-					if tk.source == "offsite" && s.offsiteOff(tk.domain) {
-						log.Printf("schedule: drills job: %s/%s(%s) skipped: %s", tk.domain, tk.source, tk.kind, targetsOffReason(tk.domain))
-						continue
-					}
-					attempted++
-					if err := s.drillFn(tk.domain, tk.source, tk.kind); err != nil {
-						log.Printf("schedule: drills job: %s/%s(%s): %v", tk.domain, tk.source, tk.kind, err)
-					}
-				}
-				if attempted == 0 {
-					// Nothing was attempted. Recording a run here would hold off
-					// the first real pass for a whole everyN interval once a
-					// domain is switched on.
-					return
-				}
-				// The pass counts as a run once every task was attempted, whatever
-				// the verdicts. A drill costs the same whether it passes or fails
-				// (a "dr" task restores a whole off-site snapshot), so gating on
-				// success would repeat the full pass every night while one repo
-				// stays broken. Failures are not lost: drillFn records an ok=false
-				// row per task.
-				s.recordJobRun(store.ScheduleJobDrills)
+				s.runDrills(tasks)
 			},
 			lastRun: s.jobLastRun(store.ScheduleJobDrills),
 		})

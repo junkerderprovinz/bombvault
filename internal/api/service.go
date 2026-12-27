@@ -13565,7 +13565,7 @@ func (r runsAdapter) Start(targetID, kind string) (string, error) {
 // weaker guess at what the flag already knows. The server ends the stop context
 // before BeginShutdown runs, and work bound to it records its run in between.
 func (s *Service) shutdownStatus(status string) (string, string, bool) {
-	if status != "failed" || (!s.shuttingDown.Load() && s.StopContext().Err() == nil) {
+	if status != "failed" || !s.stopping() {
 		return status, "", false
 	}
 	return "cancelled", store.ReasonShutdown, true
@@ -18267,7 +18267,27 @@ func drillSubsetPct(pct int) int {
 // A scheduled drill passes wait, so it waits for the domain lock and a nightly
 // backup or off-site copy running at the same time cannot leave the dashboard
 // at "never". A manual drill gets errDomainBusy at once and records nothing.
+//
+// A drill BombVault's own stop cuts off ends in schedule.ErrDrillStopped and
+// records no verdict. The scheduler keeps its own drills for the next start,
+// and a manual one is queued behind them.
 func (s *Service) RunRestoreDrill(ctx context.Context, domain, source, kind string, wait bool) (store.RestoreDrill, error) {
+	if s.stopping() {
+		return store.RestoreDrill{}, schedule.ErrDrillStopped
+	}
+	drill, err := s.runRestoreDrill(ctx, domain, source, kind, wait)
+	if err == nil || !s.stopping() {
+		return drill, err
+	}
+	if !wait {
+		if qErr := s.store.QueueDrills([]store.PendingDrill{{Domain: domain, Source: source, Kind: kind}}); qErr != nil {
+			log.Printf("api: drill: the check of %q is lost to the shutdown: %v", domain, qErr) //nolint:gosec // G706: domain is %q-quoted
+		}
+	}
+	return store.RestoreDrill{}, fmt.Errorf("%w: %w", schedule.ErrDrillStopped, err)
+}
+
+func (s *Service) runRestoreDrill(ctx context.Context, domain, source, kind string, wait bool) (store.RestoreDrill, error) {
 	switch kind {
 	case "", "subset":
 		return s.runSubsetDrill(ctx, domain, source, wait)
@@ -18333,7 +18353,7 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 				Domain: domain, Source: source, Kind: "subset",
 				At: time.Now().Unix(), OK: false, Detail: truncateRunErr(err),
 			}
-			if aErr := s.store.AddRestoreDrill(rec); aErr != nil {
+			if aErr := s.recordDrill(rec); aErr != nil {
 				log.Printf("api: drill: record unreachable-domain result for %q: %v", domain, aErr) //nolint:gosec // G706: domain is %q-quoted
 			}
 			s.recordDomainRun(domain, "drill", false, rec.Detail)
@@ -18370,7 +18390,7 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 				OK:     false,
 				Detail: "skipped: repository busy longer than " + drillLockWait.String() + " (a backup or off-site copy held it)",
 			}
-			if aErr := s.store.AddRestoreDrill(skip); aErr != nil {
+			if aErr := s.recordDrill(skip); aErr != nil {
 				log.Printf("api: drill: record busy-skip for %q: %v", domain, aErr) //nolint:gosec // G706: domain is %q-quoted and validated above
 			}
 			s.recordDomainRun(domain, "drill", false, skip.Detail)
@@ -18453,7 +18473,7 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 				Domain: domain, Source: source, Kind: "subset",
 				At: time.Now().Unix(), OK: false, Detail: truncateRunErr(sErr),
 			}
-			if aErr := s.store.AddRestoreDrill(rec); aErr != nil {
+			if aErr := s.recordDrill(rec); aErr != nil {
 				log.Printf("api: drill: record unreadable-domain result for %q: %v", domain, aErr) //nolint:gosec // G706: domain is %q-quoted
 			}
 			s.finishDomainRun(runID, domain, "drill", false, rec.Detail, "", 0)
@@ -18493,7 +18513,7 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 	// badge and scorecard source). restic check reports no byte count, so the
 	// row carries none.
 	s.finishDomainRun(runID, domain, "drill", drill.OK, drill.Detail, "", 0)
-	if recErr := s.store.AddRestoreDrill(drill); recErr != nil {
+	if recErr := s.recordDrill(drill); recErr != nil {
 		// A drill that cannot be recorded told nobody anything.
 		return store.RestoreDrill{}, fmt.Errorf("record drill: %w", recErr)
 	}
@@ -18591,7 +18611,7 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 				OK:     false,
 				Detail: "skipped: repository busy longer than " + drillLockWait.String() + " (a backup or off-site copy held it)",
 			}
-			if aErr := s.store.AddRestoreDrill(skip); aErr != nil {
+			if aErr := s.recordDrill(skip); aErr != nil {
 				log.Printf("api: drill: record busy-skip for %q: %v", domain, aErr) //nolint:gosec // G706: domain is %q-quoted and validated above
 			}
 			s.recordDomainRun(domain, "drdrill", false, skip.Detail)
@@ -18691,7 +18711,7 @@ func (s *Service) runDRDrill(ctx context.Context, domain, source string, wait bo
 	// badge and scorecard source). Its kind "drdrill" differs from the local
 	// subset drill's "drill", so the log names the off-site DR restore check.
 	s.finishDomainRun(runID, domain, "drdrill", drill.OK, drill.Detail, drill.SnapshotID, restored)
-	if recErr := s.store.AddRestoreDrill(drill); recErr != nil {
+	if recErr := s.recordDrill(drill); recErr != nil {
 		return store.RestoreDrill{}, fmt.Errorf("record drill: %w", recErr)
 	}
 	if drillErr != nil {
@@ -18712,7 +18732,7 @@ func (e offsiteUnreadable) Unwrap() error { return e.err }
 // keeps the last pass and says restorable over a bucket that is gone.
 func (s *Service) recordDRUnreachable(ctx context.Context, domain, source string, wait bool, cause error) store.RestoreDrill {
 	rec := store.RestoreDrill{Domain: domain, Source: source, Kind: "dr", At: time.Now().Unix(), OK: false, Detail: truncateRunErr(cause)}
-	if err := s.store.AddRestoreDrill(rec); err != nil {
+	if err := s.recordDrill(rec); err != nil {
 		log.Printf("api: drill: record unreachable off-site for %q: %v", domain, err) //nolint:gosec // G706: domain is %q-quoted and validated to a fixed allow-list
 	}
 	s.recordDomainRun(domain, "drdrill", false, rec.Detail)
@@ -19026,12 +19046,22 @@ func (s *Service) Drills(domain, source string, limit int) ([]store.RestoreDrill
 	return s.store.ListRestoreDrills(domain, source, limit)
 }
 
+// recordDrill stores the verdict of a drill. A failure while BombVault is
+// stopping is none, since the stop itself ends every drill with an error.
+func (s *Service) recordDrill(d store.RestoreDrill) error {
+	if !d.OK && s.stopping() {
+		return nil
+	}
+	return s.store.AddRestoreDrill(d)
+}
+
 // notifyDrillFailure sends a best-effort notification that a restore drill
 // failed, so the backup is not proven restorable. It follows notifyBackup's
-// policy and Unraid fan-out, and does nothing when notifications are off.
+// policy and Unraid fan-out, and does nothing when notifications are off or
+// BombVault is stopping, which fails a drill on its own.
 func (s *Service) notifyDrillFailure(ctx context.Context, domain, source, detail string) {
 	c, err := s.NotifyConfig()
-	if err != nil || !c.Active() {
+	if err != nil || !c.Active() || s.stopping() {
 		return
 	}
 	target := "Unraid flash"
@@ -19138,6 +19168,9 @@ func (s *Service) finishDomainRun(runID, domain, kind string, ok bool, detail, s
 	status := "success"
 	if !ok {
 		status = "failed"
+	}
+	if downgraded, reason, ok := s.shutdownStatus(status); ok {
+		status, detail = downgraded, reason
 	}
 	const maxDetail = 500 // mirror truncateRunErr's cap for the runs.error column
 	if len(detail) > maxDetail {

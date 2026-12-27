@@ -241,6 +241,7 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	// A check or prune the schedule starts would refuse to run beside the
 	// lock a killed earlier run left.
 	core.UnlockDeadRuns(work)
+	svc.SweepDrillSandboxes()
 	scheduler := boot.FolderScheduler(work, svc, st, gate)
 	scheduler.Start()
 	go catchUp(work, st, scheduler)
@@ -377,7 +378,8 @@ func runInstance(ctx context.Context, paths config.NativePaths, ln net.Listener,
 }
 
 // catchUp runs, once and shortly after the start, the scheduled backups the
-// computer missed while it was off or asleep.
+// computer missed while it was off or asleep, and then the restore checks it
+// was stopped in.
 func catchUp(ctx context.Context, st *store.Repo, scheduler *schedule.Scheduler) {
 	select {
 	case <-ctx.Done():
@@ -392,6 +394,7 @@ func catchUp(ctx context.Context, st *store.Repo, scheduler *schedule.Scheduler)
 	if settings.CatchUpMissed {
 		scheduler.CatchUpMissed(time.Now())
 	}
+	scheduler.ResumeDrills(settings)
 }
 
 // shutdownGrace bounds the wait for the requests still open at the end.

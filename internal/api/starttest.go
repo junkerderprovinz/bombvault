@@ -358,6 +358,10 @@ func (s *Service) startTest(ctx context.Context, tg store.Target, trigger string
 		return store.StartTest{}, setupErr.err
 	}
 
+	if testErr != nil && s.stopping() {
+		return store.StartTest{}, testErr
+	}
+
 	rec := store.StartTest{
 		TargetID: tg.ID, Container: tg.ContainerName, At: time.Now().Unix(),
 		OK: testErr == nil, Method: method, DurationMS: time.Since(started).Milliseconds(), Trigger: trigger,
@@ -789,27 +793,37 @@ func (s *Service) CleanupStartTestLeftovers(ctx context.Context) {
 			log.Printf("api: removed %d leftovers of an interrupted start test", n)
 		}
 	}
-	settings, err := s.store.GetSettings()
-	if err != nil {
-		return
-	}
-	dir, err := paths.Resolve(s.cfg.HostMountRoot, settings.RestoreFolder)
-	if err != nil {
-		return
-	}
-	entries, err := os.ReadDir(dir) //nolint:gosec // G703: dir is resolved strictly under the host mount root by paths.Resolve
-	if err != nil {
-		return
-	}
-	for _, e := range entries {
-		ours := strings.HasPrefix(e.Name(), startTestSandboxPrefix+"-") || strings.HasPrefix(e.Name(), "bombvault-probe-")
-		if !e.IsDir() || !ours || !s.sandboxLeftBehind(filepath.Join(dir, e.Name())) {
-			continue
-		}
-		if err := cleanupDrillSandbox(filepath.Join(dir, e.Name())); err != nil {
+	for _, dir := range s.leftSandboxes(startTestSandboxPrefix+"-", "bombvault-probe-") {
+		if err := cleanupDrillSandbox(dir); err != nil {
 			log.Printf("api: start test leftovers: %v", err)
 		}
 	}
+}
+
+// leftSandboxes lists the sandboxes under the restore folder an earlier
+// process left there, among those whose name starts with one of prefixes.
+func (s *Service) leftSandboxes(prefixes ...string) []string {
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		return nil
+	}
+	dir, err := paths.Resolve(s.cfg.HostMountRoot, settings.RestoreFolder)
+	if err != nil {
+		return nil
+	}
+	entries, err := os.ReadDir(dir) //nolint:gosec // G703: dir is resolved strictly under the host mount root by paths.Resolve
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, e := range entries {
+		sandbox := filepath.Join(dir, e.Name())
+		ours := slices.ContainsFunc(prefixes, func(p string) bool { return strings.HasPrefix(e.Name(), p) })
+		if e.IsDir() && ours && s.sandboxLeftBehind(sandbox) {
+			out = append(out, sandbox)
+		}
+	}
+	return out
 }
 
 // instanceID is this instance's stored id, "" when it cannot be read. It stays
@@ -869,4 +883,22 @@ func (s *Service) notifyStartTestFailure(ctx context.Context, rec store.StartTes
 	}
 	msg := fmt.Sprintf("The start test of %s failed: a copy restored from its backup did not come up (%s).", rec.Container, rec.Detail)
 	notify.Send(ctx, c, "containers", notify.Event{Title: "BombVault: start test failed", Message: msg})
+}
+
+// SweepDrillSandboxes removes the restored copies a restore check left behind
+// when BombVault was killed in it. The copies are listed before it returns, so
+// a check that starts later keeps its own, and the channel closes once they
+// are gone, which takes a while for many files.
+func (s *Service) SweepDrillSandboxes() <-chan struct{} {
+	done := make(chan struct{})
+	left := s.leftSandboxes("bombvault-drill-")
+	go func() {
+		defer close(done)
+		for _, dir := range left {
+			if err := cleanupDrillSandbox(dir); err != nil {
+				log.Printf("api: restore check leftovers: %v", err)
+			}
+		}
+	}()
+	return done
 }
