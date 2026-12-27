@@ -12,7 +12,7 @@ ShipLog, TowerTorch, FireSquire and TollRoll can join BombVault's group with the
 
 | App | What it does with BombVault |
 |---|---|
-| **ShipLog** | Asks for a backup before it updates a container. Its own containers' **Update after a successful backup** stays off. |
+| **ShipLog** | Asks for a backup before it updates a container. BombVault leaves updating those containers to it, so their **Update after a successful backup** stays off. |
 | **TowerTorch** | Asks for a backup before a maintenance run. |
 | **FireSquire** | Checks when the flash drive was backed up. |
 | **TollRoll** | Shows BombVault on the Unraid Dashboard. |

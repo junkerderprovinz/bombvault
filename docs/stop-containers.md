@@ -15,7 +15,7 @@ On the container's **Settings** tab:
 - **Stop other containers** names containers to stop along with this one, such as its database.
 - **Commands before and after** run inside the container with `sh -c`. If the command before the backup fails, the backup does not run.
 
-Afterwards the containers start in the order of their Compose `depends_on`. By default each one has to report healthy before the next starts. The switch and its **Per-container health timeout** (120 s, from 5 to 3600 s) are in **Settings > Schedule > Order**.
+Afterwards the containers start in the order of their Compose `depends_on`. By default each one has to report healthy before the next starts. **Wait for dependencies to be healthy before starting the next** and its **Per-container health timeout** (120 s, from 5 to 3600 s) are in **Settings > Schedule > Order**.
 
 Containers that share a network with a stopped one, such as apps behind a VPN container, stop and start with it.
 

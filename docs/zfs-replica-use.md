@@ -44,7 +44,7 @@ zfs inherit -r readonly backup/bombvault-replica/tower/cache/appdata && zfs list
     ```
 
 2. Click **Replicate now**. It stops and names the snapshot both sides share.
-3. On the target, roll back to that one:
+3. On the target, roll back to the snapshot it named. That one can be older, because the target has its own keep rules:
 
     ```sh
     zfs rollback -r backup/bombvault-replica/tower/cache/appdata@bombvault-replica-20261005014000

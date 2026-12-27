@@ -5,7 +5,7 @@ The settings are fifteen tiles. Changes save themselves. The **(i)** beside a co
 ![Settings with the General tile open.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Settings with the General tile open.](assets/screenshots/getting-started/settings-rail-light.png#only-light)
 
-Press `/` to search them. Hold a tile to move it under **Look > Order of the settings pages**.
+Press `/` to search them. To change their order, go to **Look > Order of the settings pages**, hold a tab and drag it.
 
 | Tile | What you set there |
 |---|---|

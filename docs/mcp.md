@@ -32,7 +32,7 @@ A backup it starts stops containers just like one you start. The full list is un
 
 1. Open the key's **Details** and switch on **Allow restore requests**.
 2. When the assistant asks, the request shows on the **Overview** and under **Restore**.
-3. Click **Approve** and confirm, or **Decline**. Without an answer it expires after 24 hours.
+3. Click **Review**, then **Approve** or **Decline**. Without an answer it expires after 24 hours.
 
 Only a signed-in person can approve.
 

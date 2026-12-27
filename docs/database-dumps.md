@@ -16,7 +16,7 @@ A failed dump does not fail the backup. It shows as a failed run of its own with
 
 1. Open the database container under **Backups**.
 2. On its **Backups** tab, find the dump under **Database dumps**.
-3. Click import and confirm.
+3. Click **Import into a fresh database** and confirm.
 
 BombVault stops the container, moves its data folder aside, lets the image create an empty database and loads the dump. The old data stays beside it as `<data folder>.bombvault-before-import-<timestamp>`. You can also download the dump or save it to a folder.
 

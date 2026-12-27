@@ -201,7 +201,7 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 - **Fits into the rest of your setup.** Servers pair by twelve words and take on roles for each other: receiver, fetcher, ZFS server and key keeper. A new server or phone waits on the **Instances** card until you approve it, and receiver, fetcher and ZFS server start only after someone at the other server presses **Allow**. In a group BombVault also works with the other apps of the family: ShipLog and TowerTorch ask it for a backup before they update or service a container, FireSquire checks when the flash was last backed up, apps that can back themselves up hand that backup over before their container is saved, and [TollRoll](https://github.com/junkerderprovinz/tollroll) shows it all in one tile on the Unraid dashboard. Once paired, the Android app shows every server of the group and opens each one from any network, at home at its own address and elsewhere through the relay. AI assistants, scripts and Home Assistant read the status over MCP, an HTTP API and MQTT. [Instances and roles](https://junkerderprovinz.github.io/bombvault/offsite-recovery/#roles), [Other apps in the group](https://junkerderprovinz.github.io/bombvault/offsite-recovery/#fortress), [Android app](https://junkerderprovinz.github.io/bombvault/android/), [MCP server](https://junkerderprovinz.github.io/bombvault/mcp/), [API and integrations](https://junkerderprovinz.github.io/bombvault/api/)
 - **Backs up a VPS from home.** A VPS or another server running BombVault joins your BombVault at home with the twelve-word phrase under **Instances, Add**. Home then plans the node's backups, sends them to its receiving server, a storage location or the node itself, and lists the node's containers next to your own. The node reaches home over the relay and needs no open port. [Nodes](https://junkerderprovinz.github.io/bombvault/nodes/)
 
-It runs as one Docker container on Unraid, TrueNAS Scale or a plain Docker host and stores everything with [restic](https://restic.net). The interface comes in 42 languages and the documentation in 26. The idea of one-click backup with automatic reinstall comes from [**VolumeVault**](https://github.com/Darkdragon14/VolumeVault) by [@Darkdragon14](https://github.com/Darkdragon14); BombVault is a separate implementation (see [Credits](https://junkerderprovinz.github.io/bombvault/#credits)).
+It runs as one Docker container on Unraid, TrueNAS Scale or a plain Docker host and stores everything with [restic](https://restic.net). The interface comes in 42 languages, the documentation in English and German. The idea of one-click backup with automatic reinstall comes from [**VolumeVault**](https://github.com/Darkdragon14/VolumeVault) by [@Darkdragon14](https://github.com/Darkdragon14); BombVault is a separate implementation (see [Credits](https://junkerderprovinz.github.io/bombvault/#credits)).
 
 <br>
 
@@ -415,19 +415,19 @@ Every release has the Windows installer as `bombvault-windows-installer.exe` and
 
 <p><a id="7-documentation" href="#7-documentation"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/7-documentation-dark.svg"><img src=".github/assets/sections/7-documentation.svg" alt="7. Documentation" width="100%"></picture></a></p>
 
-The [documentation](https://junkerderprovinz.github.io/bombvault/), in 26 languages, has what this page leaves out:
+The [documentation](https://junkerderprovinz.github.io/bombvault/), in English and German, has what this page leaves out:
 
-- [Getting started](https://junkerderprovinz.github.io/bombvault/getting-started/): requirements, the Unraid template, other Docker hosts and TrueNAS Scale, the welcome page and the first backup, the sidebar and the settings tiles, and building from source
-- [Android app](https://junkerderprovinz.github.io/bombvault/android/): backing up the phone, storage places, what root and Shizuku add, restoring, moving to a new phone, pairing by QR code, opening a server from any network and what a paired phone may do
-- [Desktop app](https://junkerderprovinz.github.io/bombvault/desktop/): installing on Windows, Linux and macOS, the first start, backups and storage locations, restoring, joining a server and uninstalling
-- [Features](https://junkerderprovinz.github.io/bombvault/features/): everything BombVault backs up, restores, checks and reports
-- [Configuration](https://junkerderprovinz.github.io/bombvault/configuration/): environment variables, mounts, the security model with the login and the password reset, phones and group members, the APP_KEY and a taken-over backup key, VM backup over SSH and the off-site setup
-- [Off-site & recovery](https://junkerderprovinz.github.io/bombvault/offsite-recovery/): storage locations and moving or removing them, placement per entry, append-only copies, tamper tests, pairing and the four roles, the other apps in the group, the Emergency wizard, the key keeper and the recovery kit
-- [ZFS datasets](https://junkerderprovinz.github.io/bombvault/zfs-datasets/): entries and child datasets, restores, the safety snapshot and the replica on a second ZFS host or a paired BombVault
-- [MCP server](https://junkerderprovinz.github.io/bombvault/mcp/): connecting AI assistants, keys and limits
-- [API and integrations](https://junkerderprovinz.github.io/bombvault/api/): the HTTP API, Home Assistant and mDNS
-- [Troubleshooting](https://junkerderprovinz.github.io/bombvault/troubleshooting/): failed backups, locks, a lost APP_KEY or password, a phone on the login page, VM connections and a container that restarts
-- [VM backup over SSH](docs/vm-backup-ssh-setup.md): the full SSH and networking guide, including TrueNAS Scale
+- [Getting started](https://junkerderprovinz.github.io/bombvault/getting-started/): install BombVault and run the first backup
+- [Backups](https://junkerderprovinz.github.io/bombvault/backups/): what is saved, schedules, how long backups stay, and backups that look wrong
+- [Restore](https://junkerderprovinz.github.io/bombvault/restore/): containers, VMs, folders, single files and databases
+- [Storage locations](https://junkerderprovinz.github.io/bombvault/storage-locations/): where backups go, copies outside the house and delete protection
+- [When a server is lost](https://junkerderprovinz.github.io/bombvault/emergency/): the Emergency wizard, the recovery kit and the key keeper
+- [Several servers](https://junkerderprovinz.github.io/bombvault/pairing/): pairing by twelve words, roles, nodes and the other apps in the group
+- [VMs and ZFS](https://junkerderprovinz.github.io/bombvault/zfs-datasets/): ZFS datasets, replicas and the [SSH setup](https://junkerderprovinz.github.io/bombvault/vm-backup-ssh-setup/)
+- [Android app](https://junkerderprovinz.github.io/bombvault/android/): back up a phone and look after your servers from it
+- [Desktop app](https://junkerderprovinz.github.io/bombvault/desktop/): back up a computer, disk images and the rescue stick
+- [Reference](https://junkerderprovinz.github.io/bombvault/settings/): settings, [variables](https://junkerderprovinz.github.io/bombvault/configuration/), [AI assistants](https://junkerderprovinz.github.io/bombvault/mcp/) and the [API](https://junkerderprovinz.github.io/bombvault/api/)
+- [Troubleshooting](https://junkerderprovinz.github.io/bombvault/troubleshooting/): what you see and what to do about it
 
 <br>
 

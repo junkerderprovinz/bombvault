@@ -69,27 +69,25 @@ func TestAPIV1RoutesMatchOpenAPIAndDocs(t *testing.T) {
 		}
 	}
 
-	pages, err := filepath.Glob(filepath.Join("..", "..", "docs", "api*.md"))
-	if err != nil || len(pages) == 0 {
-		t.Fatalf("no docs/api pages found: %v", err)
-	}
-	for _, page := range pages {
-		body, err := os.ReadFile(page) //nolint:gosec // G304: a docs page the glob above found in the repository
-		if err != nil {
-			t.Fatal(err)
-		}
+	for _, lang := range []string{"", ".de"} {
 		documented := map[string]bool{}
-		for _, m := range docsRouteRe.FindAllStringSubmatch(string(body), -1) {
-			documented[m[1]+" "+m[2]] = true
+		for _, name := range []string{"api", "api-nodes"} {
+			body, err := os.ReadFile(filepath.Join("..", "..", "docs", name+lang+".md")) //nolint:gosec // G304: a docs page at a fixed path in the repository
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, m := range docsRouteRe.FindAllStringSubmatch(string(body), -1) {
+				documented[m[1]+" "+m[2]] = true
+			}
 		}
 		for route := range routes {
 			if !documented[route] {
-				t.Errorf("%s does not document %s", filepath.Base(page), route)
+				t.Errorf("docs/api%s.md and docs/api-nodes%s.md do not document %s", lang, lang, route)
 			}
 		}
 		for route := range documented {
 			if _, ok := routes[route]; !ok {
-				t.Errorf("%s documents %s, which is not routed", filepath.Base(page), route)
+				t.Errorf("docs/api%s.md or docs/api-nodes%s.md documents %s, which is not routed", lang, lang, route)
 			}
 		}
 	}

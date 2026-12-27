@@ -31,7 +31,7 @@ This works with S3 and rest-servers the node can reach itself. The node needs a 
 1. Under **Address of the node**, enter its public address and a free port, such as `https://203.0.113.7:8443`.
 2. Open that port in the node's firewall.
 
-The node starts the container `bombvault-node-rest-server`. Home fetches a copy after each backup and checks once an hour. Computers cannot do this.
+The node starts the container `bombvault-node-rest-server`. Home fetches a copy after each backup, and looks once an hour for one it missed. Computers cannot do this.
 
 ## Also copy off-site {#copy-onward}
 

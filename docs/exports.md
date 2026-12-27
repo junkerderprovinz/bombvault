@@ -5,7 +5,7 @@ An export is a plain copy that needs neither BombVault nor restic.
 | What you want | Where |
 |---|---|
 | The container or VM as it is right now | **More > Export container** or **Export VM** on the entry's page |
-| A stored backup as tar, zip or a restic repository | The menu of a snapshot, **Export** |
+| A stored backup as tar, zip or a restic repository | The menu of a backup, **Export** |
 | Every flash backup as a ZIP | **Flash zip export** on the flash drive's **Settings** tab |
 
 A VM export can be started again with `virsh define`. VM disks on zvols are left out.

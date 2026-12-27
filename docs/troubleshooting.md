@@ -45,7 +45,7 @@ Put `/config/app.key` back from a copy, or set `APP_KEY` to the key in your reco
 |---|---|
 | The login page | Update the app. On the server's **Instances** page, open the phone's **Details** and switch on **Poll this instance** under **Monitoring**. |
 | **Unreachable** | Neither the server nor the relay answers. Check that the server runs. |
-| **Certificate changed**, **Server key changed** | Trust it only if you know why, for example after a reinstall. |
+| **Certificate changed**, **Instance key changed** | Trust it only if you know why, for example after a reinstall. |
 
 ## Notifications do not arrive {#notifications-do-not-arrive}
 

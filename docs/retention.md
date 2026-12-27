@@ -40,7 +40,7 @@ A container was backed up every night since 1 October 2024. On Wednesday, 4 Nove
 
 A backup that several counts pick is kept once. The current year counts as a year, so **2** years reaches back to the end of last year.
 
-| Rule | Backups kept | Oldest one that day |
+| Rule | Backups kept | Oldest backup kept |
 |---|---|---|
 | **Short** | 10 | 30 September 2026 |
 | **Balanced** | 14 | 31 December 2025 |

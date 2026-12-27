@@ -41,7 +41,7 @@ Every section has a row with four checks:
 | **Delete protection** | a test proved that the far side refuses deletes |
 | **Trial restore** | a restore from the off-site copy worked |
 
-A grey ring means the check does not count, for example because you switched on **No off-site copies** or accepted a location without delete protection. A click on a section spells out every check and starts a trial restore.
+A grey ring means the check does not count, for example because you switched on **No off-site copies** or accepted a location without delete protection. A click on a section spells out every check. You can start a trial restore there too.
 
 ![The protection window of the Containers section with its checks spelled out.](assets/screenshots/overview/protection-window-dark.png#only-dark)
 ![The protection window of the Containers section with its checks spelled out.](assets/screenshots/overview/protection-window-light.png#only-light)

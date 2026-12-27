@@ -16,7 +16,7 @@ On Windows, only an administrator can set up the helper.
 
 **Rescue media** writes BombVault Rescue to a USB stick or saves it as an ISO. Do this before you need it. A computer started from the stick can write an image back to its own system disk, or copy single files out.
 
-It finds your backups with the twelve words and the recovery code, a recovery kit file, a local disk, SMB, a rest-server or S3.
+It finds your backups with the twelve words and the recovery code, or with a recovery kit file. You can also point it at a local disk, SMB, a rest-server or S3.
 
 Secure Boot can stay on. Turn it off only to restore a ZFS pool, and on again afterwards.
 

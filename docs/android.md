@@ -30,9 +30,9 @@ To control your servers from the phone, see [Your servers in the app](android-se
 
 | Storage place | Examples |
 |---|---|
-| **On this phone** | Phone storage, SD card, USB stick |
-| **On the network** | SMB, SFTP, WebDAV |
-| **In the cloud** | Google Drive, OneDrive, Dropbox, Nextcloud, MEGA, Proton Drive |
+| **Phone** | Phone storage, SD card, USB stick |
+| **Network** | SMB, SFTP, WebDAV |
+| **Cloud** | Google Drive, OneDrive, Dropbox, Nextcloud, MEGA, Proton Drive |
 | **Object storage** | Amazon S3, Backblaze B2, Azure, **Custom S3** |
 
 When the place is full, **Make room** lists backups you can delete. Protected backups and the newest one stay.
@@ -61,7 +61,7 @@ Under **Settings > Access**:
 |---|---|
 | **All files** | Without it, BombVault cannot see your folders. |
 | **Battery optimisation** | Turn it off for BombVault, or Android may stop a backup at night. |
-| **Background rules of the phone** | Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus have rules of their own. Allow BombVault there. |
+| **Phone background rules** | Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus have rules of their own. Allow BombVault there. |
 | **Root** | Backs up the data of apps too. |
 | **Shizuku** | Installs restored apps without asking each time. |
 

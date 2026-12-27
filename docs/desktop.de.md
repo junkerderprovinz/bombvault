@@ -1,0 +1,107 @@
+# Desktop-App
+
+Die Desktop-App sichert Ordner auf einem Computer mit Windows, Linux oder macOS. Unter Windows und Linux kann sie auch [Abbilder ganzer Festplatten](desktop-images.md) erstellen.
+
+## Installieren {#install}
+
+| System | Datei |
+|---|---|
+| Windows 10 und 11 | [Installationsprogramm](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-installer.exe) |
+| Windows 11 auf ARM | [Installationsprogramm](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-arm64-installer.exe) |
+| Linux, x86-64 | [AppImage](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-x86_64.AppImage) oder [Flatpak](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-amd64.flatpak) |
+| Linux, ARM64 | [AppImage](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-aarch64.AppImage) oder [Flatpak](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-arm64.flatpak) |
+| macOS 11 oder neuer, Apple Silicon | [Disk-Image](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-arm64.dmg) |
+| macOS 11 oder neuer, Intel | [Disk-Image](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-x86_64.dmg) |
+
+Einen Download prüfst du mit [SHA256SUMS](https://github.com/junkerderprovinz/bombvault/releases/latest/download/SHA256SUMS).
+
+=== "Windows"
+
+    Starte das Installationsprogramm und bestätige die Abfrage für Administratoren. Setze den Haken bei **BombVault beim Anmelden im Infobereich starten**. Für eine stille Installation nimm `/S`.
+
+    Dabei wird auch [WinFsp](https://github.com/winfsp/winfsp) (GPLv3) installiert, das Festplattenabbilder als Laufwerke öffnet. Du kannst den Haken dafür entfernen.
+
+=== "Linux AppImage"
+
+    Du brauchst GTK 3 und WebKitGTK 4.1.
+
+    ```sh
+    chmod +x bombvault-linux-x86_64.AppImage
+    ./bombvault-linux-x86_64.AppImage
+    ```
+
+    Starte es einmal mit `install-unit`, damit es beim Anmelden startet. Wiederhole das, wenn du die Datei verschiebst.
+
+=== "Flatpak"
+
+    ```sh
+    flatpak install --user ./bombvault-linux-amd64.flatpak
+    flatpak run io.github.junkerderprovinz.bombvault
+    ```
+
+    Hänge `install-unit` an die zweite Zeile an, damit die App beim Anmelden startet. Das Flatpak kann keine Festplattenabbilder erstellen, keinen Rettungsstick schreiben und keine Ordner lesen, die nur ein Administrator lesen darf. Es erreicht deinen persönlichen Ordner, `/media`, `/run/media` und `/mnt`.
+
+=== "macOS"
+
+    1. Ziehe BombVault in den Ordner **Programme** und öffne es. macOS blockiert die App, weil sie nicht von Apple signiert ist.
+    2. Öffne **Systemeinstellungen > Datenschutz & Sicherheit** und klicke auf **Dennoch öffnen**.
+
+    Für geschützte Ordner erlaube dort auch den **Festplattenvollzugriff**. Damit die App beim Anmelden startet, führe einmal `/Applications/BombVault.app/Contents/MacOS/BombVault install-unit` aus.
+
+Die App aktualisiert sich nicht selbst, außer als Flatpak mit `flatpak update`. **Einstellungen > Info** sagt dir, wenn es eine neue Version gibt. Installiere sie einfach über die alte.
+
+## Die erste Sicherung {#first-start}
+
+1. Wähle **Nur dieser Computer** oder **Mit meinem Server verbinden**.
+2. Füge auf der Seite **Sicherung** einen Ordner hinzu.
+3. Stelle den **Plan für alle Ordner** ein.
+4. Füge unter **Speicherorte** einen zweiten Ort hinzu, etwa eine USB-Festplatte oder einen Server.
+
+!!! warning "Der erste Speicherort liegt auf diesem Computer"
+    Ohne zweiten Speicherort nimmt eine kaputte Festplatte die Sicherungen mit.
+
+Schließt du das Fenster, bleibt BombVault im Infobereich, wo du **Jetzt sichern** und **Beenden** findest. War der Computer aus, wird eine verpasste Sicherung etwa zwei Minuten nach dem Start nachgeholt. Unter Windows verbinde eine Netzwerkfreigabe als Laufwerk, bevor du darauf einen Ordner auswählst.
+
+## Dateien zurückholen {#restore}
+
+Öffne **Wiederherstellung**, klicke auf den Ordner und wähle dann die Sicherung und die Dateien. Sie landen in `BombVault/Restored` in deinem persönlichen Ordner, es wird also nichts überschrieben.
+
+**Der Computer ist verloren?** Installiere BombVault auf dem neuen, öffne **Wiederherstellung** und folge **Computer verloren oder neu aufgesetzt?** Dafür brauchst du das Recovery-Kit, also lade es frühzeitig herunter.
+
+## Mit deinem Server verbinden {#join}
+
+1. Öffne auf dem Server **Instanzen > Hinzufügen > Computer** und klicke auf **Phrase zeigen**.
+2. Wähle in der Desktop-App **Mit meinem Server verbinden**, oder später **Einstellungen > Kopplung > Phrase eingeben**. Gib die zwölf Wörter ein.
+3. Klicke auf dem Server auf **Weiter** und entscheide, ob er die Sicherungen des Computers plant. Siehe [Knoten](nodes.md#add).
+
+**Verbindung trennen** in der App beendet das.
+
+## Abbilder ganzer Festplatten {#images}
+
+Wie du ein Abbild erstellst, zurückschreibst und einen Rettungsstick machst, steht unter [Festplattenabbilder](desktop-images.md).
+
+## Wo die Dateien liegen {#files}
+
+| | Windows | Linux | macOS |
+|---|---|---|---|
+| Daten | `%LOCALAPPDATA%\BombVault Desktop\Data` | `~/.local/state/bombvault-desktop` | `~/Library/Application Support/BombVault/Data` |
+| Sicherungen | `%LOCALAPPDATA%\BombVault Desktop\Backups` | `~/.local/share/bombvault-desktop` | `~/Library/Application Support/BombVault/Backups` |
+| Schlüssel | Anmeldeinformationsverwaltung | Secret Service, etwa KWallet | Schlüsselbund |
+
+Ohne Schlüsselspeicher steht der Schlüssel in `app.key`: unter Windows im Datenordner, unter Linux in `~/.config/bombvault-desktop` und unter macOS in `BombVault/Config`. Das Flatpak legt alles in `~/.var/app/io.github.junkerderprovinz.bombvault` ab.
+
+**BombVault startet nicht und vermisst seinen Schlüssel?** Entsperre den Schlüsselspeicher oder lege `app.key` zurück.
+
+## Deinstallieren {#uninstall}
+
+| System | So geht es |
+|---|---|
+| Windows | **Einstellungen > Apps** |
+| AppImage | Starte es mit `uninstall-unit`, und mit `uninstall-imager`, falls du Festplattenabbilder erstellt hast. Beende es und lösche die Datei. |
+| Flatpak | `flatpak run io.github.junkerderprovinz.bombvault uninstall-unit`, dann `flatpak uninstall io.github.junkerderprovinz.bombvault` |
+| macOS | Starte die Programmdatei der App mit `uninstall-unit`, beende sie und ziehe sie in den Papierkorb. |
+
+Deine Sicherungen und der Schlüssel bleiben, eine neue Installation macht also dort weiter, wo du aufgehört hast.
+
+!!! danger "Flatpak: Lösche nicht die Daten der App"
+    `flatpak uninstall --delete-data` löscht auch den Schlüssel und jede Sicherung im eigenen Ordner der App.
