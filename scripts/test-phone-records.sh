@@ -90,6 +90,21 @@ for record in saved:
 PY
 }
 
+stand_in() {
+	ask -e verb sms-begin >/dev/null
+	adb shell cmd role add-role-holder android.app.role.SMS $app
+	expect "SMS app" "$(ask -e verb sms-app)" $app
+}
+
+step_back() {
+	ask -e verb sms-end >/dev/null
+	for _ in $(seq 20); do
+		[ "$(ask -e verb sms-app)" = "$before" ] && break
+		sleep 3
+	done
+	expect "SMS app afterwards" "$(ask -e verb sms-app)" "$before"
+}
+
 way=as_root
 adb push "$1" $tmp/bombvault.apk >/dev/null
 for kind in sms calls contacts calendar; do
@@ -116,14 +131,10 @@ expect "occurrences" "$(ask -e verb occurrences -e from 1704326400000 -e to 1705
 put "$data/sms.json"
 names "sms beside the SMS app" "$(as_app import sms saved.json)" "only the SMS app"
 before=$(ask -e verb sms-app)
-ask -e verb sms-begin >/dev/null
-adb shell cmd role add-role-holder android.app.role.SMS $app
-expect "SMS app" "$(ask -e verb sms-app)" $app
+stand_in
 ask -e verb clear -e kind sms >/dev/null
 comes_back sms
-ask -e verb sms-end >/dev/null
-for _ in $(seq 20); do
-	[ "$(ask -e verb sms-app)" = "$before" ] && break
-	sleep 3
-done
-expect "SMS app afterwards" "$(ask -e verb sms-app)" "$before"
+step_back
+# Quicker than Android looks at what changed.
+stand_in
+step_back

@@ -824,7 +824,7 @@ class MainActivity : ComponentActivity(), Host {
         private const val INSTALL_POLL_MS = 3000L
 
         /** How long Android may take to give the messages back to their app. */
-        private const val SMS_LEAVE_MS = 10_000L
+        private const val SMS_LEAVE_MS = 15_000L
 
         /** What runs on a member, asked over the group. */
         private const val ACTIVITY = "/api/group/peer/activity"

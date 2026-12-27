@@ -31,7 +31,7 @@ class RecordsInstrumentation : Instrumentation() {
         val answer = when (val verb = asked.getString("verb")) {
             "clear" -> targetContext.contentResolver.delete(table(kind), null, null)
             "occurrences" -> occurrences(asked.getString("from")!!.toLong(), asked.getString("to")!!.toLong())
-            "sms-app" -> Telephony.Sms.getDefaultSmsPackage(targetContext)
+            "sms-app" -> if (SmsRole.held(targetContext)) targetContext.packageName else Telephony.Sms.getDefaultSmsPackage(targetContext)
             "sms-begin" -> SmsRole.begin(targetContext)
             "sms-end" -> SmsRole.end(targetContext)
             else -> request(JSONObject().put("verb", verb).put("kind", kind).put("file", asked.getString("file")))

@@ -10,6 +10,9 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 import android.content.res.Resources
 import android.os.Bundle
 import android.os.IBinder
@@ -23,6 +26,7 @@ import androidx.core.content.edit
 object SmsRole {
     private const val PREFS = "smsRole"
     private const val BEFORE = "before"
+    private const val OFF = "off"
 
     private val PARTS = listOf(SmsReceiver::class.java, PushReceiver::class.java, SmsActivity::class.java, ReplyService::class.java)
 
@@ -30,7 +34,8 @@ object SmsRole {
     @Volatile
     private var inUse = false
 
-    fun held(context: Context): Boolean = Telephony.Sms.getDefaultSmsPackage(context) == context.packageName
+    /** Telephony names no SMS app to one that holds the role without asking for every SMS permission, so this asks for the role itself. */
+    fun held(context: Context): Boolean = context.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_SMS)
 
     /** The package of the SMS app, or of the one before while this app stands in for it. */
     fun app(context: Context): String? =
@@ -47,7 +52,9 @@ object SmsRole {
 
     fun begin(context: Context) {
         inUse = true
-        switchParts(context, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+        val off = context.packageManager.getComponentEnabledSetting(ComponentName(context, PARTS.first()))
+        prefs(context).edit { putInt(OFF, if (off == COMPONENT_ENABLED_STATE_DEFAULT) COMPONENT_ENABLED_STATE_DISABLED else COMPONENT_ENABLED_STATE_DEFAULT) }
+        switchParts(context, COMPONENT_ENABLED_STATE_ENABLED)
     }
 
     /**
@@ -62,9 +69,12 @@ object SmsRole {
         return if (before == own) null else Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT).putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, before)
     }
 
-    /** Makes the app one that handles no SMS, so that Android takes the role away. */
+    /**
+     * Makes the app one that handles no SMS, so that Android takes the role away. Android looks up to ten seconds later and only at apps
+     * that changed since it last looked, so the parts take turns between their default, which is off, and switched off.
+     */
     fun end(context: Context) {
-        switchParts(context, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+        switchParts(context, prefs(context).getInt(OFF, COMPONENT_ENABLED_STATE_DEFAULT))
         inUse = false
     }
 
