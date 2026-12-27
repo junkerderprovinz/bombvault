@@ -2566,6 +2566,12 @@ body {
   outline-offset: 2px;
 }
 
+/* A window takes the focus itself when it opens, so that the keyboard starts
+   inside it. The ring belongs to its controls. */
+[role="dialog"]:focus-visible {
+  outline: none;
+}
+
 /* A menu the pointer opened marks itself until a key is pressed in it, and
    its first row holds the focus without the ring (rule 42). */
 [role="menu"][data-pointer] :focus-visible {
