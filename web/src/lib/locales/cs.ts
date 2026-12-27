@@ -4998,7 +4998,7 @@ const cs: Partial<Translations> = {
   "whatsNew.signInOptional": "S nastaveným heslem můžeš vypnout „Vyžadovat přihlášení“. V tvé síti se pak BombVault otevře bez něj a soubory zůstanou zašifrované.",
   "whatsNew.settingsCopies": "BombVault každý den zálohuje svoje nastavení a uchovává posledních sedm kopií. Čas, počet i složku můžeš změnit.",
   "whatsNew.lockedExports": "Jakmile je nastavené heslo, každý export se jím zašifruje. Jestli půjdou přihlašovací údaje s ním, je na tobě.",
-  "whatsNew.phoneMessages": "S rootem zálohuje mobilní aplikace i SMS, hovory a kontakty. Obnova nic nepřidá dvakrát.",
+  "whatsNew.phoneMessages": "Mobilní aplikace zálohuje i SMS, hovory, kontakty a kalendář, s rootem i bez něj. Obnova nic nepřidá dvakrát.",
   "whatsNew.phonePlans": "V telefonu si můžeš vytvořit vlastní plány pro aplikace, složky nebo celý telefon. Jednotlivé zálohy jde chránit a připsat k nim poznámku.",
   "whatsNew.phoneNotices": "Telefon ti dá vědět, když záloha selže nebo je po termínu. Každý druh oznámení můžeš vypnout.",
   "whatsNew.phoneLayout": "Na telefonu otevře ozubené kolo vpravo nahoře nastavení a cíle mají v liště vlastní místo.",

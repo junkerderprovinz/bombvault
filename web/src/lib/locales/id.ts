@@ -5009,7 +5009,7 @@ const id: Partial<Translations> = {
   "whatsNew.signInOptional": "Jika kata sandi sudah dipasang, Anda bisa mematikan “Wajib masuk”. Jaringan Anda lalu membuka BombVault tanpanya, dan berkas tetap terenkripsi.",
   "whatsNew.settingsCopies": "BombVault mencadangkan pengaturannya sendiri setiap hari dan menyimpan tujuh salinan terakhir. Anda bisa mengubah waktu, jumlah, dan foldernya.",
   "whatsNew.lockedExports": "Begitu kata sandi dipasang, setiap ekspor dienkripsi dengannya. Anda yang memilih apakah kredensial ikut disertakan.",
-  "whatsNew.phoneMessages": "Dengan root, aplikasi ponsel juga mencadangkan SMS, panggilan, dan kontak. Pemulihan tidak menambahkan apa pun dua kali.",
+  "whatsNew.phoneMessages": "Aplikasi ponsel juga mencadangkan SMS, panggilan, kontak, dan kalender, dengan atau tanpa root. Pemulihan tidak menambahkan apa pun dua kali.",
   "whatsNew.phonePlans": "Di ponsel Anda bisa membuat jadwal sendiri untuk aplikasi, folder, atau seluruh ponsel. Cadangan tertentu bisa dilindungi dan diberi catatan.",
   "whatsNew.phoneNotices": "Ponsel memberi tahu Anda saat pencadangan gagal atau terlambat. Setiap jenis notifikasi bisa dimatikan.",
   "whatsNew.phoneLayout": "Di ponsel, ikon roda gigi di kanan atas membuka pengaturan, dan tujuan punya tempat sendiri di bilah bawah.",

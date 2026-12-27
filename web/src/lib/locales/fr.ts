@@ -5000,7 +5000,7 @@ const fr: Partial<Translations> = {
   "whatsNew.signInOptional": "Avec un mot de passe défini, vous pouvez désactiver « Exiger la connexion ». Votre réseau ouvre alors BombVault sans lui, et les fichiers restent chiffrés.",
   "whatsNew.settingsCopies": "BombVault sauvegarde chaque jour ses propres réglages et garde les sept dernières copies. Vous pouvez changer l'heure, le nombre et le dossier.",
   "whatsNew.lockedExports": "Dès qu'un mot de passe est défini, chaque export est chiffré avec lui. Vous choisissez si les identifiants partent avec.",
-  "whatsNew.phoneMessages": "Avec le root, l'application du téléphone sauvegarde aussi les SMS, les appels et les contacts. Une restauration n'ajoute rien en double.",
+  "whatsNew.phoneMessages": "L'application du téléphone sauvegarde aussi les SMS, les appels, les contacts et le calendrier, avec ou sans root. Une restauration n'ajoute rien en double.",
   "whatsNew.phonePlans": "Sur le téléphone, vous pouvez créer vos propres plannings pour des applications, des dossiers ou tout le téléphone. Des sauvegardes isolées peuvent être protégées et recevoir une note.",
   "whatsNew.phoneNotices": "Le téléphone vous prévient quand une sauvegarde a échoué ou est en retard. Vous pouvez désactiver chaque type de notification.",
   "whatsNew.phoneLayout": "Sur un téléphone, l'engrenage en haut à droite ouvre les paramètres, et les destinations ont leur propre place dans la barre.",

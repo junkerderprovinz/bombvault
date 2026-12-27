@@ -5009,7 +5009,7 @@ const gl: Partial<Translations> = {
   "whatsNew.signInOptional": "Cun contrasinal posto podes desactivar «Esixir inicio de sesión». Entón a túa rede abre BombVault sen el, e os ficheiros seguen cifrados.",
   "whatsNew.settingsCopies": "BombVault fai cada día unha copia da súa propia configuración e conserva as sete últimas. Podes cambiar a hora, o número e o cartafol.",
   "whatsNew.lockedExports": "En canto hai un contrasinal posto, cada exportación cífrase con el. Ti escolles se as credenciais van incluídas.",
-  "whatsNew.phoneMessages": "Con root, a app do teléfono copia tamén os SMS, as chamadas e os contactos. Ao restaurar non se engade nada dúas veces.",
+  "whatsNew.phoneMessages": "A app do teléfono copia tamén os SMS, as chamadas, os contactos e o calendario, con ou sen root. Ao restaurar non se engade nada dúas veces.",
   "whatsNew.phonePlans": "No teléfono podes crear planificacións propias para aplicacións, cartafoles ou o teléfono enteiro. Pódense protexer copias soltas e poñerlles unha nota.",
   "whatsNew.phoneNotices": "O teléfono avísate cando unha copia fallou ou vai con atraso. Podes desactivar cada tipo de notificación.",
   "whatsNew.phoneLayout": "No teléfono, a engrenaxe de arriba á dereita abre a configuración, e os destinos teñen o seu propio sitio na barra.",

@@ -5009,7 +5009,7 @@ const et: Partial<Translations> = {
   "whatsNew.signInOptional": "Kui parool on seatud, saad valiku „Nõua sisselogimist“ välja lülitada. Siis avaneb BombVault sinu võrgus ilma selleta ja failid jäävad krüpteerituks.",
   "whatsNew.settingsCopies": "BombVault varundab iga päev oma seadeid ja hoiab alles seitse viimast koopiat. Saad muuta kellaaega, arvu ja kausta.",
   "whatsNew.lockedExports": "Kui parool on seatud, krüpteeritakse sellega iga eksport. Sina valid, kas mandaadid lähevad kaasa.",
-  "whatsNew.phoneMessages": "Rootiga varundab telefonirakendus ka SMS-id, kõned ja kontaktid. Taastamine ei lisa midagi kaks korda.",
+  "whatsNew.phoneMessages": "Telefonirakendus varundab ka SMS-id, kõned, kontaktid ja kalendri, rootiga või ilma. Taastamine ei lisa midagi kaks korda.",
   "whatsNew.phonePlans": "Telefonis saad teha oma ajakavad rakendustele, kaustadele või kogu telefonile. Üksikuid varukoopiaid saab kaitsta ja neile märkuse lisada.",
   "whatsNew.phoneNotices": "Telefon annab märku, kui varundus ebaõnnestus või on hilinenud. Iga teavituse liigi saab välja lülitada.",
   "whatsNew.phoneLayout": "Telefonis avab paremal ülal olev hammasratas seaded ja sihtkohtadel on ribal oma koht.",

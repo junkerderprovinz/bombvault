@@ -5000,7 +5000,7 @@ const it: Partial<Translations> = {
   "whatsNew.signInOptional": "Con una password impostata puoi disattivare «Richiedi l'accesso». La tua rete apre allora BombVault senza password, e i file restano cifrati.",
   "whatsNew.settingsCopies": "BombVault esegue ogni giorno il backup delle proprie impostazioni e conserva le ultime sette copie. Puoi cambiare l'ora, il numero e la cartella.",
   "whatsNew.lockedExports": "Una volta impostata una password, ogni esportazione viene cifrata con essa. Scegli tu se includere le credenziali.",
-  "whatsNew.phoneMessages": "Con il root, l'app del telefono salva anche SMS, chiamate e contatti. Un ripristino non aggiunge nulla due volte.",
+  "whatsNew.phoneMessages": "L'app del telefono salva anche SMS, chiamate, contatti e calendario, con o senza root. Un ripristino non aggiunge nulla due volte.",
   "whatsNew.phonePlans": "Sul telefono puoi creare pianificazioni tue per app, cartelle o l'intero telefono. I singoli backup si possono proteggere e annotare con una nota.",
   "whatsNew.phoneNotices": "Il telefono ti avvisa quando un backup è fallito o è in ritardo. Puoi disattivare ogni tipo di notifica.",
   "whatsNew.phoneLayout": "Sul telefono l'ingranaggio in alto a destra apre le impostazioni, e le destinazioni hanno un posto tutto loro nella barra.",

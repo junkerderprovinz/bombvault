@@ -5009,7 +5009,7 @@ const sk: Partial<Translations> = {
   "whatsNew.signInOptional": "S nastaveným heslom môžeš vypnúť „Vyžadovať prihlásenie“. V tvojej sieti sa potom BombVault otvorí bez neho a súbory zostanú zašifrované.",
   "whatsNew.settingsCopies": "BombVault každý deň zálohuje svoje nastavenia a uchováva posledných sedem kópií. Čas, počet aj priečinok môžeš zmeniť.",
   "whatsNew.lockedExports": "Keď je nastavené heslo, každý export sa ním zašifruje. Či pôjdu s ním aj poverenia, je na tebe.",
-  "whatsNew.phoneMessages": "S rootom zálohuje mobilná aplikácia aj SMS, hovory a kontakty. Obnova nič nepridá dvakrát.",
+  "whatsNew.phoneMessages": "Mobilná aplikácia zálohuje aj SMS, hovory, kontakty a kalendár, s rootom aj bez neho. Obnova nič nepridá dvakrát.",
   "whatsNew.phonePlans": "V telefóne si môžeš vytvoriť vlastné plány pre aplikácie, priečinky alebo celý telefón. Jednotlivé zálohy sa dajú chrániť a doplniť poznámkou.",
   "whatsNew.phoneNotices": "Telefón ti dá vedieť, keď záloha zlyhá alebo mešká. Každý druh upozornení môžeš vypnúť.",
   "whatsNew.phoneLayout": "Na telefóne ozubené koleso vpravo hore otvorí nastavenia a ciele majú v lište vlastné miesto.",

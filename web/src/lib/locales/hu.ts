@@ -4999,7 +4999,7 @@ const hu: Partial<Translations> = {
   "whatsNew.signInOptional": "Ha van beállított jelszó, kikapcsolhatod a „Bejelentkezés megkövetelése” kapcsolót. Ekkor a hálózatodon a BombVault jelszó nélkül nyílik meg, a fájlok pedig titkosítva maradnak.",
   "whatsNew.settingsCopies": "A BombVault minden nap elmenti a saját beállításait, és az utolsó hét példányt őrzi meg. Az időpontot, a darabszámot és a mappát módosíthatod.",
   "whatsNew.lockedExports": "Amint van beállított jelszó, minden exportálás azzal titkosítva készül. Te döntöd el, hogy a hitelesítő adatok is bekerüljenek-e.",
-  "whatsNew.phoneMessages": "Root jogosultsággal a telefonos alkalmazás az SMS-eket, hívásokat és névjegyeket is menti. A visszaállítás semmit nem ad hozzá kétszer.",
+  "whatsNew.phoneMessages": "A telefonos alkalmazás az SMS-eket, hívásokat, névjegyeket és a naptárat is menti, root jogosultsággal vagy anélkül. A visszaállítás semmit nem ad hozzá kétszer.",
   "whatsNew.phonePlans": "A telefonon saját ütemezéseket készíthetsz alkalmazásokhoz, mappákhoz vagy az egész telefonhoz. Egyes mentések védhetők és megjegyzéssel láthatók el.",
   "whatsNew.phoneNotices": "A telefon szól, ha egy mentés nem sikerült vagy késik. Minden értesítésfajtát külön kikapcsolhatsz.",
   "whatsNew.phoneLayout": "Telefonon a jobb felső fogaskerék nyitja meg a beállításokat, a céloknak pedig saját helyük van a sávban.",

@@ -4999,7 +4999,7 @@ const ro: Partial<Translations> = {
   "whatsNew.signInOptional": "Cu o parolă setată poți dezactiva „Cere conectarea”. Atunci rețeaua ta deschide BombVault fără ea, iar fișierele rămân criptate.",
   "whatsNew.settingsCopies": "BombVault își salvează zilnic propriile setări și păstrează ultimele șapte copii. Poți schimba ora, numărul și folderul.",
   "whatsNew.lockedExports": "După ce setezi o parolă, fiecare export este criptat cu ea. Tu alegi dacă merg și acreditările.",
-  "whatsNew.phoneMessages": "Cu root, aplicația de pe telefon salvează și SMS-urile, apelurile și contactele. O restaurare nu adaugă nimic de două ori.",
+  "whatsNew.phoneMessages": "Aplicația de pe telefon salvează și SMS-urile, apelurile, contactele și calendarul, cu sau fără root. O restaurare nu adaugă nimic de două ori.",
   "whatsNew.phonePlans": "Pe telefon îți poți face propriile programări pentru aplicații, foldere sau tot telefonul. Copiile individuale pot fi protejate și pot primi o notă.",
   "whatsNew.phoneNotices": "Telefonul te anunță când o copie de rezervă a eșuat sau a întârziat. Poți dezactiva fiecare tip de notificare.",
   "whatsNew.phoneLayout": "Pe telefon, rotița din dreapta sus deschide setările, iar destinațiile au locul lor în bară.",

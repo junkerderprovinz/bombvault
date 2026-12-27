@@ -5009,7 +5009,7 @@ const lt: Partial<Translations> = {
   "whatsNew.signInOptional": "Nustačius slaptažodį, gali išjungti „Reikalauti prisijungimo“. Tada tavo tinkle BombVault atsidaro be jo, o failai lieka užšifruoti.",
   "whatsNew.settingsCopies": "BombVault kasdien kuria savo nustatymų atsarginę kopiją ir laiko septynias paskutines. Gali pakeisti laiką, skaičių ir aplanką.",
   "whatsNew.lockedExports": "Nustačius slaptažodį, kiekvienas eksportas juo užšifruojamas. Tu renkiesi, ar kartu perkelti prisijungimo duomenis.",
-  "whatsNew.phoneMessages": "Turint root, telefono programėlė kopijuoja ir SMS, skambučius bei kontaktus. Atkuriant niekas nepridedama du kartus.",
+  "whatsNew.phoneMessages": "Telefono programėlė kopijuoja ir SMS, skambučius, kontaktus bei kalendorių, su root ar be jo. Atkuriant niekas nepridedama du kartus.",
   "whatsNew.phonePlans": "Telefone gali susikurti savus tvarkaraščius programėlėms, aplankams ar visam telefonui. Atskiras kopijas galima apsaugoti ir pridėti pastabą.",
   "whatsNew.phoneNotices": "Telefonas praneša, kai atsarginė kopija nepavyko arba vėluoja. Kiekvieną pranešimų rūšį gali išjungti.",
   "whatsNew.phoneLayout": "Telefone krumpliaratis viršuje dešinėje atveria nustatymus, o paskirties vietos turi savo vietą juostoje.",

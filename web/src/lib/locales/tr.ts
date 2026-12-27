@@ -5000,7 +5000,7 @@ const tr: Partial<Translations> = {
   "whatsNew.signInOptional": "Parola belirlenmişken “Giriş yapılmasını iste” ayarını kapatabilirsin. O zaman ağında BombVault parolasız açılır ve dosyalar şifreli kalır.",
   "whatsNew.settingsCopies": "BombVault kendi ayarlarını her gün yedekler ve son yedi kopyayı saklar. Saati, sayıyı ve klasörü değiştirebilirsin.",
   "whatsNew.lockedExports": "Parola belirlendikten sonra her dışa aktarma onunla şifrelenir. Kimlik bilgilerinin eklenip eklenmeyeceğini sen seçersin.",
-  "whatsNew.phoneMessages": "Root ile telefon uygulaması SMS, arama ve kişileri de yedekler. Geri yükleme hiçbir şeyi iki kez eklemez.",
+  "whatsNew.phoneMessages": "Telefon uygulaması SMS, arama, kişi ve takvimi de yedekler, root olsun ya da olmasın. Geri yükleme hiçbir şeyi iki kez eklemez.",
   "whatsNew.phonePlans": "Telefonda uygulamalar, klasörler ya da tüm telefon için kendi zamanlamalarını oluşturabilirsin. Tek tek yedekler korunabilir ve not eklenebilir.",
   "whatsNew.phoneNotices": "Bir yedekleme başarısız olduğunda ya da geciktiğinde telefon haber verir. Her bildirim türünü kapatabilirsin.",
   "whatsNew.phoneLayout": "Telefonda sağ üstteki dişli ayarları açar, hedeflerin de çubukta kendi yeri var.",

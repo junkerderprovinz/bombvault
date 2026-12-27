@@ -5000,7 +5000,7 @@ const da: Partial<Translations> = {
   "whatsNew.signInOptional": "Når der er sat en adgangskode, kan du slå ”Kræv login” fra. Så åbner BombVault på dit netværk uden den, og filerne forbliver krypterede.",
   "whatsNew.settingsCopies": "BombVault sikkerhedskopierer sine egne indstillinger hver dag og beholder de sidste syv kopier. Du kan ændre tidspunktet, antallet og mappen.",
   "whatsNew.lockedExports": "Når der er sat en adgangskode, krypteres hver eksport med den. Du vælger, om legitimationsoplysningerne skal med.",
-  "whatsNew.phoneMessages": "Med root sikkerhedskopierer telefonappen også SMS, opkald og kontakter. En gendannelse tilføjer ikke noget to gange.",
+  "whatsNew.phoneMessages": "Telefonappen sikkerhedskopierer også SMS, opkald, kontakter og kalender, med eller uden root. En gendannelse tilføjer ikke noget to gange.",
   "whatsNew.phonePlans": "På telefonen kan du lave dine egne tidsplaner for apps, mapper eller hele telefonen. Enkelte sikkerhedskopier kan beskyttes og få en note.",
   "whatsNew.phoneNotices": "Telefonen giver besked, når en sikkerhedskopi er mislykket eller forsinket. Du kan slå hver slags meddelelse fra.",
   "whatsNew.phoneLayout": "På en telefon åbner tandhjulet øverst til højre indstillingerne, og destinationerne har deres egen plads i bjælken.",

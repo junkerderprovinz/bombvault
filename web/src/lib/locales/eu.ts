@@ -5009,7 +5009,7 @@ const eu: Partial<Translations> = {
   "whatsNew.signInOptional": "Pasahitza ezarrita, «Eskatu saioa hastea» itzal dezakezu. Orduan zure sareak BombVault pasahitzik gabe irekitzen du, eta fitxategiak zifratuta geratzen dira.",
   "whatsNew.settingsCopies": "BombVault-ek egunero egiten du bere ezarpenen babeskopia eta azken zazpiak gordetzen ditu. Ordua, kopurua eta karpeta alda ditzakezu.",
   "whatsNew.lockedExports": "Pasahitza ezarri ondoren, esportazio bakoitza harekin zifratzen da. Zuk aukeratzen duzu kredentzialak ere joango diren.",
-  "whatsNew.phoneMessages": "Root-arekin, telefonoko aplikazioak SMSak, deiak eta kontaktuak ere kopiatzen ditu. Leheneratzeak ez du ezer bi aldiz gehitzen.",
+  "whatsNew.phoneMessages": "Telefonoko aplikazioak SMSak, deiak, kontaktuak eta egutegia ere kopiatzen ditu, root-arekin edo gabe. Leheneratzeak ez du ezer bi aldiz gehitzen.",
   "whatsNew.phonePlans": "Telefonoan zure plangintzak egin ditzakezu aplikazioetarako, karpetetarako edo telefono osorako. Babeskopia jakin batzuk babestu eta ohar bat erants diezaiekezu.",
   "whatsNew.phoneNotices": "Telefonoak abisatzen dizu babeskopia batek huts egin duenean edo atzeratuta dagoenean. Jakinarazpen mota bakoitza itzal dezakezu.",
   "whatsNew.phoneLayout": "Telefonoan, goian eskuineko engranajeak ezarpenak irekitzen ditu, eta helmugek beren lekua dute barran.",
