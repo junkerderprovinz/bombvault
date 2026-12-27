@@ -56,13 +56,6 @@ X-GNOME-Autostart-enabled=true
 `
 }
 
-// flatpakEntry is the desktop entry that has the session start the Flatpak id
-// in the tray, as the Background portal writes it. X-Flatpak tells the desktop
-// which app the entry belongs to.
-func flatpakEntry(id string) string {
-	return trayEntry("flatpak run "+id) + "X-Flatpak=" + id + "\n"
-}
-
 // execWord is s as one word of a desktop entry's Exec key. The spec quotes a
 // word with a reserved character, escapes four characters inside the quotes,
 // and then escapes every backslash once more as a string value.

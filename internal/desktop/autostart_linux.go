@@ -114,6 +114,13 @@ func installFlatpakAutostart(id string, args []string, out io.Writer) int {
 	return 0
 }
 
+// flatpakEntry is the desktop entry that has the session start the Flatpak id
+// in the tray, as the Background portal writes it. X-Flatpak tells the desktop
+// which app the entry belongs to.
+func flatpakEntry(id string) string {
+	return trayEntry("flatpak run "+id) + "X-Flatpak=" + id + "\n"
+}
+
 var errAppFlags = errors.New("install-unit takes no flags in the desktop app")
 
 // writeAutostart writes entry where the session looks for it at login and
