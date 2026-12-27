@@ -13,7 +13,7 @@ import { watchButtonRowFit } from "@glimstone/core";
 import { Badge } from "./Badge";
 import type { ConfirmAsk } from "../lib/confirmButton";
 import { splitLead } from "../lib/splitLead";
-import { Button, type ButtonTone } from "./Button";
+import { Button } from "./Button";
 import { ConfirmButton } from "./ConfirmButton";
 import { IconClose } from "./navGlyphs";
 import { WindowLead } from "./WindowLead";
@@ -53,8 +53,6 @@ export interface ConfirmDialogProps {
   /** Makes Confirm a button that asks once more before it answers, for an
    *  action that cannot be undone. */
   confirmAsk?: ConfirmAsk;
-  /** Surface of Cancel, for a view that keeps one accent action. */
-  cancelTone?: ButtonTone;
   onConfirm: () => void;
   onCancel: () => void;
   /** The dialog card's root DOM node, for useConfirm.tsx's focus trap. */
@@ -75,7 +73,6 @@ export function ConfirmDialog({
   extra,
   confirmBlocked,
   confirmDisabled,
-  cancelTone = "accent",
   onConfirm,
   onCancel,
   ref,
@@ -88,12 +85,12 @@ export function ConfirmDialog({
         label={cancelLabel}
         labelKey="common.cancel"
         glyph={<IconClose />}
-        tone={cancelTone}
+        tone="neutral"
         autoFocus
         onClick={onCancel}
       />
-      {/* Confirm looks like Cancel. The question states the stakes, and a
-          red button on every delete teaches people to read past it. */}
+      {/* The question states the stakes. A red button on every delete
+          teaches people to read past it. */}
       {confirmAsk ? (
         <ConfirmButton
           label={confirmLabel}

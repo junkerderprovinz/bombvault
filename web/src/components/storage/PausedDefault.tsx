@@ -114,7 +114,6 @@ export function PausedDefault({ domain }: { domain: PlacementDomain }) {
         extra: lines,
         confirmLabel: t("copyDecision.take"),
         confirmLabelKey: "copyDecision.take",
-        cancelTone: "neutral",
       });
       if (!go) return;
       const res = await confirmPlacementDefault(domain, excluded).catch(failed);

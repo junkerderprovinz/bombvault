@@ -116,11 +116,10 @@ describe("ConfirmSheet (the mobile presentation, direct)", () => {
     expect(confirmButton.className).toContain("glim-btn-key");
     expect(cancelButton.className).toContain("glim-btn-key");
     expect(confirmButton.className).toContain("w-full");
-    // Both answers wear the accent and neither wears a status colour, the
-    // desktop card's treatment: the question states the stakes, so a red
-    // button on every delete would only teach people to read past it.
+    // The question states the stakes, so a red button on every delete would
+    // only teach people to read past it.
     expect(confirmButton.className).toContain("bg-accent");
-    expect(cancelButton.className).toContain("bg-accent");
+    expect(cancelButton.className).not.toContain("bg-accent");
     expect(confirmButton.className).not.toContain("statusFail");
     expect(confirmButton.className).not.toContain("statusWarn");
     // Both buttons live outside the scrolling body (the footer slot): the

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The dialog's commit wears a glyph and the accent, whether the caller names
-// the trigger's key or leaves it to the plain confirm.
+// The dialog's commit wears a glyph and the window's one accent, whether the
+// caller names the trigger's key or leaves it to the plain confirm.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import type { TranslationKey } from "./i18n";
@@ -27,4 +27,5 @@ it.each([undefined, "vms.removeEntry" as TranslationKey])("gives the commit a gl
   const commit = buttons[buttons.length - 1];
   expect(commit.querySelector(".glim-btn-glyph")).not.toBeNull();
   expect(commit.className).toContain("bg-accent");
+  expect(screen.getByRole("button", { name: "Cancel" }).className).not.toContain("bg-accent");
 });

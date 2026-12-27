@@ -115,7 +115,7 @@ describe("ConfirmDialog", () => {
     expect(cancelBtn?.props?.autoFocus).toBe(true);
   });
 
-  it("paints both answers in the accent, never a status colour", () => {
+  it("keeps the accent for the answer, never a status colour", () => {
     // The question states the stakes; a red button on every delete teaches
     // people to read past it.
     const tree = ConfirmDialog(baseProps);
@@ -124,7 +124,7 @@ describe("ConfirmDialog", () => {
     const cancelBtn = buttons.find((b) => b.props?.autoFocus === true);
 
     expect(confirmBtn?.props?.tone).toBe("accent");
-    expect(confirmBtn?.props?.tone).toBe(cancelBtn?.props?.tone);
+    expect(cancelBtn?.props?.tone).toBe("neutral");
   });
 
   it("ignores a tone prop", () => {

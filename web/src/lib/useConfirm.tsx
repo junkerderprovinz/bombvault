@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { ButtonTone } from "../components/Button";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ConfirmSheet } from "../components/mobile/ConfirmSheet";
 import { useDialogKeys } from "../components/useConfirm";
@@ -56,8 +55,6 @@ export interface ConfirmOptions {
   twoClick?: boolean;
   /** The question the second click asks; the delete question when left out. */
   verb?: ConfirmVerb;
-  /** Surface of Cancel; a question whose answer is the one accent passes "neutral". */
-  cancelTone?: ButtonTone;
 }
 
 interface PendingConfirm extends ConfirmOptions {
@@ -134,7 +131,6 @@ export function useConfirm() {
     confirmAsk: pending.twoClick ? { verb: pending.verb } : undefined,
     extra: pending.extra,
     confirmBlocked: pending.confirmBlocked,
-    cancelTone: pending.cancelTone ?? (pending.twoClick ? "neutral" : undefined),
     onConfirm: () => settle(true),
     onCancel: () => settle(false),
   };

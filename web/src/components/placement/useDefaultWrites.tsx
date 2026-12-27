@@ -148,8 +148,8 @@ export function useDefaultWrites(): DefaultWrites {
   function asking(home: string | undefined, extra?: ReactNode): ConfirmOptions {
     const picture = <AskArt name="move" />;
     return home !== undefined
-      ? { picture, extra, confirmLabel: t("placement.saveHome"), confirmLabelKey: "placement.saveHome", cancelTone: "neutral" }
-      : { picture, extra, cancelTone: "neutral" };
+      ? { picture, extra, confirmLabel: t("placement.saveHome"), confirmLabelKey: "placement.saveHome" }
+      : { picture, extra };
   }
 
   // A change that neither moves the location nor changes what a target

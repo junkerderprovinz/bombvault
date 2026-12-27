@@ -107,12 +107,12 @@ export function PlacementRow({
           <p>{t("placement.uploadCost")}</p>
         </div>
       );
-      return confirm(t("placement.uploadUnknown").replace("{name}", () => name), { picture: <AskArt name="upload" />, extra, cancelTone: "neutral" });
+      return confirm(t("placement.uploadUnknown").replace("{name}", () => name), { picture: <AskArt name="upload" />, extra });
     }
     const added = (res.added ?? []).filter((a) => a.snapshots > 0);
     if (added.length === 0) return true;
     const intro = t("placement.uploadIntro").replace("{name}", () => name);
-    return confirm(intro, { picture: <AskArt name="upload" />, extra: <UploadLines added={added} />, cancelTone: "neutral" });
+    return confirm(intro, { picture: <AskArt name="upload" />, extra: <UploadLines added={added} /> });
   }
 
   /** Asks before an entry follows its section's default again, saying where
@@ -146,7 +146,6 @@ export function PlacementRow({
         extra: extra || undefined,
         confirmLabel: t("placement.follow"),
         confirmLabelKey: "placement.follow",
-        cancelTone: "neutral",
       });
       if (!yes) return;
     } finally {
@@ -176,7 +175,6 @@ export function PlacementRow({
           picture: <AskArt name="move" />,
           confirmLabel: t("placement.saveHome"),
           confirmLabelKey: "placement.saveHome",
-          cancelTone: "neutral",
         });
         if (!yes) return;
       }

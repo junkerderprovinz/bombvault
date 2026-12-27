@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { ConfirmAsk } from "../../lib/confirmButton";
 import { splitLead } from "../../lib/splitLead";
-import { Button, type ButtonTone } from "../Button";
+import { Button } from "../Button";
 import { ConfirmButton } from "../ConfirmButton";
 import { IconClose } from "../navGlyphs";
 import { BottomSheet } from "./BottomSheet";
@@ -51,9 +51,8 @@ export interface ConfirmSheetProps {
   confirmBlocked?: string;
   /** The same second click ConfirmDialog takes. */
   confirmAsk?: ConfirmAsk;
-  /** The same lock and surface of Cancel that ConfirmDialog takes. */
+  /** The same lock ConfirmDialog takes. */
   confirmDisabled?: boolean;
-  cancelTone?: ButtonTone;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -72,7 +71,6 @@ export function ConfirmSheet({
   extra,
   confirmBlocked,
   confirmDisabled,
-  cancelTone = "accent",
   onConfirm,
   onCancel,
 }: ConfirmSheetProps) {
@@ -98,7 +96,7 @@ export function ConfirmSheet({
             label={cancelLabel}
             labelKey="common.cancel"
             glyph={<IconClose />}
-            tone={cancelTone}
+            tone="neutral"
             onClick={onCancel}
             className="glim-btn-key w-full"
           />

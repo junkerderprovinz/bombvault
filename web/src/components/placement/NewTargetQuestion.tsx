@@ -151,11 +151,11 @@ export function useNewTargetQuestion(): {
       const intro = t(introKey(q.moved, preview)).replace("{target}", () => q.name);
       if (!res.ok || !preview) {
         const reason = <p className="text-sm text-stone-textSub">{placementErrorText(t, lang, res, "settings.error")}</p>;
-        return (await confirm(intro, { picture: <AskArt name="upload" />, extra: reason, cancelTone: "neutral" })) ? { go: true, alsoExclude: null } : { go: false };
+        return (await confirm(intro, { picture: <AskArt name="upload" />, extra: reason })) ? { go: true, alsoExclude: null } : { go: false };
       }
       let chosen = NOTHING;
       const extra = <ExclusionChoice domain={domain} target={q.name} preview={preview} onChoice={(next) => (chosen = next)} />;
-      if (!(await confirm(intro, { picture: <AskArt name="upload" />, extra, cancelTone: "neutral" }))) return { go: false };
+      if (!(await confirm(intro, { picture: <AskArt name="upload" />, extra }))) return { go: false };
       return { go: true, alsoExclude: chosen.identities.length > 0 || chosen.default ? chosen : null };
     },
     [confirm, push, t, lang]
