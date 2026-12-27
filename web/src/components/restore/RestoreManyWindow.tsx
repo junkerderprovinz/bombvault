@@ -599,7 +599,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
                   label={t("restoreMany.containers")}
                   select="one"
                   activation="manual"
-                  fit
+                  equalWidth
                   active={content}
                   onChange={(id) => setContent(id === "definition" ? "definition" : "data")}
                 />
@@ -617,7 +617,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
                 label={t("restoreMany.which")}
                 select="one"
                 activation="manual"
-                fit
+                equalWidth
                 active={mode}
                 onChange={(id) => setMode(id === AT ? AT : RECOMMENDED)}
               />

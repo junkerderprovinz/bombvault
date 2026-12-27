@@ -170,7 +170,6 @@ export function ConnectionCard({
                 items={COMPRESSION_MODES.map(({ id, labelKey, Glyph }) => ({ id, label: t(labelKey), icon: <Glyph /> }))}
                 label={t("settings.compression")}
                 size="sm"
-                inline
                 select="one"
                 activation="manual"
                 active={location.compression}

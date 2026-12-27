@@ -246,7 +246,7 @@ fun PlanSheet(c: AppController, close: () -> Unit) {
         },
     ) {
         val task = stringResource(R.string.ui_plan_task)
-        FormRow(task, wide = true) {
+        FormRow(task) {
             Strip(
                 task, listOf(Choice(false, stringResource(R.string.ui_tab_backup), GlimGlyphs.shieldOn), Choice(true, cleanUp, GlimGlyphs.prune)), cleanup,
                 {

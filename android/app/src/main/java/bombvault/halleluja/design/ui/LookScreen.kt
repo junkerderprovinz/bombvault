@@ -46,16 +46,16 @@ fun LookPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.st
             Choice(GlimLabelMode.Glyph, stringResource(R.string.ui_label_glyph), GlimGlyphs.labelGlyph),
         )
         val buttons = stringResource(R.string.ui_look_buttons)
-        FormRow(buttons, wide = true) { GlyphStrip(buttons, modes, c.look.buttons, { m -> c.setLook { it.copy(buttons = m) } }) }
+        FormRow(buttons) { GlyphStrip(buttons, modes, c.look.buttons, { m -> c.setLook { it.copy(buttons = m) } }) }
         val tabs = stringResource(R.string.ui_look_tabs)
-        FormRow(tabs, wide = true) { GlyphStrip(tabs, modes, c.look.tabs, { m -> c.setLook { it.copy(tabs = m) } }) }
+        FormRow(tabs) { GlyphStrip(tabs, modes, c.look.tabs, { m -> c.setLook { it.copy(tabs = m) } }) }
     }
     Card(stringResource(R.string.ui_look_colours)) { ColourRows(c) }
 }
 
 @Composable
 private fun <T> PickRow(label: String, choices: List<Choice<T>>, value: T, tip: String? = null, onPick: (T) -> Unit) =
-    FormRow(label, tip, wide = true) { Strip(label, choices, value, onPick) }
+    FormRow(label, tip) { Strip(label, choices, value, onPick) }
 
 @Composable
 private fun DisplayRows(c: AppController, host: HostState) {

@@ -259,7 +259,6 @@ function SetForm({
               label={t("storage.keep.title")}
               select="one"
               activation="manual"
-              inline
               active={keepMode}
               onChange={(id) => {
                 setCustomKeep(id === "custom");
@@ -428,7 +427,7 @@ export function DiskSetPage() {
               label={draft.name}
               select="one"
               size="lg"
-              fit
+              equalWidth
               hueOffset={0}
               active={tab}
               onChange={(next) => navigate(`${location.pathname}?tab=${next}`, { replace: true })}

@@ -124,7 +124,6 @@ function FlowSwitches({
                   }))}
                   label={label}
                   select="many"
-                  inline
                   active={new Set(row.lines.filter((line) => line.on).map((line) => line.key))}
                   disabled={busy}
                   onChange={(key) => {
@@ -196,7 +195,6 @@ export function FlowCard({
           label={t("storage.flow.view")}
           select="one"
           activation="manual"
-          inline
           active={view}
           onChange={(id) => setFlowView(id as FlowView)}
         />

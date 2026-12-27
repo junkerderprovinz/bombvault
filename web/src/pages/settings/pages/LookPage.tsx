@@ -216,7 +216,6 @@ export function LookPage() {
               select="one"
               active={speedUnit}
               onChange={(id) => setSpeedUnit(id as SpeedUnit)}
-              inline
             />
           </SettingRow>
           <SettingRow label={t("settings.theme")}>
@@ -244,7 +243,6 @@ export function LookPage() {
                 setShapeLocal(next);
                 setShape(next);
               }}
-              inline
             />
           </SettingRow>
           <SettingRow label={t("settings.motion")} hint={t("settings.motionHint")}>
@@ -269,7 +267,6 @@ export function LookPage() {
                 setMotionLocal(next);
                 setMotionIntensity(next);
               }}
-              inline
             />
           </SettingRow>
           <SettingRow label={t("settings.light")} hint={t("settings.lightHint")}>
@@ -289,7 +286,6 @@ export function LookPage() {
                 setLightLocal(next);
                 setLight(next);
               }}
-              inline
             />
           </SettingRow>
           <SettingRow label={t("settings.glyphs")} hint={t("settings.glyphsHint")}>
@@ -306,7 +302,6 @@ export function LookPage() {
                 setGlyphsLocal(id as GlyphStyle);
                 setGlyphs(id as GlyphStyle);
               }}
-              inline
             />
           </SettingRow>
           <SettingRow label={t("settings.layout")} hint={t("settings.layoutHint")}>
@@ -323,7 +318,6 @@ export function LookPage() {
                 setLayoutLocal(id as Layout);
                 setLayout(id as Layout);
               }}
-              inline
             />
           </SettingRow>
           <div className="py-3">
@@ -394,7 +388,6 @@ export function LookPage() {
                   // under the selector instead of only after a reload.
                   labelModeChanged();
                 }}
-                inline
               />
             </SettingRow>
           ))}

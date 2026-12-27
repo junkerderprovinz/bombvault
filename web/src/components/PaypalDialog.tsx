@@ -100,7 +100,6 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
                 setStatus("idle");
               }}
               buttonHeight
-              inline
             />
           </SettingRow>
 

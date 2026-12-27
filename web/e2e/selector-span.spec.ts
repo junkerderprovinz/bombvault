@@ -1,9 +1,6 @@
-// Every horizontal selector spans the card it sits in, and one beside a
-// caption hugs its segments. The track of a spanning selector is as wide as
-// its card's content box; the Theme picker and the overview's calendar strip
-// stand for the page-level selectors on the desktop. A filter of the Backups
-// list stands for the ones beside a caption: it stays as wide as its own
-// segments, well short of its row.
+// Every horizontal selector is as wide as its segments: the Theme picker and
+// the overview's calendar strip stand for the ones that have a card to
+// themselves, a filter of the Backups list for the ones beside a caption.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { EVERY_KIND, MOBILE_PROJECTS, stageEntries } from "./entries";
 import { blockServerLook } from "./serverLook";
@@ -26,20 +23,27 @@ async function stage(page: Page): Promise<void> {
   });
 }
 
-/** The track's width beside the content box of the element it sits in. */
-function widths(strip: Locator): Promise<{ track: number; box: number }> {
-  return strip.evaluate((el) => {
-    const box = el.parentElement!;
-    const style = getComputedStyle(box);
+const CARD = ".glim-notch-card, .glim-panel, .glim-card";
+
+/** The track's width beside its segments' and the content box of its card or row. */
+function widths(strip: Locator, around: string): Promise<{ track: number; segments: number; box: number }> {
+  return strip.evaluate((el, around) => {
+    const inside = (e: Element) => {
+      const style = getComputedStyle(e);
+      return parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    };
+    const box = el.parentElement!.closest(around)!;
+    const tabs = [...el.querySelectorAll("[role=tab]")].map((tab) => tab.getBoundingClientRect());
     return {
       track: el.getBoundingClientRect().width,
-      box: box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      segments: Math.max(...tabs.map((r) => r.right)) - Math.min(...tabs.map((r) => r.left)) + inside(el),
+      box: box.clientWidth - inside(box),
     };
-  });
+  }, around);
 }
 
-test("a card's selector spans the card's content box", async ({ page }, testInfo) => {
-  test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "desktop-only: the strips are measured at desktop width");
+test("a selector alone in its card is as wide as its segments", async ({ page }, testInfo) => {
+  test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "desktop-only: a phone's strips can need the whole row");
   await stage(page);
   // The calendar is one of the cards a browser starts without.
   await page.addInitScript(() =>
@@ -52,19 +56,19 @@ test("a card's selector spans the card's content box", async ({ page }, testInfo
   await page.goto("/settings/look");
   const theme = page.getByRole("tablist", { name: "Theme" });
   await expect(theme).toBeVisible();
-  const themeWidths = await widths(theme);
-  expect(Math.abs(themeWidths.track - themeWidths.box), JSON.stringify(themeWidths)).toBeLessThanOrEqual(1);
+  const picker = await widths(theme, CARD);
+  expect(picker.track, JSON.stringify(picker)).toBeLessThan(picker.box - 20);
+  expect(Math.abs(picker.track - picker.segments), JSON.stringify(picker)).toBeLessThanOrEqual(2);
 
+  // At 768px the calendar's six sections do not fit one row and it is a
+  // dropdown.
+  if (testInfo.project.name === "desktop-768") return;
   await page.goto("/dashboard");
-  // At 768px its six sections do not fit one row and it is a dropdown, which
-  // spans the card all the same.
-  const history = page
-    .getByRole("tablist", { name: "Calendar" })
-    .or(page.locator("[data-listed]").filter({ has: page.getByRole("combobox", { name: /Calendar/ }) }));
+  const history = page.getByRole("tablist", { name: "Calendar" });
   await expect(history).toBeVisible();
-  expect(await history.evaluate((el) => el.parentElement!.classList.contains("glim-card"))).toBe(true);
-  const historyWidths = await widths(history);
-  expect(Math.abs(historyWidths.track - historyWidths.box), JSON.stringify(historyWidths)).toBeLessThanOrEqual(1);
+  const calendar = await widths(history, CARD);
+  expect(calendar.track, JSON.stringify(calendar)).toBeLessThan(calendar.box - 20);
+  expect(Math.abs(calendar.track - calendar.segments), JSON.stringify(calendar)).toBeLessThanOrEqual(2);
 });
 
 test("a page-level tab strip never wraps", async ({ page }, testInfo) => {
@@ -89,7 +93,7 @@ test("a selector beside its caption hugs its segments", async ({ page }) => {
   await expect(schedule).toBeVisible();
   // The strip shares its row with its caption, so a strip that spanned the
   // row would take all of it and drop under the caption.
-  const scheduleWidths = await widths(schedule);
+  const scheduleWidths = await widths(schedule, "*");
   expect(scheduleWidths.track, JSON.stringify(scheduleWidths)).toBeLessThan(scheduleWidths.box - 20);
 });
 

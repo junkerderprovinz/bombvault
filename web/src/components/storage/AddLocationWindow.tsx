@@ -381,7 +381,7 @@ export function AddLocationWindow({
             label={t("storage.add.title")}
             select="one"
             activation="manual"
-            fit
+            equalWidth
             hue={false}
             active={String(shown)}
             onChange={(id) => setStep(Number(id))}

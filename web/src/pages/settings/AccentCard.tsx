@@ -147,7 +147,6 @@ export function ToneStrengthRow() {
           setToneStrength(next);
           setStrengthLocal(next);
         }}
-        inline
       />
     </SettingRow>
   );

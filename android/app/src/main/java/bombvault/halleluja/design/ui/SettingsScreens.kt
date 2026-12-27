@@ -180,7 +180,7 @@ private const val MOST_BACKUPS = 365
 private fun ColumnScope.TimingFields(c: AppController) {
     val t = c.timing
     val whenLabel = stringResource(R.string.ui_sched_when)
-    FormRow(whenLabel, wide = true) {
+    FormRow(whenLabel) {
         Strip(
             whenLabel,
             listOf(
@@ -207,7 +207,7 @@ private fun ColumnScope.TimingFields(c: AppController) {
         }
     }
     Reveal(t.rhythm == Rhythm.Weekdays) {
-        FormRow(stringResource(R.string.ui_sched_days), wide = true) { DayStrip(t.days) { c.setTiming(t.toggle(it)) } }
+        FormRow(stringResource(R.string.ui_sched_days)) { DayStrip(t.days) { c.setTiming(t.toggle(it)) } }
     }
     Reveal(t.rhythm != Rhythm.Every) {
         FormRow(stringResource(R.string.ui_plan_at)) { GlimTimePicker(t.minutes, { c.setTiming(t.copy(minutes = it)) }, label = stringResource(R.string.ui_copies_at)) }

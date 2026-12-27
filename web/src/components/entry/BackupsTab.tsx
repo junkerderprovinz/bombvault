@@ -146,14 +146,13 @@ export function BackupsTab({
               label={t("backups.title")}
               select="one"
               variant="well"
-              inline
               active={view}
               onChange={(id) => setView(id as View)}
             />
             {view === "dumps" && (
               <span className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs text-stone-textMuted">
                 {t("source.label")}
-                <SourceToggle source={dumpSource} onChange={setDumpSource} domain="containers" inline />
+                <SourceToggle source={dumpSource} onChange={setDumpSource} domain="containers" />
               </span>
             )}
           </div>

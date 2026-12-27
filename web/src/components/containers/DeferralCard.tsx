@@ -293,7 +293,6 @@ export function DeferralCard({
             ]}
             label={t("deferral.atDeadline")}
             size="sm"
-            inline
             select="one"
             activation="manual"
             active={policy.atDeadline}

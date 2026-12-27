@@ -37,7 +37,6 @@ export function ReplicaKeepField({
           onChange={(id) => onChange({ ...keep, preset: id as ZFSReplicaKeepPreset })}
           activation="manual"
           disabled={disabled}
-          inline
         />
       </SettingRow>
       {keep.preset === "own" &&

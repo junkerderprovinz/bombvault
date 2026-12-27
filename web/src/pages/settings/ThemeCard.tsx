@@ -27,7 +27,6 @@ export function ThemePicker({ t }: { t: ReturnType<typeof useT>["t"] }) {
       select="one"
       active={theme}
       onChange={(id) => selectTheme(id as Theme)}
-      inline
     />
   );
 }

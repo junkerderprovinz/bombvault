@@ -179,15 +179,11 @@ export function CadenceBuilder({
   modes,
   onChange,
   hueIndex,
-  inline = false,
   row = false,
 }: {
   label: string;
   value: string;
   disabled?: boolean;
-  /** The strip hugs its modes instead of spanning the card, for a card whose
-   *  other rows are narrow. */
-  inline?: boolean;
   /** The label shows, and the time and the strip stand beside it in one row,
    *  the strip at the end, for a card with several schedules. */
   row?: boolean;
@@ -261,7 +257,6 @@ export function CadenceBuilder({
       select="one"
       active={state.mode}
       onChange={(id) => update({ mode: id as CadenceMode })}
-      inline={inline}
     />
   );
 
@@ -322,8 +317,6 @@ export function CadenceBuilder({
             active={new Set(state.weekdays)}
             onChange={toggleWeekday}
             size="sm"
-            inline={row}
-            className={row ? undefined : "flex-1"}
           />
         </div>
       )}

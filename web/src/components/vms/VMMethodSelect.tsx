@@ -67,7 +67,6 @@ export function VMMethodSelect({
       size="sm"
       select="one"
       equalWidth
-      inline
       disabled={busy}
       active={method}
       onChange={(id) => void handleChange(id)}

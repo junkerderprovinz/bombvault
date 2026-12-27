@@ -210,7 +210,7 @@ function Loaded({
               label={name}
               select="one"
               size="lg"
-              fit
+              equalWidth
               hueOffset={0}
               active={tab}
               // Replaced, so Back leaves the entry instead of walking its tabs.

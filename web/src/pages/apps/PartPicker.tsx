@@ -31,7 +31,6 @@ export function PartPicker({
       active={new Set<string>(value)}
       onChange={(id) => onChange(toggled(value, id as AppPart))}
       disabled={disabled}
-      inline
     />
   );
 }

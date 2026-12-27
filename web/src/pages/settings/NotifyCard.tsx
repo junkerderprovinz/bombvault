@@ -952,7 +952,6 @@ function ChannelForm({
               select="one"
               active={c.on || "failure"}
               onChange={(id) => edit((ch) => ({ ...ch, on: id as NotifyChannel["on"] }), "on", false)}
-              inline
               className={shakeOf("on") ? "glim-shake" : undefined}
             />
           </SettingRow>

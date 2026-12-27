@@ -44,7 +44,7 @@ export function StepBar({
       label={label}
       select="one"
       activation="manual"
-      fit
+      equalWidth
       hue={false}
       active={String(current)}
       onChange={(id) => onGo(Number(id))}
