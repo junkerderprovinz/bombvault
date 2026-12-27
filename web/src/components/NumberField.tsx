@@ -58,7 +58,7 @@ const SIZED = /(?:^|\s)w-/;
 function Arrow({ up }: { up: boolean }) {
   return (
     <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true">
-      {/* bv-convention-exception: user-message-is-translated -- SVG path data,
+      {/* bv-convention-exception: user-message-is-translated: SVG path data,
           not prose; nothing to translate. */}
       <path
         d={up ? "M5 1.7 L8.6 4.6 L1.4 4.6 Z" : "M5 4.3 L1.4 1.4 L8.6 1.4 Z"}
