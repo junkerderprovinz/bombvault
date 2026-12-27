@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 841.9 245.3" width="841.9" height="245.3" role="img" aria-label="Download the Flatpak">
+  <title>Download the Flatpak</title>
+  <defs>
+    <clipPath id="edge">
+      <path d="M38.2,0 H841.9 V245.3 H38.2 A38.2,38.2 0 0 1 0,207.1 V38.2 A38.2,38.2 0 0 1 38.2,0 Z"/>
+    </clipPath>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0"    stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#fff" stop-opacity="0.28"/>
+      <stop offset="0.55" stop-color="#fff" stop-opacity="0.28"/>
+      <stop offset="1"    stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes pass {
+      0%       { transform: translateX(-278.4px); }
+      5.83%   { transform: translateX(1120.3px); }
+      100%     { transform: translateX(1120.3px); }
+    }
+    .band { animation: pass 18.225s linear 9.828s infinite backwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .band { animation: none; opacity: 0; }
+    }
+  </style>
+  <path d="M38.2,0 H841.9 V245.3 H38.2 A38.2,38.2 0 0 1 0,207.1 V38.2 A38.2,38.2 0 0 1 38.2,0 Z" fill="#4a90d9"/>
+  <g transform="translate(85.0 56.65) scale(5.5)" fill="#ffffff">
+    <path d="M12 0c-.556 0-1.111.144-1.61.432l-7.603 4.39a3.217 3.217 0 0 0-1.61 2.788v8.78c0 1.151.612 2.212 1.61 2.788l7.603 4.39a3.217 3.217 0 0 0 3.22 0l7.603-4.39a3.217 3.217 0 0 0 1.61-2.788V7.61a3.217 3.217 0 0 0-1.61-2.788L13.61.432A3.218 3.218 0 0 0 12 0Zm0 2.358c.15 0 .299.039.431.115l7.604 4.39c.132.077.24.187.315.316L12 12v9.642a.863.863 0 0 1-.431-.116l-7.604-4.39a.866.866 0 0 1-.431-.746V7.61c0-.153.041-.302.116-.43L12 12Z"/>
+  </g>
+  <text x="300" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="82" font-weight="700" fill="#ffffff">Flatpak*</text>
+  <text x="302" y="186" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="64" font-weight="400" fill="#ffffff" fill-opacity="0.9">x86</text>
+  <g clip-path="url(#edge)">
+    <g class="band">
+      <rect x="0" y="-60" width="173.6" height="365.3"
+            fill="url(#sheen)" transform="skewX(-16)"/>
+    </g>
+  </g>
+</svg>

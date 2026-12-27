@@ -30,6 +30,8 @@ BUTTONS = {
     "macos-split": "https://github.com/junkerderprovinz/bombvault/releases/latest",
     "appimage": RELEASE + "bombvault-linux-x86_64.AppImage",
     "appimage-arm": RELEASE + "bombvault-linux-aarch64.AppImage",
+    "flatpak": RELEASE + "bombvault-linux-amd64.flatpak",
+    "flatpak-arm": RELEASE + "bombvault-linux-arm64.flatpak",
     "google-play": "https://play.google.com/store/apps/details?id=bombvault.halleluja.design",
     "f-droid": "https://f-droid.org/packages/bombvault.halleluja.design/",
     "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/" + quote(json.dumps({
@@ -41,4 +43,8 @@ BUTTONS = {
     "apk": RELEASE + "bombvault-android.apk",
     "parleyport": "https://github.com/junkerderprovinz/parleyport",
     "tollroll": "https://github.com/junkerderprovinz/tollroll",
+}
+
+NOTES = {
+    "flatpak": "Flatpak keeps every app away from whole disks and administrator rights. That is why disk images, protected folders and the rescue stick only come with the AppImage.",
 }

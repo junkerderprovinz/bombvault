@@ -5,10 +5,11 @@ download_buttons.py beside it differs. It writes one SVG per button, a sprite
 holding them together with the donation buttons, and every button row in
 README.md.
 
-The buttons come in the same five groups, in this order: the server (the
+The buttons come in the same six groups, in this order: the server (the
 stores, the systems with a section of their own in the README, the container
 and the source), the desktop apps,
-the phone apps, the browser extensions and the house's companion apps. What a
+the phone apps, the browser extensions, the plugins for other apps and the
+house's companion apps. What a
 repository does not ship is left out. Each group opens with its title, a band
 across the column with the group's icon and word, and fills a row of four
 places before it starts the next. The bands are drawn by
@@ -26,7 +27,9 @@ is the name, as Synology's and QNAP's wordmarks are, the mark stands alone and
 centred, since their owners allow no other text beside it. A desktop build
 adds its architecture on a second line, since an ARM segment beside a bare
 name reads as the only build there is. A listing still to come adds a line
-saying so.
+saying so. A build that lacks something the others have can carry a line of its
+own in NOTES in download_buttons.py: its name gets an asterisk, and the line
+stands in small print under its group.
 An ARM build is a segment of the button it belongs to, and so is the macOS
 zip. A portable build gets its own button, like the Flatpak, because its ARM
 build needs a segment too.
@@ -35,7 +38,7 @@ Size and corner radius are the Buy Me a Coffee button's (841.9 by 245.3, rx
 38.2), so every button on the page has the same shape.
 
 The logos are the platforms' own marks from Font Awesome Free (CC BY 4.0 for the
-icons), Vivaldi's, Proxmox's, Synology's, QNAP's, Obtainium's and Flatpak's from Simple Icons (Flatpak's
+icons), Vivaldi's, Proxmox's, Synology's, QNAP's, Obsidian's, Obtainium's and Flatpak's from Simple Icons (Flatpak's
 mark is CC BY 3.0, flatpak.org/press), F-Droid's from its 2015 logo in
 gitlab.com/fdroid/artwork (CC BY-SA 3.0 or GPL-3.0-or-later) with the eyes,
 ring and F cut out, and Unraid's and UGREEN's from Dashboard Icons (Apache-2.0); see
@@ -105,7 +108,8 @@ WORDMARK_H = H * 0.42
 # The layout leaves room for a face wider than the one it was measured with.
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 
-COMPANIONS = 4
+PLUGINS = 4
+COMPANIONS = 5
 # Every button a repository can have, in the order the rows show them: group,
 # brand file, background, ink, name, segment label, accessible name. The same
 # thing carries the same words in every README. The group's title already says
@@ -190,6 +194,8 @@ KINDS = {
     "opera":            (3, "opera", "#ff1b2d", "#ffffff", "Opera", "Extension", "Install the extension for Opera"),
     "vivaldi":          (3, "vivaldi", "#ef3939", "#ffffff", "Vivaldi", "Extension", "Install the extension for Vivaldi"),
     "firefox":          (3, "firefox-browser", "#ff7139", "#1b1b1b", "Firefox", "Add-on", "Install the add-on for Firefox"),
+    # Obsidian's violet, where white holds 5.7:1.
+    "obsidian":         (PLUGINS, "obsidian", "#7c3aed", "#ffffff", "Obsidian", "Plugin", "Install the plugin from Obsidian's community catalog"),
     # ParleyPort's dark is the README badges' ground. The grey is the widget
     # logo's darker half, since a one-ink mark cannot carry its colours.
     "parleyport":       (COMPANIONS, "parleyport", "#1f2328", "#ffffff", "ParleyPort", "own relay", "Get ParleyPort, the relay for apps that pair their instances"),
@@ -223,15 +229,17 @@ TITLES = {
     1: ("Desktop", '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1.5 20h21M8 16l-1 4M16 16l1 4"/>'),
     2: ("Android", '<rect x="6.5" y="2" width="11" height="20" rx="2.5"/><path d="M11 18.5h2"/>'),
     3: ("Browser", '<rect x="2.5" y="3.5" width="19" height="17" rx="2"/><path d="M2.5 8.5h19M5.5 6h.01M8 6h.01M10.5 6h.01M9 14.5l2 2 4-4"/>'),
+    PLUGINS: ("Plugin", '<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/>'),
     COMPANIONS: ("Works with", '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/>'),
 }
 PHONES = "Phone"
+NOTES = getattr(config, "NOTES", {})
 # Links that may lead away from the repository.
 STORES = ("play.google.com", "f-droid.org", "apps.apple.com","chromewebstore.google.com", "addons.mozilla.org", "microsoftedge.microsoft.com",
           "unraid.net", "mos-official.net", "apps.truenas.com","github.com/junkerderprovinz/zimaos-apps", "github.com/junkerderprovinz/umbrel-apps",
           "github.com/junkerderprovinz/truenas-apps",
           "github.com/junkerderprovinz/parleyport", "github.com/junkerderprovinz/bombvault-widget",
-          "github.com/junkerderprovinz/tollroll", "apps.obtainium.imranr.dev")
+          "github.com/junkerderprovinz/tollroll", "community.obsidian.md", "apps.obtainium.imranr.dev")
 
 # The sheen is a tilted white band, clipped to each button, that appears to
 # travel along the whole row, the same band as the donation row's. Its numbers
@@ -387,6 +395,9 @@ class Part:
     def __init__(self, kind, href, width, corners):
         self.kind, self.href, self.width, self.corners = kind, href, width, corners
         self.group, self.mark, self.bg, self.ink, self.head, self.sub, self.alt = KINDS[kind]
+        self.note = NOTES.get(kind)
+        if self.note:
+            self.head += "*"
         self.soon = href is None
         if self.soon:
             self.sub, self.alt = SOON_LINE, SOON[kind]
@@ -419,7 +430,7 @@ def rows():
         present = [s for s in group if s in config.BUTTONS]
         if present and base not in config.BUTTONS:
             raise SystemExit("%s needs the %s button to join" % (present[0], base))
-    out = [[], [], [], [], []]
+    out = [[] for _ in TITLES]
     for kind, spec in KINDS.items():
         if kind not in config.BUTTONS or kind in joined or spec[0] is None:
             continue
@@ -655,6 +666,12 @@ def place_docs(text):
     return text[:at] + nl + nl + DOCS_OPEN + nl + DOCS_CLOSE + text[at:]
 
 
+def notes(group, nl):
+    """The small print under a group, a line for each of its buttons that has one."""
+    lines = [text for kind, text in NOTES.items() if kind in config.BUTTONS and KINDS[kind][0] == group]
+    return '<p align="center"><sub>* %s</sub></p>%s' % ("<br>".join(lines), nl) if lines else ""
+
+
 def row(rows, nl, url):
     """One centred paragraph: a line per button, two spaces in, and a <br>
     between rows. The rows of a group share the paragraph, so a phone that wraps
@@ -707,7 +724,8 @@ def write_readme(text, downloads, groups, apps, desks, docs, donations, url):
                 else:
                     runs.append((group[i], items if isinstance(items, Title) else [items]))
             body = "".join(("<br>" + nl if i and runs[i][0] != runs[i - 1][0] else "") + row(rows, nl, url)
-                           for i, (_, rows) in enumerate(runs))
+                           + ("" if isinstance(rows, Title) or opener == DOCS_OPEN or opener == GIVE_OPEN else notes(of, nl))
+                           for i, (of, rows) in enumerate(runs))
             text = text[:start] + opener + nl + body + text[end:]
     io.open(README, "w", encoding="utf-8", newline="").write(text)
     sizes = "+".join(str(sum(len(item) for item in r)) for r in downloads if not isinstance(r, Title))
