@@ -10,6 +10,7 @@ import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { storageLocationsChanged } from "../../lib/useStorageLocations";
+import { AskArt } from "../askArt";
 import { Button } from "../Button";
 import { SettingRow } from "./rows";
 
@@ -64,7 +65,7 @@ export function KeepNow({ location }: { location: StorageLocation }) {
       </ul>
     );
     return confirm(say("storage.keep.pruneNowAsk").replace("{n}", String(total)), {
-      title: t("storage.keep.pruneNowLabel"),
+      picture: <AskArt name="delete" />,
       confirmKey: "storage.keep.pruneNow",
       extra,
     });

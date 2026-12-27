@@ -108,7 +108,7 @@ const RULES: Rule[] = [
   [/replicate|sync|refreshStatus|pollNow/i, () => <IconSync />],
 
   // Destructive and corrective actions.
-  [/\.(delete|remove)|confirmRemove|removeExclusion|assistRemove|forget/i, () => <IconTrash />],
+  [/\.(delete|remove)|confirmRemove|registryRemove|removeExclusion|assistRemove|forget/i, () => <IconTrash />],
   [/prune|reclaim/i, () => <IconPrune />],
   [/unlock/i, () => <IconUnlock />],
 

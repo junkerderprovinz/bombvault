@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { CoffeeDialog } from "./CoffeeDialog";
 import { I18nProvider, en } from "../lib/i18n";
 
@@ -28,7 +28,13 @@ it("frames the maker's BMAC widget, with payments allowed", () => {
 it("says the payment runs through BMAC, under the brand name as title", () => {
   open();
   const dialog = screen.getByRole("dialog", { name: "Buy Me a Coffee" });
-  expect(dialog.textContent).toContain(en["about.coffeeIntro"]);
+  expect(within(dialog).getByRole("img", { name: en["about.coffeeIntro"] })).toBeTruthy();
+});
+
+it("leads with the maker's logo on the brand's own colour", () => {
+  open();
+  const logo = document.querySelector('[role="dialog"] > .glim-window-picture > .glim-tile-coffee');
+  expect(logo?.querySelector("svg")).toBeTruthy();
 });
 
 it("closes on Escape and on the button", () => {

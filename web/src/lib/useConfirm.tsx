@@ -37,6 +37,16 @@ export interface ConfirmOptions {
   /** Translation key behind confirmLabel, so the confirm button shows its glyph. */
   confirmLabelKey?: string;
   cancelLabel?: string;
+  /** What is about to happen, drawn above the question, which then leads the
+   *  window in place of the title. */
+  picture?: ReactNode;
+  /** With a picture: the quieter line under the question, in place of what
+   *  follows the question in the message. */
+  sub?: string;
+  /** With a picture: the explanation in the (i) beside the question. */
+  hint?: string;
+  /** With a picture: a checkbox at the start of the foot, such as "Don't ask again". */
+  start?: ReactNode;
   /** Lines or switches the answer needs, shown under the question. */
   extra?: ReactNode;
   /** Why the action cannot go ahead; disables Confirm. */
@@ -116,6 +126,10 @@ export function useConfirm() {
   const surface = pending && {
     title: pending.title ?? t("confirmDialog.title"),
     message: pending.message,
+    picture: pending.picture,
+    sub: pending.sub,
+    hint: pending.hint,
+    start: pending.start,
     confirmLabel: pending.confirmLabel ?? t(pending.confirmKey ?? "common.confirm"),
     confirmLabelKey: pending.confirmLabelKey ?? pending.confirmKey ?? "common.confirm",
     cancelLabel: pending.cancelLabel ?? t("common.cancel"),

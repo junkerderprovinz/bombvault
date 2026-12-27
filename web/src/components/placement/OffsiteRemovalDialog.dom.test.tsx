@@ -50,7 +50,7 @@ describe("OffsiteRemovalDialog", () => {
 
   it("asks with the count when nothing exists only at the target", async () => {
     const { onDone } = open();
-    expect(await screen.findByText("Delete every copy of vaultwarden in B2? Copies: 14.")).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Delete every copy of vaultwarden in B2?", description: "Copies: 14." })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete in B2" }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(14));
     expect(fake.callsTo("deleteAtTarget")).toEqual([[item, "t-b2", [], ""]]);
@@ -79,7 +79,7 @@ describe("OffsiteRemovalDialog", () => {
       ...removalPreview({ name: "win10-gaming", onlyThere: [{ id: "b9aa", time: "2026-09-01T03:00:00Z" }] }),
     });
     const { onDone } = open({ item: vm, name: "Windows 10" });
-    expect(await screen.findByText("Delete every copy of Windows 10 in B2? Copies: 14.")).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Delete every copy of Windows 10 in B2?" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete in B2" }));
     fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());

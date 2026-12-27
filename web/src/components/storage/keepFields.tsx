@@ -5,6 +5,7 @@ import { useT, type TranslationKey } from "../../lib/i18n";
 import { setAskKeepLess, useAskKeepLess } from "../../lib/keepAsk";
 import { lostByChange, sampleBackups, type KeepCounts, type KeepInput } from "../../lib/keepPlan";
 import { useConfirm } from "../../lib/useConfirm";
+import { AskArt } from "../askArt";
 import { Checkbox } from "../Checkbox";
 import { InfoBubble } from "../InfoBubble";
 import { NumberSetting } from "./fields";
@@ -98,12 +99,9 @@ export function useKeepLessQuestion(): {
       confirmLabel: t("storage.keep.saveAnyway"),
       confirmLabelKey: "storage.keep.saveAnyway",
       cancelLabel: t("common.back"),
-      extra: (
-        <>
-          {offer}
-          <DontAskAgain onChange={(next) => (quiet = next)} />
-        </>
-      ),
+      picture: <AskArt name="delete" />,
+      extra: offer,
+      start: <DontAskAgain onChange={(next) => (quiet = next)} />,
     });
     if (yes && quiet) setAskKeepLess(false);
     return yes;

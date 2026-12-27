@@ -7,6 +7,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { countText, I18nProvider, en } from "../../lib/i18n";
 import type { DBDumpView } from "../../lib/api";
 import { pickOption } from "../selectField.testsupport";
+import { splitLead } from "../../lib/splitLead";
 
 const listDbDumps = vi.fn();
 const checkDbDumpDownload = vi.fn(() => Promise.resolve({ ok: true }));
@@ -239,12 +240,12 @@ describe("the database dump list", () => {
     renderList();
 
     fireEvent.click(await screen.findByRole("button", { name: en["dbdump.import"] }));
-    const question = filled("dbdump.importConfirm", {
-      engine: "PostgreSQL",
-      version: "16.4",
-      container: "immich_postgres",
-    });
-    await waitFor(() => expect(screen.getByText(question)).toBeTruthy());
+    const { question, detail } = splitLead(
+      filled("dbdump.importConfirm", { engine: "PostgreSQL", version: "16.4", container: "immich_postgres" }),
+    );
+    const steps = splitLead(detail);
+    expect(await screen.findByRole("dialog", { name: question, description: steps.question })).toBeTruthy();
+    expect(screen.getByRole("img", { name: steps.detail })).toBeTruthy();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en["dbdump.import"] }));
     await waitFor(() => expect(importDbDump).toHaveBeenCalledWith("immich_postgres", "aaaa1111bbbb2222", "local"));
   });
@@ -404,10 +405,9 @@ describe("the database dump list", () => {
     renderList();
 
     fireEvent.click(await screen.findByRole("button", { name: en["dbdump.import"] }));
-    const question = filled("dbdump.importConfirmNoVersion", {
-      engine: "PostgreSQL",
-      container: "immich_postgres",
-    });
+    const { question } = splitLead(
+      filled("dbdump.importConfirmNoVersion", { engine: "PostgreSQL", container: "immich_postgres" }),
+    );
     await waitFor(() => expect(screen.getByRole("dialog")).toBeTruthy());
     const asked = screen.getByRole("dialog").textContent ?? "";
     expect(asked).toContain(question);

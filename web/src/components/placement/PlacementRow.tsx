@@ -40,6 +40,7 @@ import { useConfirm } from "../../lib/useConfirm";
 import { useLocalName } from "../../lib/useLocalName";
 import { usePlacementOptions } from "../../lib/usePlacementOptions";
 import { droppedText, usePlacementSave } from "../../lib/usePlacementSave";
+import { AskArt } from "../askArt";
 import { DirectRepoDialog } from "./DirectRepoDialog";
 import { PlacementBar } from "./PlacementBar";
 import { PlacementStatus } from "./PlacementStatus";
@@ -106,12 +107,12 @@ export function PlacementRow({
           <p>{t("placement.uploadCost")}</p>
         </div>
       );
-      return confirm(t("placement.uploadUnknown").replace("{name}", () => name), { extra, cancelTone: "neutral" });
+      return confirm(t("placement.uploadUnknown").replace("{name}", () => name), { picture: <AskArt name="upload" />, extra, cancelTone: "neutral" });
     }
     const added = (res.added ?? []).filter((a) => a.snapshots > 0);
     if (added.length === 0) return true;
     const intro = t("placement.uploadIntro").replace("{name}", () => name);
-    return confirm(intro, { extra: <UploadLines added={added} />, cancelTone: "neutral" });
+    return confirm(intro, { picture: <AskArt name="upload" />, extra: <UploadLines added={added} />, cancelTone: "neutral" });
   }
 
   /** Asks before an entry follows its section's default again, saying where
@@ -129,10 +130,11 @@ export function PlacementRow({
       const names = placeNames(t, after, options);
       const goes = names.length > 0 ? formatList(lang, names) : local;
       const added = (preview.added ?? []).filter((a) => a.snapshots > 0);
-      const extra = (
+      const dropped = preview.dropped ?? [];
+      const extra = (!preview.ok || dropped.length > 0 || added.length > 0) && (
         <div className="flex flex-col gap-1 text-sm text-stone-textSub">
           {!preview.ok && <p>{placementErrorText(t, lang, preview, "settings.error")}</p>}
-          {(preview.dropped ?? []).map((d) => (
+          {dropped.map((d) => (
             <p key={d.targetId}>{droppedText(t, d)}</p>
           ))}
           {added.length > 0 && <UploadLines added={added} />}
@@ -140,7 +142,8 @@ export function PlacementRow({
       );
       const question = t("placement.followAsk").replace("{name}", () => name).replace("{places}", () => goes);
       const yes = await confirm(question, {
-        extra,
+        picture: <AskArt name="move" />,
+        extra: extra || undefined,
         confirmLabel: t("placement.follow"),
         confirmLabelKey: "placement.follow",
         cancelTone: "neutral",
@@ -170,6 +173,7 @@ export function PlacementRow({
       if (home !== null) {
         const question = t("placement.confirmHome").replace("{name}", () => name).replace("{home}", () => home);
         const yes = await confirm(question, {
+          picture: <AskArt name="move" />,
           confirmLabel: t("placement.saveHome"),
           confirmLabelKey: "placement.saveHome",
           cancelTone: "neutral",

@@ -12,12 +12,12 @@ import { useIsDesktop } from "../../lib/useMediaQuery";
 import { protectionFigures } from "./instancesModel";
 
 /** InstanceMark is the BombVault logo on the tile of a card or a row, in the one ink that reads on it. */
-export function InstanceMark() {
+export function InstanceMark({ className = "" }: { className?: string }) {
   const maskImage = `url("${withinBase("/logo-mono.png")}")`;
   return (
     <span
       aria-hidden="true"
-      className="block h-(--instance-logo) w-(--instance-logo) bg-current forced-color-adjust-none"
+      className={`block h-(--instance-logo) w-(--instance-logo) bg-current forced-color-adjust-none ${className}`}
       style={{ maskImage, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat" }}
     />
   );

@@ -1,7 +1,10 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Badge } from "./Badge";
+import { COFFEE_LOGO_SVG } from "@glimstone/core/appMarks";
+import { BrandMark } from "@glimstone/react/ReadmeButton";
 import { Button } from "./Button";
+import { IconClose } from "./navGlyphs";
+import { WindowLead } from "./WindowLead";
 import { useT } from "../lib/i18n";
 import { COFFEE_WIDGET } from "../lib/donate";
 
@@ -41,17 +44,22 @@ export function CoffeeDialog({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="coffee-title"
-        className="glim-modal-card relative flex h-[calc(100vh-7rem)] w-full max-w-lg flex-col rounded-card bg-overlay shadow-(--elevation-modal)"
+        className="glim-modal-card glim-window glim-window--picture h-[calc(100vh-7rem)]"
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4">
-          <h2 id="coffee-title" className="flex items-center">
-            <Badge tone="heading" size="heading" wrap>{title}</Badge>
-          </h2>
-        </div>
+        <WindowLead
+          id="coffee-title"
+          named
+          picture={
+            <span className="glim-window-logo glim-window-logo--wordmark glim-tile-coffee">
+              <BrandMark svg={COFFEE_LOGO_SVG} />
+            </span>
+          }
+          title={title}
+          sub={t("about.donateAppeal")}
+          hint={t("about.coffeeIntro")}
+        />
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 px-5 pb-5">
-          <p className="text-sm text-stone-text">{t("about.donateAppeal")}</p>
-          <p className="text-sm text-stone-textSub">{t("about.coffeeIntro")}</p>
+        <div className="glim-give-body">
           <div className="flex min-h-0 flex-1 rounded-card bg-stone-surface2 p-2">
             {/* White behind the frame so the first paint is not a dark hole on
                 the dark theme; BMAC's page is light either way. */}
@@ -64,8 +72,8 @@ export function CoffeeDialog({ onClose }: { onClose: () => void }) {
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 px-5 pb-5">
-          <Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={onClose} />
+        <div className="glim-modal-foot">
+          <Button label={t("common.close")} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />
         </div>
       </div>
     </div>,

@@ -54,6 +54,7 @@ import {
 import { receiveRequest, replica, server } from "../components/zfs/replica/replica.testsupport";
 import { destination } from "../lib/placement.testsupport";
 import { dateLocale } from "../lib/dateLocale";
+import { splitLead } from "../lib/splitLead";
 
 const peer = (over: Partial<FleetPeer>) => fleetPeer({ name: "DXP480T", lastPollVersion: "v8.0.0+main.e3db401", ...over });
 const M1 = groupMember({ name: "DXP480T" });
@@ -267,10 +268,6 @@ function tiles(of: HTMLElement): Record<string, string> {
 
 function tile(key: string, role: string): HTMLButtonElement {
   return card(key).querySelector(`button[data-role="${role}"]`) as HTMLButtonElement;
-}
-
-function question(): HTMLElement {
-  return screen.getByRole("dialog", { name: en["confirmDialog.title"] });
 }
 
 async function click(el: Element) {
@@ -867,8 +864,7 @@ describe("the key keeper tile", () => {
     await renderPage();
     await click(tile("m1", "keeper"));
     await click(within(dialog()).getByRole("button", { name: en["keeper.make"] }));
-    const ask = question();
-    expect(ask.textContent).toContain(en["secrets.ownLoginNeeded"]);
+    const ask = screen.getByRole("dialog", { name: splitLead(en["secrets.ownLoginNeeded"]).question });
     expect(within(ask).getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
     expect(within(dialog()).queryByText("the server's own words")).toBeNull();
   });

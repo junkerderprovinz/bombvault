@@ -15,6 +15,7 @@ import { I18nProvider, countText, en } from "../lib/i18n";
 import type { ProgressMap } from "../lib/progress";
 import { RESTORE_NO_RUNTIME } from "../lib/runReason";
 import { BOX, IMMICH, PHOTOS, backupRun, entryItem, serveEntries, timelineOf } from "./backupEntry.testsupport";
+import { splitLead } from "../lib/splitLead";
 
 vi.mock("../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/api")>();
@@ -510,7 +511,7 @@ describe("the other sources", () => {
       await press(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
       expect(screen.queryByRole("dialog", { name })).toBeNull();
       const ask = screen.getAllByRole("dialog").at(-1)!;
-      expect(ask.textContent).toContain(en["secrets.ownLoginNeeded"]);
+      expect(ask.textContent).toContain(splitLead(en["secrets.ownLoginNeeded"]).question);
       await press(within(ask).getByRole("button", { name: en["common.cancel"] }));
     }
     await press(screen.getByRole("button", { name: new RegExp(`^${en["restorePage.oldFolder"]}`) }));

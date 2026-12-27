@@ -4,6 +4,7 @@ import { FieldRow } from "@glimstone/react/FieldRow";
 import { PasswordField } from "@glimstone/react/PasswordField";
 import { Button } from "../../components/Button";
 import { CheckDraw } from "../../components/CheckDraw";
+import { AskArt } from "../../components/askArt";
 import { ConfirmPrompt } from "../../components/ConfirmPrompt";
 import { FolderPicker } from "../../components/FolderPicker";
 import { IconExport, IconImport } from "../../components/glyphs";
@@ -316,6 +317,7 @@ export function SettingsPortabilityCard({
         <ConfirmPrompt
           title={t("settingsIO.importButton")}
           message={t("settingsBackup.confirm").replace("{file}", () => picked.name)}
+          picture={<AskArt name="restore" />}
           confirmLabel={opening ? t("settingsIO.importButton") : t("settingsIO.confirmButton")}
           confirmLabelKey={opening ? "settingsIO.importButton" : "settingsIO.confirmButton"}
           cancelLabel={t("settingsIO.cancel")}

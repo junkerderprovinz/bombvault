@@ -136,13 +136,13 @@ it("loads nothing from BMAC or PayPal until their windows open", () => {
   expect(external()).toEqual({ frames: 0, scripts: 0 });
 
   fireEvent.click(screen.getByRole("button", { name: new RegExp(en["about.coffeeButton"], "i") }));
-  expect(screen.getByRole("dialog").textContent).toContain(en["about.coffeeIntro"]);
+  expect(screen.getByRole("dialog", { name: "Buy Me a Coffee" })).toBeTruthy();
   expect(external()).toEqual({ frames: 1, scripts: 0 });
   fireEvent.click(screen.getByRole("button", { name: new RegExp(en["common.close"], "i") }));
   expect(screen.queryByRole("dialog")).toBeNull();
 
   fireEvent.click(screen.getByRole("button", { name: new RegExp(en["about.paypal"], "i") }));
-  expect(screen.getByRole("dialog").textContent).toContain(en["about.paypalIntro"]);
+  expect(screen.getByRole("dialog", { name: "PayPal" })).toBeTruthy();
   expect(external()).toEqual({ frames: 0, scripts: 1 });
 });
 

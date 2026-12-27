@@ -26,11 +26,13 @@ import { useT } from "../../lib/i18n";
 import { useProgress } from "../../lib/progress";
 import { phoneRestoreFolder } from "../../lib/restorePlan";
 import { isWarningNote, RunReasonText } from "../../lib/runReason";
+import { splitLead } from "../../lib/splitLead";
 import { useConfirm } from "../../lib/useConfirm";
 import { checkRestoreOnce, restoreBlockReason } from "../../lib/useRestoreCheck";
 import { useToast } from "../../lib/toast";
 import { useOpenAnomalies } from "../../lib/useAnomalies";
 import { useOwnLogin } from "../../lib/useOwnLogin";
+import { AskArt } from "../askArt";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { ConfirmButton } from "../ConfirmButton";
@@ -220,20 +222,38 @@ function DumpRow({
   }
 
   async function handleImport() {
-    const question = dump.version
-      ? t("dbdump.importConfirm").replace("{version}", dump.version)
-      : `${t("dbdump.importConfirmNoVersion")} ${t("dbdump.importNoVersion")}`;
-    let asked = question.replace("{engine}", engineName).replace("{container}", containerName);
+    const asked = splitLead(
+      (dump.version ? t("dbdump.importConfirm").replace("{version}", dump.version) : t("dbdump.importConfirmNoVersion"))
+        .replace("{engine}", engineName)
+        .replace("{container}", containerName),
+    );
+    const steps = splitLead(asked.detail);
+    const lines: string[] = [];
+    if (!dump.version) lines.push(t("dbdump.importNoVersion"));
     if (importStops.length > 0) {
-      asked += " " + t("dbdump.importStops", importStops.length).replace("{apps}", importStops.join(", "));
+      lines.push(t("dbdump.importStops", importStops.length).replace("{apps}", importStops.join(", ")));
     }
-    if (onPhone) asked += " " + t("dbdump.importBackupFirst");
+    if (onPhone) lines.push(t("dbdump.importBackupFirst"));
     setChecking(true);
     const check = await checkRestoreOnce({ kind: "dbImport", name: containerName, snapshotId: dump.id, source });
     setChecking(false);
-    const extra = <RestoreCheckPanel check={check} t={t} />;
-    const confirmBlocked = restoreBlockReason(check, t);
-    if (!(await confirm(asked, { confirmKey: "dbdump.import", extra, confirmBlocked }))) return;
+    const extra = (
+      <div className="flex flex-col gap-2 text-sm text-stone-textSub">
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        <RestoreCheckPanel check={check} t={t} />
+      </div>
+    );
+    const yes = await confirm(asked.question, {
+      picture: <AskArt name="restore" />,
+      sub: steps.question,
+      hint: steps.detail,
+      confirmKey: "dbdump.import",
+      extra,
+      confirmBlocked: restoreBlockReason(check, t),
+    });
+    if (!yes) return;
     void fireImport();
   }
 

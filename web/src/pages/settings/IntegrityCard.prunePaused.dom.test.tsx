@@ -35,6 +35,7 @@ vi.mock("../../lib/toast", () => ({
 import { IntegrityCard } from "./IntegrityCard";
 import { en } from "../../lib/i18n";
 import { pickAction } from "./IntegrityCard.testsupport";
+import { splitLead } from "../../lib/splitLead";
 
 // The card follows live progress, and jsdom has no EventSource.
 class FakeEventSource {
@@ -122,7 +123,7 @@ it("offers a paired phone the sign-in instead of a failed prune", async () => {
   pruneDomain.mockResolvedValue({ ok: false, code: "own-login-needed", error: "sign in at this instance's web interface" });
   await prune();
   const ask = await screen.findByRole("dialog");
-  expect(within(ask).getByText(en["secrets.ownLoginNeeded"])).toBeTruthy();
+  expect(within(ask).getByText(splitLead(en["secrets.ownLoginNeeded"]).question)).toBeTruthy();
   expect(within(ask).getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
   expect(push.mock.calls.some(([, tone]) => tone === "fail")).toBe(false);
 });

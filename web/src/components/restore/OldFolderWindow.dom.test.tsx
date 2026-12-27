@@ -14,6 +14,7 @@ import type { ForeignInventory, Snapshot } from "../../lib/api";
 import { I18nProvider, countText, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
 import { openSelect, pickOption, settle } from "../selectField.testsupport";
+import { splitLead } from "../../lib/splitLead";
 
 class NoopEventSource {
   onmessage: ((e: MessageEvent) => void) | null = null;
@@ -308,7 +309,7 @@ describe("a container", () => {
     await press(button(en["recovery.foreignRestore"]));
     expect(foreignRestore).not.toHaveBeenCalled();
     const ask = screen.getAllByRole("dialog").at(-1)!;
-    expect(within(ask).getByText(en["recovery.foreignExistsConfirm"].replace("{name}", "web"))).toBeTruthy();
+    expect(within(ask).getByRole("heading", { name: splitLead(en["recovery.foreignExistsConfirm"].replace("{name}", "web")).question })).toBeTruthy();
     await press(within(ask).getByRole("button", { name: en["common.confirm"] }));
     expect(foreignRestore).toHaveBeenCalledTimes(1);
   });

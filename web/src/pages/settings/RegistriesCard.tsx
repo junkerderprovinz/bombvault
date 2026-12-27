@@ -11,6 +11,7 @@ import { ListCard } from "@glimstone/react/ListCard";
 import { IconSave } from "../../components/glyphs";
 import { IconDatabase } from "../../components/navGlyphs";
 import { RevealInput } from "../../components/RevealInput";
+import { ServiceLogo } from "../../components/ServiceLogo";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import type { RegistryAuthEntry } from "../../lib/api";
 import { useT } from "../../lib/i18n";
@@ -245,8 +246,11 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
     }));
   }
 
-  async function remove(entry: RegistryAuthEntry, name: string) {
-    if (await confirm(t("confirmButton.remove"), { title: name, confirmKey: "settings.registryRemove" })) {
+  async function remove(entry: RegistryAuthEntry) {
+    const kind = registryKind(entry.host, entry.kind);
+    const picture = <ServiceLogo mark={kind?.mark ?? <IconDatabase />} />;
+    const sub = kind ? `${kind.name} · ${entry.host}` : entry.host;
+    if (await confirm(t("confirmButton.remove"), { picture, sub, confirmKey: "settings.registryRemove" })) {
       await store(entries.filter((e) => e !== entry));
     }
   }
@@ -281,7 +285,7 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
                   text={{ test: t("offsite.test"), edit: t("common.edit"), remove: t("settings.registryRemove") }}
                   labelKeys={{ edit: "common.edit", remove: "offsite.targets.remove" }}
                   onEdit={() => setOpen({ at: "edit", index: i })}
-                  onRemove={() => void remove(entry, name)}
+                  onRemove={() => void remove(entry)}
                 />
               </li>
             );

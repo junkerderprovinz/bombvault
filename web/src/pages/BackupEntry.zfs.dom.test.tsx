@@ -32,6 +32,7 @@ import { AnomalyProvider } from "../lib/useAnomalies";
 import { replica } from "../components/zfs/replica/replica.testsupport";
 import { TANK, ZFS_ID, backupRun, serveEntries, timelineOf, watched, zfsView } from "./backupEntry.testsupport";
 import { dateLocale } from "../lib/dateLocale";
+import { splitLead } from "../lib/splitLead";
 
 vi.mock("../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/api")>();
@@ -723,7 +724,7 @@ describe("the safety snapshots of a ZFS entry", () => {
     const list = await showList();
     await deleteTwice(list);
     const ask = within(await screen.findByRole("dialog"));
-    expect(ask.getByText(en["secrets.ownLoginNeeded"])).toBeTruthy();
+    expect(ask.getByText(splitLead(en["secrets.ownLoginNeeded"]).question)).toBeTruthy();
     expect(ask.getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
     expect(pushed).toEqual([]);
   });

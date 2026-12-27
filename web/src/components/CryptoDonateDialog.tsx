@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { Badge } from "./Badge";
 import { Button } from "./Button";
 import { CoinMark } from "./donateMarks";
+import { IconClose } from "./navGlyphs";
 import { QRCode } from "./QRCode";
+import { WindowLead } from "./WindowLead";
 import { hueVars } from "../lib/appearance";
 import { copyText } from "../lib/clipboard";
 import { useT } from "../lib/i18n";
@@ -80,18 +81,21 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cryptodonate-title"
-        className="glim-modal-card relative flex max-h-[85vh] w-full max-w-lg flex-col rounded-card bg-overlay shadow-(--elevation-modal)"
+        className="glim-modal-card glim-window glim-window--picture"
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4">
-          <h2 id="cryptodonate-title" className="flex items-center">
-            <Badge tone="heading" size="heading" wrap>{t("about.cryptoTitle")}</Badge>
-          </h2>
-        </div>
+        <WindowLead
+          id="cryptodonate-title"
+          picture={
+            <span className="glim-window-logo" style={coinColour(coin, coinIndex)}>
+              <CoinMark coin={coin.id} />
+            </span>
+          }
+          title={t("about.cryptoTitle")}
+          sub={t("about.cryptoAppeal")}
+          hint={t("about.cryptoIntro")}
+        />
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
-          <p className="text-sm text-stone-text">{t("about.cryptoAppeal")}</p>
-          <p className="text-sm text-stone-textSub">{t("about.cryptoIntro")}</p>
-
+        <div className="glim-give-body glim-give-body--scroll">
           <div className="glim-give-well">
             {/* Black on white in both themes, because wallet scanners refuse an
                 inverted code (see QRCode.tsx). The rounded corners only clip
@@ -178,8 +182,8 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
 
         </div>
 
-        <div className="flex justify-end gap-2 px-5 pb-5">
-          <Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={onClose} />
+        <div className="glim-modal-foot">
+          <Button label={t("common.close")} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />
         </div>
       </div>
     </div>,

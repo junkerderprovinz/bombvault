@@ -33,6 +33,7 @@ import { useReveal } from "../../lib/useReveal";
 import { phoneRestoreFolder, restoreFolderFor } from "../../lib/restorePlan";
 import { checkRestoreOnce, restoreBlockReason } from "../../lib/useRestoreCheck";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
+import { AskArt } from "../askArt";
 import { KindGlyph } from "../backups/kinds";
 import { Button } from "../Button";
 import { FolderBrowser } from "../FolderBrowser";
@@ -282,7 +283,7 @@ function ForeignItemRow({
     const question = collision ?? refusal;
     if (question !== undefined) {
       const extra = <RestoreCheckPanel check={check} t={t} />;
-      if (!(await confirm(question, { extra, confirmBlocked: refusal }))) return;
+      if (!(await confirm(question, { picture: <AskArt name="restore" />, extra, confirmBlocked: refusal }))) return;
     }
     setBusy(true);
     onBusyChange(true);

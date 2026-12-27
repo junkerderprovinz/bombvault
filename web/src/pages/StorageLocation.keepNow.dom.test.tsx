@@ -185,7 +185,7 @@ describe("applying the rule now", () => {
     await click(applyNow()!);
 
     expect(previewLocationKeep).toHaveBeenCalledWith("destination:disk");
-    const dialog = screen.getByRole("dialog", { name: "Apply the rule now" });
+    const dialog = screen.getByRole("dialog", { name: "Remove the backups at Disk that the rule no longer keeps?" });
     expect(dialog.textContent).toContain("Backups to remove: 3");
     expect(dialog.textContent).toContain("Containers: 3");
     expect(applyLocationKeep).not.toHaveBeenCalled();

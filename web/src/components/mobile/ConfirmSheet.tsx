@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import type { ConfirmAsk } from "../../lib/confirmButton";
+import { splitLead } from "../../lib/splitLead";
 import { Button, type ButtonTone } from "../Button";
 import { ConfirmButton } from "../ConfirmButton";
 import { IconClose } from "../navGlyphs";
@@ -33,6 +34,11 @@ export interface ConfirmSheetProps {
   title: string;
   /** The exact per-call-site copy passed to confirm(); unchanged, mechanism swap only. */
   message: string;
+  /** The same picture, line, (i) and option ConfirmDialog takes. */
+  picture?: ReactNode;
+  sub?: string;
+  hint?: string;
+  start?: ReactNode;
   confirmLabel: string;
   /** Translation key behind `confirmLabel`, so the commit button picks the
    *  trigger's glyph, exactly as ConfirmDialog does. */
@@ -56,6 +62,10 @@ export interface ConfirmSheetProps {
 export function ConfirmSheet({
   title,
   message,
+  picture,
+  sub,
+  hint,
+  start,
   confirmLabel,
   confirmLabelKey,
   cancelLabel,
@@ -69,17 +79,23 @@ export function ConfirmSheet({
   onCancel,
 }: ConfirmSheetProps) {
   const messageId = useId();
+  const { question, detail } = splitLead(message);
+  const line = sub ?? detail;
   return (
     <BottomSheet
       open
       onClose={onCancel}
       headerClose={false}
-      title={title}
-      describedBy={messageId}
+      title={picture ? question : title}
+      picture={picture}
+      sub={line}
+      hint={picture ? hint : undefined}
+      describedBy={picture && !line ? undefined : messageId}
       // The consumer padding is vertical only; the footer already owns the
       // inset-clamped sides.
       footer={
         <div className="flex flex-col gap-3 py-3">
+          {picture && start}
           <Button
             label={cancelLabel}
             labelKey="common.cancel"
@@ -123,8 +139,10 @@ export function ConfirmSheet({
           documented contract). Side padding stays off the content: the
           primitive's body is already inset-clamped, so a px here would double
           it; the block owns only its vertical breathing room. */}
-      <div className="py-4">
-        <p id={messageId} className="text-sm leading-relaxed text-stone-textSub wrap-break-word">{message}</p>
+      <div className={picture ? "pb-4" : "py-4"}>
+        {!picture && (
+          <p id={messageId} className="text-sm leading-relaxed text-stone-textSub wrap-break-word">{message}</p>
+        )}
         {extra !== undefined && <div className="mt-4">{extra}</div>}
       </div>
     </BottomSheet>

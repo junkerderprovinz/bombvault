@@ -55,7 +55,7 @@ describe("TimelineDeleteDialog", () => {
   it("says the space waits on a prune and that the delete is final", async () => {
     fake.reply("getTimelineDeletePreview", { ok: true, delete: [atHome], others: [] });
     open();
-    expect(await screen.findByText("The space is not reclaimed until a prune runs.")).toBeTruthy();
+    expect(await screen.findByRole("img", { name: "The space is not reclaimed until a prune runs." })).toBeTruthy();
     expect(screen.getByText("This cannot be undone.")).toBeTruthy();
   });
 

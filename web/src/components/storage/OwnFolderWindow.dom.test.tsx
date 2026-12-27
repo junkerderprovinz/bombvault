@@ -285,7 +285,7 @@ describe("a move into a place that keeps less", () => {
   it("asks first and takes the new place's rule on Save anyway", async () => {
     await pressSwitch();
     expect(moveOwnFolders).not.toHaveBeenCalled();
-    expect(screen.getByText(/^Keep less\?/).textContent).toContain("from Hetzner S3 for good");
+    expect(screen.getByRole("dialog", { name: "Keep less?" }).textContent).toContain("from Hetzner S3 for good");
 
     await answer("Save anyway");
 

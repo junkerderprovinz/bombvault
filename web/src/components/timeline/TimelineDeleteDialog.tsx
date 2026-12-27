@@ -8,6 +8,7 @@ import { useToast } from "../../lib/toast";
 import { useConfirm } from "../../lib/useConfirm";
 import { useLocalName } from "../../lib/useLocalName";
 import { useOwnLogin } from "../../lib/useOwnLogin";
+import { AskArt } from "../askArt";
 
 /** TimelineDeleteDialog deletes one row at one or more places: the server
  *  lists every other place live, so the question can say whether this is the
@@ -76,9 +77,11 @@ export function TimelineDeleteDialog({
       if (kept.length > 0) lines.push(t("timeline.deleteHeldBy").replace("{list}", () => names(kept)));
       if (unread.length > 0) lines.push(t("placement.uncheckable").replace("{list}", () => names(unread)));
       if (leftOut.length > 0) lines.push(t("timeline.deleteSkipped").replace("{list}", () => names(leftOut)));
-      lines.push(t("timeline.deleteSpace"), t("timeline.deleteFinal"));
       const everywhere = places.length === 0;
       const yes = await confirm(t("timeline.deleteAsk").replace("{list}", () => names(del)), {
+        picture: <AskArt name="delete" />,
+        sub: t("timeline.deleteFinal"),
+        hint: t("timeline.deleteSpace"),
         confirmLabel: everywhere ? t("timeline.deleteRow") : t("common.delete"),
         confirmLabelKey: everywhere ? "timeline.deleteRow" : "common.delete",
         confirmTone: "neutral",

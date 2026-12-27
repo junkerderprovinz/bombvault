@@ -4,6 +4,7 @@ import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { InfoBubble } from "../InfoBubble";
 import { IconClose } from "../navGlyphs";
+import { WindowLead } from "../WindowLead";
 import { useT } from "../../lib/i18n";
 import { useBackCloses } from "../../lib/useBackCloses";
 
@@ -43,6 +44,12 @@ export interface BottomSheetProps {
   title: ReactNode;
   /** What the sheet is for, as the (i) in its heading. */
   hint?: string;
+  /** What is about to happen, drawn on a band across the top, for a sheet that
+   *  asks. The title then stands under it as the question, and the header with
+   *  its close button gives way, since the footer answers. */
+  picture?: ReactNode;
+  /** With a picture: one quieter line under the question, which `describedBy` names. */
+  sub?: string;
   /** The sheet body. */
   children: ReactNode;
   /** Full-height variant (the run detail sheet): h-dvh, edge to edge,
@@ -91,7 +98,7 @@ function slideMs(panel: HTMLElement | null): number {
   return Number.isFinite(seconds) ? seconds * 1000 : 0;
 }
 
-export function BottomSheet({ open, onClose, headerClose = true, title, hint, children, fullHeight, footer, describedBy }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, headerClose = true, title, hint, picture, sub, children, fullHeight, footer, describedBy }: BottomSheetProps) {
   const { t } = useT();
   const titleId = useId();
   // panelRef roots the Tab trap; closeRef gets initial focus; triggerRef is restored on close (useConfirm.tsx's trio).
@@ -118,7 +125,8 @@ export function BottomSheet({ open, onClose, headerClose = true, title, hint, ch
     const active = document.activeElement;
     triggerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
     const panel = panelRef.current;
-    (closeRef.current ?? (panel ? focusableElements(panel)[0] : undefined))?.focus();
+    // An (i) opens its text on focus, so the sheet starts on what follows it.
+    (closeRef.current ?? (panel ? focusableElements(panel).find((el) => el.getAttribute("role") !== "img") : undefined))?.focus();
     const trigger = triggerRef.current;
     return () => {
       triggerRef.current = null;
@@ -250,46 +258,35 @@ export function BottomSheet({ open, onClose, headerClose = true, title, hint, ch
           entered ? "translate-y-0" : fullHeight ? "translate-y-full" : "translate-y-[calc(100%+var(--safe-area-bottom)+0.5rem)]"
         } ${resting ? "" : "pointer-events-none"}`}
       >
-        {/* Side padding is inset-clamped: each physical side takes
-            max(1rem, its own safe-area inset), so content clears landscape
-            display cutouts. Physical pl/pr + physical inset vars, not logical
-            padding-inline, so the mapping stays correct under direction:rtl
-            (env() insets never flip with writing direction). */}
-        <div className="flex items-center justify-between gap-4 py-3 pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))]">
-          {/* Title in flow, not a self-positioning notch: Badge's default
-              heading badge is `absolute top-0 -translate-y-1/2`, wrong on a
-              fullHeight sheet (a device probe measured the badge half
-              outside the viewport); `inFlow` (Badge.tsx) hands positioning
-              to the caller and the notch default stays reserved for cards.
-              The <h2> carries the aria-labelledby id; min-w-0 so a long
-              title wraps; useId because sheets nest. */}
-          <h2 id={titleId} className="flex min-w-0 items-center">
-            <Badge tone="heading" size="heading" wrap inFlow className="min-w-0">
-              {title}
-              {hint && <InfoBubble tip={hint} onAccent />}
-            </Badge>
-          </h2>
-          {/* Engine Button: shared tone table, tooltips and press motion
-              (.glim-btn:active already scales by --motion-press-scale).
-              Distinct accessible name (#178: duplicate names broke
-              Playwright strict matching). The key stage (glim-btn-key) is
-              the close box's height: .glim-btn owns its height outside any
-              utility layer, so a h-* utility in the className loses the
-              cascade, and the key stage is the height that wins
-              (glim-btn-icon squares the box at it). */}
-          {headerClose && (
-            <Button
-              ref={closeRef}
-              label={t("common.close")}
-              labelKey="common.close"
-              glyph={<IconClose />}
-              tone="neutral"
-              variant="icon"
-              onClick={onClose}
-              className="glim-btn-key shrink-0 rounded-control"
-            />
-          )}
-        </div>
+        {picture ? (
+          <WindowLead id={titleId} subId={describedBy} picture={picture} title={title} sub={sub} hint={hint} />
+        ) : (
+          <div className="flex items-center justify-between gap-4 py-3 pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))]">
+            {/* The sides are physical, since a display cutout stays where it is
+                in a right-to-left language. The title stands in flow, since a
+                notch would hang half outside a full-height sheet. */}
+            <h2 id={titleId} className="flex min-w-0 items-center">
+              <Badge tone="heading" size="heading" wrap inFlow className="min-w-0">
+                {title}
+                {hint && <InfoBubble tip={hint} onAccent />}
+              </Badge>
+            </h2>
+            {/* glim-btn-key sets the height, since an h-* utility loses against
+                .glim-btn, which stands outside the utility layer. */}
+            {headerClose && (
+              <Button
+                ref={closeRef}
+                label={t("common.close")}
+                labelKey="common.close"
+                glyph={<IconClose />}
+                tone="neutral"
+                variant="icon"
+                onClick={onClose}
+                className="glim-btn-key shrink-0 rounded-control"
+              />
+            )}
+          </div>
+        )}
         {/* Body (scrolls); its own scroll contains all interaction and
             background content is unreachable through the Tab trap, so no
             body-scroll-lock. On the full-height sheet the bottom padding

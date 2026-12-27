@@ -37,7 +37,12 @@ describe("EverywhereRemovalDialog", () => {
 
   it("lists every place with its count", async () => {
     open();
-    expect(await screen.findByText("Delete every backup of vaultwarden at every place listed below? The entry and its settings stay.")).toBeTruthy();
+    expect(
+      await screen.findByRole("dialog", {
+        name: "Delete every backup of vaultwarden at every place listed below?",
+        description: "The entry and its settings stay.",
+      }),
+    ).toBeTruthy();
     expect(screen.getByText("NAS Keller: 14")).toBeTruthy();
     expect(screen.getByText("B2: 12")).toBeTruthy();
   });

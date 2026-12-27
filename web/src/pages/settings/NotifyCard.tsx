@@ -15,6 +15,7 @@ import { NumberField } from "../../components/NumberField";
 import { RevealInput } from "../../components/RevealInput";
 import { SelectField } from "../../components/SelectField";
 import { Selector } from "../../components/Selector";
+import { ServiceLogo } from "../../components/ServiceLogo";
 import { VerdictLine, verdictKey } from "../../components/TestButton";
 import { Toggle } from "../../components/Toggle";
 import { SettingRow } from "../../components/storage/rows";
@@ -441,7 +442,7 @@ function ChannelRow({
   const status = check.outcome ?? (c.enabled ? t(ON_LABEL[c.on || "failure"]) : t("notify.statusOff"));
 
   async function remove() {
-    if (await confirm(t("confirmButton.remove"), { title, confirmKey: "notify.remove" })) onRemove();
+    if (await confirm(t("confirmButton.remove"), { picture: <ServiceLogo mark={channelMark(c.kind)} />, sub: title, confirmKey: "notify.remove" })) onRemove();
   }
 
   return (
