@@ -1,1 +1,0 @@
-Mit BombVault 10.9.4 kannst du deine Einstellungen in eine Datei auf dem Handy sichern und wieder einlesen. Mit Passwort kommen auch Passwörter und Zugangsdaten verschlüsselt mit.

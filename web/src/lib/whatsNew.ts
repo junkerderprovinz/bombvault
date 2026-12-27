@@ -64,7 +64,7 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    version: "10.9.7",
+    version: "10.10.0",
     changes: [
       {
         id: "password-opens",
@@ -73,11 +73,6 @@ export const RELEASES: Release[] = [
         way: ["/settings", "/settings/security"],
         text: "whatsNew.passwordOpens",
       },
-    ],
-  },
-  {
-    version: "10.9.6",
-    changes: [
       {
         id: "stacks-together",
         page: "/settings/schedules",
@@ -109,11 +104,6 @@ export const RELEASES: Release[] = [
         way: ["/settings", "/settings/look"],
         text: "whatsNew.speedUnit",
       },
-    ],
-  },
-  {
-    version: "10.9.5",
-    changes: [
       { id: "phone-backup", text: "whatsNew.phoneBackup" },
       { id: "any-root", text: "whatsNew.anyRoot" },
       { id: "bug-report-zip", text: "whatsNew.bugReportZip" },
@@ -123,32 +113,14 @@ export const RELEASES: Release[] = [
       { id: "rclone-form", text: "whatsNew.rcloneForm" },
       { id: "key-store", text: "whatsNew.keyStore" },
       { id: "confirm-button", text: "whatsNew.confirmButton" },
-    ],
-  },
-  {
-    version: "10.9.4",
-    changes: [
       { id: "android-settings-export", text: "whatsNew.androidSettingsExport" },
       { id: "backup-password", text: "whatsNew.backupPassword" },
       { id: "backup-key-shown", text: "whatsNew.backupKeyShown" },
       { id: "have-backups", text: "whatsNew.haveBackups" },
       { id: "network-disk-images", text: "whatsNew.networkDiskImages" },
-    ],
-  },
-  {
-    version: "10.9.3",
-    changes: [
       { id: "more-as-buttons", text: "whatsNew.moreAsButtons" },
       { id: "linux-disk-partitions", text: "whatsNew.linuxDiskPartitions" },
-    ],
-  },
-  {
-    version: "10.9.2",
-    changes: [{ id: "desktop-approves-server", text: "whatsNew.desktopApprovesServer" }],
-  },
-  {
-    version: "10.9.1",
-    changes: [
+      { id: "desktop-approves-server", text: "whatsNew.desktopApprovesServer" },
       { id: "mcp-restore-requests", text: "whatsNew.mcpRestoreRequests" },
       { id: "quick-search", text: "whatsNew.quickSearch" },
       { id: "plain-run-errors", text: "whatsNew.plainRunErrors" },
