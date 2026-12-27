@@ -72,11 +72,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="10.9.6" date="2026-12-26">
+    <release version="10.10.0" date="2026-12-28">
       <description>
-        <p>Your login password encrypts everything BombVault keeps about you, and five recovery codes open it if you forget the password. BombVault backs up its own settings every day and makes its own key on the first start.</p>
+        <p>Your login password opens your backups too, even on a new server and without the recovery kit. The desktop app comes as a Flatpak for x86-64 and ARM64, and deleting or moving something shows what it is about.</p>
       </description>
-      <url type="details">https://github.com/junkerderprovinz/bombvault/releases/tag/v10.9.6</url>
+      <url type="details">https://github.com/junkerderprovinz/bombvault/releases/tag/v10.10.0</url>
     </release>
   </releases>
 </component>
