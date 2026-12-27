@@ -11,10 +11,11 @@
 //
 // The strip is as wide as its segments, wherever it stands.
 // It keeps to one row: it never wraps or scrolls and no label takes a second
-// line. Where the labels do not fit, a strip with a glyph on every
-// segment shows the glyphs alone. A strip of one then turns into SelectField,
-// every label whole in its list, and a strip of many cuts its long labels
-// short, since a dropdown holds one value.
+// line. Where the labels do not fit, a strip with a glyph on every segment
+// drops the glyphs first and shows them alone only where the words do not fit
+// either. Without glyphs a strip of one turns into SelectField, every label
+// whole in its list, and a strip of many cuts its long labels short, since a
+// dropdown holds one value.
 //
 // Under rainbow a selector that sets a value wears one colour, its place among
 // the page's selectors (lib/selectorHue.ts), on its chosen segment, and the
@@ -39,7 +40,7 @@ import { useLabelMode } from "../lib/useLabelMode";
 import type { ControlAxis } from "../lib/controls";
 import { hidesLabel, labelWidth } from "../lib/controls";
 import { useTipBubble } from "../lib/useTipBubble";
-import { segmentFit, type SegmentFit } from "../lib/segmentLayout";
+import { segmentFit, total, type SegmentFit } from "../lib/segmentLayout";
 import { SelectField } from "./SelectField";
 
 export interface SelectorItem {
@@ -182,6 +183,14 @@ function segmentWidths(segs: HTMLElement[]): number[] {
   return oneLine;
 }
 
+/** wordWidths measures the segments without their glyphs. */
+function wordWidths(track: HTMLElement, segs: HTMLElement[]): number[] {
+  track.setAttribute("data-words", "");
+  const widths = segmentWidths(segs);
+  track.removeAttribute("data-words");
+  return widths;
+}
+
 /** glyphSide is the side of the square each glyph gets once every label is off screen. */
 function glyphSide(track: HTMLElement, segs: HTMLElement[]): number {
   const labels = Array.from(track.querySelectorAll("[data-sel-label]"));
@@ -235,7 +244,11 @@ export function selectorFlex(layout: SelectorLayout | null): { segment: Record<s
   if (!layout) return { segment: { flex: "1 0 auto" }, track: {} };
   const { fit, pinned, row, hug } = layout;
   const segment: Record<string, string> =
-    fit === "even" ? { flex: `1 0 ${pinned}px` } : fit === "content" ? { flex: "1 0 auto" } : { flex: "1 1 0", minWidth: "0" };
+    fit === "even"
+      ? { flex: `1 0 ${pinned}px` }
+      : fit === "content" || fit === "words"
+        ? { flex: "1 0 auto" }
+        : { flex: "1 1 0", minWidth: "0" };
   return {
     segment,
     track: {
@@ -451,8 +464,8 @@ export function Selector(props: SelectorProps) {
   const labelsOffScreen = hidesLabel(labelModeForStrip) && items.every((i) => !!i.icon);
   const reactiveStrip = labelModeForStrip === "reactive" && items.every((i) => !!i.icon && !i.iconOnly);
   const pinWidth = equalWidth && !(labelsOffScreen && size !== "lg");
-  // A strip can only drop its labels where they are on screen and every
-  // segment has a glyph to show instead.
+  // A strip can only choose between its words and its glyphs where both are on
+  // screen on every segment.
   const canSqueeze = labelModeForStrip === "textGlyph" && items.every((i) => !!i.icon);
 
   const many = props.select === "many";
@@ -472,9 +485,9 @@ export function Selector(props: SelectorProps) {
   // How the segments share the strip's one row, from segmentFit. It needs
   // each label's one-line width, which only the DOM knows. Measured again when
   // the box or a segment resizes: a late web font changes what a label needs.
-  // Labels dropped for glyphs and segments hidden behind the dropdown are put
-  // back for the reading, so a strip sees when they fit again, and both forms
-  // read the same room.
+  // Dropped glyphs or labels and segments hidden behind the dropdown are put
+  // back for the reading, so a strip sees when they fit again, and every form
+  // reads the same room.
   //
   // itemsKey stands in for `items` in the deps. Callers rebuild the array on
   // every render, and measuring each time would be wasted work.
@@ -496,8 +509,8 @@ export function Selector(props: SelectorProps) {
       if (segs.length === 0 || el.getClientRects().length === 0) return;
       const hidden = Array.from(el.querySelectorAll("[data-sel-label].sr-only"));
       for (const l of hidden) l.classList.remove("sr-only");
-      const asList = el.hasAttribute("data-listed");
-      el.removeAttribute("data-listed");
+      const forms = ["data-listed", "data-words"].filter((form) => el.hasAttribute(form));
+      for (const form of forms) el.removeAttribute(form);
       // The track is only as wide as its segments, and a box sized to its
       // content only as wide as the track; given the whole box and
       // wanting the whole screen for the reading, the track shows the room it
@@ -515,14 +528,16 @@ export function Selector(props: SelectorProps) {
       const open = room > 0 ? room : Infinity;
       const count = segs.length;
       const pinned = pinWidth ? Math.min(Math.max(...oneLine), MAX_PINNED_WIDTH) : 0;
-      const fits = segmentFit(open, pinned || null, oneLine, gap, canSqueeze, !many);
+      const words = canSqueeze ? wordWidths(el, segs) : null;
+      const fits = segmentFit(open, pinned || null, oneLine, gap, words, !many);
       const squares = fits.fit === "squeezed" ? glyphSide(el, segs) * count : 0;
       const glyphs = squares + gap * (count - 1) + 1 <= open ? squares : 0;
       Object.assign(el.style, { width, minWidth, maxWidth, containIntrinsicInlineSize });
       for (const l of hidden) l.classList.add("sr-only");
-      if (asList) el.setAttribute("data-listed", "");
-      const byLabels = oneLine.reduce((sum, w) => sum + w, 0);
-      const segmentsWidth = fits.fit === "even" ? pinned * count : fits.fit === "content" ? byLabels : glyphs;
+      for (const form of forms) el.setAttribute(form, "");
+      const byLabels = total(oneLine);
+      const byWords = total(words ?? []);
+      const segmentsWidth = { even: pinned * count, content: byLabels, words: byWords, squeezed: glyphs, list: 0, truncated: 0 }[fits.fit];
       // A pixel over, so rounding cannot leave the last segment short of room.
       const row = segmentsWidth && segmentsWidth + gap * (count - 1) + 1;
       const next: SelectorLayout = { ...fits, pinned, row, hug: row && row + inset };
@@ -594,6 +609,7 @@ export function Selector(props: SelectorProps) {
       data-new={newId}
       data-sel={variant}
       data-listed={listed ? "" : undefined}
+      data-words={layout?.fit === "words" ? "" : undefined}
       onKeyDown={onKeyDown}
       // The "well" groove is surface3 to stand out from both parents it sits
       // on, a Card (surface) and a CadenceBuilder well (surface2), and 0.2rem is
@@ -610,6 +626,7 @@ export function Selector(props: SelectorProps) {
       className={[
         "flex flex-nowrap items-center [contain:inline-size] w-full min-w-0 max-w-full",
         "data-listed:[&>:not([data-sel-list])]:hidden",
+        "data-words:[&_[data-sel-id]>:not([data-sel-label])]:hidden",
         well
           ? "gap-[0.2rem] rounded-pill bg-stone-surface3 p-[0.2rem] data-listed:bg-transparent data-listed:p-0"
           : "gap-1",

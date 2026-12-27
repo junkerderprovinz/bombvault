@@ -278,12 +278,15 @@ describe("Selector as a big well beside a button", () => {
 });
 
 const GLYPH_WIDTH = 40;
+/** A glyph and the gap to its label. */
+const BESIDE_LABEL = 28;
 
 // jsdom lays nothing out, so the room and each segment's one-line width are
 // stubbed: the track, the box that contains its inline size, reports the room
 // as its clientWidth, and a segment measured at max-content reports its entry
-// in `widths`, or GLYPH_WIDTH while its label is off screen. `room` is read on
-// every call, so a test can change it and fire a resize.
+// in `widths`, less its glyph while the strip shows words alone, or GLYPH_WIDTH
+// while its label is off screen. `room` is read on every call, so a test can
+// change it and fire a resize.
 function layOut(room: number | (() => number), widths: Record<string, number>) {
   const roomNow = typeof room === "number" ? () => room : room;
   const clientWidth = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")!;
@@ -310,7 +313,10 @@ function layOut(room: number | (() => number), widths: Record<string, number>) {
       height: "32px",
     };
     const glyphAlone = el.querySelector("[data-sel-label].sr-only") !== null;
-    if (w !== undefined && (el as HTMLElement).style.width === "max-content") overrides.width = `${glyphAlone ? GLYPH_WIDTH : w}px`;
+    if (w !== undefined && (el as HTMLElement).style.width === "max-content") {
+      const shown = el.closest("[data-words]") ? w - BESIDE_LABEL : w;
+      overrides.width = `${glyphAlone ? GLYPH_WIDTH : shown}px`;
+    }
     // A browser computes no style for a node outside the document.
     if (!el.isConnected) overrides.width = "";
     return new Proxy(style, {
@@ -426,6 +432,39 @@ describe("Selector on one row", () => {
       }
       expect(bubbleOn("a")).toBe("Alpha");
     } finally {
+      restore();
+    }
+  });
+
+  it("drops the glyphs of page tabs and keeps their words while those fit", () => {
+    // An entry's tabs in German on a phone: Sicherungen, Einstellungen, Prüfung.
+    const restore = layOut(380, oneLine(138, 142, 112));
+    try {
+      render(<Selector items={GLYPHS} label="Test strip" active="a" onChange={() => {}} size="lg" equalWidth />);
+      const strip = screen.getByRole("tablist");
+      expect(strip.hasAttribute("data-words")).toBe(true);
+      expect(parseFloat(strip.style.maxWidth)).toBeCloseTo(138 + 142 + 112 - 3 * BESIDE_LABEL + 2 * 3.2 + 1);
+      for (const id of ["a", "b", "c"]) {
+        expect(labelOf(id).className).not.toContain("sr-only");
+        expect(seg(id).style.flex).toBe("1 0 auto");
+      }
+      expect(bubbleOn("a")).toBeUndefined();
+    } finally {
+      restore();
+    }
+  });
+
+  it("brings the glyphs back once they fit beside the words again", () => {
+    let room = 380;
+    const restore = layOut(() => room, oneLine(138, 142, 112));
+    const watch = watchResizes();
+    try {
+      render(<Selector items={GLYPHS} label="Test strip" active="a" onChange={() => {}} />);
+      room = 900;
+      watch.resize();
+      expect(screen.getByRole("tablist").hasAttribute("data-words")).toBe(false);
+    } finally {
+      watch.restore();
       restore();
     }
   });
