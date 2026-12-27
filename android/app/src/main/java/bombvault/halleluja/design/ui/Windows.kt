@@ -20,9 +20,11 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -30,10 +32,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,7 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -58,9 +64,11 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -68,6 +76,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import bombvault.halleluja.design.R
+import io.github.junkerderprovinz.glimstone.GlimArt
+import io.github.junkerderprovinz.glimstone.GlimArtData
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -77,6 +87,7 @@ import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
+import io.github.junkerderprovinz.glimstone.isLight
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -85,7 +96,8 @@ private const val FLING = 1200f
 /**
  * A window that comes up from below, with a grip and a plain title. It is swiped down to close, from
  * its head at any time and from its body while that stands at the top. [actions] get a function that
- * closes the window with the same slide. With a [list] the [content] stands still over it.
+ * closes the window with the same slide. With a [list] the [content] stands still over it. A window
+ * that asks leads with a [picture], and the title stands under it as the question.
  */
 @Composable
 fun BottomSheet(
@@ -93,6 +105,7 @@ fun BottomSheet(
     onClose: () -> Unit,
     tip: String? = null,
     sub: String? = null,
+    picture: GlimArtData? = null,
     actions: (@Composable (close: () -> Unit) -> Unit)? = null,
     list: (LazyListScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -133,13 +146,21 @@ fun BottomSheet(
                     .glimSurface(c.surfaceOverlay, corner, GlimTheme.lighting.modal)
                     .semantics { paneTitle = title },
             ) {
-                Column(
-                    Modifier.fillMaxWidth().draggable(rememberDraggableState(drag), Orientation.Vertical, onDragStopped = { drop(it) })
-                        .padding(start = GlimMetrics.space8, end = GlimMetrics.space8, top = GlimMetrics.space4, bottom = GlimMetrics.space4),
-                ) {
-                    Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 4.dp).glimSurface(c.stoneSurface3, glimOutline(2f)))
-                    Named(title, tip, Modifier.padding(top = GlimMetrics.space4).heightIn(min = 28.dp), GlimTextStep.Title)
-                    if (sub != null) GlimText(sub, Modifier.padding(top = GlimMetrics.space2), GlimTextStep.Subline, color = c.stoneTextSub)
+                Column(Modifier.fillMaxWidth().draggable(rememberDraggableState(drag), Orientation.Vertical, onDragStopped = { drop(it) })) {
+                    if (picture != null && roomForPicture(LocalWindowInfo.current.containerDpSize.height)) {
+                        PictureBand(picture)
+                    } else {
+                        Grip(Modifier.align(Alignment.CenterHorizontally).padding(top = GlimMetrics.space4), c.stoneSurface3)
+                    }
+                    val words = Modifier.padding(horizontal = GlimMetrics.space8)
+                    if (picture == null) {
+                        Named(title, tip, words.padding(top = GlimMetrics.space4).heightIn(min = 28.dp), GlimTextStep.Title)
+                        if (sub != null) GlimText(sub, words.padding(top = GlimMetrics.space2), GlimTextStep.Subline, color = c.stoneTextSub)
+                    } else {
+                        Named(title, tip, words.padding(top = GlimMetrics.space8).semantics(mergeDescendants = true) { heading() }, GlimTextStep.Status)
+                        if (sub != null) GlimText(sub, words.padding(top = GlimMetrics.space3), color = c.stoneTextSub)
+                    }
+                    Spacer(Modifier.height(GlimMetrics.space4))
                 }
                 val pull = Modifier.nestedScroll(remember { PullDown(drag, drop) { down.value > 0f } })
                 val sides = Modifier.padding(horizontal = GlimMetrics.space8, vertical = GlimMetrics.space3)
@@ -161,6 +182,34 @@ fun BottomSheet(
         }
     }
 }
+
+// On a window lower than this the question and the buttons need the room.
+private val PICTURE_FROM = 480.dp
+
+internal fun roomForPicture(window: Dp): Boolean = window >= PICTURE_FROM
+
+/** The [picture] of what a yes sets off, across the top of a window with the grip on it. */
+@Composable
+private fun PictureBand(picture: GlimArtData) {
+    val c = GlimTheme.colors
+    val corner = c.shape.card.dp
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(topStart = corner, topEnd = corner))
+            // On the dark ramps stoneSurface2 all but matches the window, and the band would vanish.
+            .background(if (c.isLight) c.stoneSurface2 else c.stoneSurface)
+            .padding(top = GlimMetrics.space4, bottom = GlimMetrics.space8),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6),
+    ) {
+        Grip(Modifier, c.toggleOff)
+        GlimArt(picture, Modifier.width(136.dp))
+    }
+}
+
+@Composable
+private fun Grip(modifier: Modifier, color: Color) = Box(modifier.size(36.dp, 4.dp).glimSurface(color, glimOutline(2f)))
 
 // The buttons of a window stand at its end, each as wide as the widest of them, or one above the other
 // where their words do not fit side by side. The second set is only measured: a least width from outside

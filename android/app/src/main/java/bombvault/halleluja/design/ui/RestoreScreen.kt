@@ -187,7 +187,7 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
     val root by c.root.state.collectAsState()
     when (sheet.phase) {
         Sheet.Phase.Choose -> BottomSheet(
-            stringResource(R.string.ui_restore_btn), close, sub = what,
+            stringResource(R.string.ui_restore_btn), close, sub = what, picture = PhonePictures.alone,
             actions = { leave ->
                 Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
                 Btn(stringResource(R.string.ui_restore_btn), GlimGlyphs.restore, if (sheet.ready) go else null, main = true)

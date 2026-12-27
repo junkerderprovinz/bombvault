@@ -43,6 +43,7 @@ import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
 import io.github.junkerderprovinz.glimstone.GlimNoticeTone
+import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextField
 import io.github.junkerderprovinz.glimstone.GlimTextStep
@@ -267,7 +268,7 @@ private fun QuickSheet(c: AppController, lot: Lot, close: () -> Unit) {
         return
     }
     BottomSheet(
-        title, close, sub = stringResource(tip),
+        title, close, sub = stringResource(tip), picture = if (coming) PhonePictures.alone else GlimPictures.emptyBackups,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             if (coming) {
