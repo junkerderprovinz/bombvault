@@ -662,7 +662,7 @@ picture("nodes/add-placement", DESKTOP, async (page) => {
 picture("nodes/add-keep", DESKTOP, async (page) => {
   await joined(page, await addNode(page));
   await page.getByRole("radio", { name: new RegExp(`^${t("nodes.toNode")}`) }).click();
-  await page.getByLabel(t("nodes.nodeAddress")).fill("https://203.0.113.7:8443");
+  await page.getByRole("textbox", { name: t("nodes.nodeAddress") }).fill("https://203.0.113.7:8443");
 });
 
 picture("nodes/schedule", DESKTOP, async (page) => {
