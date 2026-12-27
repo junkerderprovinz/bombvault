@@ -1,0 +1,62 @@
+id: io.github.junkerderprovinz.bombvault
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.golang
+  - org.freedesktop.Sdk.Extension.node24
+command: bombvault-desktop
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Where the desktop has no Background portal, as on XFCE, the app writes its
+  # autostart entry into the home folder itself.
+  - --filesystem=home
+  - --filesystem=/media
+  - --filesystem=/run/media
+  - --filesystem=/mnt
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --talk-name=org.freedesktop.secrets
+modules:
+  - name: bombvault
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/golang/bin:/usr/lib/sdk/node24/bin
+      env:
+        GOTOOLCHAIN: local
+        GOFLAGS: -modcacherw
+        GOPROXY: file:///run/build/bombvault/gomod
+        GOSUMDB: 'off'
+        GOMODCACHE: /run/build/bombvault/gomodcache
+        GOCACHE: /run/build/bombvault/gocache
+        # desktop/build.mjs loads its icon renderer from the global modules.
+        npm_config_prefix: /run/build/bombvault/npm-global
+    build-commands:
+      - npm --prefix web ci --offline --no-audit --no-fund --cache=$FLATPAK_BUILDER_BUILDDIR/flatpak-node/npm-cache
+      # The Info page shows the newest release in the metainfo.
+      - >-
+        version=$(sed -n 's|.*<release version="\([^"]*\)".*|\1|p' flatpak/$FLATPAK_ID.metainfo.xml | head -1);
+        BV_VERSION=v$version node desktop/build.mjs --flatpak
+      - install -Dm755 desktop/build/bin/bombvault-desktop $FLATPAK_DEST/bin/bombvault-desktop
+      - install -Dm644 flatpak/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop
+      - install -Dm644 flatpak/$FLATPAK_ID.metainfo.xml $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml
+      - install -Dm644 desktop/build/appicon.svg $FLATPAK_DEST/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg
+      - install -Dm644 desktop/build/appicon.png $FLATPAK_DEST/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png
+      - install -Dm644 LICENSE $FLATPAK_DEST/share/licenses/$FLATPAK_ID/LICENSE
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - web/node_modules
+          - desktop/build
+          - flatpak/.state
+          - flatpak/.build
+          - flatpak/.repo
+      - go-sources.json
+      - tool-sources.json
+      - node-sources.json

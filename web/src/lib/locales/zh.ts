@@ -5731,6 +5731,8 @@ const zh: Partial<Translations> = {
   "desktop.joinIntro": "输入你服务器上 BombVault 的十二个单词。在你让服务器规划这台电脑之前，文件夹和备份时间保持不变。",
   "disks.sets": "镜像",
   "disks.setsHint": "镜像保存一整块磁盘及其所有分区，包括 Windows 或 Linux，这样电脑就能再次从它启动。",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "还没有镜像",
   "disks.imagesFailed": "无法读取镜像：{error}",
   "disks.imager.title": "允许整盘镜像",

@@ -5740,6 +5740,8 @@ const hu: Partial<Translations> = {
   "desktop.joinIntro": "Add meg a szervereden futó BombVault tizenkét szavát. A mappák és az ütemezés változatlanok maradnak, amíg meg nem engeded, hogy a szerver tervezze ezt a számítógépet.",
   "disks.sets": "Lemezképek",
   "disks.setsHint": "Egy lemezkép egy teljes lemezt őriz meg az összes partíciójával, a Windowst vagy a Linuxot is beleértve, így a számítógép újra el tud indulni róla.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Még nincs lemezkép",
   "disks.imagesFailed": "A lemezképek nem olvashatók: {error}",
   "disks.imager.title": "Teljes lemezképek engedélyezése",

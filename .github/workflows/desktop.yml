@@ -3,7 +3,8 @@ name: Desktop
 # Builds the desktop app for Windows, Linux and macOS with desktop/build.mjs,
 # each on a runner of its own processor. A push or pull request checks that it
 # builds, installs and starts; a version tag also attaches the installers, the
-# AppImages, the disk images of macOS and SHA256SUMS to the release of that tag.
+# AppImages, the disk images of macOS, the Flatpaks of flatpak.yml and
+# SHA256SUMS to the release of that tag.
 on:
   push:
     branches: [main, integration/desktop, "feat/desktop-*"]
@@ -228,8 +229,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  flatpak:
+    needs: [pommelporter, glimstone]
+    if: github.ref_type == 'tag'
+    uses: ./.github/workflows/flatpak.yml
+
   release:
-    needs: build
+    needs: [build, flatpak]
     if: github.ref_type == 'tag'
     # While GitHub's runners are all busy, GitHub-Runner sets CI_RUNNER and own
     # events run on its fallback runner. Pull requests from forks never do.
@@ -280,3 +286,18 @@ jobs:
         linux-arm64 bombvault-linux-aarch64.AppImage
     secrets:
       BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+
+  # The Flatpak repository rebuilds from the newest release of every app and
+  # would otherwise only see this one on its weekly run.
+  flatpak-repo:
+    needs: release
+    if: github.ref_type == 'tag'
+    # The same choice of runner as for the release.
+    runs-on: ${{ (contains(fromJSON('["push", "release", "workflow_dispatch", "schedule"]'), github.event_name) || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) && vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Update the Flatpak repository
+        env:
+          GH_TOKEN: ${{ secrets.FLATPAK_DISPATCH_TOKEN }}
+        run: gh api repos/junkerderprovinz/flatpak/dispatches -f event_type=release

@@ -1,0 +1,108 @@
+name: Flatpak build
+
+# Builds the Flatpak bundles and keeps them as artifacts. On a version tag
+# desktop.yml calls this and attaches the bundles to the release with its own
+# files.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            slug: linux-amd64
+          # Native, because WebKitGTK is linked through cgo.
+          - os: ubuntu-24.04-arm
+            slug: linux-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    # The GNOME SDK and flatpak-builder, in the image Flathub keeps for this.
+    # bubblewrap needs the privileges a default container lacks.
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51@sha256:054452fe719c80961f921376e429917d9134e5068c3e011a0204a7a6f153cc3c
+      options: --privileged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # The bundle takes its version from the newest release in the metainfo,
+      # so a tag without its entry would ship under the version before it.
+      - name: Check the release entry
+        if: github.ref_type == 'tag'
+        run: |
+          set -eu
+          version="${GITHUB_REF_NAME#v}"
+          if ! grep -q "<release version=\"$version\"" flatpak/io.github.junkerderprovinz.bombvault.metainfo.xml; then
+            echo "the metainfo has no release entry for $version" >&2
+            exit 1
+          fi
+
+      # The check fetches the screenshots, and GitHub sometimes answers one of
+      # them with a 503.
+      - name: Check the metainfo
+        run: |
+          for wait in 15 60 0; do
+            flatpak-builder-lint appstream flatpak/io.github.junkerderprovinz.bombvault.metainfo.xml && exit 0
+            sleep "$wait"
+          done
+          exit 1
+
+      # The image ships the SDK in its system installation, and updating it there
+      # fails across the overlay layers, so the build installs its own copy per user.
+      - name: Build
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --force-clean \
+            --state-dir=flatpak/.state --repo=flatpak/.repo \
+            flatpak/.build flatpak/io.github.junkerderprovinz.bombvault.yml
+
+      # The runtime comes from Flathub, which the bundle names, so installing
+      # the file pulls it in. The repository and its key go in too, so a copy
+      # installed from the file finds its updates there. With a key in it,
+      # Flatpak installs the bundle only when it is signed, and the repository's
+      # own signing key is not here, so a key of this run alone signs it.
+      - name: Bundle
+        run: |
+          set -eu
+          app=io.github.junkerderprovinz.bombvault
+          curl -fsSL https://junkerderprovinz.github.io/flatpak/junkerderprovinz.flatpakrepo \
+            | sed -n 's/^GPGKey=//p' | base64 -d > repo.gpg
+          test -s repo.gpg
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          gpg --batch --passphrase '' --quick-generate-key "$app" ed25519 sign never
+          gpg --batch --export >> repo.gpg
+          key=$(gpg --batch --list-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+          flatpak build-sign --gpg-sign="$key" flatpak/.repo "$app"
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+            --repo-url=https://junkerderprovinz.github.io/flatpak/repo/ --gpg-keys=repo.gpg \
+            flatpak/.repo bombvault-${{ matrix.slug }}.flatpak "$app"
+
+      # status starts the app without a window, and it unpacks restic and rclone
+      # before it answers.
+      - name: Install and start it
+        run: |
+          set -eu
+          flatpak install --user --noninteractive --bundle bombvault-${{ matrix.slug }}.flatpak
+          code=0
+          dbus-run-session -- flatpak run --user io.github.junkerderprovinz.bombvault status || code=$?
+          if [ "$code" -ne 3 ]; then
+            echo "::error::status exited with code $code, want 3 for an instance that does not run"
+            exit 1
+          fi
+          bin=~/.var/app/io.github.junkerderprovinz.bombvault/.local/state/bombvault-desktop/bin
+          "$bin/restic" version
+          "$bin/rclone" version | head -1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bombvault-desktop-${{ matrix.slug }}-flatpak
+          path: bombvault-${{ matrix.slug }}.flatpak
+          if-no-files-found: error
+          retention-days: 14

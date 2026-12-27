@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=BombVault
+GenericName=Backup
+Comment=Backups of this computer's folders
+Exec=bombvault-desktop
+Icon=io.github.junkerderprovinz.bombvault
+Terminal=false
+Categories=Utility;Archiving;
+Keywords=backup;restore;restic;rclone;snapshot;encryption;
+StartupNotify=true
+StartupWMClass=io.github.junkerderprovinz.bombvault
+SingleMainWindow=true

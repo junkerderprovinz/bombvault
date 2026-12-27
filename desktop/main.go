@@ -7,6 +7,7 @@
 package main
 
 import (
+	"cmp"
 	"embed"
 	"errors"
 	"fmt"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/desktop"
+	"github.com/junkerderprovinz/bombvault/internal/flatpak"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -71,6 +73,11 @@ func main() {
 		os.Exit(desktop.CLI(os.Args[1:], os.Stdout, os.Stderr, tools, true))
 	}
 	logTo(filepath.Join(paths.DataDir, "logs", "desktop.log"))
+	// Wails turns WebKit's DMA-BUF renderer off on NVIDIA itself, but cannot
+	// see the driver from inside a Flatpak.
+	if flatpak.ID() != "" && os.Getenv("WEBKIT_DISABLE_DMABUF_RENDERER") == "" && flatpak.NVIDIARenders("/sys", os.Getenv) {
+		_ = os.Setenv("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+	}
 	uniqueID := config.AppID(paths.DataDir)
 	in, err := desktop.Open(paths, tools)
 	if errors.Is(err, desktop.ErrRunning) {
@@ -90,13 +97,7 @@ func main() {
 			DisableQuitOnLastWindowClosed: true,
 			WebviewUserDataPath:           filepath.Join(paths.DataDir, "webview"),
 		},
-		Linux: application.LinuxOptions{
-			DisableQuitOnLastWindowClosed: true,
-			// GTK names the window class after the program, and a frameless
-			// window takes its title from it too. The desktop entry expects
-			// StartupWMClass=BombVault.
-			ProgramName: "BombVault",
-		},
+		Linux: linuxOptions(),
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID:               uniqueID,
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) { t.showMain() },
@@ -124,7 +125,7 @@ func showRunning(paths config.NativePaths, uniqueID string, inTray bool) {
 		Name:           "BombVault",
 		Icon:           appIcon,
 		Windows:        application.WindowsOptions{WebviewUserDataPath: filepath.Join(paths.DataDir, "webview")},
-		Linux:          application.LinuxOptions{ProgramName: "BombVault"},
+		Linux:          application.LinuxOptions{ApplicationID: flatpak.ID(), ProgramName: programName()},
 		SingleInstance: &application.SingleInstanceOptions{UniqueID: uniqueID},
 	})
 	addr := desktop.Address(paths)
@@ -145,6 +146,21 @@ func showRunning(paths config.NativePaths, uniqueID string, inTray bool) {
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func linuxOptions() application.LinuxOptions {
+	return application.LinuxOptions{
+		DisableQuitOnLastWindowClosed: true,
+		ApplicationID:                 flatpak.ID(),
+		ProgramName:                   programName(),
+	}
+}
+
+// programName is what GTK names the window class after, and a frameless window
+// takes its title from it too. The desktop entry has it as StartupWMClass. The
+// desktop finds a Flatpak's launcher by the app's ID alone.
+func programName() string {
+	return cmp.Or(flatpak.ID(), "BombVault")
 }
 
 // logTo writes the log to path as well, since the app has no console to

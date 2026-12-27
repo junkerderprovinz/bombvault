@@ -5738,6 +5738,8 @@ const uk: Partial<Translations> = {
   "desktop.joinIntro": "Введіть дванадцять слів BombVault з вашого сервера. Теки й розклад залишаться як є, доки ви не дозволите серверу планувати цей комп'ютер.",
   "disks.sets": "Образи",
   "disks.setsHint": "Образ зберігає весь диск з усіма розділами, разом із Windows або Linux, щоб комп'ютер знову міг із нього завантажитися.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Образу ще немає",
   "disks.imagesFailed": "Не вдалося прочитати образи: {error}",
   "disks.imager.title": "Дозволити образи цілих дисків",

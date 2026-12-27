@@ -5731,6 +5731,8 @@ const ja: Partial<Translations> = {
   "desktop.joinIntro": "サーバーの BombVault の 12 個の単語を入力してください。サーバーにこのコンピューターの計画を任せるまで、フォルダーとスケジュールはそのままです。",
   "disks.sets": "イメージ",
   "disks.setsHint": "イメージには、ディスク全体がパーティションごと入っています。Windows や Linux も含まれるので、コンピューターをそこからもう一度起動できます。",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "まだイメージはありません",
   "disks.imagesFailed": "イメージを読み込めませんでした: {error}",
   "disks.imager.title": "ディスク全体のイメージを許可",

@@ -5719,6 +5719,8 @@ const pt: Partial<Translations> = {
   "desktop.catchUpHint": "Se o computador estava desligado quando um backup estava previsto, o BombVault fá-lo cerca de dois minutos depois de arrancar. Isto aplica-se a todas as pastas.",
   "disks.sets": "Imagens",
   "disks.setsHint": "Uma imagem guarda um disco inteiro com as suas partições, Windows ou Linux incluído, para que o computador possa voltar a arrancar a partir dela.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Ainda sem imagem",
   "disks.imagesFailed": "Não foi possível ler as imagens: {error}",
   "disks.imager.title": "Permitir imagens de discos inteiros",

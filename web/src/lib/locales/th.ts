@@ -5740,6 +5740,8 @@ const th: Partial<Translations> = {
   "desktop.joinIntro": "ป้อนสิบสองคำของ BombVault บนเซิร์ฟเวอร์ของคุณ โฟลเดอร์และตารางเวลาจะคงเดิมจนกว่าคุณจะให้เซิร์ฟเวอร์วางแผนให้คอมพิวเตอร์เครื่องนี้",
   "disks.sets": "อิมเมจ",
   "disks.setsHint": "อิมเมจเก็บดิสก์ทั้งลูกพร้อมทุกพาร์ติชัน รวมถึง Windows หรือ Linux เพื่อให้คอมพิวเตอร์บูตจากอิมเมจนั้นได้อีกครั้ง",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "ยังไม่มีอิมเมจ",
   "disks.imagesFailed": "อ่านอิมเมจไม่ได้: {error}",
   "disks.imager.title": "อนุญาตอิมเมจทั้งดิสก์",

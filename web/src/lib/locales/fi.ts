@@ -5741,6 +5741,8 @@ const fi: Partial<Translations> = {
   "desktop.joinIntro": "Syötä palvelimesi BombVaultin kaksitoista sanaa. Kansiot ja aikataulu pysyvät ennallaan, kunnes annat palvelimen suunnitella tämän tietokoneen.",
   "disks.sets": "Levykuvat",
   "disks.setsHint": "Levykuva sisältää koko levyn osioineen, myös Windowsin tai Linuxin, joten tietokone voi käynnistyä siitä uudelleen.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Ei vielä levykuvaa",
   "disks.imagesFailed": "Levykuvia ei voitu lukea: {error}",
   "disks.imager.title": "Salli kokonaisten levyjen levykuvat",

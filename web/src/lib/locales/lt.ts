@@ -5750,6 +5750,8 @@ const lt: Partial<Translations> = {
   "desktop.joinIntro": "Įvesk BombVault dvylika žodžių iš savo serverio. Aplankai ir tvarkaraštis lieka tokie, kokie yra, kol leisi serveriui planuoti šį kompiuterį.",
   "disks.sets": "Disko atvaizdai",
   "disks.setsHint": "Atvaizde yra visas diskas su visais skaidiniais, kartu su Windows ar Linux, kad kompiuteris vėl galėtų iš jo pasileisti.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Atvaizdo dar nėra",
   "disks.imagesFailed": "Nepavyko perskaityti atvaizdų: {error}",
   "disks.imager.title": "Leisti viso disko atvaizdus",

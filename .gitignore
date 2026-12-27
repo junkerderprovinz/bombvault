@@ -51,6 +51,12 @@ web/playwright-report/
 # Agent worktree scratch space (isolated Agent-tool dispatches)
 .claude/worktrees/
 
+# What flatpak-builder leaves behind when the Flatpak is built from the clone.
+/flatpak/.state/
+/flatpak/.build/
+/flatpak/.repo/
+*.flatpak
+
 # OS / editor
 .DS_Store
 Thumbs.db

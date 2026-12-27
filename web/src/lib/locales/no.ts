@@ -5705,6 +5705,8 @@ const no: Partial<Translations> = {
   "desk.pickFolderSub": "En mappe på denne datamaskinen, for eksempel dokumentene eller bildene dine.",
   "disks.sets": "Diskbilder",
   "disks.setsHint": "Et diskbilde rommer en hel disk med alle partisjonene, Windows eller Linux inkludert, så datamaskinen kan starte fra den igjen.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Ikke noe diskbilde ennå",
   "disks.imagesFailed": "Kunne ikke lese diskbildene: {error}",
   "disks.imager.title": "Tillat diskbilder av hele disker",

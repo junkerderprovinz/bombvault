@@ -23,6 +23,7 @@ import { useBulkActions } from "../components/backups/useBulkActions";
 import { useReplicateAll } from "../components/backups/useReplicateAll";
 import { useRowSelection } from "../components/backups/useRowSelection";
 import { ZFSConnectionWindow } from "../components/backups/ZFSConnectionWindow";
+import { AppImageCard } from "../components/AppImageCard";
 import { acknowledgeStop, stopAsk } from "../components/BackupButton";
 import { Button } from "../components/Button";
 import { useScheduleSentence } from "../components/EffectiveScheduleLine";
@@ -82,7 +83,7 @@ import { useToast } from "../lib/toast";
 import { useAnomalyItems, useAnomalySummary, useOpenAnomalies } from "../lib/useAnomalies";
 import { useLoadMore } from "../lib/useLoadMore";
 import { useIsDesktop } from "../lib/useMediaQuery";
-import { useAndroid, useDesktopApp } from "../lib/usePlatform";
+import { useAndroid, useDesktopApp, useSandboxed } from "../lib/usePlatform";
 import { useNodes } from "../lib/useNodes";
 import { usePageReturn } from "../lib/useVisibilityGate";
 import type { NodeEntryKind } from "../lib/nodeEntries";
@@ -122,6 +123,7 @@ export function Backups() {
   // The desktop app backs up folders and whole disks alone, so there is no
   // kind to pick between.
   const desktopApp = useDesktopApp();
+  const sandboxed = useSandboxed();
   const phone = useAndroid();
   const { push } = useToast();
   const progress = useProgress();
@@ -517,6 +519,11 @@ export function Backups() {
             </div>
           )}
           <NodeSections nodes={nodes} kinds={nodeKinds} firstHue={1} />
+          {sandboxed && (
+            <AppImageCard dismissKey="flatpak-disks" title={t("disks.sets")} hueIndex={1}>
+              {t("flatpak.disks")}
+            </AppImageCard>
+          )}
           {desktopApp && DISK_IMAGES && <DiskSets firstHue={1} />}
           {desktopApp && DISK_IMAGES && <CloneCard hueIndex={3} />}
         </>

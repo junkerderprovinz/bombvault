@@ -5751,6 +5751,8 @@ const ca: Partial<Translations> = {
   "desktop.joinIntro": "Introdueix les dotze paraules de BombVault del teu servidor. Les carpetes i la programació es queden com estan fins que deixis que el servidor planifiqui aquest ordinador.",
   "disks.sets": "Imatges",
   "disks.setsHint": "Una imatge conté un disc sencer amb les seves particions, Windows o Linux inclosos, perquè l'ordinador hi pugui tornar a arrencar.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Encara no hi ha cap imatge",
   "disks.imagesFailed": "No s'han pogut llegir les imatges: {error}",
   "disks.imager.title": "Permet imatges de discos sencers",

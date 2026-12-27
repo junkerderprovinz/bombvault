@@ -5713,6 +5713,8 @@ const ms: Partial<Translations> = {
   "desk.whatIntro": "Apakah yang patut disandarkan oleh BombVault?",
   "disks.sets": "Imej",
   "disks.setsHint": "Imej menyimpan seluruh cakera bersama partisinya, termasuk Windows atau Linux, supaya komputer boleh but daripadanya semula.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Belum ada imej",
   "disks.imagesFailed": "Imej tidak dapat dibaca: {error}",
   "disks.imager.title": "Benarkan imej seluruh cakera",

@@ -42,14 +42,25 @@ func unitWord(s string) string {
 // autostartEntry is the desktop entry that has the session start the app at
 // exe in the tray when the user signs in.
 func autostartEntry(exe string) string {
+	return trayEntry(execWord(exe))
+}
+
+func trayEntry(command string) string {
 	return `[Desktop Entry]
 Type=Application
 Name=BombVault
 Comment=Backups of this computer's folders
-Exec=` + execWord(exe) + " " + TrayFlag + `
+Exec=` + command + " " + TrayFlag + `
 Terminal=false
 X-GNOME-Autostart-enabled=true
 `
+}
+
+// flatpakEntry is the desktop entry that has the session start the Flatpak id
+// in the tray, as the Background portal writes it. X-Flatpak tells the desktop
+// which app the entry belongs to.
+func flatpakEntry(id string) string {
+	return trayEntry("flatpak run "+id) + "X-Flatpak=" + id + "\n"
 }
 
 // execWord is s as one word of a desktop entry's Exec key. The spec quotes a

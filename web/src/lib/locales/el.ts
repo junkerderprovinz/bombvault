@@ -5741,6 +5741,8 @@ const el: Partial<Translations> = {
   "desktop.joinIntro": "Εισαγάγετε τις δώδεκα λέξεις του BombVault από τον διακομιστή σας. Οι φάκελοι και το πρόγραμμα μένουν ως έχουν, μέχρι να αφήσετε τον διακομιστή να σχεδιάζει αυτόν τον υπολογιστή.",
   "disks.sets": "Είδωλα",
   "disks.setsHint": "Ένα είδωλο κρατά ολόκληρο τον δίσκο με όλα τα διαμερίσματα, μαζί με τα Windows ή το Linux, ώστε ο υπολογιστής να μπορεί να ξεκινήσει ξανά από αυτό.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Κανένα είδωλο ακόμη",
   "disks.imagesFailed": "Δεν ήταν δυνατή η ανάγνωση των ειδώλων: {error}",
   "disks.imager.title": "Επιτρέψτε είδωλα ολόκληρων δίσκων",

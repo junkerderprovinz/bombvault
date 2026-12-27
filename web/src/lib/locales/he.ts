@@ -5741,6 +5741,8 @@ const he: Partial<Translations> = {
   "desktop.joinIntro": "יש להזין את שתים עשרה המילים של BombVault בשרת שלך. התיקיות והתזמון נשארים כמו שהם עד שנותנים לשרת לתכנן את המחשב הזה.",
   "disks.sets": "תמונות דיסק",
   "disks.setsHint": "תמונת דיסק שומרת דיסק שלם עם המחיצות שלו, כולל Windows או Linux, כדי שהמחשב יוכל לעלות ממנה שוב.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "עדיין אין תמונת דיסק",
   "disks.imagesFailed": "לא ניתן היה לקרוא את תמונות הדיסק: {error}",
   "disks.imager.title": "לאפשר תמונות של דיסקים שלמים",

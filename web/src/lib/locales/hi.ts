@@ -5751,6 +5751,8 @@ const hi: Partial<Translations> = {
   "desktop.joinIntro": "अपने सर्वर पर चल रहे BombVault के बारह शब्द डालें। फ़ोल्डर और शेड्यूल तब तक वैसे ही रहते हैं, जब तक आप सर्वर को इस कंप्यूटर की योजना बनाने नहीं देते।",
   "disks.sets": "इमेज",
   "disks.setsHint": "इमेज में एक पूरी डिस्क अपने सभी पार्टीशन के साथ रहती है, Windows या Linux समेत, ताकि कंप्यूटर उससे फिर से चालू हो सके।",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "अभी कोई इमेज नहीं",
   "disks.imagesFailed": "इमेज नहीं पढ़ी जा सकीं: {error}",
   "disks.imager.title": "पूरी डिस्क की इमेज की अनुमति दें",

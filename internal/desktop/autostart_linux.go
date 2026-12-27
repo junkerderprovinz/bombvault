@@ -10,6 +10,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	"github.com/junkerderprovinz/bombvault/internal/flatpak"
 )
 
 // unitName is the systemd user unit that runs the instance.
@@ -29,6 +31,9 @@ const unitUsage = `  install-unit [run flags]
 // starts in the tray, as on Windows, and the bare command as a systemd user
 // unit with the run flags args.
 func installUnit(args []string, out io.Writer, app bool) int {
+	if id := flatpak.ID(); id != "" {
+		return installFlatpakAutostart(id, args, out)
+	}
 	exe, err := os.Executable()
 	if err != nil {
 		_, _ = fmt.Fprintf(out, "cannot tell where this program lies: %v\n", err)
@@ -64,22 +69,14 @@ func installUnit(args []string, out io.Writer, app bool) int {
 // hold the data folder and leave the app without a window.
 func installAutostart(exe string, args []string, out io.Writer) int {
 	if len(args) > 0 {
-		_, _ = fmt.Fprintln(out, "install-unit takes no flags in the desktop app")
+		_, _ = fmt.Fprintln(out, errAppFlags)
 		return 2
 	}
 	if code := removeUnit(out); code != 0 {
 		return code
 	}
-	path, err := autostartPath()
+	path, err := writeAutostart(autostartEntry(exe))
 	if err != nil {
-		_, _ = fmt.Fprintln(out, err)
-		return 1
-	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil { //nolint:gosec // G301: the session reads the autostart folder as the user
-		_, _ = fmt.Fprintln(out, err)
-		return 1
-	}
-	if err := os.WriteFile(path, []byte(autostartEntry(exe)), 0o644); err != nil { //nolint:gosec // G306: a desktop entry holds no secret
 		_, _ = fmt.Fprintln(out, err)
 		return 1
 	}
@@ -87,8 +84,59 @@ func installAutostart(exe string, args []string, out io.Writer) int {
 	return 0
 }
 
+// installFlatpakAutostart asks the desktop to start the Flatpak id in the
+// tray. A desktop without the Background portal reads the entry the portal
+// would have written.
+func installFlatpakAutostart(id string, args []string, out io.Writer) int {
+	if len(args) > 0 {
+		_, _ = fmt.Fprintln(out, errAppFlags)
+		return 2
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		_, _ = fmt.Fprintf(out, "cannot tell where this program lies: %v\n", err)
+		return 1
+	}
+	granted, err := background(true, []string{filepath.Base(exe), TrayFlag})
+	if portalMissing(err) {
+		_, err = writeAutostart(flatpakEntry(id))
+		granted = true
+	}
+	if err != nil {
+		_, _ = fmt.Fprintln(out, err)
+		return 1
+	}
+	if !granted {
+		_, _ = fmt.Fprintln(out, "the desktop did not allow BombVault to start when you sign in")
+		return 1
+	}
+	_, _ = fmt.Fprintln(out, "BombVault starts in the tray when you sign in")
+	return 0
+}
+
+var errAppFlags = errors.New("install-unit takes no flags in the desktop app")
+
+// writeAutostart writes entry where the session looks for it at login and
+// returns its path.
+func writeAutostart(entry string) (string, error) {
+	path, err := autostartPath()
+	if err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil { //nolint:gosec // G301: the session reads the autostart folder as the user
+		return "", err
+	}
+	return path, os.WriteFile(path, []byte(entry), 0o644) //nolint:gosec // G306: a desktop entry holds no secret
+}
+
 // uninstallUnit takes the autostart entry and the user unit away.
 func uninstallUnit(out io.Writer) int {
+	if flatpak.ID() != "" {
+		if _, err := background(false, nil); err != nil && !portalMissing(err) {
+			_, _ = fmt.Fprintln(out, err)
+			return 1
+		}
+	}
 	path, err := autostartPath()
 	if err != nil {
 		_, _ = fmt.Fprintln(out, err)
@@ -163,7 +211,21 @@ func unitPath() (string, error) {
 	return filepath.Join(conf, "systemd", "user", unitName), nil
 }
 
+// autostartPath is the entry's file. The sandbox of a Flatpak points
+// XDG_CONFIG_HOME into ~/.var/app, which the session never reads, and passes
+// the session's own value on as HOST_XDG_CONFIG_HOME.
 func autostartPath() (string, error) {
+	if id := flatpak.ID(); id != "" {
+		conf := os.Getenv("HOST_XDG_CONFIG_HOME")
+		if conf == "" {
+			home, err := os.UserHomeDir()
+			if err != nil {
+				return "", err
+			}
+			conf = filepath.Join(home, ".config")
+		}
+		return filepath.Join(conf, "autostart", id+".desktop"), nil
+	}
 	conf, err := os.UserConfigDir()
 	if err != nil {
 		return "", err

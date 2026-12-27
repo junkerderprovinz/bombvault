@@ -5751,6 +5751,8 @@ const fa: Partial<Translations> = {
   "desktop.joinIntro": "دوازده کلمهٔ BombVault روی سرورت را وارد کن. پوشه‌ها و زمان‌بندی همان‌طور که هستند می‌مانند تا وقتی بگذاری سرور این رایانه را برنامه‌ریزی کند.",
   "disks.sets": "ایمیج‌ها",
   "disks.setsHint": "ایمیج یک دیسک کامل را با همهٔ پارتیشن‌هایش نگه می‌دارد، همراه با Windows یا Linux، تا رایانه بتواند دوباره از آن بالا بیاید.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "هنوز ایمیجی نیست",
   "disks.imagesFailed": "خواندن ایمیج‌ها ممکن نشد: {error}",
   "disks.imager.title": "اجازهٔ گرفتن ایمیج از کل دیسک",

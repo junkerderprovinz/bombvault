@@ -5731,6 +5731,8 @@ const ko: Partial<Translations> = {
   "desktop.joinIntro": "서버에 있는 BombVault의 12개의 단어를 입력하세요. 서버가 이 컴퓨터를 계획하도록 하기 전까지 폴더와 일정은 그대로 유지됩니다.",
   "disks.sets": "이미지",
   "disks.setsHint": "이미지에는 디스크 전체가 파티션과 함께 담깁니다. Windows나 Linux도 들어 있어서 컴퓨터가 다시 그 이미지로 부팅할 수 있습니다.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "아직 이미지가 없습니다",
   "disks.imagesFailed": "이미지를 읽을 수 없습니다: {error}",
   "disks.imager.title": "디스크 전체 이미지 허용",

@@ -5751,6 +5751,8 @@ const et: Partial<Translations> = {
   "desktop.joinIntro": "Sisesta oma serveri BombVaulti kaksteist sõna. Kaustad ja ajakava jäävad samaks, kuni lased serveril seda arvutit planeerida.",
   "disks.sets": "Kettatõmmised",
   "disks.setsHint": "Kettatõmmis hoiab tervet ketast koos partitsioonidega, ka Windowsi või Linuxiga, nii et arvuti saab sellest uuesti käivituda.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Tõmmist veel pole",
   "disks.imagesFailed": "Tõmmiseid ei õnnestunud lugeda: {error}",
   "disks.imager.title": "Luba terve ketta tõmmised",

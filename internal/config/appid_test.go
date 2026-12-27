@@ -42,3 +42,11 @@ func TestTheAppIDIsAValidBusName(t *testing.T) {
 		}
 	}
 }
+
+// The sandbox of a Flatpak lets the app own bus names below its own ID alone.
+func TestTheAppIDInAFlatpakLiesBelowItsID(t *testing.T) {
+	t.Setenv("FLATPAK_ID", "io.github.junkerderprovinz.bombvault")
+	if id := config.AppID(t.TempDir()); !strings.HasPrefix(id, "io.github.junkerderprovinz.bombvault.d") {
+		t.Errorf("AppID = %s, want it below the Flatpak's ID", id)
+	}
+}
