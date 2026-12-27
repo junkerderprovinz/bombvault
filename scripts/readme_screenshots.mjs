@@ -6,26 +6,41 @@
 // pictures show container names, sizes and addresses. The receiver shot needs
 // a second instance in the same group with a received repository.
 //
+// The desktop shots show the disks of a computer, and a demo instance has
+// none. --stage names a module whose stage(page) answers the interface with
+// invented ones, and --desktop can then be any BombVault with an empty database.
+//
 // The pages are taken at three times their size, which keeps the text sharp
 // through the window's tilt.
 //
 // Deps: uv, and playwright-core installed globally with its Chromium.
-// Run: node scripts/readme_screenshots.mjs <sender url> <receiver url>
+// Run: node scripts/readme_screenshots.mjs --sender <url> --receiver <url>
+//      node scripts/readme_screenshots.mjs --desktop <url> --stage <module>
+// Only the shots of the instances given are taken.
 
 import { execFileSync, execSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(`${execSync("npm root -g").toString().trim()}/playwright-core`);
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const out = join(root, ".github", "assets", "screenshots");
-const [sender, receiver] = process.argv.slice(2);
-if (!sender || !receiver) throw new Error("usage: node scripts/readme_screenshots.mjs <sender url> <receiver url>");
+const { sender, receiver, desktop, stage } = parseArgs({
+  options: {
+    sender: { type: "string" },
+    receiver: { type: "string" },
+    desktop: { type: "string" },
+    stage: { type: "string" },
+  },
+}).values;
+if (!sender && !receiver && !desktop) throw new Error("name an instance with --sender, --receiver or --desktop");
+const staged = stage && (await import(pathToFileURL(resolve(stage)).href));
 
 // Scrolls the card holding the located element, or the element itself
 // outside a card, to the top of whatever scrolls around it, the page or an
@@ -96,15 +111,37 @@ const SHOTS = [
       await cardToTop(tab.getByText("Deep check (read data)", { exact: true }));
     },
   },
+  {
+    file: "desktop.png",
+    base: desktop,
+    path: "/backups",
+    accent: "#3DDBD9",
+  },
+  {
+    file: "desktop-disks.png",
+    base: desktop,
+    path: "/backups",
+    accent: "#FF7EB6",
+    // A click on the tab can leave the page scrolled, a fresh load starts at
+    // its top.
+    prepare: async (tab) => {
+      const set = await tab.locator("[data-disk-set]").first().getAttribute("href");
+      await tab.goto(`${desktop}${set}?tab=settings`);
+      await tab.locator("[data-partition-bar]").waitFor();
+    },
+  },
 ];
 
 const VIEW_W = 1080;
 const VIEW_H = 720;
+// The desktop app draws its own title bar, which the frame's would double.
+const APP_BAR = 40;
 
 async function shoot(browser, { file, base, path, accent, prepare }, folder) {
+  const bar = base === desktop ? APP_BAR : 0;
   // A demo instance answers on its own self-signed certificate.
   const ctx = await browser.newContext({
-    viewport: { width: VIEW_W, height: VIEW_H },
+    viewport: { width: VIEW_W, height: VIEW_H + bar },
     deviceScaleFactor: 3,
     colorScheme: "dark",
     locale: "en-US",
@@ -112,6 +149,7 @@ async function shoot(browser, { file, base, path, accent, prepare }, folder) {
   });
   await ctx.addInitScript((hex) => localStorage.setItem("bv-accent", hex), accent);
   const tab = await ctx.newPage();
+  if (base === desktop && staged) await staged.stage(tab);
   await tab.goto(base + path);
   await tab.waitForSelector("main");
   await tab.evaluate(() => document.fonts.ready);
@@ -119,11 +157,11 @@ async function shoot(browser, { file, base, path, accent, prepare }, folder) {
   await tab.waitForTimeout(2500);
   if (prepare) await prepare(tab);
   // The pointer of the last click would light up whatever row scrolled under it.
-  await tab.mouse.move(0, VIEW_H - 1);
+  await tab.mouse.move(0, VIEW_H + bar - 1);
   await tab.waitForFunction(() => !/Loading/.test(document.body.innerText), null, { timeout: 60000 });
   if (prepare) await tab.waitForTimeout(800);
   const shot = join(folder, file);
-  await tab.screenshot({ path: shot });
+  await tab.screenshot({ path: shot, clip: { x: 0, y: bar, width: VIEW_W, height: VIEW_H } });
   await ctx.close();
   return shot;
 }
@@ -137,7 +175,7 @@ const FRAME = [
 const folder = mkdtempSync(join(tmpdir(), "bombvault-readme-"));
 const browser = await chromium.launch();
 try {
-  for (const shot of SHOTS) {
+  for (const shot of SHOTS.filter(({ base }) => base)) {
     const page = await shoot(browser, shot, folder);
     execFileSync("uv", [...FRAME, "window", page, join(out, shot.file)]);
     execFileSync("uv", [...FRAME, "--light", "window", page, join(out, shot.file.replace(".png", "-light.png"))]);
