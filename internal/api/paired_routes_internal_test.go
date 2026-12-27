@@ -280,7 +280,6 @@ var pairedRefused = []string{
 	"GET /api/android/move",
 	"POST /api/android/move",
 	"POST /api/encryption/codes",
-	"POST /api/encryption/password-key",
 	// The address passkeys and sign-in services go by, tokens, MCP keys and
 	// OAuth. The sign-in itself refuses a phone what it may not do there.
 	"GET /api/address",

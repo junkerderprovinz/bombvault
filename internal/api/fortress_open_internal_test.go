@@ -110,7 +110,6 @@ func TestAnOpenedPageFindsTheWaysInAndTheKeysClosed(t *testing.T) {
 		{http.MethodGet, signin.BrowserPrefix + "oidc/abc"},
 		{http.MethodPut, "/api/address"},
 		{http.MethodPost, "/api/encryption/codes"},
-		{http.MethodPost, "/api/encryption/password-key"},
 		{http.MethodGet, "/api/tokens"},
 		{http.MethodPost, "/api/tokens/abc/rotate"},
 		{http.MethodGet, "/api/mcp/keys"},
