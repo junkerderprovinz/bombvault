@@ -1,0 +1,59 @@
+# Off-site copies
+
+After each backup, BombVault copies the new snapshots to your other storage locations. A copy that fails never harms the local backup.
+
+## Set up a copy {#set-up}
+
+1. [Add a storage location](storage-locations.md) outside your house.
+2. Tick the sections that should go there.
+3. Wait for the next backup, or click **Replicate now** in the **Off-site copies** card.
+
+A section can copy to several locations at once.
+
+## When copies run {#when}
+
+- **One location:** open its page and set **When to copy** in the **Copy** card: **After every backup** or a plan.
+- **One section:** use **Settings > Schedule > Off-site copies per section > Exception**.
+
+## Limit the speed {#bandwidth}
+
+- **Everywhere:** **Off-site bandwidth** under **Settings > Storage locations**.
+- **One location:** **Upload limit** and **Download limit** in its **Copy** card.
+
+An empty field means no limit. 1024 KB/s are 1 MB/s.
+
+### Slow down while someone streams {#streaming}
+
+In the **Streaming** card, switch on **Slow off-site copies while streaming** and set **Upload limit while streaming**. Plex, Jellyfin and Emby are found by their image name, and **Media servers** lets you choose others. The normal speed returns a few minutes after the stream ends.
+
+It cannot measure a media server on the host network. SFTP copies and local folders slow down only at their next step.
+
+## Storage class, compression, connections {#connection}
+
+These are in the **Connection** card of a location.
+
+| Setting | What it does |
+|---|---|
+| **Storage class** | S3 only. Picks a cheaper class. Glacier Flexible Retrieval and Deep Archive are not offered, because restic cannot restore from them. |
+| **Compression** | **Off**, **Automatic** or **Maximum**. |
+| **Simultaneous connections** | 1 to 32, empty means 5. Try more on a distant line, fewer if the provider slows you down. |
+
+## Get a warning before it grows too big {#growth-budget}
+
+In **Off-site copies**, click **Edit** in the section's row and set **Growth budget**. BombVault warns you above that size and deletes nothing. Set it for every copy with delete protection, because BombVault does not clean up there.
+
+## Keep everything in the house {#no-off-site}
+
+Switch on **No off-site copies** at the end of the **Off-site copies** card. The overview then shows the missing copy in grey.
+
+## After a rebuild {#after-a-rebuild}
+
+After **Discover backups** or an emergency without the old settings, BombVault does not know which entries you had left out. Copies of those sections wait for you.
+
+![Needs you after a rebuild: the folder sets found backups from before this database, and their off-site copies wait for the decision.](assets/screenshots/offsite/copy-decision-dark.png#only-dark)
+![Needs you after a rebuild: the folder sets found backups from before this database, and their off-site copies wait for the decision.](assets/screenshots/offsite/copy-decision-light.png#only-light)
+
+1. On the overview, under **Needs you**, click **Check the rules first** and see where each entry goes.
+2. Click **Take them as this server's own**. It shows what the next run copies, and you can leave names out.
+
+Importing a [settings file](settings-file.md) brings the rules back, but you still have to confirm.

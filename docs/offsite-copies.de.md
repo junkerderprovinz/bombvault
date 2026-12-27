@@ -1,0 +1,59 @@
+# Off-site-Kopien
+
+BombVault kopiert jede neue Sicherung gleich danach an deine anderen Speicherorte. Schlägt eine Kopie fehl, schadet das der lokalen Sicherung nie.
+
+## Eine Kopie einrichten {#set-up}
+
+1. [Füge einen Speicherort](storage-locations.md) außer Haus hinzu.
+2. Hake die Bereiche an, die dorthin sollen.
+3. Warte auf die nächste Sicherung oder klicke in der Karte **Off-site-Kopien** auf **Jetzt replizieren**.
+
+Ein Bereich kann an mehrere Orte gleichzeitig kopieren.
+
+## Wann kopiert wird {#when}
+
+- **Ein Speicherort:** Öffne seine Seite und stelle in der Karte **Kopieren** bei **Wann kopieren** ein: **Nach jeder Sicherung** oder einen Plan.
+- **Ein Bereich:** Nimm **Einstellungen > Zeitplan > Off-site-Kopien pro Bereich > Ausnahme**.
+
+## Tempo begrenzen {#bandwidth}
+
+- **Überall:** **Off-site-Bandbreite** unter **Einstellungen > Speicherorte**.
+- **Ein Speicherort:** **Upload-Limit** und **Download-Limit** in seiner Karte **Kopieren**.
+
+Ein leeres Feld heißt ohne Limit. 1024 KB/s sind 1 MB/s.
+
+### Bremsen, während jemand streamt {#streaming}
+
+Schalte in der Karte **Streaming** die Option **Off-site-Kopien beim Streaming bremsen** ein und stelle **Upload-Grenze beim Streaming** ein. Plex, Jellyfin und Emby werden am Namen ihres Images erkannt, und unter **Mediaserver** kannst du andere wählen. Ein paar Minuten nach dem Ende des Streams gilt wieder das normale Tempo.
+
+Einen Mediaserver im Host-Netz kann BombVault nicht messen. SFTP-Kopien und lokale Ordner werden erst beim nächsten Schritt langsamer.
+
+## Speicherklasse, Kompression, Verbindungen {#connection}
+
+Das alles findest du in der Karte **Verbindung** eines Speicherorts.
+
+| Einstellung | Was sie macht |
+|---|---|
+| **Speicherklasse** | Nur S3. Wählt eine günstigere Klasse. Glacier Flexible Retrieval und Deep Archive gibt es nicht zur Wahl, weil restic daraus nicht wiederherstellen kann. |
+| **Kompression** | **Aus**, **Automatisch** oder **Maximum**. |
+| **Gleichzeitige Verbindungen** | 1 bis 32, leer heißt 5. Probiere bei einer weiten Leitung mehr, bei einem bremsenden Anbieter weniger. |
+
+## Warnung, bevor es zu groß wird {#growth-budget}
+
+Klicke bei **Off-site-Kopien** in der Zeile des Bereichs auf **Bearbeiten** und setze ein **Wachstumsbudget**. BombVault warnt dich oberhalb dieser Größe und löscht nichts. Setze es für jede Kopie mit Löschschutz, weil BombVault dort nicht aufräumt.
+
+## Alles im Haus behalten {#no-off-site}
+
+Schalte am Ende der Karte **Off-site-Kopien** die Option **Keine Off-site-Kopien** ein. Die Übersicht zeigt die fehlende Kopie dann in Grau.
+
+## Nach einem Neuaufbau {#after-a-rebuild}
+
+Nach **Sicherungen entdecken** oder einem Notfall ohne die alten Einstellungen weiß BombVault nicht, welche Einträge du ausgenommen hattest. Die Kopien dieser Bereiche warten auf dich.
+
+![Braucht dich nach einem Neuaufbau: Die Ordner-Sets haben Sicherungen aus der Zeit vor dieser Datenbank gefunden, und ihre Off-site-Kopien warten auf die Entscheidung.](assets/screenshots/offsite/copy-decision-dark.png#only-dark)
+![Braucht dich nach einem Neuaufbau: Die Ordner-Sets haben Sicherungen aus der Zeit vor dieser Datenbank gefunden, und ihre Off-site-Kopien warten auf die Entscheidung.](assets/screenshots/offsite/copy-decision-light.png#only-light)
+
+1. Klicke auf der Übersicht unter **Braucht dich** auf **Erst die Regeln prüfen** und schau, wohin jeder Eintrag geht.
+2. Klicke auf **Als eigene dieses Servers übernehmen**. Du siehst, was der nächste Lauf kopiert, und kannst Namen weglassen.
+
+Importierst du eine [Einstellungsdatei](settings-file.md), kommen die Regeln zurück, bestätigen musst du trotzdem.

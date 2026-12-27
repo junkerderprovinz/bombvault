@@ -126,11 +126,11 @@ func TestTrueNASAppGrantsTheCapabilitiesBombVaultUses(t *testing.T) {
 		t.Errorf("the compose template adds %v, app.yaml lists %v", got, listed)
 	}
 
-	docs, err := filepath.Glob(filepath.Join(repoRoot, "docs", "getting-started*.md"))
+	docs, err := filepath.Glob(filepath.Join(repoRoot, "docs", "install-truenas*.md"))
 	if err != nil || len(docs) == 0 {
-		t.Fatalf("no getting-started pages: %v", err)
+		t.Fatalf("no install-truenas pages: %v", err)
 	}
-	capAdd := regexp.MustCompile(`(?m)^    cap_add: \[([^\]]*)\]$`)
+	capAdd := regexp.MustCompile(`(?m)^ +cap_add: \[([^\]]*)\]`)
 	for _, doc := range docs {
 		rel := filepath.Join("docs", filepath.Base(doc))
 		m := capAdd.FindStringSubmatch(read(rel))

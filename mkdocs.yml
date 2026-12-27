@@ -77,32 +77,18 @@ plugins:
       reconfigure_search: true
       languages:
         - { locale: en, name: English,       default: true }
-        - { locale: de, name: Deutsch, nav_translations: { "Using BombVault": "BombVault nutzen", "Reference": "Referenz" } }
-        - { locale: ar, name: العربية, nav_translations: { "Using BombVault": "استخدام BombVault", "Reference": "المرجع" } }
-        - { locale: cs, name: Čeština, nav_translations: { "Using BombVault": "Používání BombVaultu", "Reference": "Reference" } }
-        - { locale: da, name: Dansk, nav_translations: { "Using BombVault": "Brug af BombVault", "Reference": "Reference" } }
-        - { locale: el, name: Ελληνικά, nav_translations: { "Using BombVault": "Χρήση του BombVault", "Reference": "Αναφορά" } }
-        - { locale: es, name: Español, nav_translations: { "Using BombVault": "Usar BombVault", "Reference": "Referencia" } }
-        - { locale: fi, name: Suomi, nav_translations: { "Using BombVault": "Käyttö", "Reference": "Viitetiedot" } }
-        - { locale: fr, name: Français, nav_translations: { "Using BombVault": "Utiliser BombVault", "Reference": "Référence" } }
-        - { locale: he, name: עברית, nav_translations: { "Using BombVault": "שימוש ב-BombVault", "Reference": "עיון" } }
-        - { locale: hu, name: Magyar, nav_translations: { "Using BombVault": "A BombVault használata", "Reference": "Referencia" } }
-        - { locale: it, name: Italiano, nav_translations: { "Using BombVault": "Usare BombVault", "Reference": "Riferimento" } }
-        - { locale: ja, name: 日本語, nav_translations: { "Using BombVault": "BombVault の使い方", "Reference": "リファレンス" } }
-        - { locale: ko, name: 한국어, nav_translations: { "Using BombVault": "사용하기", "Reference": "참조" } }
-        - { locale: nl, name: Nederlands, nav_translations: { "Using BombVault": "BombVault gebruiken", "Reference": "Naslag" } }
-        # "no" is quoted: YAML parses the bare word no as the boolean false.
-        - { locale: "no", name: Norsk, nav_translations: { "Using BombVault": "Bruk av BombVault", "Reference": "Referanse" } }
-        - { locale: pl, name: Polski, nav_translations: { "Using BombVault": "Korzystanie z BombVault", "Reference": "Dokumentacja referencyjna" } }
-        - { locale: pt, name: Português, nav_translations: { "Using BombVault": "Utilizar o BombVault", "Reference": "Referência" } }
-        - { locale: ro, name: Română, nav_translations: { "Using BombVault": "Utilizare BombVault", "Reference": "Referință" } }
-        - { locale: ru, name: Русский, nav_translations: { "Using BombVault": "Использование BombVault", "Reference": "Справочник" } }
-        - { locale: sv, name: Svenska, nav_translations: { "Using BombVault": "Använda BombVault", "Reference": "Referens" } }
-        - { locale: th, name: ไทย, nav_translations: { "Using BombVault": "การใช้งาน BombVault", "Reference": "เอกสารอ้างอิง" } }
-        - { locale: tr, name: Türkçe, nav_translations: { "Using BombVault": "BombVault'u kullanma", "Reference": "Başvuru" } }
-        - { locale: uk, name: Українська, nav_translations: { "Using BombVault": "Використання BombVault", "Reference": "Довідник" } }
-        - { locale: vi, name: Tiếng Việt, nav_translations: { "Using BombVault": "Sử dụng BombVault", "Reference": "Tham khảo" } }
-        - { locale: zh, name: 中文, nav_translations: { "Using BombVault": "使用 BombVault", "Reference": "参考" } }
+        - locale: de
+          name: Deutsch
+          nav_translations:
+            Getting started: Erste Schritte
+            Using BombVault: BombVault nutzen
+            Storage and off-site copies: Speicher und Off-site-Kopien
+            When a server is lost: Wenn ein Server verloren ist
+            Several servers: Mehrere Server
+            VMs and ZFS: VMs und ZFS
+            Phone and computer: Handy und Computer
+            Troubleshooting: Fehlersuche
+            Reference: Referenz
 
 markdown_extensions:
   - admonition
@@ -122,27 +108,90 @@ markdown_extensions:
 # title has no H1 to take its text from, so it needs nav_translations per locale.
 nav:
   - index.md
-  - getting-started.md
-  - guides.md
+  - Getting started:
+      - getting-started.md
+      - install-docker.md
+      - install-truenas.md
+      - first-backup.md
+      - guides.md
+      - glossary.md
   - Using BombVault:
       - overview.md
       - backups.md
-      - restore.md
-      - offsite-recovery.md
-      - restore-images-with-restic.md
-      - nodes.md
+      - entry.md
+      - excludes.md
       - schedules.md
+      - stop-containers.md
+      - app-busy.md
+      - database-dumps.md
+      - restore.md
+      - find-a-file.md
+      - restore-kinds.md
+      - exports.md
+      - import.md
       - notifications.md
       - anomalies.md
+      - snapshots.md
+  - Storage and off-site copies:
+      - offsite-recovery.md
+      - storage-locations.md
+      - manage-storage.md
+      - offsite-copies.md
+      - retention.md
+      - own-folder.md
+      - placement.md
+      - delete-protection.md
+      - example-backblaze.md
+      - example-rest-server.md
+  - When a server is lost:
+      - emergency.md
+      - recovery-kit.md
+      - key-keeper.md
+      - restore-other-server.md
+  - Several servers:
+      - pairing.md
+      - roles.md
+      - receiver.md
+      - example-two-servers.md
+      - shared-repository.md
+      - nodes.md
+      - node-placement.md
+      - example-vps.md
+      - group-apps.md
+  - VMs and ZFS:
+      - vm-backup-ssh-setup.md
+      - vm-methods.md
+      - vm-snapshots.md
+      - vm-truenas.md
+      - zfs-datasets.md
+      - zfs-restore.md
+      - zfs-replica.md
+      - zfs-replica-use.md
+      - zfs-problems.md
+  - Phone and computer:
+      - android.md
+      - android-server.md
+      - phone-backups.md
+      - desktop.md
+      - desktop-images.md
+      - restore-images-with-restic.md
+  - Troubleshooting:
+      - troubleshooting.md
+      - troubleshooting-backups.md
+      - troubleshooting-storage.md
   - Reference:
       - settings.md
       - configuration.md
-      - zfs-datasets.md
-      - vm-backup-ssh-setup.md
+      - security.md
+      - login.md
+      - encryption.md
+      - settings-file.md
       - mcp.md
+      - mcp-clients.md
+      - mcp-cloud.md
+      - mcp-tools.md
       - api.md
-  - android.md
-  - phone-backups.md
-  - desktop.md
-  - troubleshooting.md
-  - features.md
+      - api-nodes.md
+      - home-assistant.md
+      - building.md
+      - features.md

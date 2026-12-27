@@ -1,0 +1,68 @@
+# Die Seite eines Eintrags
+
+Klicke unter **Sicherungen** auf eine Zeile, um den Eintrag zu öffnen. Der Kopf zeigt seinen Zustand und seine Knöpfe. Die Seite hat drei Tabs.
+
+## Tab Sicherungen {#backups-tab}
+
+![Der Tab Sicherungen eines Containers: ein Balken pro Tag und die Speicherorte, die jeden Snapshot enthalten.](assets/screenshots/backups/entry-backups-dark.png#only-dark)
+![Der Tab Sicherungen eines Containers: ein Balken pro Tag und die Speicherorte, die jeden Snapshot enthalten.](assets/screenshots/backups/entry-backups-light.png#only-light)
+
+- **Klick auf einen Snapshot**, um ihn wiederherzustellen. Ein Klick auf einen Speicherort im Snapshot stellt genau von dort wieder her.
+- **Über das Menü eines Snapshots** vergibst du einen Tag, vergleichst ihn mit einem anderen Snapshot, exportierst ihn oder löschst ihn an einem Ort.
+- **Speicherorte** zeigt, wie viele Sicherungen jeder Ort enthält. Klicke auf **Prüfen**, um Orte außer Haus einzulesen, denn das kann dauern.
+- **Nur frühere Sicherungen** kennzeichnet einen Ort, an den der Eintrag nicht mehr sichert. Wiederherstellen kannst du von dort trotzdem.
+- **Datenbank-Dumps** haben eine eigene Liste. Siehe [Datenbank-Dumps](database-dumps.md).
+
+Wie viele Snapshots bleiben, stellst du beim Speicherort ein. Siehe [Wie lange aufheben](retention.md).
+
+## Tab Einstellungen {#settings-tab}
+
+![Der Tab Einstellungen eines Containers, mit Eigener Plan in der ersten Karte.](assets/screenshots/backups/entry-settings-dark.png#only-dark)
+![Der Tab Einstellungen eines Containers, mit Eigener Plan in der ersten Karte.](assets/screenshots/backups/entry-settings-light.png#only-light)
+
+Die erste Karte ist bei jedem Eintrag gleich:
+
+| Einstellung | Was sie macht |
+|---|---|
+| **Im Zeitplan** | Nimmt den Eintrag in geplante Läufe auf oder heraus. |
+| **Eigener Plan** | Gibt diesem Eintrag eigene Zeiten. Siehe [Zeitpläne](schedules.md#own-plan). |
+| **Speicherorte** | Legt fest, wohin seine Sicherungen gehen. Siehe [Wohin ein Eintrag geht](placement.md). |
+| **Gespeichert auf** | Zeigt das Repository des Eintrags. |
+
+Die anderen Karten hängen von der Art ab:
+
+| Art | Was du einstellen kannst |
+|---|---|
+| Container | [Ordner und Ausschlüsse](excludes.md), [Stoppen und Befehle](stop-containers.md), [Datenbank-Dumps](database-dumps.md), [Warten auf eine beschäftigte App](app-busy.md) |
+| VM | Die [Methode](vm-methods.md) |
+| Ordner-Set | Den Ordner, die [Ausschlussmuster](excludes.md), **Dateien überspringen, die größer sind als** |
+| Flash-Stick | **Flash-ZIP-Export**: schreibt jede Sicherung zusätzlich als normales ZIP in einen Ordner deiner Wahl |
+| ZFS-Dataset | [Untergeordnete Datasets und Container, die stoppen sollen](zfs-datasets.md) und die [Replik](zfs-replica.md) |
+
+## Tab Prüfung {#verify-tab}
+
+![Der Tab Prüfung eines Containers, Größe nach Ordner ist aufgeklappt.](assets/screenshots/backups/entry-verify-dark.png#only-dark)
+![Der Tab Prüfung eines Containers, Größe nach Ordner ist aufgeklappt.](assets/screenshots/backups/entry-verify-light.png#only-light)
+
+| Karte | Was sie macht |
+|---|---|
+| **Prüfungen** | **Wiederherstellung prüfen** stellt eine Stichprobe der neuesten Sicherung (bis zu 100 Dateien und 256 MB) in einen temporären Ordner wieder her und liest sie zurück. Nach der ersten Sicherung läuft das auch von selbst. |
+| **Start-Test** | Startet eine Kopie des Containers aus seiner neuesten Sicherung. Siehe unten. |
+| **Anomalien** | Stellt die Empfindlichkeit für diesen Eintrag ein. Siehe [Anomalien](anomalies.md). |
+| **Größe nach Ordner** | Zeigt, was den Platz belegt und was die letzte Sicherung hinzugefügt hat. |
+| **Letzte Läufe** | Listet die letzten Läufe auf. Ein langsamer Lauf sagt, was ihn gebremst hat, etwa eine ausgelastete Festplatte. |
+
+**Start-Test** führt die Kopie in einem abgeschotteten Netz ohne Zugriff auf dein LAN aus, mit 1 CPU und 2 GB Arbeitsspeicher. Er ist bestanden, wenn die Kopie sich gesund meldet, auf ihrem Port antwortet oder weiterläuft. Das Original bleibt unberührt, und die Kopie wird danach entfernt. Container, die das Host-Netz, Geräte, den privilegierten Modus oder einen anderen Container nutzen, lassen sich nicht testen.
+
+## Selten gebrauchte Aktionen {#entry-page}
+
+- **Container exportieren** und **VM exportieren:** schreiben normale Dateien. Siehe [Exporte](exports.md).
+- **Mit früherem Eintrag verknüpfen:** übernimmt die Sicherungen eines Containers oder einer VM, die du umbenannt hast.
+- **Sicherungen überall löschen:** siehe unten.
+
+### Sicherungen überall löschen {#delete-everywhere}
+
+!!! danger "Das lässt sich nicht rückgängig machen"
+    **Sicherungen überall löschen** löscht die Sicherungen des Eintrags an jedem Speicherort, auch die Off-site-Kopien.
+
+Vor dem Bestätigen zeigt das Fenster jeden Ort mit seiner Zahl an Sicherungen. Append-only-Speicherorte behalten ihre. Der Eintrag und seine Einstellungen bleiben.

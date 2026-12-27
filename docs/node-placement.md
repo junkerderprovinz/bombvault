@@ -1,0 +1,38 @@
+# Where a node's backups go
+
+Pick one place when you add the node. **Edit placement** on its card changes it later. Old backups stay at the old place.
+
+| Place | Good for | Can the node delete backups? |
+|---|---|---|
+| **This instance's receiving server** | Most cases | No |
+| **A storage location** | Home has no room or is hard to reach | Usually yes |
+| **Keep them on the node** | Home fetches a copy | No |
+
+## This instance's receiving server {#to-receiver}
+
+If there is none yet, click **Set up receiving server** and pick a folder and a port. Then fill in **Address for nodes**:
+
+- `https://…` behind a reverse proxy or tunnel. For a certificate of your own, paste it under **Certificate**.
+- `http://` only with a private address, such as WireGuard `10.0.0.5` or Tailscale `100.101.102.103`.
+
+BombVault refuses plain `http://` to a public address.
+
+A laptop reaches a home-only address only at home or over a VPN. Its backups wait until then.
+
+## A storage location {#to-location}
+
+This works with S3 and rest-servers the node can reach itself. The node needs a [saved sign-in](storage-locations.md#sign-ins) of its own, different from home's. With it, the node can usually delete what is there.
+
+## Keep them on the node {#keep-on-node}
+
+![The plan step with Keep them on the node picked, the address https://203.0.113.7:8443 and the note about the open port.](assets/screenshots/nodes/add-keep-dark.png#only-dark)
+![The plan step with Keep them on the node picked, the address https://203.0.113.7:8443 and the note about the open port.](assets/screenshots/nodes/add-keep-light.png#only-light)
+
+1. Under **Address of the node**, enter its public address and a free port, such as `https://203.0.113.7:8443`.
+2. Open that port in the node's firewall.
+
+The node starts the container `bombvault-node-rest-server`. Home fetches a copy after each backup, and looks once an hour for one it missed. Computers cannot do this.
+
+## Also copy off-site {#copy-onward}
+
+Switch on **Copy off site with this instance's backups**. Home then sends the node's backups to its own off-site locations, on the same plan. The node needs no sign-in for that. Copies keep the node's keep rule, not the location's. A shared repository does not take them.

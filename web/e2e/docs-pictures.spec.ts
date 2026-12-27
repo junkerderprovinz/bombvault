@@ -28,6 +28,21 @@ import {
   words,
   type Demo,
 } from "./demo";
+import {
+  stageAccessKeys,
+  stageDumps,
+  stageExcludes,
+  stageExport,
+  stageFileSearch,
+  stageHostSSH,
+  stageLostServer,
+  stagePools,
+  stageSettingsCopies,
+  stageSharedRepo,
+  stageSignIn,
+  stageSnapshotPlans,
+  stageToolImport,
+} from "./manual";
 import { JOINER, NODE, stageNodes } from "./nodes";
 
 const SHOTS = process.env.DOCS_SHOTS;
@@ -36,6 +51,8 @@ const t = words(LANG);
 
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
+// High enough for a card or window to show whole where 900 px would cut it off.
+const TALL = { width: 1440, height: 1500 };
 const THEMES = ["dark", "light"] as const;
 type Theme = (typeof THEMES)[number];
 
@@ -267,6 +284,30 @@ picture("backups/app-busy", DESKTOP, async (page) => {
   return card(page, "deferral.title");
 });
 
+picture("restore/database-dumps", TALL, async (page) => {
+  await stageDumps(page);
+  await entry(page, "/backups/container/mariadb");
+  await page.getByRole("tab", { name: t("dbdump.listTitle"), exact: true }).click();
+  return card(page, "dbdump.listTitle");
+});
+
+picture("backups/excludes", TALL, async (page) => {
+  await stageExcludes(page);
+  await entry(page, "/backups/container/plex?tab=settings");
+  const excludes = card(page, "excludes.title");
+  await expect(excludes.getByTestId("exclude-preview-row")).toHaveCount(3);
+  return excludes;
+});
+
+picture("backups/export", TALL, async (page) => {
+  await stageExport(page);
+  await entry(page, "/backups/container/plex");
+  await page.getByTestId("entry-backup-actions").first().getByRole("button").first().click();
+  await page.getByRole("menuitem", { name: t("entry.export.action"), exact: true }).click();
+  await expect(dialog(page).getByTestId("export-preview")).toBeVisible();
+  return dialog(page);
+});
+
 // Restore
 
 const restoreRows = (page: Page) => page.getByTestId("rail-row");
@@ -329,6 +370,27 @@ picture("restore/several", DESKTOP, async (page) => {
   await win.getByRole("button", { name: new RegExp(`^${t("snapshots.restore")} · `) }).click();
   await expect(win.getByText(t("restoreMany.done"), { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(win.getByText(t("restoreMany.running"), { exact: true })).toBeVisible();
+});
+
+picture("restore/find-file", TALL, async (page) => {
+  await stageFileSearch(page);
+  await restorePage(page);
+  const search = card(page, "fileSearch.title");
+  await search.getByPlaceholder(t("fileSearch.placeholder")).fill("policy.pdf");
+  await search.getByRole("button", { name: t("fileSearch.search"), exact: true }).click();
+  await expect(search.getByText("home-policy.pdf").first()).toBeVisible();
+  return search;
+});
+
+picture("restore/import-jobs", TALL, async (page) => {
+  await stageToolImport(page);
+  await restorePage(page);
+  await page.getByRole("button", { name: new RegExp(`^${t("toolImport.title")}`) }).click();
+  const win = dialog(page);
+  await win.locator("input[type=file]").setInputFiles({ name: "family-photos.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await win.getByRole("button", { name: t("toolImport.read") }).click();
+  await expect(win.getByText("Family photos").first()).toBeVisible();
+  return win;
 });
 
 // Storage locations
@@ -402,6 +464,11 @@ picture("storage/move-own-folder", DESKTOP, async (page) => {
   await scrollTo(happens);
 });
 
+picture("storage/protection", TALL, async (page) => {
+  await page.goto(location("target:t-nas-containers"));
+  return card(page, "storage.protected");
+});
+
 // Settings
 
 picture("schedule/week", DESKTOP, async (page) => {
@@ -418,6 +485,72 @@ picture("notifications/gotify", DESKTOP, async (page) => {
 picture("offsite/pairing", DESKTOP, async (page) => {
   await page.goto("/settings/pairing");
   await expect(page.getByTestId("members")).toBeVisible();
+});
+
+async function settingsCard(page: Page, area: string, found: Locator): Promise<Locator> {
+  await page.goto(`/settings/${area}`);
+  await expect(found).toBeVisible();
+  return found;
+}
+
+picture("security/sign-in", TALL, async (page) => {
+  await stageSignIn(page);
+  return settingsCard(page, "security", page.locator("[data-signin-card='signIn']"));
+});
+
+picture("security/encryption", TALL, async (page) => {
+  await stageSignIn(page);
+  return settingsCard(page, "security", page.locator("[data-signin-card='encryption']"));
+});
+
+picture("security/recovery-kit", TALL, async (page) => settingsCard(page, "restore", card(page, "tile.restore.emergency")));
+
+picture("settings/snapshots", TALL, async (page) => {
+  await stageSnapshotPlans(page);
+  const plans = await settingsCard(page, "snapshots", page.locator("[data-new='settings-snapshots']"));
+  await expect(plans.getByText("tank/projects").first()).toBeVisible();
+  return plans;
+});
+
+picture(
+  "settings/export-import",
+  TALL,
+  async (page) => {
+    await stageSettingsCopies(page);
+    return settingsCard(page, "system", card(page, "settingsCopies.title"));
+  },
+  { settings: { copiesOn: true, copiesEveryDays: 1, copiesAt: "03:00", copiesKeep: 7, copiesFolder: "" } },
+);
+
+picture("integrations/mcp-clients", TALL, async (page) => {
+  await stageAccessKeys(page);
+  const clients = await settingsCard(page, "integrations", card(page, "mcp.clientsTitle"));
+  await clients.getByRole("button", { name: t("mcp.chooseClient") }).click();
+  return dialog(page);
+});
+
+picture("integrations/mcp-key", TALL, async (page) => {
+  await stageAccessKeys(page);
+  const clients = await settingsCard(page, "integrations", card(page, "mcp.clientsTitle"));
+  await clients.getByRole("button", { name: t("mcp.details") }).first().click();
+  await expect(dialog(page).getByText("start_backup")).toBeVisible();
+  return dialog(page);
+});
+
+picture("integrations/api-tokens", TALL, async (page) => {
+  await stageAccessKeys(page);
+  const tokens = await settingsCard(page, "integrations", card(page, "api.title"));
+  await expect(tokens.getByText("Home Assistant")).toBeVisible();
+  // The card builds the address from the page's own, which is the harness here.
+  await tokens.getByLabel(t("api.addressLabel")).evaluate((field: HTMLInputElement) => (field.value = "https://tower:3443/api/v1/"));
+  return tokens;
+});
+
+picture("integrations/host-ssh", TALL, async (page) => {
+  await stageHostSSH(page);
+  const ssh = await settingsCard(page, "integrations", card(page, "vm.ssh.title"));
+  await ssh.getByRole("button", { name: t("vm.ssh.test") }).click();
+  return ssh;
 });
 
 const instance = (page: Page, key: string) => page.locator(`#bv-main [data-instance="${key}"]`);
@@ -441,6 +574,28 @@ picture("offsite/recovery-code", DESKTOP, async (page) => {
   await expect(page.getByTestId("recovery-code")).toBeVisible();
 });
 
+picture("offsite/receiver", TALL, async (page) => {
+  await page.goto("/instances");
+  await instance(page, "self").getByRole("button", { name: t("receiver.server.title"), exact: true }).click();
+  await expect(dialog(page).getByText("/mnt/user/restic").first()).toBeVisible();
+  return dialog(page);
+});
+
+picture("offsite/shared-repository", TALL, async (page) => {
+  await stageSharedRepo(page);
+  await page.goto("/instances");
+  const shared = card(page, "shared.title");
+  await expect(shared.getByText("office").first()).toBeVisible();
+  return shared;
+});
+
+picture("offsite/emergency-restore", TALL, async (page) => {
+  await stageLostServer(page);
+  await page.goto("/restore?emergency=restore");
+  await expect(dialog(page).getByTestId("emergency-pick").first()).toBeVisible();
+  return dialog(page);
+});
+
 picture("zfs/replica", DESKTOP, async (page) => {
   await entry(page, `/backups/zfs/${ZFS_APPDATA}?tab=settings`);
   const replica = page.locator(".glim-notch-card").filter({ has: page.getByText(t("zfs.replica.title"), { exact: true }) });
@@ -457,6 +612,18 @@ picture(
   },
   { findings: [CRITICAL, WARNING, INFO] },
 );
+
+// The list takes a share of the height, so a lower window has no empty rows.
+picture("zfs/add", { width: 1440, height: 800 }, async (page) => {
+  await stagePools(page);
+  await backups(page);
+  await page.getByRole("button", { name: t("folders.add"), exact: true }).click();
+  await dialog(page).getByRole("button", { name: new RegExp(`^${t("backups.add.dataset")}`) }).click();
+  const win = dialog(page);
+  await win.getByRole("switch", { name: `${t("zfs.add.asItem")} tank/projects`, exact: true }).click();
+  await win.getByRole("switch", { name: "tank/projects/renders", exact: true }).click();
+  return win;
+});
 
 // Nodes
 
@@ -495,7 +662,7 @@ picture("nodes/add-placement", DESKTOP, async (page) => {
 picture("nodes/add-keep", DESKTOP, async (page) => {
   await joined(page, await addNode(page));
   await page.getByRole("radio", { name: new RegExp(`^${t("nodes.toNode")}`) }).click();
-  await page.getByLabel(t("nodes.nodeAddress")).fill("https://203.0.113.7:8443");
+  await page.getByRole("textbox", { name: t("nodes.nodeAddress") }).fill("https://203.0.113.7:8443");
 });
 
 picture("nodes/schedule", DESKTOP, async (page) => {

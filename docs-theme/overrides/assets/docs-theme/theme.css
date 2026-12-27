@@ -423,8 +423,8 @@ body:has(.dt-hero) .md-content__inner > h1:first-of-type {
   background-color: var(--dt-hover);
   color: var(--dt-text);
 }
-.md-nav--primary .md-nav__link--active,
-.md-nav--primary .md-nav__link--active:is(:hover, :focus-visible) {
+.md-nav--primary .md-nav__item--active > .md-nav__link--active,
+.md-nav--primary .md-nav__item--active > .md-nav__link--active:is(:hover, :focus) {
   background-color: var(--dt-accent);
   color: var(--dt-accent-contrast);
   font-weight: 600;
@@ -460,9 +460,12 @@ body:has(.dt-hero) .md-content__inner > h1:first-of-type {
   border: 0;
 }
 
-/* toc.integrate repeats the active page as a toggle label above the link. */
-.md-nav--primary .md-nav__item--active > label.md-nav__link[for="__toc"] {
-  display: none;
+/* toc.integrate repeats the active page as a toggle label above the link. In
+   the drawer Material shows only the label. */
+@media screen and (min-width: 76.25em) {
+  .md-nav--primary .md-nav__item--active > label.md-nav__link[for="__toc"] {
+    display: none;
+  }
 }
 
 /* The page's own sections, in the rail or in the right column: quiet text,
@@ -517,6 +520,23 @@ body:has(.dt-hero) .md-content__inner > h1:first-of-type {
 
 /* Mobile drawer */
 @media screen and (max-width: 76.1875em) {
+  /* Material lays the menu over the whole drawer, on top of the controls. */
+  .md-sidebar--primary .md-sidebar__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .md-nav--primary {
+    position: relative;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+  .dt-rail-controls {
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: .4rem;
+  }
   .md-nav--primary .md-nav__title {
     background-color: var(--dt-rail);
     color: var(--dt-text);
