@@ -251,7 +251,6 @@ export function EmergencyOpen({
     reopening.current = state.backupKey === "locked";
     setRefusal(null);
     setTried([]);
-    forgetSecrets();
     void go(state);
   }
 
@@ -262,12 +261,16 @@ export function EmergencyOpen({
     for (;;) {
       const at = state.session;
       const next = nextStep(state, { agreed: agreed.current, signInsSaved: signInsSaved.current, reopening: reopening.current });
+      if (next === "nothing" && at?.source === "typed") {
+        enter("asking");
+        setTried(at.places);
+        await onDrop(at.id);
+        return;
+      }
+      forgetSecrets();
       if (isStop(next)) {
         enter("asking");
-        if (next === "nothing" && at?.source === "typed") {
-          setTried(at.places);
-          await onDrop(at.id);
-        } else setStop(next);
+        setStop(next);
         return;
       }
       if (next === "done" || !at) {

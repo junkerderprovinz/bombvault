@@ -203,8 +203,8 @@ export function EmergencyRestore({
       setVMs(vs.vms ?? []);
       setFileSets(sets);
       setZFSItems(zs.ok ? (zs.datasets ?? []) : []);
-      // What this server still has would be replaced, so only what it lacks
-      // starts switched on.
+      // A container or VM this server still has would be replaced, so only the
+      // missing ones start switched on. A folder set goes into its own folder.
       const known = {
         containers: new Set((cs.containers ?? []).map((c) => c.name)),
         vms: new Set((vs.vms ?? []).map((v) => v.libvirtName)),
@@ -213,7 +213,7 @@ export function EmergencyRestore({
         new Set([
           ...(cs.containers ?? []).filter((c) => !c.installed && !c.dumpOnly && !c.self).map((c) => `container:${c.name}`),
           ...(vs.vms ?? []).filter((v) => v.state === "not-installed").map((v) => `vm:${v.libvirtName}`),
-          ...sets.filter((s) => s.path === "").map((s) => `files:${s.id}`),
+          ...sets.map((s) => `files:${s.id}`),
           ...Object.keys(copies.entries?.containers ?? {})
             .filter((name) => !known.containers.has(name))
             .map((name) => `extract:containers:${name}`),
@@ -515,7 +515,7 @@ export function EmergencyRestore({
       {found && !searching && offered === 0 && <Note tone="warn">{t("emergency.foundNone")}</Note>}
       {/* The search reads the local folders only, so what it left out says
           nothing about the copies shown here. */}
-      {found && !fromOffsite && found.skipped.length > 0 && (
+      {found && !fromOffsite && found.skippedNeedsAction && (
         <Note tone="warn">{t("common.discoverSkipped").replace("{list}", found.skipped.join(", "))}</Note>
       )}
       {found && <DiscoverFindings paused={found.paused} leftOpen={found.leftOpen} directRepos={found.directRepos} />}

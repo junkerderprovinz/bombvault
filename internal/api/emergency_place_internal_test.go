@@ -5,6 +5,7 @@ import (
 	"maps"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -107,6 +108,57 @@ func TestAPlaceThatIsARepositoryItselfStandsForWhatItsBackupsAre(t *testing.T) {
 	wantFound(t, found, map[string]string{"vms@old/vms": placeReadable})
 	found, _ = f.readPlace(oldKey, "old/mystery")
 	wantFound(t, found, map[string]string{"@old/mystery": placeReadable})
+}
+
+// diskRepo makes a repository as restic lays one out, with its folder of keys.
+func (f *placementFixture) diskRepo(rel string) string {
+	f.t.Helper()
+	loc := f.localRepo(rel)
+	if err := os.MkdirAll(filepath.Join(filepath.FromSlash(loc), "keys"), 0o750); err != nil {
+		f.t.Fatal(err)
+	}
+	return loc
+}
+
+func TestADiskLeadsToTheBackupsFurtherDown(t *testing.T) {
+	f := newPlacementFixture(t)
+	f.diskRepo("disk/user/bombvault/files")
+	f.diskRepo("disk/user/bombvault/config")
+	// An app with a file called config is no repository.
+	f.localRepo("disk/apps/web")
+
+	found, _ := f.readPlace(oldKey, "disk")
+	wantFound(t, found, map[string]string{
+		"files@disk/user/bombvault/files":   placeReadable,
+		"config@disk/user/bombvault/config": placeReadable,
+	})
+}
+
+func TestADiskWithTheBackupsOfTwoServersLeadsToTheOnesTheKeyOpens(t *testing.T) {
+	f := newPlacementFixture(t)
+	other := f.diskRepo("disk/attic/files")
+	f.eng.opens[other] = false
+	f.eng.openErr[other] = restic.ErrWrongPassword
+	mine := f.diskRepo("disk/tower/files")
+
+	found, _ := f.readPlace(oldKey, "disk")
+	wantFound(t, found, map[string]string{"files@disk/tower/files": placeReadable})
+
+	f.eng.opens[mine] = false
+	f.eng.openErr[mine] = restic.ErrWrongPassword
+	found, _ = f.readPlace(oldKey, "disk")
+	wantFound(t, found, map[string]string{"files@disk/attic/files": placeWrongKey})
+}
+
+func TestADiskTakesTheLoginPasswordForTheBackupsFurtherDown(t *testing.T) {
+	f, _ := newPasswordKeyFixture(t)
+	f.change(testPassword, longPassword)
+	fresh := f.freshInstall()
+	disk := fresh.svc.cfg.HostMountRoot
+	fresh.svc.cfg.HostMountRoot = path.Dir(disk)
+
+	found, _ := fresh.readPlace(longPassword, path.Base(disk))
+	wantFound(t, found, map[string]string{"files@" + path.Base(disk) + "/backups/files": placeReadable})
 }
 
 func TestAPlaceWithNothingInItSaysWhy(t *testing.T) {

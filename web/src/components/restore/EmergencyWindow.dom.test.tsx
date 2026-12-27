@@ -137,7 +137,7 @@ const discoverAll = vi.fn(() =>
     vms: vmsOnServer.length,
     files: setsOnServer.length,
     zfs: 0,
-    skipped: [],
+    skipped: [] as string[],
     skippedNeedsAction: false,
     paused: [],
     leftOpen: [],
@@ -458,7 +458,7 @@ describe("the first step", () => {
     await openWith("wrong", "old");
     await waitFor(() => expect(places()).toHaveLength(1));
     expect(within(places()[0]).getByText(en["emergency.place.wrong-passwordDo"])).toBeTruthy();
-    expect(passwordField()).toBeTruthy();
+    expect(passwordField().value).toBe("wrong");
     expect(screen.getByDisplayValue("old")).toBeTruthy();
     expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
     nothingStored();
@@ -1070,6 +1070,29 @@ describe("the selection", () => {
     expect(isOn("sonarr")).toBe(true);
     expect(isOn("plex")).toBe(false);
     expect(isOn("Windows 11")).toBe(true);
+  });
+
+  it("starts with every folder set switched on", async () => {
+    setsOnServer = [fileSetView({ path: "/mnt/user/recipes" })];
+    await open("selection");
+    expect(picks()).toHaveLength(1);
+    expect(isOn(fileSetView().name)).toBe(true);
+  });
+
+  it("keeps quiet about a place that never held backups", async () => {
+    discoverAll.mockResolvedValueOnce({ ...(await discoverAll()), skipped: ["folder vms (it has not been created yet)"] });
+    await open("selection");
+    expect(document.body.textContent).not.toContain("it has not been created yet");
+  });
+
+  it("names a place that could not be read", async () => {
+    discoverAll.mockResolvedValueOnce({
+      ...(await discoverAll()),
+      skipped: ["folder vms (not reachable)"],
+      skippedNeedsAction: true,
+    });
+    await open("selection");
+    expect(screen.getByText(en["common.discoverSkipped"].replace("{list}", "folder vms (not reachable)"))).toBeTruthy();
   });
 
   it("says so when nothing was found", async () => {
