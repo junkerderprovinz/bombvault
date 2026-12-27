@@ -122,27 +122,90 @@ markdown_extensions:
 # title has no H1 to take its text from, so it needs nav_translations per locale.
 nav:
   - index.md
-  - getting-started.md
-  - guides.md
+  - Getting started:
+      - getting-started.md
+      - install-docker.md
+      - install-truenas.md
+      - first-backup.md
+      - guides.md
+      - glossary.md
   - Using BombVault:
       - overview.md
       - backups.md
-      - restore.md
-      - offsite-recovery.md
-      - restore-images-with-restic.md
-      - nodes.md
+      - entry.md
+      - excludes.md
       - schedules.md
+      - stop-containers.md
+      - app-busy.md
+      - database-dumps.md
+      - restore.md
+      - find-a-file.md
+      - restore-kinds.md
+      - exports.md
+      - import.md
       - notifications.md
       - anomalies.md
+      - snapshots.md
+  - Storage and off-site copies:
+      - offsite-recovery.md
+      - storage-locations.md
+      - manage-storage.md
+      - offsite-copies.md
+      - retention.md
+      - own-folder.md
+      - placement.md
+      - delete-protection.md
+      - example-backblaze.md
+      - example-rest-server.md
+  - When a server is lost:
+      - emergency.md
+      - recovery-kit.md
+      - key-keeper.md
+      - restore-other-server.md
+  - Several servers:
+      - pairing.md
+      - roles.md
+      - receiver.md
+      - example-two-servers.md
+      - shared-repository.md
+      - nodes.md
+      - node-placement.md
+      - example-vps.md
+      - group-apps.md
+  - VMs and ZFS:
+      - vm-backup-ssh-setup.md
+      - vm-methods.md
+      - vm-snapshots.md
+      - vm-truenas.md
+      - zfs-datasets.md
+      - zfs-restore.md
+      - zfs-replica.md
+      - zfs-replica-use.md
+      - zfs-problems.md
+  - Phone and computer:
+      - android.md
+      - android-server.md
+      - phone-backups.md
+      - desktop.md
+      - desktop-images.md
+      - restore-images-with-restic.md
+  - Troubleshooting:
+      - troubleshooting.md
+      - troubleshooting-backups.md
+      - troubleshooting-storage.md
   - Reference:
       - settings.md
       - configuration.md
-      - zfs-datasets.md
-      - vm-backup-ssh-setup.md
+      - security.md
+      - login.md
+      - encryption.md
+      - settings-file.md
       - mcp.md
+      - mcp-clients.md
+      - mcp-cloud.md
+      - mcp-tools.md
       - api.md
-  - android.md
-  - phone-backups.md
-  - desktop.md
-  - troubleshooting.md
-  - features.md
+      - api-nodes.md
+      - home-assistant.md
+      - building.md
+      - features.md

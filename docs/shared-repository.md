@@ -1,0 +1,66 @@
+# Shared repository
+
+Several servers can copy into one repository. Data they have in common is stored once, which saves space.
+
+One server, the holder, keeps the repository and cleans it up. The others can only add to it.
+
+## Before you decide {#shared-limits}
+
+!!! warning "All members can read everything"
+    Every server in a shared repository can open the backups of the others. A server you remove could have kept the key. Only a new repository locks it out.
+
+- The holder can delete everybody's backups.
+- Damage to the repository reaches every server, so keep another copy elsewhere.
+- It works only on a [receiving server](receiver.md#receiving-server), and only for copies.
+- Existing backups in other repositories are not moved in.
+
+## Set it up on the holder {#shared-set-up}
+
+You need a [group](pairing.md), a running receiving server, and **Encrypt backups** switched on at every server.
+
+1. On the **Instances** page, click **Set up shared repository**.
+2. Pick a **Folder for the shared repository** with plenty of room. Keep port 8001 unless it is taken.
+3. Click **Set up and start**. BombVault starts the container `rest-server-shared` and tests it.
+
+**Copy this server's backups in too** adds the holder's own backups. For the holder this is no copy outside the house.
+
+## Join as a member {#shared-join}
+
+1. On the other server, open **Storage locations > From your group** and pick **Shared repository on** the holder.
+2. On the holder, click **Allow** on the **Shared repository** card. If joining is not finished within a day, ask again.
+3. On the member, open the new location **Shared with** the holder and switch on the sections to copy.
+
+Each server appears under its own name in the repository. Two servers with the same `APP_KEY` cannot both join.
+
+## Cleaning up {#shared-upkeep}
+
+Only the holder does this. The settings are in its **Receiving server** window:
+
+| Setting | Default |
+|---|---|
+| **Tidy-up window** | Sundays at 03:00 |
+| **Window length** | 6 h |
+| **Unused space a prune may leave** | 5% |
+| **Data read back after a prune** | 5% |
+| **How long to keep** | The holder's off-site rules, unless you **Set a rule of its own** |
+
+Members wait with their copies until the window closes. **Tidy up now** starts it at once. While a member has an open [anomaly](anomalies.md), its old backups stay.
+
+## See your place in it {#shared-members}
+
+On a member, the **Shared repositories** card shows who else is in, when the last copy ran, when the next clean-up runs and how much space it saves.
+
+## Restore {#shared-restore}
+
+Your own backups are on the **Backups** tab of each entry. For those of the others, see [Other servers](restore-other-server.md#other-servers).
+
+## Leave {#shared-leave}
+
+Click **Leave** on the member, or **Remove** on the holder. The backups stay and age. **Forget backups** under **Servers that left** deletes them all.
+
+## If a server is lost {#shared-emergency}
+
+- **A member:** run the [Emergency wizard](emergency.md) on the new server. It finds the repository and its own backups in it.
+- **The holder:** run the wizard with the holder's kit. Then pair the new server again, set up its receiving server and set the clean-up rules again. The members check it and follow by themselves.
+
+If you took over the holder's kit by mistake, click **Take it back** on the old holder.
