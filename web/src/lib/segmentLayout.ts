@@ -26,8 +26,8 @@ export interface SegmentFit {
  */
 const ROUNDING = 1;
 
-/** total is the width of segments side by side, without their gaps. */
-export const total = (widths: readonly number[]) => widths.reduce((sum, w) => sum + w, 0);
+/** totalWidth is the width of segments side by side, without their gaps. */
+export const totalWidth = (widths: readonly number[]) => widths.reduce((sum, w) => sum + w, 0);
 
 /**
  * segmentFit decides how segments whose labels need `oneLine` pixels on one
@@ -49,8 +49,8 @@ export function segmentFit(
   const free = room + ROUNDING - gap * (count - 1);
   const whole = (fit: SelectorFit): SegmentFit => ({ fit, cut: oneLine.map(() => false) });
   if (even !== null && even * count <= free && oneLine.every((w) => w <= even + ROUNDING)) return whole("even");
-  if (total(oneLine) <= free) return whole("content");
-  if (words) return whole(total(words) <= free ? "words" : "squeezed");
+  if (totalWidth(oneLine) <= free) return whole("content");
+  if (words) return whole(totalWidth(words) <= free ? "words" : "squeezed");
   if (list) return whole("list");
   const share = (room - gap * (count - 1)) / count;
   return { fit: "truncated", cut: oneLine.map((w) => w > share + ROUNDING) };

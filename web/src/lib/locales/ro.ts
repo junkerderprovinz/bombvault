@@ -26,8 +26,6 @@ const ro: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Donează în cripto",
   "about.donateAppeal": "Aruncă-i o monedă cavalerului tău. Chiar ajută și ține aprins focul din forjă. Tot ce fac este gratuit și fără reclame.",
-  "about.cryptoAppeal": "Aruncă-i o valută cavalerului tău. Chiar ajută și ține aprins focul din forjă. Tot ce fac este gratuit și fără reclame.",
-  "about.cryptoIntro": "Alege o criptomonedă și o rețea, apoi scanează codul sau copiază adresa.",
   "about.cryptoNetworks": "Rețele",
   "about.cryptoNoTag": "Nu sunt necesare destination tag sau memo.",
   "about.coffeeIntro": "Plata se face prin Buy Me a Coffee. Nu ai nevoie de cont.",

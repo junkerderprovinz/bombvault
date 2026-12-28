@@ -26,8 +26,6 @@ const vi: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Ủng hộ bằng tiền mã hoá",
   "about.donateAppeal": "Hãy tung một đồng xu cho hiệp sĩ của bạn. Điều đó thật sự giúp ích và giữ cho lửa trong lò rèn luôn cháy. Mọi thứ tôi làm đều miễn phí và không có quảng cáo.",
-  "about.cryptoAppeal": "Hãy tung một ít tiền tệ cho hiệp sĩ của bạn. Điều đó thật sự giúp ích và giữ cho lửa trong lò rèn luôn cháy. Mọi thứ tôi làm đều miễn phí và không có quảng cáo.",
-  "about.cryptoIntro": "Chọn một loại tiền và một mạng, rồi quét mã hoặc sao chép địa chỉ.",
   "about.cryptoNetworks": "Mạng",
   "about.cryptoNoTag": "Không cần destination tag hay memo.",
   "about.coffeeIntro": "Thanh toán diễn ra qua Buy Me a Coffee. Bạn không cần tài khoản.",

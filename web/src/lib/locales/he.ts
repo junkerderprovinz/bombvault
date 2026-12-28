@@ -26,8 +26,6 @@ const he: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "תרומה בקריפטו",
   "about.donateAppeal": "מטבע לאביר באמת עוזר ושומר על האש בנפחייה בוערת. כל מה שאני בונה חינמי ובלי פרסומות.",
-  "about.cryptoAppeal": "מטבע קריפטו לאביר באמת עוזר ושומר על האש בנפחייה בוערת. כל מה שאני בונה חינמי ובלי פרסומות.",
-  "about.cryptoIntro": "יש לבחור מטבע דיגיטלי ורשת, ואז לסרוק את הקוד או להעתיק את הכתובת.",
   "about.cryptoNetworks": "רשתות",
   "about.cryptoNoTag": "אין צורך ב-destination tag ולא ב-memo.",
   "about.coffeeIntro": "התשלום מתבצע דרך Buy Me a Coffee. לא צריך חשבון.",

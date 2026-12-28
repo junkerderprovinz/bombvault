@@ -28,8 +28,6 @@ const is: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Styrkja með rafmynt",
   "about.donateAppeal": "Kastaðu mynt til riddarans þíns. Það hjálpar virkilega og heldur eldinum í smiðjunni logandi. Allt sem ég bý til er ókeypis og án auglýsinga.",
-  "about.cryptoAppeal": "Kastaðu gjaldmiðli til riddarans þíns. Það hjálpar virkilega og heldur eldinum í smiðjunni logandi. Allt sem ég bý til er ókeypis og án auglýsinga.",
-  "about.cryptoIntro": "Veldu gjaldmiðil og netkerfi, skannaðu svo kóðann eða afritaðu vistfangið.",
   "about.cryptoNetworks": "Netkerfi",
   "about.cryptoNoTag": "Hvorki destination tag né memo er nauðsynlegt.",
   "about.coffeeIntro": "Greiðslan fer í gegnum Buy Me a Coffee. Þú þarft engan aðgang.",

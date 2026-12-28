@@ -63,7 +63,6 @@ describe("glyphFor on the About card", () => {
     // brand on anything mentioning either word.
     expect(glyphFor("about.coffeeButton")).toBeUndefined();
     expect(glyphFor("about.donateAppeal")).toBeUndefined();
-    expect(glyphFor("about.cryptoAppeal")).toBeUndefined();
   });
 
   it("gives the repository button no glyph", () => {

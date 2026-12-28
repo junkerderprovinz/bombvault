@@ -28,8 +28,6 @@ const id: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Donasi dengan kripto",
   "about.donateAppeal": "Lemparkan koin untuk kesatria Anda. Itu sangat membantu dan menjaga api di tungku tempa tetap menyala. Semua yang saya buat gratis dan tanpa iklan.",
-  "about.cryptoAppeal": "Lemparkan mata uang untuk kesatria Anda. Itu sangat membantu dan menjaga api di tungku tempa tetap menyala. Semua yang saya buat gratis dan tanpa iklan.",
-  "about.cryptoIntro": "Pilih mata uang kripto dan jaringan, lalu pindai kode atau salin alamatnya.",
   "about.cryptoNetworks": "Jaringan",
   "about.cryptoNoTag": "Tidak perlu destination tag maupun memo.",
   "about.coffeeIntro": "Pembayaran dilakukan melalui Buy Me a Coffee. Anda tidak memerlukan akun.",

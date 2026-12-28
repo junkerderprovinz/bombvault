@@ -28,8 +28,6 @@ const bg: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Дарение с крипто",
   "about.donateAppeal": "Хвърли монета на своя рицар. Това наистина помага и поддържа огъня в ковачницата. Всичко, което правя, е безплатно и без реклами.",
-  "about.cryptoAppeal": "Хвърли валута на своя рицар. Това наистина помага и поддържа огъня в ковачницата. Всичко, което правя, е безплатно и без реклами.",
-  "about.cryptoIntro": "Избери валута и мрежа, после сканирай кода или копирай адреса.",
   "about.cryptoNetworks": "Мрежи",
   "about.cryptoNoTag": "Не са нужни destination tag или memo.",
   "about.coffeeIntro": "Плащането минава през Buy Me a Coffee. Не ти трябва акаунт.",

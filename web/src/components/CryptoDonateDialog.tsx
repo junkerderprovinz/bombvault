@@ -85,14 +85,13 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
       >
         <WindowLead
           id="cryptodonate-title"
+          named
           picture={
             <span className="glim-window-logo" style={coinColour(coin, coinIndex)}>
               <CoinMark coin={coin.id} />
             </span>
           }
           title={t("about.cryptoTitle")}
-          sub={t("about.cryptoAppeal")}
-          hint={t("about.cryptoIntro")}
         />
 
         <div className="glim-give-body glim-give-body--scroll">

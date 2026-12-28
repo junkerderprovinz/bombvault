@@ -26,8 +26,6 @@ const cs: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Přispět kryptem",
   "about.donateAppeal": "Hoď svému rytíři minci. Opravdu to pomáhá a udržuje oheň v kovárně. Všechno, co dělám, je zdarma a bez reklam.",
-  "about.cryptoAppeal": "Hoď svému rytíři měnu. Opravdu to pomáhá a udržuje oheň v kovárně. Všechno, co dělám, je zdarma a bez reklam.",
-  "about.cryptoIntro": "Vyber měnu a síť, pak naskenuj kód nebo zkopíruj adresu.",
   "about.cryptoNetworks": "Sítě",
   "about.cryptoNoTag": "Destination tag ani memo nejsou potřeba.",
   "about.coffeeIntro": "Platba probíhá přes Buy Me a Coffee. Účet nepotřebuješ.",

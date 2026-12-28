@@ -26,8 +26,6 @@ const fi: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Lahjoita kryptolla",
   "about.donateAppeal": "Heitä ritarillesi kolikko. Se auttaa oikeasti ja pitää ahjon tulen palamassa. Kaikki, mitä teen, on ilmaista ja mainoksetonta.",
-  "about.cryptoAppeal": "Heitä ritarillesi valuuttaa. Se auttaa oikeasti ja pitää ahjon tulen palamassa. Kaikki, mitä teen, on ilmaista ja mainoksetonta.",
-  "about.cryptoIntro": "Valitse valuutta ja verkko, skannaa sitten koodi tai kopioi osoite.",
   "about.cryptoNetworks": "Verkot",
   "about.cryptoNoTag": "Destination tagia tai memoa ei tarvita.",
   "about.coffeeIntro": "Maksu hoidetaan Buy Me a Coffeen kautta. Et tarvitse tiliä.",

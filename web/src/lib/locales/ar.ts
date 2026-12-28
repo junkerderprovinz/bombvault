@@ -26,8 +26,6 @@ const ar: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "التبرّع بالعملات المشفّرة",
   "about.donateAppeal": "قطعة نقدية للفارس تساعد حقًا وتُبقي نار الكور مشتعلة. كل ما أصنعه مجاني ولا يعرض إعلانات.",
-  "about.cryptoAppeal": "عملة للفارس تساعد حقًا وتُبقي نار الكور مشتعلة. كل ما أصنعه مجاني ولا يعرض إعلانات.",
-  "about.cryptoIntro": "اختيار العملة الرقمية والشبكة، ثم مسح الرمز أو نسخ العنوان.",
   "about.cryptoNetworks": "الشبكات",
   "about.cryptoNoTag": "لا حاجة إلى Destination Tag ولا إلى Memo.",
   "about.coffeeIntro": "يتم الدفع عبر Buy Me a Coffee. لا يلزم أي حساب.",

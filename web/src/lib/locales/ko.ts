@@ -26,8 +26,6 @@ const ko: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "암호화폐로 후원",
   "about.donateAppeal": "기사에게 동전 한 닢 던져 주세요. 정말 큰 도움이 되고 대장간의 불을 계속 지필 수 있습니다. 제가 만드는 것은 모두 무료이고 광고도 없습니다.",
-  "about.cryptoAppeal": "기사에게 화폐를 던져 주세요. 정말 큰 도움이 되고 대장간의 불을 계속 지필 수 있습니다. 제가 만드는 것은 모두 무료이고 광고도 없습니다.",
-  "about.cryptoIntro": "통화와 네트워크를 고른 다음 코드를 스캔하거나 주소를 복사하세요.",
   "about.cryptoNetworks": "네트워크",
   "about.cryptoNoTag": "destination tag와 memo는 필요 없습니다.",
   "about.coffeeIntro": "결제는 Buy Me a Coffee에서 진행됩니다. 계정이 없어도 됩니다.",

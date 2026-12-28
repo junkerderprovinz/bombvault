@@ -26,8 +26,6 @@ const nl: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Doneren met crypto",
   "about.donateAppeal": "Gooi je ridder een munt toe. Het helpt echt en houdt het vuur in de smidse brandend. Alles wat ik maak, is gratis en zonder advertenties.",
-  "about.cryptoAppeal": "Gooi je ridder wat valuta toe. Het helpt echt en houdt het vuur in de smidse brandend. Alles wat ik maak, is gratis en zonder advertenties.",
-  "about.cryptoIntro": "Kies een valuta en een netwerk en scan dan de code of kopieer het adres.",
   "about.cryptoNetworks": "Netwerken",
   "about.cryptoNoTag": "Een destination tag of memo is niet nodig.",
   "about.coffeeIntro": "De betaling loopt via Buy Me a Coffee. Je hebt geen account nodig.",

@@ -28,8 +28,6 @@ const sl: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Podpri s kripto",
   "about.donateAppeal": "Vrzi svojemu vitezu kovanec. Res pomaga in ohranja ogenj v kovačnici. Vse, kar naredim, je brezplačno in brez oglasov.",
-  "about.cryptoAppeal": "Vrzi svojemu vitezu valuto. Res pomaga in ohranja ogenj v kovačnici. Vse, kar naredim, je brezplačno in brez oglasov.",
-  "about.cryptoIntro": "Izberi valuto in omrežje, nato skeniraj kodo ali kopiraj naslov.",
   "about.cryptoNetworks": "Omrežja",
   "about.cryptoNoTag": "Destination tag in memo nista potrebna.",
   "about.coffeeIntro": "Plačilo poteka prek Buy Me a Coffee. Računa ne potrebuješ.",

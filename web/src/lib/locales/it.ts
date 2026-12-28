@@ -26,8 +26,6 @@ const it: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Donare in cripto",
   "about.donateAppeal": "Lancia una moneta al tuo cavaliere. Aiuta davvero e tiene acceso il fuoco della forgia. Tutto ciò che creo è gratuito e senza pubblicità.",
-  "about.cryptoAppeal": "Lancia una valuta al tuo cavaliere. Aiuta davvero e tiene acceso il fuoco della forgia. Tutto ciò che creo è gratuito e senza pubblicità.",
-  "about.cryptoIntro": "Scegli una valuta e una rete, poi scansiona il codice o copia l'indirizzo.",
   "about.cryptoNetworks": "Reti",
   "about.cryptoNoTag": "Non servono destination tag né memo.",
   "about.coffeeIntro": "Il pagamento avviene tramite Buy Me a Coffee. Non serve un account.",

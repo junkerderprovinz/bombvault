@@ -26,8 +26,6 @@ const tr: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Kripto ile bağış",
   "about.donateAppeal": "Şövalyene bir sikke at. Gerçekten işe yarıyor ve demirhanedeki ateşi canlı tutuyor. Yaptığım her şey ücretsiz ve reklamsız.",
-  "about.cryptoAppeal": "Şövalyene biraz döviz at. Gerçekten işe yarıyor ve demirhanedeki ateşi canlı tutuyor. Yaptığım her şey ücretsiz ve reklamsız.",
-  "about.cryptoIntro": "Bir kripto para ve ağ seç, sonra kodu tara veya adresi kopyala.",
   "about.cryptoNetworks": "Ağlar",
   "about.cryptoNoTag": "Destination tag da memo da gerekmiyor.",
   "about.coffeeIntro": "Ödeme Buy Me a Coffee üzerinden yapılır. Hesaba ihtiyacın yok.",

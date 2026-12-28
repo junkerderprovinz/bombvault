@@ -28,8 +28,6 @@ const lt: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Paremti kriptovaliuta",
   "about.donateAppeal": "Mesk savo riteriui monetą. Tai tikrai padeda ir palaiko ugnį kalvėje. Viskas, ką kuriu, yra nemokama ir be reklamų.",
-  "about.cryptoAppeal": "Mesk savo riteriui valiutos. Tai tikrai padeda ir palaiko ugnį kalvėje. Viskas, ką kuriu, yra nemokama ir be reklamų.",
-  "about.cryptoIntro": "Pasirink valiutą ir tinklą, tada nuskaityk kodą arba nukopijuok adresą.",
   "about.cryptoNetworks": "Tinklai",
   "about.cryptoNoTag": "Destination tag ir memo nereikia.",
   "about.coffeeIntro": "Mokėjimas vyksta per Buy Me a Coffee. Paskyros nereikia.",

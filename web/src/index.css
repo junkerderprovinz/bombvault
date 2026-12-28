@@ -4345,7 +4345,7 @@ a.glim-version-number {
      without scrolling, and keeps enough size for a camera. --give-rest is what
      the rest of the window and the room around it take. */
   .glim-give-qr {
-    width: clamp(8rem, 100dvh - var(--give-rest, 46.5rem), 15rem);
+    width: clamp(8rem, 100dvh - var(--give-rest, 38.5rem), 15rem);
     max-width: 100%;
     height: auto;
     aspect-ratio: 1;
@@ -7749,7 +7749,7 @@ a.glim-version-number {
     margin-inline-start: var(--space-3);
     vertical-align: middle;
   }
-  /* A logo that spells its name out is the title already, so the heading is
+  /* The logo of a giving window stands for its title, so the heading is
      left to screen readers wherever the logo is in view. */
   @media not all and (max-height: 30rem) {
     .glim-window-question--drawn {
@@ -7760,6 +7760,7 @@ a.glim-version-number {
       clip-path: inset(50%);
       white-space: nowrap;
     }
+    .glim-window-ask:not(:has(> .glim-window-sub)):has(.glim-window-question--drawn) { padding: 0; }
   }
   .glim-window--picture > :is(.glim-window-body, .glim-give-body) { padding-top: var(--space-8); }
   .glim-window--picture > .glim-modal-foot { padding-inline: var(--space-10); }
@@ -7791,7 +7792,7 @@ a.glim-version-number {
      height of the scrim, and on a short screen its logo gives up some first. */
   .glim-window--picture:has(> .glim-give-body) { max-height: 100%; }
   @media (max-height: 58rem) {
-    .glim-window--picture:has(> .glim-give-body) { --give-rest: 44rem; }
+    .glim-window--picture:has(> .glim-give-body) { --give-rest: 36rem; }
     .glim-window--picture:has(> .glim-give-body) > .glim-window-picture { min-height: 6.5rem; }
     .glim-window--picture:has(> .glim-give-body) .glim-window-logo:not(.glim-window-logo--wordmark) svg { width: 3.25rem; height: 3.25rem; }
   }

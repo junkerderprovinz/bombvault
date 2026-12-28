@@ -26,8 +26,6 @@ const uk: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Підтримати криптовалютою",
   "about.donateAppeal": "Киньте монету своєму лицарю. Це справді допомагає й підтримує вогонь у кузні. Усе, що я роблю, безкоштовне й без реклами.",
-  "about.cryptoAppeal": "Киньте валюту своєму лицарю. Це справді допомагає й підтримує вогонь у кузні. Усе, що я роблю, безкоштовне й без реклами.",
-  "about.cryptoIntro": "Оберіть валюту та мережу, потім скануй код або скопіюйте адресу.",
   "about.cryptoNetworks": "Мережі",
   "about.cryptoNoTag": "Ані destination tag, ані memo не потрібні.",
   "about.coffeeIntro": "Оплата проходить через Buy Me a Coffee. Обліковий запис не потрібен.",

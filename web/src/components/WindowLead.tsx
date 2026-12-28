@@ -3,8 +3,8 @@ import { InfoBubble } from "./InfoBubble";
 
 /** WindowLead is the head of a window that asks, as GlimStone draws it: the
  *  picture on its band, the question under it with its (i), and one quieter
- *  line. The window and the phone sheet share it. A picture that spells the
- *  title out (`named`) leaves the heading to screen readers and the (i) to the
+ *  line. The window and the phone sheet share it. A picture that stands for
+ *  the title (`named`) leaves the heading to screen readers and the (i) to the
  *  line. */
 export function WindowLead({
   id,

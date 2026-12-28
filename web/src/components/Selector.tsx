@@ -40,7 +40,7 @@ import { useLabelMode } from "../lib/useLabelMode";
 import type { ControlAxis } from "../lib/controls";
 import { hidesLabel, labelWidth } from "../lib/controls";
 import { useTipBubble } from "../lib/useTipBubble";
-import { segmentFit, total, type SegmentFit } from "../lib/segmentLayout";
+import { segmentFit, totalWidth, type SegmentFit } from "../lib/segmentLayout";
 import { SelectField } from "./SelectField";
 
 export interface SelectorItem {
@@ -535,8 +535,8 @@ export function Selector(props: SelectorProps) {
       Object.assign(el.style, { width, minWidth, maxWidth, containIntrinsicInlineSize });
       for (const l of hidden) l.classList.add("sr-only");
       for (const form of forms) el.setAttribute(form, "");
-      const byLabels = total(oneLine);
-      const byWords = total(words ?? []);
+      const byLabels = totalWidth(oneLine);
+      const byWords = totalWidth(words ?? []);
       const segmentsWidth = { even: pinned * count, content: byLabels, words: byWords, squeezed: glyphs, list: 0, truncated: 0 }[fits.fit];
       // A pixel over, so rounding cannot leave the last segment short of room.
       const row = segmentsWidth && segmentsWidth + gap * (count - 1) + 1;
@@ -626,7 +626,7 @@ export function Selector(props: SelectorProps) {
       className={[
         "flex flex-nowrap items-center [contain:inline-size] w-full min-w-0 max-w-full",
         "data-listed:[&>:not([data-sel-list])]:hidden",
-        "data-words:[&_[data-sel-id]>:not([data-sel-label])]:hidden",
+        "data-words:[&_[data-sel-id]:has(>[data-sel-label])>:not([data-sel-label])]:hidden",
         well
           ? "gap-[0.2rem] rounded-pill bg-stone-surface3 p-[0.2rem] data-listed:bg-transparent data-listed:p-0"
           : "gap-1",

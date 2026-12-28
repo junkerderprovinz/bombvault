@@ -28,8 +28,6 @@ const fa: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "کمک با رمزارز",
   "about.donateAppeal": "سکه‌ای برای شوالیه‌ات بینداز. واقعاً کمک می‌کند و آتش کوره را روشن نگه می‌دارد. هر چه می‌سازم رایگان است و تبلیغ ندارد.",
-  "about.cryptoAppeal": "ارزی برای شوالیه‌ات بینداز. واقعاً کمک می‌کند و آتش کوره را روشن نگه می‌دارد. هر چه می‌سازم رایگان است و تبلیغ ندارد.",
-  "about.cryptoIntro": "یک ارز و یک شبکه انتخاب کن، سپس کد را اسکن کن یا نشانی را کپی کن.",
   "about.cryptoNetworks": "شبکه‌ها",
   "about.cryptoNoTag": "به Destination Tag یا Memo نیازی نیست.",
   "about.coffeeIntro": "پرداخت از طریق Buy Me a Coffee انجام می‌شود. به حساب کاربری نیاز نداری.",

@@ -26,8 +26,6 @@ const sv: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Donera med krypto",
   "about.donateAppeal": "Kasta ett mynt till din riddare. Det hjälper verkligen och håller elden i smedjan brinnande. Allt jag bygger är gratis och utan reklam.",
-  "about.cryptoAppeal": "Kasta lite valuta till din riddare. Det hjälper verkligen och håller elden i smedjan brinnande. Allt jag bygger är gratis och utan reklam.",
-  "about.cryptoIntro": "Välj en valuta och ett nätverk och skanna sedan koden eller kopiera adressen.",
   "about.cryptoNetworks": "Nätverk",
   "about.cryptoNoTag": "Varken destination tag eller memo behövs.",
   "about.coffeeIntro": "Betalningen går via Buy Me a Coffee. Du behöver inget konto.",

@@ -117,10 +117,11 @@ it("says on XRP that no tag is needed, and says it nowhere else", () => {
   }
 });
 
-it("asks for a currency, where the coffee and PayPal windows ask for a coin", () => {
+it("goes from the band straight to the code", () => {
   open();
-  const dialog = screen.getByRole("dialog");
-  expect(dialog.textContent).toContain(en["about.cryptoAppeal"]);
+  const dialog = screen.getByRole("dialog", { name: en["about.cryptoTitle"] });
+  expect(screen.getByRole("heading", { name: en["about.cryptoTitle"] }).className).toContain("glim-window-question--drawn");
+  expect(dialog.querySelector(".glim-window-sub")).toBeNull();
   expect(dialog.textContent).not.toContain(en["about.donateAppeal"]);
 });
 

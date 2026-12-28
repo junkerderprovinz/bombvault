@@ -26,8 +26,6 @@ const ru: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Поддержать криптовалютой",
   "about.donateAppeal": "Бросьте монету своему рыцарю. Это правда помогает и поддерживает огонь в кузнице. Всё, что я делаю, бесплатно и без рекламы.",
-  "about.cryptoAppeal": "Бросьте валюту своему рыцарю. Это правда помогает и поддерживает огонь в кузнице. Всё, что я делаю, бесплатно и без рекламы.",
-  "about.cryptoIntro": "Выберите валюту и сеть, затем отсканируйте код или скопируйте адрес.",
   "about.cryptoNetworks": "Сети",
   "about.cryptoNoTag": "Ни destination tag, ни memo не нужны.",
   "about.coffeeIntro": "Оплата проходит через Buy Me a Coffee. Аккаунт не нужен.",

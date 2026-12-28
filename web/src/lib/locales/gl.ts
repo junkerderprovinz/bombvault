@@ -28,8 +28,6 @@ const gl: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Doar con cripto",
   "about.donateAppeal": "Bótalle unha moeda ao teu cabaleiro. Axuda de verdade e mantén aceso o lume da forxa. Todo o que fago é gratuíto e sen anuncios.",
-  "about.cryptoAppeal": "Bótalle unha divisa ao teu cabaleiro. Axuda de verdade e mantén aceso o lume da forxa. Todo o que fago é gratuíto e sen anuncios.",
-  "about.cryptoIntro": "Escolle unha criptomoeda e unha rede, despois escanea o código ou copia o enderezo.",
   "about.cryptoNetworks": "Redes",
   "about.cryptoNoTag": "Non fan falta destination tag nin memo.",
   "about.coffeeIntro": "O pagamento faise a través de Buy Me a Coffee. Non precisas ningunha conta.",

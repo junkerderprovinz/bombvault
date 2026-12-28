@@ -26,8 +26,6 @@ const ja: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "暗号資産で寄付",
   "about.donateAppeal": "騎士にコインを一枚投げてください。本当に助かりますし、鍛冶場の火を絶やさずにいられます。私が作るものはすべて無料で、広告もありません。",
-  "about.cryptoAppeal": "騎士に通貨を投げてください。本当に助かりますし、鍛冶場の火を絶やさずにいられます。私が作るものはすべて無料で、広告もありません。",
-  "about.cryptoIntro": "通貨とネットワークを選び、コードを読み取るかアドレスをコピーしてください。",
   "about.cryptoNetworks": "ネットワーク",
   "about.cryptoNoTag": "destination tag も memo も不要です。",
   "about.coffeeIntro": "支払いは Buy Me a Coffee で行われます。アカウントは不要です。",

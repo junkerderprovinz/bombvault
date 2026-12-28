@@ -28,8 +28,6 @@ const eu: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Eman kriptoarekin",
   "about.donateAppeal": "Bota txanpon bat zure zaldunari. Benetan laguntzen du eta sutegiko sua piztuta mantentzen du. Egiten dudan guztia doakoa da eta ez du iragarkirik.",
-  "about.cryptoAppeal": "Bota moneta bat zure zaldunari. Benetan laguntzen du eta sutegiko sua piztuta mantentzen du. Egiten dudan guztia doakoa da eta ez du iragarkirik.",
-  "about.cryptoIntro": "Aukeratu kriptomoneta bat eta sare bat, gero eskaneatu kodea edo kopiatu helbidea.",
   "about.cryptoNetworks": "Sareak",
   "about.cryptoNoTag": "Ez da destination tag-ik ez memorik behar.",
   "about.coffeeIntro": "Ordainketa Buy Me a Coffee bidez egiten da. Ez duzu konturik behar.",

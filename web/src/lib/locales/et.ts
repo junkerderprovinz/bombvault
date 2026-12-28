@@ -28,8 +28,6 @@ const et: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "Anneta krüptoga",
   "about.donateAppeal": "Viska oma rüütlile münt. See aitab päriselt ja hoiab sepikoja tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.",
-  "about.cryptoAppeal": "Viska oma rüütlile valuutat. See aitab päriselt ja hoiab sepikoja tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.",
-  "about.cryptoIntro": "Vali valuuta ja võrk, seejärel skanni kood või kopeeri aadress.",
   "about.cryptoNetworks": "Võrgud",
   "about.cryptoNoTag": "Destination tag'i ega memo pole vaja.",
   "about.coffeeIntro": "Makse toimub Buy Me a Coffee kaudu. Kontot pole vaja.",

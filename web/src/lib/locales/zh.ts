@@ -26,8 +26,6 @@ const zh: Partial<Translations> = {
   "about.paypal": "PayPal",
   "about.cryptoTitle": "用加密货币捐赠",
   "about.donateAppeal": "给你的骑士丢一枚硬币吧。这真的很有帮助，能让锻炉的火一直烧着。我做的东西全部免费，也没有广告。",
-  "about.cryptoAppeal": "给你的骑士丢一点货币吧。这真的很有帮助，能让锻炉的火一直烧着。我做的东西全部免费，也没有广告。",
-  "about.cryptoIntro": "先选择币种和网络，然后扫码或复制地址。",
   "about.cryptoNetworks": "网络",
   "about.cryptoNoTag": "无需 destination tag，也无需 memo。",
   "about.coffeeIntro": "付款通过 Buy Me a Coffee 完成，无需账户。",
