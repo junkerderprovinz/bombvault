@@ -8493,6 +8493,11 @@ a.glim-version-number {
   .glim-permission:not(.glim-permission--on) .glim-permission-title {
     color: var(--stone-text-sub);
   }
+  .glim-permission-elsewhere {
+    max-width: 12rem;
+    text-align: end;
+    text-wrap: balance;
+  }
   .glim-fortress-actions {
     position: sticky;
     bottom: 0;
@@ -8545,15 +8550,15 @@ a.glim-version-number {
   }
   .glim-phrase-show {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8rem;
+    grid-template-columns: minmax(0, 1fr) var(--glim-phrase-qr-size, 8rem);
     gap: 0.4rem 1rem;
   }
   .glim-phrase-show > .glim-phrase-words {
     grid-auto-rows: 1fr;
   }
   .glim-phrase-qr {
-    width: 8rem;
-    height: 8rem;
+    width: var(--glim-phrase-qr-size, 8rem);
+    height: var(--glim-phrase-qr-size, 8rem);
     border-radius: var(--radius-control);
   }
   .glim-phrase-scan {
@@ -8647,8 +8652,13 @@ a.glim-version-number {
     }
   }
   @media (max-width: 600px) {
-    .glim-permission-pair {
+    .glim-permission-pair,
+    .glim-permission-elsewhere {
       grid-column: 1 / -1;
+    }
+    .glim-permission-elsewhere {
+      max-width: none;
+      text-align: start;
     }
   }
   @media (max-width: 600px) {
