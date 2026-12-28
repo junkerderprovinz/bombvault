@@ -60,7 +60,7 @@
     <string name="ui_app_version">Versiunea %1$s</string>
     <string name="ui_wifi_name">Rețele Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Mesaje text, fără poze</string>
+    <string name="ui_sms_sub">Mesaje text și de grup, și poze</string>
     <string name="ui_calls">Jurnal de apeluri</string>
     <string name="ui_calls_sub">Cine a sunat, când și cât timp</string>
     <string name="ui_contacts">Contacte</string>

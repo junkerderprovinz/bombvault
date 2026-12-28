@@ -60,7 +60,7 @@
     <string name="ui_app_version">Útgáfa %1$s</string>
     <string name="ui_wifi_name">Wi-Fi net</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Textaskilaboð, án mynda</string>
+    <string name="ui_sms_sub">Textaskilaboð, myndir og hópskilaboð</string>
     <string name="ui_calls">Símtalaskrá</string>
     <string name="ui_calls_sub">Hver hringdi, hvenær og hve lengi</string>
     <string name="ui_contacts">Tengiliðir</string>

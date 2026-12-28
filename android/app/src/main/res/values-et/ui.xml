@@ -60,7 +60,7 @@
     <string name="ui_app_version">Versioon %1$s</string>
     <string name="ui_wifi_name">Wi-Fi võrgud</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tekstisõnumid, ilma piltideta</string>
+    <string name="ui_sms_sub">Tekstisõnumid, pildid ja rühmasõnumid</string>
     <string name="ui_calls">Kõnelogi</string>
     <string name="ui_calls_sub">Kes helistas, millal ja kui kaua</string>
     <string name="ui_contacts">Kontaktid</string>

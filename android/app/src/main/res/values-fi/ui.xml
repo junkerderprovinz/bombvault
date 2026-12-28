@@ -60,7 +60,7 @@
     <string name="ui_app_version">Versio %1$s</string>
     <string name="ui_wifi_name">Wi-Fi-verkot</string>
     <string name="ui_sms">Tekstiviestit</string>
-    <string name="ui_sms_sub">Tekstiviestit ilman kuvia</string>
+    <string name="ui_sms_sub">Tekstiviestit, kuvat ja ryhmäviestit</string>
     <string name="ui_calls">Puheluloki</string>
     <string name="ui_calls_sub">Kuka soitti, milloin ja kuinka kauan</string>
     <string name="ui_contacts">Yhteystiedot</string>

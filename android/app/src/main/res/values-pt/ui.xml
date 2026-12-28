@@ -60,7 +60,7 @@
     <string name="ui_app_version">Versão %1$s</string>
     <string name="ui_wifi_name">Redes Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Mensagens de texto, sem fotos</string>
+    <string name="ui_sms_sub">Mensagens de texto e de grupo, e fotos</string>
     <string name="ui_calls">Registro de chamadas</string>
     <string name="ui_calls_sub">Quem ligou, quando e por quanto tempo</string>
     <string name="ui_contacts">Contatos</string>

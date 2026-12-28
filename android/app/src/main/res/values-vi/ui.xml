@@ -60,7 +60,7 @@
     <string name="ui_app_version">Phiên bản %1$s</string>
     <string name="ui_wifi_name">Mạng Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tin nhắn văn bản, không kèm ảnh</string>
+    <string name="ui_sms_sub">Tin nhắn văn bản, ảnh và tin nhắn nhóm</string>
     <string name="ui_calls">Nhật ký cuộc gọi</string>
     <string name="ui_calls_sub">Ai đã gọi, lúc nào và trong bao lâu</string>
     <string name="ui_contacts">Danh bạ</string>

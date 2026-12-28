@@ -60,7 +60,7 @@
     <string name="ui_app_version">Versija %1$s</string>
     <string name="ui_wifi_name">Wi-Fi tīkli</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Īsziņas bez attēliem</string>
+    <string name="ui_sms_sub">Īsziņas, attēli un grupas ziņas</string>
     <string name="ui_calls">Zvanu žurnāls</string>
     <string name="ui_calls_sub">Kas zvanīja, kad un cik ilgi</string>
     <string name="ui_contacts">Kontakti</string>

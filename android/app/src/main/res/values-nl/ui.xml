@@ -60,7 +60,7 @@
     <string name="ui_app_version">Versie %1$s</string>
     <string name="ui_wifi_name">Wifi-netwerken</string>
     <string name="ui_sms">Sms</string>
-    <string name="ui_sms_sub">Tekstberichten, zonder foto\'s</string>
+    <string name="ui_sms_sub">Teksten, foto\'s en groepsberichten</string>
     <string name="ui_calls">Oproeplogboek</string>
     <string name="ui_calls_sub">Wie wanneer belde en hoe lang</string>
     <string name="ui_contacts">Contacten</string>

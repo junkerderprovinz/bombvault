@@ -60,7 +60,7 @@
     <string name="ui_app_version">Версия %1$s</string>
     <string name="ui_wifi_name">Wi-Fi мрежи</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Текстови съобщения, без снимки</string>
+    <string name="ui_sms_sub">Текстови и групови съобщения и снимки</string>
     <string name="ui_calls">Списък с обажданията</string>
     <string name="ui_calls_sub">Кой се е обаждал, кога и колко дълго</string>
     <string name="ui_contacts">Контакти</string>

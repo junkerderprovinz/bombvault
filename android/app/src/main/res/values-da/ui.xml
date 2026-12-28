@@ -60,7 +60,7 @@
     <string name="ui_app_version">Version %1$s</string>
     <string name="ui_wifi_name">Wi-Fi-netværk</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tekstbeskeder, uden billeder</string>
+    <string name="ui_sms_sub">Tekster, billeder og gruppebeskeder</string>
     <string name="ui_calls">Opkaldsliste</string>
     <string name="ui_calls_sub">Hvem der ringede, hvornår og hvor længe</string>
     <string name="ui_contacts">Kontakter</string>

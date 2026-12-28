@@ -60,7 +60,7 @@
     <string name="ui_app_version">Verzia %1$s</string>
     <string name="ui_wifi_name">Siete Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Textové správy, bez obrázkov</string>
+    <string name="ui_sms_sub">Textové a skupinové správy aj obrázky</string>
     <string name="ui_calls">Zoznam hovorov</string>
     <string name="ui_calls_sub">Kto volal, kedy a ako dlho</string>
     <string name="ui_contacts">Kontakty</string>

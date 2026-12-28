@@ -60,7 +60,7 @@
     <string name="ui_app_version">Versi %1$s</string>
     <string name="ui_wifi_name">Rangkaian Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Mesej teks, tanpa gambar</string>
+    <string name="ui_sms_sub">Teks, gambar dan mesej kumpulan</string>
     <string name="ui_calls">Log panggilan</string>
     <string name="ui_calls_sub">Siapa memanggil, bila dan berapa lama</string>
     <string name="ui_contacts">Kenalan</string>

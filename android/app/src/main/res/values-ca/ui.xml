@@ -60,7 +60,7 @@
     <string name="ui_app_version">Versió %1$s</string>
     <string name="ui_wifi_name">Xarxes Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Missatges de text, sense imatges</string>
+    <string name="ui_sms_sub">Missatges de text i de grup, i imatges</string>
     <string name="ui_calls">Registre de trucades</string>
     <string name="ui_calls_sub">Qui ha trucat, quan i quanta estona</string>
     <string name="ui_contacts">Contactes</string>

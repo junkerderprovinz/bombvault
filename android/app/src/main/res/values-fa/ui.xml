@@ -60,7 +60,7 @@
     <string name="ui_app_version">نسخه %1$s</string>
     <string name="ui_wifi_name">شبکه‌های Wi-Fi</string>
     <string name="ui_sms">پیامک</string>
-    <string name="ui_sms_sub">پیام‌های متنی، بدون عکس</string>
+    <string name="ui_sms_sub">پیام‌های متنی، عکس‌ها و پیام‌های گروهی</string>
     <string name="ui_calls">گزارش تماس‌ها</string>
     <string name="ui_calls_sub">چه کسی، کی و چه مدت تماس گرفته</string>
     <string name="ui_contacts">مخاطبین</string>

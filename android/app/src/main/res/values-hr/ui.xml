@@ -60,7 +60,7 @@
     <string name="ui_app_version">Verzija %1$s</string>
     <string name="ui_wifi_name">Wi-Fi mreže</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tekstne poruke, bez slika</string>
+    <string name="ui_sms_sub">Tekstne i grupne poruke te slike</string>
     <string name="ui_calls">Popis poziva</string>
     <string name="ui_calls_sub">Tko je zvao, kada i koliko dugo</string>
     <string name="ui_contacts">Kontakti</string>

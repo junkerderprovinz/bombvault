@@ -60,7 +60,7 @@
     <string name="ui_app_version">Versija %1$s</string>
     <string name="ui_wifi_name">Wi-Fi tinklai</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tekstinės žinutės be nuotraukų</string>
+    <string name="ui_sms_sub">Tekstinės ir grupės žinutės, nuotraukos</string>
     <string name="ui_calls">Skambučių žurnalas</string>
     <string name="ui_calls_sub">Kas skambino, kada ir kiek laiko</string>
     <string name="ui_contacts">Kontaktai</string>

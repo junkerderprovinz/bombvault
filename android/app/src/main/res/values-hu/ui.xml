@@ -60,7 +60,7 @@
     <string name="ui_app_version">%1$s verzió</string>
     <string name="ui_wifi_name">Wi-Fi hálózatok</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Szöveges üzenetek, képek nélkül</string>
+    <string name="ui_sms_sub">Szöveges és csoportos üzenetek, képek</string>
     <string name="ui_calls">Hívásnapló</string>
     <string name="ui_calls_sub">Ki hívott, mikor és mennyi ideig</string>
     <string name="ui_contacts">Névjegyek</string>

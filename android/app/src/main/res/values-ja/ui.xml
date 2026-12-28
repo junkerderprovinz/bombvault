@@ -60,7 +60,7 @@
     <string name="ui_app_version">バージョン %1$s</string>
     <string name="ui_wifi_name">Wi-Fiネットワーク</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">テキストメッセージ（画像は含みません）</string>
+    <string name="ui_sms_sub">テキスト、画像、グループメッセージ</string>
     <string name="ui_calls">通話履歴</string>
     <string name="ui_calls_sub">誰から誰に、いつ、どのくらい通話したか</string>
     <string name="ui_contacts">連絡先</string>

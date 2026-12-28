@@ -76,7 +76,7 @@ fun StandSheet(c: AppController, at: Long, close: () -> Unit) {
             if (run.protected) OkBadge(stringResource(R.string.ui_yes)) else GlimText(stringResource(R.string.ui_no), step = GlimTextStep.Subline)
         }
         run.by?.note?.ifEmpty { null }?.let { GlimFieldRow(stringResource(R.string.ui_backup_note), it) }
-        run.by?.error?.ifEmpty { null }?.let { GlimNotice(it, tone = GlimNoticeTone.Fail) }
+        run.by?.error?.ifEmpty { null }?.let { GlimNotice(it, tone = if (run.by.hasFailures) GlimNoticeTone.Fail else GlimNoticeTone.Warn) }
     }
 }
 

@@ -60,7 +60,7 @@
     <string name="ui_app_version">वर्शन %1$s</string>
     <string name="ui_wifi_name">Wi-Fi नेटवर्क</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">टेक्स्ट संदेश, बिना तस्वीरों के</string>
+    <string name="ui_sms_sub">टेक्स्ट संदेश, तस्वीरें और ग्रुप संदेश</string>
     <string name="ui_calls">कॉल लॉग</string>
     <string name="ui_calls_sub">किसने कॉल किया, कब और कितनी देर</string>
     <string name="ui_contacts">संपर्क</string>

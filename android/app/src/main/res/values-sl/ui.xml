@@ -60,7 +60,7 @@
     <string name="ui_app_version">Različica %1$s</string>
     <string name="ui_wifi_name">Omrežja Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Besedilna sporočila, brez slik</string>
+    <string name="ui_sms_sub">Besedilna in skupinska sporočila ter slike</string>
     <string name="ui_calls">Dnevnik klicev</string>
     <string name="ui_calls_sub">Kdo je klical, kdaj in kako dolgo</string>
     <string name="ui_contacts">Stiki</string>

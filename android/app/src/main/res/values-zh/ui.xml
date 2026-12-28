@@ -60,7 +60,7 @@
     <string name="ui_app_version">版本 %1$s</string>
     <string name="ui_wifi_name">Wi-Fi 网络</string>
     <string name="ui_sms">短信</string>
-    <string name="ui_sms_sub">文字短信，不含图片</string>
+    <string name="ui_sms_sub">文字、图片和群组消息</string>
     <string name="ui_calls">通话记录</string>
     <string name="ui_calls_sub">谁打过电话、什么时候、聊了多久</string>
     <string name="ui_contacts">联系人</string>

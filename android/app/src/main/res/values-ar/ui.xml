@@ -60,7 +60,7 @@
     <string name="ui_app_version">الإصدار %1$s</string>
     <string name="ui_wifi_name">شبكات Wi-Fi</string>
     <string name="ui_sms">الرسائل القصيرة SMS</string>
-    <string name="ui_sms_sub">الرسائل النصية، بدون الصور</string>
+    <string name="ui_sms_sub">الرسائل النصية والصور والرسائل الجماعية</string>
     <string name="ui_calls">سجل المكالمات</string>
     <string name="ui_calls_sub">من اتصل ومتى وكم دامت المكالمة</string>
     <string name="ui_contacts">جهات الاتصال</string>

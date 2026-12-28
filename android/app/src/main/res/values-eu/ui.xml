@@ -60,7 +60,7 @@
     <string name="ui_app_version">%1$s bertsioa</string>
     <string name="ui_wifi_name">Wi-Fi sareak</string>
     <string name="ui_sms">SMSak</string>
-    <string name="ui_sms_sub">Testu-mezuak, irudirik gabe</string>
+    <string name="ui_sms_sub">Testu-mezuak, irudiak eta taldeko mezuak</string>
     <string name="ui_calls">Deien erregistroa</string>
     <string name="ui_calls_sub">Nork deitu zuen, noiz eta zenbat denboran</string>
     <string name="ui_contacts">Kontaktuak</string>

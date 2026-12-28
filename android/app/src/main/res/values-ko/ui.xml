@@ -60,7 +60,7 @@
     <string name="ui_app_version">버전 %1$s</string>
     <string name="ui_wifi_name">Wi-Fi 네트워크</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">사진을 뺀 문자 메시지</string>
+    <string name="ui_sms_sub">문자, 사진, 그룹 메시지</string>
     <string name="ui_calls">통화 기록</string>
     <string name="ui_calls_sub">누가 언제 얼마나 통화했는지</string>
     <string name="ui_contacts">연락처</string>
