@@ -116,7 +116,7 @@ func restoreServer(t *testing.T) (c *Client, disk string, steps *[]string, resti
 		{"name":"vda","path":"/dev/vda","type":"disk","size":%[2]d,"children":[{"name":"vda2","path":"/dev/vda2","type":"part","partn":2,"fstype":"ext4","uuid":"0f3c7d6e-3b8a-4e43-9a4c-2b1f6f0e7a11"}]},
 		{"name":"vdb","path":%[1]q,"type":"disk","size":%[2]d,"log-sec":512}]}`, disk, 400<<20)
 	var ran []string
-	path := filepath.Join(dir, "s")
+	path := socketPath(t)
 	ln, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
 	if err != nil {
 		t.Fatal(err)

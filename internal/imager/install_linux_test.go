@@ -144,7 +144,7 @@ func TestInstallReportsAHelperThatDoesNotStart(t *testing.T) {
 }
 
 func TestAHelperThatNeverAnswersFailsTheHandshake(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "h.sock")
+	sock := socketPath(t)
 	ln, err := net.Listen("unix", sock)
 	if err != nil {
 		t.Fatal(err)

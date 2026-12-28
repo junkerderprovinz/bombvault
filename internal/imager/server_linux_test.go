@@ -47,11 +47,23 @@ func startServer(t *testing.T, uid int) *Client {
 	return c
 }
 
+// socketPath returns a free socket address. The folder of t.TempDir carries the
+// test's name, and an address holds only 107 characters.
+func socketPath(t *testing.T) string {
+	t.Helper()
+	dir, err := os.MkdirTemp("", "bv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	return filepath.Join(dir, "s")
+}
+
 // serveFixtures runs the helper of startServer and returns its socket.
 func serveFixtures(t *testing.T, uid int) string {
 	t.Helper()
 	dir := t.TempDir()
-	path := filepath.Join(dir, "s")
+	path := socketPath(t)
 	ln, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
 	if err != nil {
 		t.Fatal(err)
@@ -125,7 +137,7 @@ func TestHelperTurnsAwayAnotherUser(t *testing.T) {
 }
 
 func TestClientReadsADenialSentBeforeItsRequest(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "s")
+	path := socketPath(t)
 	ln, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
 	if err != nil {
 		t.Fatal(err)
