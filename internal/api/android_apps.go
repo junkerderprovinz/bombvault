@@ -660,6 +660,9 @@ func (s *Service) backupAndroidApp(ctx context.Context, place androidPlace, it a
 			countFiles(rec, *p.Files, had)
 		}
 		rec.Bytes += row.Bytes
+		if p.Unread > 0 {
+			s.noteMissingAttachments(rec, it.app.Label, p.Unread)
+		}
 		if rErr := s.store.RecordAndroidAppBackup(row); rErr != nil {
 			err = errors.Join(err, rErr)
 		}

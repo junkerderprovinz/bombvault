@@ -20,20 +20,26 @@ import (
 
 // recordsRunner answers for the helper that reads and writes messages, calls,
 // contacts and calendars.
-type recordsRunner struct{ phoneRunner }
+type recordsRunner struct {
+	phoneRunner
+	answer string
+}
 
 func (r recordsRunner) Run(ctx context.Context, name string, args ...string) (string, error) {
 	out, err := r.phoneRunner.Run(ctx, name, args...)
 	if strings.HasSuffix(name, "app_process") {
-		return "7\n", err
+		return r.answer + "\n", err
 	}
 	return out, err
 }
 
-func phoneWithRecords(t *testing.T) phone {
+func phoneWithRecords(t *testing.T) phone { return phoneAnswering(t, `{"count":7}`) }
+
+// phoneAnswering is a phone whose helper always gives the same answer.
+func phoneAnswering(t *testing.T, answer string) phone {
 	t.Helper()
 	p := newPhone(t, true)
-	p.svc.SetAndroidRunner(recordsRunner{phoneRunner{p.log}})
+	p.svc.SetAndroidRunner(recordsRunner{phoneRunner{p.log}, answer})
 	return p
 }
 
@@ -69,6 +75,28 @@ func TestTheHistoryCallsARecordOfThePhoneByItsPart(t *testing.T) {
 	runs := p.call(t, http.MethodGet, "/api/android/runs", "")["runs"].([]any)
 	if len(runs) != 1 || runs[0].(map[string]any)["subject"] != "calls" {
 		t.Fatalf("runs %v", runs)
+	}
+}
+
+func TestTheHistoryTellsWhichAttachmentsAreMissing(t *testing.T) {
+	p := phoneAnswering(t, `{"count":7,"unread":2}`)
+	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["sms"]}`)
+	if run := p.finish(t); len(run["errors"].([]any)) != 0 || len(run["notes"].([]any)) != 1 {
+		t.Fatalf("run %v", run)
+	}
+	run := p.call(t, http.MethodGet, "/api/android/runs", "")["runs"].([]any)[0].(map[string]any)
+	if run["status"] != "success" || run["error"] != "SMS: attachments the phone could not read, missing in the backup: 2" {
+		t.Fatalf("run %v", run)
+	}
+}
+
+func TestAFailureCountsMoreThanAMissingAttachment(t *testing.T) {
+	p := phoneAnswering(t, `{"count":7,"unread":2}`)
+	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["sms"],"folders":["gone"]}`)
+	p.finish(t)
+	run := p.call(t, http.MethodGet, "/api/android/runs", "")["runs"].([]any)[0].(map[string]any)
+	if run["status"] != "failed" || strings.Contains(run["error"].(string), "attachments") {
+		t.Fatalf("run %v", run)
 	}
 }
 
@@ -307,7 +335,7 @@ func TestTheStatusSaysWhetherRecordsCanBeBackedUp(t *testing.T) {
 
 func TestWithRootTheHelperReadsTheRecordsAlthoughTheAppCould(t *testing.T) {
 	p := newPhoneWithRecordsAt(t, true, "@org.example.vault.records")
-	p.svc.SetAndroidRunner(recordsRunner{phoneRunner{p.log}})
+	p.svc.SetAndroidRunner(recordsRunner{phoneRunner{p.log}, `{"count":7}`})
 	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["calendar"]}`)
 	p.finish(t)
 	if !p.ran("Records export calendar ") {

@@ -110,6 +110,9 @@ type PartResult struct {
 	// Skipped is a part the app does not have, such as media of an app that
 	// never wrote any.
 	Skipped bool `json:"skipped,omitempty"`
+	// Unread is how many attachments of messages the phone lists and cannot
+	// read any more, so the snapshot is without them.
+	Unread int `json:"-"`
 }
 
 // Report is the outcome for one app.
