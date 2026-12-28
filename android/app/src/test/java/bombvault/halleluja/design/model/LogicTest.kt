@@ -133,6 +133,23 @@ class LogicTest {
     }
 
     @Test
+    fun anInterruptedBackupCountsWhatItSavedUntilThen() {
+        val cut = PhoneRun("p1", "backup", "failed", startedAt = 900, finishedAt = 5000)
+        val byApp = mapOf("a" to listOf(v(1, "a", 100)), "b" to listOf(v(2, "b", 1000)))
+        val folders = listOf(FolderStand("s1", "DCIM", "DCIM", "x1", 1020, 5))
+        assertEquals(15L, backupRuns(byApp, folders, listOf(cut)).first().saved)
+    }
+
+    @Test
+    fun aBackupIsAsLargeAsTheEngineNotedAndHasNoSizeWithoutOne() {
+        val byApp = mapOf("a" to listOf(v(1, "a", 1000)))
+        val run = PhoneRun("p1", "backup", "success", startedAt = 900, finishedAt = 5000, bytes = 30)
+        assertEquals(30L, backupRuns(byApp, noted = listOf(run)).single().saved)
+        val empty = AppVersion(1, "a", "data", 1000, 0, false)
+        assertEquals(null, backupRuns(mapOf("a" to listOf(empty)), noted = listOf(run.copy(bytes = 0))).single().saved)
+    }
+
+    @Test
     fun aBackupKnowsWhatItWroteItself() {
         val byApp = mapOf("a" to listOf(v(1, "a", 1000), v(3, "a", 90_000)), "b" to listOf(v(2, "b", 1010)))
         val folders = listOf(FolderStand("s1", "DCIM", "DCIM", "x1", 90_020, 5, protected = true))

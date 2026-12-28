@@ -138,7 +138,7 @@ fun savedBy(run: BackupRun): String {
     val what = listOfNotNull(
         by.subject.ifEmpty { if (by.apps > 0) appsText(by.apps) else null },
         if (by.folders > 0) pluralStringResource(R.plurals.ui_folders, by.folders, by.folders) else null,
-        sizeOf(by.bytes),
+        run.saved?.let { sizeOf(it) },
     )
     return what.joinToString(" · ")
 }

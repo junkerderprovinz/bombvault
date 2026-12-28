@@ -64,6 +64,9 @@ class BackupRun(
     val packages: List<String> = versions.map { it.packageName }.distinct()
     val bytes: Long get() = (versions + ofPhone).sumOf { it.bytes } + folders.sumOf { it.bytes }
 
+    /** The size of what the run wrote itself, or null when nothing of it is known. The engine notes no size for a run that was cut off. */
+    val saved: Long? get() = by?.bytes?.takeIf { it > 0 } ?: (ownVersions.sumOf { it.bytes } + ownFolders.sumOf { it.bytes }).takeIf { it > 0 }
+
     /** The release of an app this backup holds, empty when unknown. */
     fun versionOf(packageName: String): String = versions.filter { it.packageName == packageName }.maxByOrNull { it.versionCode }?.versionName ?: ""
 
