@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,22 +61,28 @@ private val icons = LruCache<String, ImageBitmap>(200)
 private val LETTER_GROUNDS = listOf("#9CC2EB", "#2FDB94", "#FAA963", "#AC83E8", "#C98B00", "#00AFA7", "#F779BA", "#EE656E")
 private const val LETTER_INK = "#161616"
 
+/** The apps on the phone by package. */
+val LocalInstalled = compositionLocalOf { emptySet<String>() }
+
 /** The icon of [packageName], or the first letter of its [label] on a colour of its own while the phone has none. */
 @Composable
 fun AppIcon(packageName: String, label: String) {
     val packages = LocalContext.current.packageManager
-    val icon by produceState(icons[packageName], packageName) {
-        if (value == null) {
-            value = withContext(Dispatchers.IO) {
-                try {
-                    packages.getApplicationIcon(packageName).toBitmap(ICON_PX, ICON_PX).asImageBitmap().also { icons.put(packageName, it) }
-                } catch (_: PackageManager.NameNotFoundException) {
-                    null
+    // produceState keeps its value when only its keys change, so another app or a fresh install needs a state of its own.
+    val icon = key(packageName, packageName in LocalInstalled.current) {
+        produceState(icons[packageName]) {
+            if (value == null) {
+                value = withContext(Dispatchers.IO) {
+                    try {
+                        packages.getApplicationIcon(packageName).toBitmap(ICON_PX, ICON_PX).asImageBitmap().also { icons.put(packageName, it) }
+                    } catch (_: PackageManager.NameNotFoundException) {
+                        null
+                    }
                 }
             }
         }
     }
-    val shown = icon
+    val shown = icon.value
     if (shown != null) {
         GlimAppTile(BitmapPainter(shown), size = 40.dp)
     } else {

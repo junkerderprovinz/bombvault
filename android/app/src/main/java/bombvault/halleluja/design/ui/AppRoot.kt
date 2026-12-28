@@ -43,7 +43,12 @@ fun AppRoot(c: AppController) {
         val ground = GlimTheme.colors.stoneGround
         SideEffect { c.host.paintBars(ground.toArgb()) }
         Box(Modifier.fillMaxSize().background(GlimTheme.colors.stoneGround)) {
-            if (c.route == AppController.WELCOME) WelcomeScreen(c) else Shell(c, host)
+            if (c.route == AppController.WELCOME) {
+                WelcomeScreen(c)
+            } else {
+                val backup by c.backup.state.collectAsState()
+                CompositionLocalProvider(LocalInstalled provides backup.apps.map { it.packageName }.toSet()) { Shell(c, host) }
+            }
         }
     }
     FollowMove(c, host)
