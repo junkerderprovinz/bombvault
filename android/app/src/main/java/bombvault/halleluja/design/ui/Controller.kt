@@ -97,6 +97,7 @@ sealed interface Window {
     /** The backup that ended [at]. */
     data class Stand(val at: Long) : Window
     data object NewPlan : Window
+    data class OnePlan(val plan: Plan) : Window
 
     /** The protection and the note of the chosen backup. */
     data object OneBackup : Window
@@ -708,6 +709,13 @@ class AppController(
         if (parts.isEmpty()) schedule.addCleanup(name, timing, olderThanDays) else schedule.add(name, timing, parts)
         loadPlans()
         say(R.string.ui_plan_added)
+    }
+
+    /** Changes [plan] to what [addPlan] takes, but without a [timing] it runs when it did. */
+    fun changePlan(plan: Plan, name: String, timing: Timing?, parts: Set<PlanPart>, olderThanDays: Int) = attempt(R.string.ui_sched_fail) {
+        schedule.change(plan.id, name, timing, parts, olderThanDays)
+        loadPlans()
+        say(R.string.ui_backup_saved)
     }
 
     fun deletePlan(plan: Plan) = attempt(R.string.ui_plan_delete_fail) {

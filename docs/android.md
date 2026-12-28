@@ -86,7 +86,8 @@ On **Restore**, pick a backup and choose what comes back, to the original place 
 
 ## Settings of the app {#settings}
 
-- **Appearance** changes colours and layout on this phone. You also switch off single kinds of notifications there.
+- **Appearance** changes colours and layout on this phone.
+- **Notifications** sets which messages the app sends you.
 - **App lock** asks for your fingerprint, face or screen lock.
 - **Back up now tile** adds a button to the quick settings.
 - **Settings backup** saves the app's settings to a file.

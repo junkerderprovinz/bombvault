@@ -140,6 +140,47 @@ class SettingsModelsTest {
         assertEquals(listOf("Tidy 3", "Tidy 3", "Photos"), engine.sent.filter { it.first == "POST" }.map { it.third.getString("name") })
     }
 
+    private fun withPhotos() = Engine().apply {
+        templates = """[{"id":"t1","name":"${ScheduleModel.NAME}","cadence":"daily 01:00"},{"id":"t2","name":"Tidy","cadence":"daily 03:00"},
+            {"id":"t3","name":"Photos","cadence":"30 4 1 * *","folders":true,"keep":5,"conditions":{"charging":true,"minBattery":40}}]"""
+    }
+
+    @Test
+    fun aChangedPlanTakesWhatThePersonChose() = runBlocking {
+        val engine = withPhotos()
+        ScheduleModel(EngineApi(engine), phoneStore()).change("t3", "Tidy", Timing(minutes = 300), setOf(PlanPart.Apps, PlanPart.Phone))
+        val (method, path, body) = engine.sent.last()
+        assertEquals("PUT" to "/api/android/templates/t3", method to path)
+        assertEquals("Tidy 2", body.getString("name"))
+        assertEquals("daily 05:00", body.getString("cadence"))
+        assertTrue(body.getJSONArray("parts").length() > 0 && body.getJSONArray("records").length() > 0)
+        assertTrue(body.getBoolean("phone"))
+        assertFalse(body.getBoolean("folders"))
+        assertEquals(5, body.getInt("keep"))
+        assertEquals(40, body.getJSONObject("conditions").getInt("minBattery"))
+    }
+
+    @Test
+    fun aPlanKeepsItsNameAndATimingTheAppCannotRead() = runBlocking {
+        val engine = withPhotos()
+        ScheduleModel(EngineApi(engine), phoneStore()).change("t3", "Photos", timing = null, parts = emptySet(), olderThanDays = 90)
+        val body = engine.sent.last().third
+        assertEquals("Photos", body.getString("name"))
+        assertEquals("30 4 1 * *", body.getString("cadence"))
+        assertEquals("cleanup", body.getString("task"))
+        assertEquals(90, body.getInt("olderThanDays"))
+        assertFalse(body.getBoolean("folders"))
+    }
+
+    @Test
+    fun aPlanOffersItsOwnRhythmBesideTheUsualOnes() {
+        val usual = rhythmsFor(null)
+        assertEquals(3, usual.size)
+        assertEquals(usual, rhythmsFor(Timing(Rhythm.Every, 2, Span.Days, minutes = 300)))
+        val own = Timing(Rhythm.Every, 5, Span.Hours)
+        assertEquals(usual + own, rhythmsFor(own))
+    }
+
     @Test
     fun aPlanSaysWhatItDoesAndWhenItRunsNext() = runBlocking {
         val engine = Engine().apply {
