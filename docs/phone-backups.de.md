@@ -25,12 +25,14 @@ Das klappt mit und ohne Root. Jedes davon hat unter **Sichern** einen eigenen Sc
 
 | Schalter | Was gesichert wird | Was draußen bleibt |
 |---|---|---|
-| **SMS** | Empfangene und gesendete Textnachrichten | Bilder, Entwürfe und nicht gesendete Nachrichten |
+| **SMS** | Empfangene und gesendete Texte, Bildnachrichten (MMS) und Gruppennachrichten, mit allen Anhängen | Entwürfe, nicht gesendete Nachrichten und MMS, die du nie heruntergeladen hast |
 | **Anrufliste** | Nummer, Zeit und Dauer jedes Anrufs | |
-| **Kontakte** | Nur auf dem Handy gespeicherte Kontakte, mit Foto | Kontakte eines Kontos wie Google und Kontaktgruppen |
-| **Kalender** | Nur auf dem Handy gespeicherte Termine, mit Erinnerungen und Gästen | Kalender eines Kontos wie Google |
+| **Kontakte** | Nur auf dem Handy gespeicherte Kontakte, mit Foto | Kontaktgruppen, und Kontakte eines Kontos wie Google, solange **Auch aus Konten** aus ist |
+| **Kalender** | Nur auf dem Handy gespeicherte Termine, mit Erinnerungen und Gästen | Kalender eines Kontos wie Google, solange **Auch aus Konten** aus ist |
 
-Die Kontakte und Termine eines Kontos kommen beim Synchronisieren von selbst zurück.
+Die Kontakte und Termine eines Kontos kommen beim Synchronisieren von selbst zurück. Willst du sie trotzdem sichern, schalte unter dem Schalter **Auch aus Konten** ein. Beim Wiederherstellen kommt dann dazu, was auf dem Handy fehlt, aber nicht ins Konto. Melde dich auf einem neuen Handy zuerst beim Konto an und warte, bis es synchronisiert ist. Sonst erscheinen manche Einträge doppelt.
+
+Kann das Handy ein Bild nicht lesen, sichert BombVault die Nachricht ohne das Bild. Im Verlauf steht dann, wie viele fehlen.
 
 Zeigt ein Schalter **Von Android nicht erlaubt**, schalte ihn noch einmal ein. Android fragt dann erneut oder öffnet die Einstellungsseite der App, wo du es unter **Berechtigungen** erlaubst. Entziehst du später eine Berechtigung, schlägt die Sicherung fehl und sagt, welche fehlt.
 

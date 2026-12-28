@@ -25,12 +25,14 @@ These work with and without root. Each has a switch under **Back up**.
 
 | Switch | What is saved | What stays out |
 |---|---|---|
-| **SMS** | Received and sent text messages | Pictures, drafts and unsent messages |
+| **SMS** | Received and sent texts, picture messages (MMS) and group messages, with everything attached | Drafts, unsent messages and MMS you never downloaded |
 | **Call log** | Number, time and length of each call | |
-| **Contacts** | Contacts saved only on the phone, with photo | Contacts of an account such as Google, and contact groups |
-| **Calendar** | Events saved only on the phone, with reminders and guests | Calendars of an account such as Google |
+| **Contacts** | Contacts saved only on the phone, with photo | Contact groups, and contacts of an account such as Google unless you turn on **Also from accounts** |
+| **Calendar** | Events saved only on the phone, with reminders and guests | Calendars of an account such as Google unless you turn on **Also from accounts** |
 
-An account brings its own contacts and events back when it syncs.
+An account brings its own contacts and events back when it syncs. To save them too, turn on **Also from accounts** below the switch. A restore then adds what is missing on the phone, but not to the account. On a new phone, sign in to the account and let it sync first, or some entries show up twice.
+
+If the phone cannot read a picture, BombVault saves the message without it. The history then says how many are missing.
 
 If a switch says **Not allowed by Android**, turn it on again. Android then asks once more, or opens the settings page of the app, where you allow it under **Permissions**. If you take a permission away later, the backup fails and says which one is missing.
 

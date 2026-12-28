@@ -318,7 +318,7 @@ Without root, BombVault backs up your apps, photos, folders, SMS, call log, cont
 | App data without root | ❌ | ❌ | ✅ | ❌ | ❌ | ⚠️ 25 MB per app at most |
 | Data of apps that opt out of Android's backup | ✅ with root | ✅ with root | ⚠️ most of them | ✅ | ✅ | ❌ |
 | Photos and other folders | ✅ | ✅ | ⚠️ beta | ❌ | ✅ | ⚠️ photos, through Google Photos |
-| SMS and call log | ✅ without pictures | ✅ | ✅ | ⚠️ off by default, marked as needing tests | ❌ | ✅ |
+| SMS and call log | ✅ | ✅ | ✅ | ⚠️ off by default, marked as needing tests | ❌ | ✅ |
 | Contacts kept only on the phone | ✅ | ⚠️ with root, as a system app's data | ✅ | ❌ | ❌ | ⚠️ they become Google contacts |
 | Saved Wi-Fi networks | ⚠️ with root, back on Android 11 and later | ✅ with root or Shizuku | ✅ | ⚠️ off by default, needs a restart | ❌ | ✅ |
 | App permissions come back | ✅ with root | ✅ with root or Shizuku | ❌ planned | ✅ | ✅ | ✅ |
@@ -390,7 +390,7 @@ BombVault needs `/var/run/docker.sock`, which the file mounts.
 </p>
 <!-- /app-buttons -->
 
-Every release has the app as `bombvault-android.apk`. It backs up your phone by itself and needs no server for that. Without root it takes your folders, the apps themselves, SMS, the call log, contacts and calendar, with root also the data and permissions of your apps and the saved Wi-Fi networks. [Shizuku](https://shizuku.rikka.app/) spares you the question Android asks for each app you bring back. SMS, calls, contacts and calendar each have a switch of their own. Pictures in messages are not backed up. The backup goes to the phone's storage, an SD card, a NAS, a cloud or S3 storage, encrypted with a key of twelve words that only you have.
+Every release has the app as `bombvault-android.apk`. It backs up your phone by itself and needs no server for that. Without root it takes your folders, the apps themselves, SMS, the call log, contacts and calendar, with root also the data and permissions of your apps and the saved Wi-Fi networks. [Shizuku](https://shizuku.rikka.app/) spares you the question Android asks for each app you bring back. SMS, calls, contacts and calendar each have a switch of their own. Pictures in messages come along, and contacts and events of your accounts if you want them. The backup goes to the phone's storage, an SD card, a NAS, a cloud or S3 storage, encrypted with a key of twelve words that only you have.
 
 To look after your servers from the phone, open **Settings, Pairing** on any of them, choose **Show phrase** and scan the QR code with the app. Press **Approve** on the server, and the app gets a tab with every server of your group. Each server opens already signed in, at home at its own address and from any other network through the relay, where the server signs every answer. A paired phone reaches what the app shows. Keys, settings and deleting backups still need the password at the server itself. The app is on [F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/) and [Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). The [Android app](https://junkerderprovinz.github.io/bombvault/android/) page has the details, and the [privacy policy](android/PRIVACY.md) lists what the app stores and sends.
 

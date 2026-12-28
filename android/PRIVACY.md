@@ -29,9 +29,10 @@ the phone's loopback address, so nothing on the network can reach it.
   settings, accounts and saved games of your apps and the saved Wi-Fi networks
   are only read when you allow root access.
 - **Messages, calls, contacts and calendar:** each has its own switch under **Back
-  up**. The app reads your text messages, call log, contacts or events only while
-  that switch is on, and only to put them into your backup. They go to your
-  storage place like everything else, encrypted, and to nobody else.
+  up**. The app reads your text and picture messages, call log, contacts or
+  events only while that switch is on, and only to put them into your backup.
+  Contacts and events of accounts such as Google need a second switch. All of it
+  goes to your storage place like everything else, encrypted, and to nobody else.
 - **Where it goes:** to the storage place you choose, which can be the phone
   itself, an SD card or USB stick, a server on your network, a cloud service or
   object storage. restic encrypts everything on the phone before it leaves.

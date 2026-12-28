@@ -130,10 +130,7 @@
     {
       "label": "SMS and call log",
       "values": [
-        {
-          "mark": "yes",
-          "note": "without pictures"
-        },
+        "yes",
         "yes",
         "yes",
         {
