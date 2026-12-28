@@ -107,7 +107,7 @@ private fun hasFab(c: AppController, route: String): Boolean {
 private fun KeepFresh(c: AppController, host: HostState, route: String) {
     val phone = c.phoneMode && host.access.engine == EngineState.Running
     val backup by c.backup.state.collectAsState()
-    LaunchedEffect(phone) {
+    LaunchedEffect(phone, host.access.files) {
         while (phone) {
             c.backup.refresh()
             delay(if (c.backup.state.value.hero == Hero.Running) 1500 else 10_000)

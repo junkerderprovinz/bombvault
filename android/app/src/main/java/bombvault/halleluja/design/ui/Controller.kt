@@ -153,7 +153,7 @@ class AppController(
     val scope: CoroutineScope,
 ) {
     private val device = phoneName(context)
-    val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()), BackupNow(api, store, device))
+    val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()), BackupNow(api, store, device)) { host.state.value.access.files }
     val restore = RestoreModel(api, store, thisPhone())
     val storage = StorageModel(api, store)
     private val schedule = ScheduleModel(api, store)

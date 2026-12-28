@@ -55,8 +55,8 @@ class BackupModelTest {
         it.wifi = false
     }
 
-    private fun model(engine: Engine = Engine(), store: PhoneStore = store()) =
-        EngineApi(engine).let { BackupModel(it, store, FilesModel(it, File("none")), BackupNow(it, store, "My phone")) } to engine
+    private fun model(engine: Engine = Engine(), store: PhoneStore = store(), filesAllowed: () -> Boolean = { true }) =
+        EngineApi(engine).let { BackupModel(it, store, FilesModel(it, File("none")), BackupNow(it, store, "My phone"), filesAllowed) } to engine
 
     @Test
     fun theListHoldsTheUserAppsOnly() = runBlocking {
@@ -227,6 +227,18 @@ class BackupModelTest {
         m.refresh()
         assertEquals(Hero.NoAccess, m.state.value.hero)
         assertFalse(m.state.value.apps.isEmpty())
+    }
+
+    @Test
+    fun filesThatAndroidKeepsBackAskForAccessEvenWhereTheEngineSeesFolders() = runBlocking {
+        val engine = Engine().apply { root = false }
+        var allowed = true
+        val (m, _) = model(engine, filesAllowed = { allowed })
+        m.refresh()
+        assertFalse(m.state.value.hero == Hero.NoAccess)
+        allowed = false
+        m.refresh()
+        assertEquals(Hero.NoAccess, m.state.value.hero)
     }
 
     @Test
