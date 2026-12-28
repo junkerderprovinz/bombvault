@@ -43,6 +43,19 @@ class HistoryTest {
     }
 
     @Test
+    fun aBackupThatFoundNothingToSaveStillShows() {
+        val phone = PhoneRun("p1", "backup", "success", startedAt = 10, finishedAt = 12)
+        val days = history(emptyList(), emptyList(), emptyMap(), ZoneOffset.UTC, listOf(phone))
+        assertEquals(listOf(10L), days.values.flatten().map { it.at })
+    }
+
+    @Test
+    fun aBackupWhoseVersionsWereDeletedSinceDoesNotShow() {
+        val phone = PhoneRun("p1", "backup", "success", startedAt = 10, finishedAt = 12, bytes = 5)
+        assertTrue(history(emptyList(), emptyList(), emptyMap(), ZoneOffset.UTC, listOf(phone)).isEmpty())
+    }
+
+    @Test
     fun aRunWithOneFailedAppOrFolderHasFailures() {
         val run = PhoneRun("p1", "backup", "failed", startedAt = 10, finishedAt = 30, apps = 3, failed = 1)
         assertTrue(run.hasFailures)
