@@ -389,6 +389,11 @@ describe("NeedsCard", () => {
     window.removeEventListener("bv:settings-changed", settingsChanged);
   });
 
+  it("shows the whole reason for the recovery kit on a phone", () => {
+    renderCard([{ is: "recoveryKit" }]);
+    expect(screen.getByText(en["recovery.nagBody"]).className).not.toContain("truncate");
+  });
+
   it("offers the kit and no key of its own in the recovery kit row", () => {
     renderCard([{ is: "recoveryKit" }]);
     const row = within(screen.getByTestId("need-recovery-kit"));
