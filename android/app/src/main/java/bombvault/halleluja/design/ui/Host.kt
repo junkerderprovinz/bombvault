@@ -49,6 +49,8 @@ data class HostState(
     val quiet: Boolean = false,
     /** The kinds of notices that reach the person, which Android can block too. */
     val notices: Set<NoticeKind> = emptySet(),
+    /** Whether the keyboard is open. */
+    val typing: Boolean = false,
     val version: String = "",
     val versionCode: Long = 0,
 )

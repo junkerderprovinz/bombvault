@@ -79,7 +79,7 @@ private fun Shell(c: AppController, host: HostState) {
                 dismissLabel = stringResource(R.string.ui_close),
             )
         }
-        if (c.marked.active) SelectionDock(c, route) else if (!c.moving) GlimBottomNav(tabs.map { tabOf(it) }, route, c::go)
+        if (c.marked.active) SelectionDock(c, route) else if (!c.moving && !host.typing) GlimBottomNav(tabs.map { tabOf(it) }, route, c::go)
     }
     Windows(c, host, route)
     GlimTour(
