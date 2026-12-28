@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.engine.AppEntry
+import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.model.BackupRun
 import bombvault.halleluja.design.model.Happened
 import bombvault.halleluja.design.model.ServerUi
@@ -30,9 +31,9 @@ import java.time.ZoneId
 @Composable
 fun HistoryScreen(c: AppController, host: HostState) = TabPage(c, stringResource(R.string.ui_tab_history)) {
     val ui by c.restore.state.collectAsState()
-    if (noBackups(c, host, ui)) return@TabPage
     val servers = host.servers.mapNotNull { s -> (c.serverUi(s) as? ServerUi.Ready)?.let { s.name to it.report.view } }.toMap()
     val days = remember(ui.runs, ui.events, ui.phoneRuns, servers) { history(ui.runs, ui.events, servers, ZoneId.systemDefault(), ui.phoneRuns) }
+    if (noBackups(c, host, ui, days.isEmpty())) return@TabPage
     days.forEach { (day, events) ->
         Column(Modifier.padding(horizontal = GlimMetrics.space4)) {
             GlimText(dayText(day), Modifier.semantics { heading() }, GlimTextStep.Meta, color = GlimTheme.colors.stoneTextMuted)
@@ -43,7 +44,7 @@ fun HistoryScreen(c: AppController, host: HostState) = TabPage(c, stringResource
 
 /** Who started a backup, or null for one without a note of that. */
 @Composable
-private fun originOf(run: BackupRun): String? = run.by?.let { stringResource(if (it.plan.isEmpty()) R.string.ui_by_hand else R.string.ui_set_schedule) }
+private fun originOf(run: PhoneRun?): String? = run?.let { stringResource(if (it.plan.isEmpty()) R.string.ui_by_hand else R.string.ui_set_schedule) }
 
 /** What the backup that ended [at] did, with the way to choose from it. */
 @Composable
@@ -70,7 +71,7 @@ fun StandSheet(c: AppController, at: Long, close: () -> Unit) {
     ) {
         GlimFieldRow(stringResource(R.string.ui_last_start), whenText(run.by?.startedAt ?: at))
         GlimFieldRow(stringResource(R.string.ui_last_saved), savedBy(run))
-        originOf(run)?.let { GlimFieldRow(stringResource(R.string.ui_stand_by), it) }
+        originOf(run.by)?.let { GlimFieldRow(stringResource(R.string.ui_stand_by), it) }
         FormRow(stringResource(R.string.ui_protected), stringResource(R.string.ui_protected_tip)) {
             if (run.protected) OkBadge(stringResource(R.string.ui_yes)) else GlimText(stringResource(R.string.ui_no), step = GlimTextStep.Subline)
         }
@@ -82,11 +83,12 @@ fun StandSheet(c: AppController, at: Long, close: () -> Unit) {
 @Composable
 private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppEntry>) {
     val time = clockOf(event.at)
-    fun named(target: String) = labels[target]?.label ?: target
+    @Composable
+    fun named(target: String) = labels[target]?.label ?: subjectText(target)
     when (event) {
         is Happened.Backup -> ListRow(
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
-            sub = listOfNotNull(time, savedBy(event.run), originOf(event.run), event.run.by?.note?.ifEmpty { null }, event.run.by?.error?.ifEmpty { null }).joinToString(" · "),
+            sub = listOfNotNull(time, savedBy(event.run).ifEmpty { null }, originOf(event.run.by), event.run.by?.note?.ifEmpty { null }, event.run.by?.error?.ifEmpty { null }).joinToString(" · "),
             onClick = { c.window = Window.Stand(event.at) },
         ) {
             if (event.run.by?.hasFailures == true) FailBadge(stringResource(R.string.ui_run_failed))
@@ -96,6 +98,10 @@ private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppE
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
             sub = listOf(time, named(event.target), event.error).filter { it.isNotEmpty() }.joinToString(" · "),
         ) { FailBadge(stringResource(R.string.ui_run_failed)) }
+        is Happened.BackupEmpty -> ListRow(
+            stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
+            sub = listOfNotNull(time, named(event.run.subject).ifEmpty { null }, originOf(event.run)).joinToString(" · "),
+        ) { OkBadge(stringResource(R.string.ui_run_ok)) }
         is Happened.Restore -> ListRow(
             stringResource(R.string.ui_event_restore), glyph = GlimGlyphs.restore,
             sub = listOfNotNull(time, if (event.target.isEmpty() && event.apps > 0) appsText(event.apps) else named(event.target), event.bytes.takeIf { it > 0 }?.let { sizeOf(it) }).joinToString(" · "),

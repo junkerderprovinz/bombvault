@@ -76,7 +76,12 @@ const androidRunCancelled = "cancelled"
 func (s *Service) noteAndroidRun(run androidRun) store.AndroidRun {
 	rec := store.AndroidRun{Kind: run.kind, Plan: run.plan}
 	if len(run.items) == 1 && len(run.folders) == 0 {
-		rec.Subject = cmp.Or(run.items[0].app.Label, run.items[0].app.Package)
+		app := run.items[0].app
+		rec.Subject = cmp.Or(app.Label, app.Package)
+		if androidapps.OfPhone(app.Package) {
+			// The phone app names these in its own language.
+			rec.Subject = app.Package
+		}
 	}
 	rec, err := s.store.StartAndroidRun(rec)
 	if err != nil {

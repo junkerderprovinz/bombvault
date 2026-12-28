@@ -49,6 +49,8 @@ data class AppEntry(
     /** When the app itself last changed, in seconds. */
     val updatedAt: Long = 0,
     val versionCode: Long = 0,
+    /** The version code in the newest backup of the app itself, 0 when there is none or it is unknown. */
+    val backupVersionCode: Long = 0,
 )
 
 /**
@@ -92,7 +94,8 @@ data class EngineRun(
 
 /**
  * One backup, restore or clean-up of the phone over its apps and folders. [plan] names the plan whose time had
- * come and is empty for one a person started. [subject] is the one app it was about, empty for several.
+ * come and is empty for one a person started. [subject] is the one app it was about, or a part of
+ * the phone such as sms, and empty for several.
  */
 data class PhoneRun(
     val id: String,
@@ -275,6 +278,7 @@ class EngineApi(private val transport: Transport) {
             parts = strings(a.optJSONArray("parts")),
             updatedAt = a.optLong("updatedAt") / 1000,
             versionCode = a.optLong("versionCode"),
+            backupVersionCode = a.optLong("backupVersionCode"),
         )
     }
 

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -298,6 +299,38 @@ func TestAPlaceOnThePhoneSaysHowFullItIs(t *testing.T) {
 	f.svc.diskStat = func(string) (diskStatResult, error) { return diskStatResult{}, errors.New("no statfs") }
 	if out := f.do(http.MethodGet, "/api/android/storage", nil); out["ok"] != true || out["used"] != nil || out["free"] != nil {
 		t.Errorf("a place that cannot say answered %v", out)
+	}
+}
+
+func TestAFolderThatIsGoneOrTakesNoFilesDoesNotAnswer(t *testing.T) {
+	f := newPhoneFixture(t)
+	f.svc.diskStat = func(string) (diskStatResult, error) {
+		return diskStatResult{Free: 100, Used: 900, Total: 1024, Volume: "dev:1"}, nil
+	}
+	repo, mode := f.repoOf("files")
+	if err := f.svc.EnsureRepo(context.Background(), repo, mode); err != nil {
+		t.Fatal(err)
+	}
+	if out := f.do(http.MethodGet, "/api/android/storage", nil); out["ok"] != true || out["free"] != float64(100) {
+		t.Fatalf("a folder with backups answered %v", out)
+	}
+	if left, _ := filepath.Glob(filepath.Join(hostfs.Native(repo), ".bombvault*")); len(left) != 0 {
+		t.Errorf("looking at the folder left %v", left)
+	}
+
+	if err := os.RemoveAll(hostfs.Native(repo)); err != nil {
+		t.Fatal(err)
+	}
+	if out := f.do(http.MethodGet, "/api/android/storage", nil); out["ok"] != false {
+		t.Errorf("a deleted folder answered %v", out)
+	}
+
+	// A file in its place refuses new files on every system.
+	if err := os.WriteFile(hostfs.Native(repo), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out := f.do(http.MethodGet, "/api/android/storage", nil); out["ok"] != false {
+		t.Errorf("a folder that takes no files answered %v", out)
 	}
 }
 

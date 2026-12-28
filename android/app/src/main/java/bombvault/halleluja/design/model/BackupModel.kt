@@ -36,8 +36,8 @@ data class BackupUi(
     /** The apps of the backup that were never backed up. */
     val missing: List<AppEntry> get() = picked.filter { it.lastBackup == 0L }
 
-    /** The apps that changed since their last backup. */
-    val updated: List<AppEntry> get() = picked.filter { it.lastBackup in 1..<it.updatedAt }
+    /** The apps that changed since their last backup. A restore sets the time of the update too, but not the release. */
+    val updated: List<AppEntry> get() = picked.filter { it.lastBackup in 1..<it.updatedAt && (it.backupVersionCode == 0L || it.backupVersionCode != it.versionCode) }
 }
 
 /** What Sichern shows: the apps, the folders and the run in progress. */
@@ -46,6 +46,8 @@ class BackupModel(
     private val store: PhoneStore,
     private val files: FilesModel,
     private val everything: BackupNow,
+    /** Whether Android lets the app at the files of the phone. */
+    private val filesAllowed: () -> Boolean = { true },
 ) {
     private val ui = MutableStateFlow(BackupUi(excluded = store.excluded, withoutPermissions = store.withoutPermissions))
     val state: StateFlow<BackupUi> = ui
@@ -65,7 +67,8 @@ class BackupModel(
             val last = or(ui.value.lastBackup) { api.lastBackupAt(apps.map { it.lastBackup } + ui.value.folders.map { it.lastBackup }, ended) }
             val hero = heroOf(
                 storageChosen = store.storage != null,
-                accessAllowed = status.root || status.shizuku || status.storageAccess,
+                // Android shows the folders of the storage without the files even to an app it keeps out.
+                accessAllowed = status.root || status.shizuku || status.storageAccess && filesAllowed(),
                 run = status.run,
                 lastBackup = last,
                 lastFailed = !status.run.running && (status.run.errors.isNotEmpty() || phoneRuns.lastBackupFailed()),

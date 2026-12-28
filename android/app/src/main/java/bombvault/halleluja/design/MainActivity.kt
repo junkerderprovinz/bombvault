@@ -68,6 +68,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -255,6 +256,7 @@ class MainActivity : ComponentActivity(), Host {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
             )
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            hostState.update { it.copy(typing = insets.isVisible(WindowInsetsCompat.Type.ime())) }
             WindowInsetsCompat.CONSUMED
         }
         // The animation of the keyboard would hand Compose the insets that the padding already covers.
@@ -553,6 +555,7 @@ class MainActivity : ComponentActivity(), Host {
             oled = oled,
             quiet = quiet,
             notices = NoticeKind.entries.filter(noticeSwitches::isOn).toSet(),
+            typing = hostState.value.typing,
             version = version(),
             versionCode = packageInfo().longVersionCode,
         )

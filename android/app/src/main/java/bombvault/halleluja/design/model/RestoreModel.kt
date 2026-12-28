@@ -98,8 +98,28 @@ data class RestoreUi(
     }
 }
 
+/** The installs a restore without root leaves to Android, which asks the person about each. */
+interface AppInstalls {
+    /** Whether one of [packages] still has to be installed. */
+    suspend fun waiting(packages: Set<String>): Boolean
+
+    /** Those of [packages] whose install was cancelled or did not work. */
+    fun failed(packages: Set<String>): Set<String>
+
+    object None : AppInstalls {
+        override suspend fun waiting(packages: Set<String>) = false
+
+        override fun failed(packages: Set<String>) = emptySet<String>()
+    }
+}
+
 /** What Wiederherstellen shows: the backups the engine holds and the way back. */
-class RestoreModel(private val api: EngineApi, private val store: PhoneStore, private val phone: ThisPhone) {
+class RestoreModel(
+    private val api: EngineApi,
+    private val store: PhoneStore,
+    private val phone: ThisPhone,
+    private val installs: AppInstalls = AppInstalls.None,
+) {
     private val ui = MutableStateFlow(RestoreUi(sheet = untold()))
     val state: StateFlow<RestoreUi> = ui
 
@@ -190,9 +210,10 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
 
     /**
      * Brings back what the window lists. One thing that fails does not keep the rest from coming back, and neither do the records Android
-     * [refused], each with the line that says so. [giveBack] ends the time as the SMS app, which can end the process too.
+     * [refused], each with the line that says so. [notInstalled] says it of an app whose install was cancelled or failed. [giveBack] ends
+     * the time as the SMS app, which can end the process too.
      */
-    suspend fun restore(refused: Map<PhoneRecord, String> = emptyMap(), giveBack: (suspend () -> Unit)? = null) {
+    suspend fun restore(refused: Map<PhoneRecord, String> = emptyMap(), notInstalled: String = "", giveBack: (suspend () -> Unit)? = null) {
         val s = ui.value
         val sheet = s.sheet ?: return
         val run = s.run ?: return
@@ -215,11 +236,17 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
             }
         }
         // The device IDs of the apps restart the phone, which would cut off whatever came after them.
-        if (sheet.packages.isNotEmpty() && sheet.parts.isNotEmpty()) failed += problemOf { restoreApps(s, sheet, run) }
+        if (sheet.packages.isNotEmpty() && sheet.parts.isNotEmpty()) failed += problemOf { restoreApps(s, sheet, run, notInstalled) }
         if (failed.isEmpty()) {
             store.smsBack = giveBack != null
             giveBack?.invoke()
-            sheet { if (onlyMessages) it.onlyRecords(left) else it.copy(phase = Sheet.Phase.Done, percent = 100, smsBack = giveBack != null) }
+            sheet {
+                when {
+                    it.phase != Sheet.Phase.Running -> it
+                    onlyMessages -> it.onlyRecords(left)
+                    else -> it.copy(phase = Sheet.Phase.Done, percent = 100, smsBack = giveBack != null)
+                }
+            }
             return
         }
         if (onlyMessages) failed += refused.values
@@ -237,7 +264,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
         listOf(what + e.message)
     }
 
-    private suspend fun restoreApps(s: RestoreUi, sheet: Sheet, run: BackupRun) {
+    private suspend fun restoreApps(s: RestoreUi, sheet: Sheet, run: BackupRun, notInstalled: String) {
         val wanted = run.versions.filter { v ->
             val part = Part.entries.firstOrNull { it.engine == v.part }
             val permissions = v.part == PERMISSIONS && s.root && sheet.target == null
@@ -246,6 +273,18 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
         if (wanted.isEmpty()) return
         api.restoreVersions(wanted.map { it.id }, sheet.deviceIds && sheet.target == null, sheet.target)
         follow { percent -> sheet { it.copy(percent = percent) } }
+        if (s.root || sheet.target != null) return
+        val failed = failedInstalls(wanted.filter { it.part == Part.App.engine }.map { it.packageName }.toSet())
+        if (failed.isNotEmpty()) throw EngineRefused(failed.joinToString("\n") { "${s.labels[it]?.label ?: it}: $notInstalled" })
+    }
+
+    /** Waits until Android has an answer for each of [packages], or until the window is closed. */
+    private suspend fun failedInstalls(packages: Set<String>): Set<String> {
+        while (installs.waiting(packages)) {
+            delay(POLL_MS)
+            if (ui.value.sheet?.phase != Sheet.Phase.Running) return emptySet()
+        }
+        return installs.failed(packages)
     }
 
     private suspend fun follow(onPercent: (Int) -> Unit) {

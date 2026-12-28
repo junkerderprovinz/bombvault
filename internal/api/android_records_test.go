@@ -54,6 +54,16 @@ func TestABackupTakesTheChosenRecordsAlong(t *testing.T) {
 	}
 }
 
+func TestTheHistoryCallsARecordOfThePhoneByItsPart(t *testing.T) {
+	p := phoneWithRecords(t)
+	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["calls"]}`)
+	p.finish(t)
+	runs := p.call(t, http.MethodGet, "/api/android/runs", "")["runs"].([]any)
+	if len(runs) != 1 || runs[0].(map[string]any)["subject"] != "calls" {
+		t.Fatalf("runs %v", runs)
+	}
+}
+
 func TestUnknownRecordsAreRefused(t *testing.T) {
 	p := phoneWithRecords(t)
 	if m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["photos"]}`); m["ok"] != false {

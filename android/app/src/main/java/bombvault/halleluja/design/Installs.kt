@@ -6,8 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
+import bombvault.halleluja.design.model.AppInstalls
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -51,6 +55,53 @@ internal fun pendingInstalls(root: File): List<InstallRequest> =
     (root.listFiles { f -> f.isDirectory }?.sortedBy { it.name } ?: emptyList()).mapNotNull(::readInstallRequest)
 
 /**
+ * The installs the person is asked about, one at a time. A second question would come up while the first covers the app, and Android drops
+ * what an app in the background opens.
+ */
+internal class InstallQuestions {
+    private var open: String? = null
+    private var inFrontSince = 0L
+    private val failed = HashSet<String>()
+
+    /** The install to ask about at [now], or null while another waits for its answer. */
+    @Synchronized
+    fun next(waiting: List<InstallRequest>, now: Long): InstallRequest? {
+        if (open != null) return null
+        return waiting.firstOrNull()?.also {
+            open = it.packageName
+            inFrontSince = now
+        }
+    }
+
+    /** Whether the open question got lost: it would cover the app, which has been in front for a while. */
+    @Synchronized
+    fun lost(now: Long): Boolean {
+        if (open == null || now - inFrontSince < LOST_MS) return false
+        inFrontSince = now
+        return true
+    }
+
+    @Synchronized
+    fun cameBack(now: Long) {
+        inFrontSince = now
+    }
+
+    @Synchronized
+    fun settled(packageName: String, installed: Boolean) {
+        if (open == packageName) open = null
+        if (installed) failed -= packageName else failed += packageName
+    }
+
+    /** Those of [packages] whose last install was cancelled or did not work. */
+    @Synchronized
+    fun failed(packages: Set<String>): Set<String> = packages intersect failed
+
+    private companion object {
+        const val LOST_MS = 20_000L
+    }
+}
+
+/**
  * Installs what a restore without root left behind. With Shizuku ready the
  * shell user installs it and grants the permissions without asking. Without it
  * Android asks the person to confirm each install, because only the system may
@@ -61,6 +112,11 @@ object ApkInstaller {
     internal const val EXTRA_PACKAGE = "bombvault.halleluja.design.INSTALL_PACKAGE"
 
     private val inFlight = HashSet<String>()
+    private val questions = InstallQuestions()
+
+    /** Android's confirmation of the open question, to show it again when it got lost. */
+    @Volatile
+    private var confirmation: Intent? = null
 
     @Volatile
     private var askedForPermission = false
@@ -70,6 +126,15 @@ object ApkInstaller {
     /** Forget that the settings page was shown, so a person who came back gets it once more. */
     fun resetPrompt() {
         askedForPermission = false
+        questions.cameBack(SystemClock.elapsedRealtime())
+    }
+
+    /** The installs the app itself still waits for or saw fail. */
+    fun installs(context: Context) = object : AppInstalls {
+        override suspend fun waiting(packages: Set<String>) =
+            withContext(Dispatchers.IO) { pendingInstalls(folder(context)).any { it.packageName in packages } }
+
+        override fun failed(packages: Set<String>) = questions.failed(packages)
     }
 
     private val shellBusy = AtomicBoolean(false)
@@ -93,7 +158,7 @@ object ApkInstaller {
                 }
                 val granted = grantThroughShell(shell, request.packageName, request.grants)
                 if (granted < request.grants.size) Log.w(TAG, "${request.packageName}: ${request.grants.size - granted} permissions were not granted")
-                finish(request.packageName, request.folder)
+                finish(request.packageName, request.folder, installed = true)
             }
         } finally {
             shellBusy.set(false)
@@ -111,9 +176,11 @@ object ApkInstaller {
 
     @Synchronized
     private fun installWithPrompt(context: Context) {
+        val now = SystemClock.elapsedRealtime()
+        if (questions.lost(now)) confirmation?.let(context::startActivity)
         val pending = pendingInstalls(folder(context)).filter { it.packageName !in inFlight }
         // Permissions alone cannot be granted without Shizuku, and nothing is left to install.
-        pending.filter { it.files.isEmpty() }.forEach { finish(it.packageName, it.folder) }
+        pending.filter { it.files.isEmpty() }.forEach { finish(it.packageName, it.folder, installed = true) }
         val waiting = pending.filter { it.files.isNotEmpty() }
         if (waiting.isEmpty()) return
         if (!context.packageManager.canRequestPackageInstalls()) {
@@ -126,15 +193,20 @@ object ApkInstaller {
             }
             return
         }
-        for (request in waiting) {
-            inFlight.add(request.packageName)
-            try {
-                commit(context, request)
-            } catch (e: Exception) {
-                Log.w(TAG, "could not install ${request.packageName}: ${e.javaClass.simpleName}")
-                finish(request.packageName, request.folder)
-            }
+        val request = questions.next(waiting, now) ?: return
+        inFlight.add(request.packageName)
+        confirmation = null
+        try {
+            commit(context, request)
+        } catch (e: Exception) {
+            Log.w(TAG, "could not install ${request.packageName}: ${e.javaClass.simpleName}")
+            finish(request.packageName, request.folder, installed = false)
         }
+    }
+
+    internal fun confirm(context: Context, question: Intent) {
+        confirmation = question.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(question)
     }
 
     private fun commit(context: Context, request: InstallRequest) {
@@ -159,8 +231,10 @@ object ApkInstaller {
     }
 
     @Synchronized
-    internal fun finish(packageName: String, folder: File) {
+    internal fun finish(packageName: String, folder: File, installed: Boolean) {
         inFlight.remove(packageName)
+        // Whoever sees the request gone looks up how it ended.
+        questions.settled(packageName, installed)
         folder.deleteRecursively()
     }
 }
@@ -172,10 +246,9 @@ class InstallResultReceiver : BroadcastReceiver() {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             @Suppress("DEPRECATION")
-            val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-            confirm?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)?.let { ApkInstaller.confirm(context, it) }
             return
         }
-        ApkInstaller.finish(packageName, File(ApkInstaller.folder(context), packageName))
+        ApkInstaller.finish(packageName, File(ApkInstaller.folder(context), packageName), installed = status == PackageInstaller.STATUS_SUCCESS)
     }
 }

@@ -15,6 +15,9 @@ sealed interface Happened {
     /** A backup that left nothing behind. [target] is empty when it was about more than one thing. */
     data class BackupFailed(override val at: Long, val target: String, val error: String) : Happened
 
+    /** A backup that worked and found nothing to save, such as the calls of a phone without any. */
+    data class BackupEmpty(override val at: Long, val run: PhoneRun) : Happened
+
     /** [target] names the one thing that came back and is empty for several [apps]. */
     data class Restore(override val at: Long, val target: String, val bytes: Long, val ok: Boolean, val apps: Int = 0) : Happened
 
@@ -35,6 +38,7 @@ fun history(
         own.filter { it.kind == "restore" }.map { Happened.Restore(it.startedAt, it.subject, it.bytes, it.ok, it.apps) } +
         own.filter { p -> p.kind == "backup" && p.status == "failed" && backups.none { it.by?.id == p.id } }
             .map { Happened.BackupFailed(it.startedAt, it.subject, it.error) } +
+        own.filter { p -> p.kind == "backup" && p.ok && p.bytes == 0L && backups.none { it.by?.id == p.id } }.map { Happened.BackupEmpty(it.startedAt, it) } +
         done.filter { it.kind == "restore" }.map { Happened.Restore(it.startedAt, it.target, it.bytes, it.ok) } +
         done.filter { it.kind == "backup" && !it.ok }.map { Happened.BackupFailed(it.startedAt, it.target, it.error) } +
         servers.flatMap { (name, view) -> view.runs.filter { !it.ok }.map { Happened.ServerFailed(it.at, name, it.name) } }

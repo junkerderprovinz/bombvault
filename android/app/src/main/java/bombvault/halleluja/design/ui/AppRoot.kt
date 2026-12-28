@@ -43,7 +43,12 @@ fun AppRoot(c: AppController) {
         val ground = GlimTheme.colors.stoneGround
         SideEffect { c.host.paintBars(ground.toArgb()) }
         Box(Modifier.fillMaxSize().background(GlimTheme.colors.stoneGround)) {
-            if (c.route == AppController.WELCOME) WelcomeScreen(c) else Shell(c, host)
+            if (c.route == AppController.WELCOME) {
+                WelcomeScreen(c)
+            } else {
+                val backup by c.backup.state.collectAsState()
+                CompositionLocalProvider(LocalInstalled provides backup.apps.map { it.packageName }.toSet()) { Shell(c, host) }
+            }
         }
     }
     FollowMove(c, host)
@@ -79,7 +84,7 @@ private fun Shell(c: AppController, host: HostState) {
                 dismissLabel = stringResource(R.string.ui_close),
             )
         }
-        if (c.marked.active) SelectionDock(c, route) else if (!c.moving) GlimBottomNav(tabs.map { tabOf(it) }, route, c::go)
+        if (c.marked.active) SelectionDock(c, route) else if (!c.moving && !host.typing) GlimBottomNav(tabs.map { tabOf(it) }, route, c::go)
     }
     Windows(c, host, route)
     GlimTour(
@@ -102,7 +107,7 @@ private fun hasFab(c: AppController, route: String): Boolean {
 private fun KeepFresh(c: AppController, host: HostState, route: String) {
     val phone = c.phoneMode && host.access.engine == EngineState.Running
     val backup by c.backup.state.collectAsState()
-    LaunchedEffect(phone) {
+    LaunchedEffect(phone, host.access.files) {
         while (phone) {
             c.backup.refresh()
             delay(if (c.backup.state.value.hero == Hero.Running) 1500 else 10_000)

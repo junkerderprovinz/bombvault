@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import bombvault.halleluja.design.ApkInstaller
 import bombvault.halleluja.design.BackupTile
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.PhoneAccess
@@ -153,8 +154,8 @@ class AppController(
     val scope: CoroutineScope,
 ) {
     private val device = phoneName(context)
-    val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()), BackupNow(api, store, device))
-    val restore = RestoreModel(api, store, thisPhone())
+    val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()), BackupNow(api, store, device)) { host.state.value.access.files }
+    val restore = RestoreModel(api, store, thisPhone(), ApkInstaller.installs(context))
     val storage = StorageModel(api, store)
     private val schedule = ScheduleModel(api, store)
     val battery = BatteryModel({ PhoneAccess.battery(context) }, host::openBattery)
@@ -261,7 +262,7 @@ class AppController(
     fun restoreGo() = bringBack {
         val records = PhoneRecord.of(restore.state.value.sheet?.records.orEmpty().map { it.part })
         withRecords(records) { refused, giveBack ->
-            restore.restore(refused.associateWith { context.getString(it.label) + ": " + context.getString(R.string.ui_not_allowed) }, giveBack)
+            restore.restore(refused.associateWith { context.getString(it.label) + ": " + context.getString(R.string.ui_not_allowed) }, notInstalled = context.getString(R.string.ui_run_failed), giveBack)
         }
     }
 

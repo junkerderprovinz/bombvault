@@ -1,5 +1,6 @@
 package bombvault.halleluja.design.model
 
+import bombvault.halleluja.design.engine.AppEntry
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.Reply
 import bombvault.halleluja.design.engine.Transport
@@ -55,8 +56,8 @@ class BackupModelTest {
         it.wifi = false
     }
 
-    private fun model(engine: Engine = Engine(), store: PhoneStore = store()) =
-        EngineApi(engine).let { BackupModel(it, store, FilesModel(it, File("none")), BackupNow(it, store, "My phone")) } to engine
+    private fun model(engine: Engine = Engine(), store: PhoneStore = store(), filesAllowed: () -> Boolean = { true }) =
+        EngineApi(engine).let { BackupModel(it, store, FilesModel(it, File("none")), BackupNow(it, store, "My phone"), filesAllowed) } to engine
 
     @Test
     fun theListHoldsTheUserAppsOnly() = runBlocking {
@@ -210,6 +211,15 @@ class BackupModelTest {
     }
 
     @Test
+    fun anAppThatCameBackInTheReleaseOfItsBackupHasNotChanged() {
+        val app = AppEntry("a.one", "One", "1", false, "", lastBackup = 500, bytes = 10, parts = listOf("apk"), updatedAt = 900, versionCode = 7)
+        fun changed(backedUp: Long) = BackupUi(apps = listOf(app.copy(backupVersionCode = backedUp))).updated.isNotEmpty()
+        assertFalse(changed(backedUp = 7))
+        assertTrue(changed(backedUp = 6))
+        assertTrue(changed(backedUp = 0))
+    }
+
+    @Test
     fun takingAppsOutOfTheBackupIsRemembered() = runBlocking {
         val (m, _) = model()
         m.refresh()
@@ -227,6 +237,18 @@ class BackupModelTest {
         m.refresh()
         assertEquals(Hero.NoAccess, m.state.value.hero)
         assertFalse(m.state.value.apps.isEmpty())
+    }
+
+    @Test
+    fun filesThatAndroidKeepsBackAskForAccessEvenWhereTheEngineSeesFolders() = runBlocking {
+        val engine = Engine().apply { root = false }
+        var allowed = true
+        val (m, _) = model(engine, filesAllowed = { allowed })
+        m.refresh()
+        assertFalse(m.state.value.hero == Hero.NoAccess)
+        allowed = false
+        m.refresh()
+        assertEquals(Hero.NoAccess, m.state.value.hero)
     }
 
     @Test

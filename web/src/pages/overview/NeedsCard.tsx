@@ -508,7 +508,8 @@ function RecoveryKitRow({ t }: { t: T }) {
         </>
       }
     >
-      <p className={SUB}>{t("recovery.nagBody")}</p>
+      {/* Whole on a phone too: no page behind this row says more. */}
+      <p className={WHOLE}>{t("recovery.nagBody")}</p>
       {refused && <p className="text-xs text-statusFail wrap-break-word">{refused}</p>}
     </Row>
   );

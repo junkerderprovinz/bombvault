@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -42,6 +44,9 @@ func (s *Service) androidRoom(ctx context.Context, repoID string) (placeRoom, er
 		return placeRoom{}, err
 	}
 	if !restic.IsRemoteRepo(repo) {
+		if err := s.checkPhoneFolder(repo); err != nil {
+			return placeRoom{}, err
+		}
 		res, err := s.diskStatFn()(nearestFolder(hostfs.Native(repo)))
 		if err != nil {
 			return placeRoom{}, nil //nolint:nilerr // a place that cannot say is an answer
@@ -84,6 +89,22 @@ func (s *Service) remoteRoom(ctx context.Context, repo string) (placeRoom, error
 	}
 	total := *v.sample.TotalBytes
 	return roomOf(max(0, total-v.sample.FreeBytes), v.sample.FreeBytes, total), nil
+}
+
+// checkPhoneFolder refuses a place on the phone whose folder is gone or takes no
+// files. One without a backup may still be missing, its first backup makes it.
+func (s *Service) checkPhoneFolder(repo string) error {
+	folder := hostfs.Native(repo)
+	if _, err := os.Stat(folder); errors.Is(err, fs.ErrNotExist) && !s.repoEstablished(repo) { //nolint:gosec // G703: folder is a place this phone was set up to back up to
+		return nil
+	}
+	// The permission bits of shared storage do not say what Android lets the app write.
+	probe, err := os.CreateTemp(folder, ".bombvault-write-test-*")
+	if err != nil {
+		return fmt.Errorf("the folder of this place cannot be written: %w", err)
+	}
+	_ = probe.Close()
+	return os.Remove(probe.Name())
 }
 
 // nearestFolder is path, or the closest folder above it that exists. A place

@@ -94,7 +94,7 @@ private fun shownApps(ui: RestoreUi): List<String> = ui.run?.packages.orEmpty().
 /** Shows why there is no backup to choose from, and returns whether it did. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun noBackups(c: AppController, host: HostState, ui: RestoreUi): Boolean {
+fun noBackups(c: AppController, host: HostState, ui: RestoreUi, empty: Boolean = ui.runs.isEmpty()): Boolean {
     when {
         host.access.engine == EngineState.Running && ui.problem != null -> {
             GlimNotice(
@@ -111,7 +111,7 @@ fun noBackups(c: AppController, host: HostState, ui: RestoreUi): Boolean {
             }
         }
         host.access.engine != EngineState.Running || !ui.loaded -> repeat(2) { GlimCard { Column { repeat(3) { GlimSkeletonRow(index = it) } } } }
-        ui.runs.isEmpty() -> GlimEmptyState(stringResource(R.string.ui_restore_empty), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_restore_empty_sub)) {
+        empty -> GlimEmptyState(stringResource(R.string.ui_restore_empty), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_restore_empty_sub)) {
             Btn(stringResource(R.string.ui_restore_to_backup), GlimGlyphs.shieldOn, { c.go(AppController.BACKUP) }, main = true, key = true)
         }
         else -> return false
