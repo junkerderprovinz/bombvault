@@ -62,6 +62,14 @@ Your own backups are on the **Backups** tab of each entry. For those of the othe
 
 Click **Leave** on the member, or **Remove** on the holder. The backups stay and age. **Forget backups** under **Servers that left** deletes them all.
 
+## Give it up {#shared-give-up}
+
+On the holder, click **Give up** at the bottom of the **Shared repository** card, and click again to confirm. BombVault removes the container of the shared repository and the copies that went there. The backups stay in the folder. Delete it yourself once you no longer need them.
+
+The members are told and stop copying there. If one is offline, it hears about it as soon as it is back. While a backup is still being copied, or BombVault is tidying up, you cannot give up the repository. Try again once that is done.
+
+Afterwards you can set up a new shared repository, also in another folder. The members then [join](#shared-join) it again.
+
 ## If a server is lost {#shared-emergency}
 
 - **A member:** run the [Emergency wizard](emergency.md) on the new server. It finds the repository and its own backups in it.

@@ -39,11 +39,15 @@ type receiverDocker struct {
 
 	pulled  []string
 	created []model.Inspect
+	stopped []string
 	removed []string
 	signals []string
 }
 
-func (d *receiverDocker) Stop(context.Context, string, time.Duration) error { return nil }
+func (d *receiverDocker) Stop(_ context.Context, name string, _ time.Duration) error {
+	d.stopped = append(d.stopped, name)
+	return nil
+}
 
 func (d *receiverDocker) Remove(_ context.Context, name string) error {
 	d.removed = append(d.removed, name)

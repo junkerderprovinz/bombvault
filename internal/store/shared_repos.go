@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -196,4 +197,47 @@ func (r *Repo) sharedMembers(id string) ([]SharedMember, error) {
 		out = append(out, m)
 	}
 	return out, rows.Err()
+}
+
+// GiveUpSharedRepo forgets the shared repository id this server holds, its
+// server, every copy target at accepts and every join a member asked for.
+// toTell takes the place of those joins, one for each server that has still
+// to hear of it. settle clears the off-site settings of the domains whose
+// primary target went. The repository itself stays as it is.
+func (r *Repo) GiveUpSharedRepo(id string, at func(OffsiteTarget) bool, toTell []SharedJoin, settle func(s *Settings, primaries []string)) error {
+	r.settingsMu.Lock()
+	defer r.settingsMu.Unlock()
+	err := r.inTx(func(tx *sql.Tx) error {
+		targets, err := offsiteTargetsQ(tx, `1 = 1`)
+		if err != nil {
+			return err
+		}
+		targets = slices.DeleteFunc(targets, func(t OffsiteTarget) bool { return !at(t) })
+		primaries, err := removeTargetsTx(tx, targets)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(`DELETE FROM shared_repos WHERE id = ?`, id); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(`DELETE FROM shared_repo_server`); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(`DELETE FROM shared_repo_joins WHERE direction = ?`, SharedJoinIn); err != nil {
+			return err
+		}
+		for _, j := range toTell {
+			if err := saveSharedJoin(tx, j); err != nil {
+				return err
+			}
+		}
+		if len(primaries) == 0 {
+			return nil
+		}
+		return settleTx(tx, func(s *Settings) { settle(s, primaries) })
+	})
+	if err != nil {
+		return fmt.Errorf("GiveUpSharedRepo: %w", err)
+	}
+	return nil
 }

@@ -69,8 +69,9 @@ func (s *Service) JoinSharedRepo(ctx context.Context, ownerID string) (string, e
 	j, _, err := s.store.GetSharedJoin(store.SharedJoinOut, ownerID)
 	if err == nil {
 		// A server that was out asks from scratch: its key there is gone, so
-		// the join has to add a new one.
-		if j.State == store.SharedJoinRemoved || j.State == store.SharedJoinExpired {
+		// the join has to add a new one. The owner may have given up the
+		// repository this server joined and set up another one meanwhile.
+		if j.State == store.SharedJoinRemoved || j.State == store.SharedJoinExpired || ans.State == store.SharedJoinAsked {
 			j.Repo, j.User = "", ""
 		}
 		j.Direction, j.MemberID, j.MemberName, j.Host = store.SharedJoinOut, ownerID, owner.Name, s.resticHost()

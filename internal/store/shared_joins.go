@@ -127,21 +127,30 @@ type SharedJoin struct {
 
 const sharedJoinCols = `direction, member_id, member_name, host, state, repo, user, login_enc, once_enc, once_key, created_at, decided_at`
 
+// execer is a database or a transaction on it.
+type execer interface {
+	Exec(query string, args ...any) (sql.Result, error)
+}
+
 // SaveSharedJoin stores j under its direction and server. A zero CreatedAt
 // becomes now.
 func (r *Repo) SaveSharedJoin(j SharedJoin) error {
+	if err := saveSharedJoin(r.db, j); err != nil {
+		return fmt.Errorf("SaveSharedJoin: %w", err)
+	}
+	return nil
+}
+
+func saveSharedJoin(db execer, j SharedJoin) error {
 	if j.CreatedAt == 0 {
 		j.CreatedAt = time.Now().Unix()
 	}
-	_, err := r.db.Exec(`INSERT OR REPLACE INTO shared_repo_joins (`+sharedJoinCols+`)
+	_, err := db.Exec(`INSERT OR REPLACE INTO shared_repo_joins (`+sharedJoinCols+`)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		j.Direction, j.MemberID, j.MemberName, j.Host, j.State, j.Repo, j.User,
 		nonNil(j.LoginEnc), nonNil(j.OnceEnc), j.OnceKey, j.CreatedAt, j.DecidedAt,
 	)
-	if err != nil {
-		return fmt.Errorf("SaveSharedJoin: %w", err)
-	}
-	return nil
+	return err
 }
 
 func nonNil(b []byte) []byte {

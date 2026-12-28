@@ -567,8 +567,9 @@ func (s *Service) dropSharedHolderNotice(n store.SharedHolderNotice) {
 	}
 }
 
-// tellSharedHoldersSoon tells the servers still to hear of this server as a
-// holder, at most every few minutes, those of them the group reaches.
+// tellSharedHoldersSoon tells the servers still to hear that this server holds
+// a shared repository, or that it gave one up, at most every few minutes,
+// those of them the group reaches.
 func (s *Service) tellSharedHoldersSoon() {
 	now := time.Now().UnixNano()
 	last := s.sharedHolderToldAt.Load()
@@ -579,6 +580,7 @@ func (s *Service) tellSharedHoldersSoon() {
 		ctx, cancel := context.WithTimeout(s.StopContext(), 5*time.Minute)
 		defer cancel()
 		s.tellSharedHolders(ctx)
+		s.tellGivenUp(ctx)
 	}()
 }
 

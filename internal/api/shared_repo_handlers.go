@@ -11,6 +11,7 @@ import (
 func (h *Handler) mountSharedRepo(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/shared-repo", h.handleGetSharedRepo)
 	mux.HandleFunc("POST /api/shared-repo", h.handleSetUpSharedRepo)
+	mux.HandleFunc("DELETE /api/shared-repo", h.handleGiveUpSharedRepo)
 	mux.HandleFunc("POST /api/shared-repo/check", h.handleCheckSharedRepo)
 	mux.HandleFunc("POST /api/shared-repo/joins/{id}/allow", h.handleAllowSharedJoin)
 	mux.HandleFunc("POST /api/shared-repo/joins/{id}/refuse", h.handleRefuseSharedJoin)

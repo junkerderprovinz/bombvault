@@ -7199,6 +7199,12 @@ export function setUpSharedRepo(input: { folder: string; port: number }): Promis
   return fetchJSON("/api/shared-repo", { method: "POST", body: JSON.stringify(input) });
 }
 
+/** Ends the shared repository this server holds and leaves its files; `untold`
+ *  names the servers that could not be told yet. */
+export function giveUpSharedRepo(): Promise<OkEnvelope & { untold?: string[] }> {
+  return fetchJSON("/api/shared-repo", { method: "DELETE" });
+}
+
 export function checkSharedRepo(): Promise<OkEnvelope & { server?: SharedServer }> {
   return fetchJSON("/api/shared-repo/check", { method: "POST" });
 }

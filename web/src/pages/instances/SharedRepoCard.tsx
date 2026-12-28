@@ -13,6 +13,7 @@ import {
   decideSharedJoin,
   forgetSharedFormer,
   getReceiverServer,
+  giveUpSharedRepo,
   removeSharedMember,
   setUpSharedRepo,
   takeBackSharedRepo,
@@ -30,7 +31,7 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { FolderBrowser } from "../../components/FolderBrowser";
-import { IconConfirm, IconLink } from "../../components/glyphs";
+import { IconConfirm, IconLink, IconUnlink } from "../../components/glyphs";
 import { IconTabStorage } from "../../components/navGlyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { NumberField } from "../../components/NumberField";
@@ -171,6 +172,25 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
         return;
       }
       push(named("shared.former.started", f.name), "success");
+      await reload();
+    } catch (e) {
+      push(e instanceof Error ? e.message : t("settings.error"), "fail");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function giveUp() {
+    setBusy("giveUp");
+    try {
+      const r = await giveUpSharedRepo();
+      if (ownLogin.handled(r)) return;
+      if (!r.ok) {
+        push(r.error ?? t("settings.error"), "fail");
+        return;
+      }
+      push(t("shared.givenUp"), "success");
+      if (r.untold?.length) push(t("shared.giveUpUntold").replace("{names}", () => r.untold!.join(", ")), "warn");
       await reload();
     } catch (e) {
       push(e instanceof Error ? e.message : t("settings.error"), "fail");
@@ -421,6 +441,21 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
                 busy={busy === "own"}
               />
             )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+            <p className="me-auto min-w-0 flex-[1_1_16rem] text-xs text-stone-textMuted">{t("shared.giveUpNote")}</p>
+            <ConfirmButton
+              label={t("shared.giveUp")}
+              labelKey="shared.giveUp"
+              glyph={<IconUnlink />}
+              tone="neutral"
+              question={t("shared.giveUpAsk")}
+              warning={t("shared.giveUpWarn")}
+              onConfirm={() => void giveUp()}
+              disabled={busy !== ""}
+              busy={busy === "giveUp"}
+            />
           </div>
         </>
       )}
