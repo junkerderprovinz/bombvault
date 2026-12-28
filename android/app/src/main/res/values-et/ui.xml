@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Ainult sellesse telefoni salvestatud</string>
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Ainult sellesse telefoni salvestatud sündmused</string>
+    <string name="ui_accounts">Ka kontodelt</string>
+    <string name="ui_accounts_sub">Taastatud kirjed salvestatakse ainult telefoni, mitte kontole. Uues telefonis logi enne kontole sisse, muidu ilmuvad mõned kaks korda.</string>
     <string name="ui_not_allowed">Android ei luba seda</string>
     <string name="ui_wifi_fail">Wi-Fi võrke ei õnnestunud salvestada.</string>
     <string name="ui_selected">%1$d valitud</string>

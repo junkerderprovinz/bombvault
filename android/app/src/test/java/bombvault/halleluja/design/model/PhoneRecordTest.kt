@@ -26,6 +26,14 @@ class PhoneRecordTest {
     }
 
     @Test
+    fun nobodysAccountsAreReadUntilAskedFor() {
+        val store = PhoneStore(MemoryValues())
+        assertEquals(none, store.accounts)
+        store.accounts = setOf(PhoneRecord.Contacts)
+        assertEquals(setOf(PhoneRecord.Contacts), store.accounts)
+    }
+
+    @Test
     fun aRefusedRecordSaysSoUntilItIsAllowed() {
         val store = PhoneStore(MemoryValues()).also { it.answered(asked = calls, granted = none) }
         assertEquals(RecordSwitch(on = false, refused = true), store.switchOf(PhoneRecord.Calls, root = false, granted = none))

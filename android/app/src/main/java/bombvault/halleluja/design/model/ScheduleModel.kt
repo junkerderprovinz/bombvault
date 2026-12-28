@@ -1,5 +1,6 @@
 package bombvault.halleluja.design.model
 
+import bombvault.halleluja.design.engine.AndroidStatus
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.Template
 
@@ -31,14 +32,13 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
         val cadence = if (store.scheduleOn) store.timing.cadence else "off"
         val templates = api.templates()
         val existing = main(templates)
-        val records = records()
+        val status = api.status()
         put(template(NAME, cadence, PlanPart.entries.toSet()).copy(id = existing?.id ?: "", phone = store.wifi))
         own(templates).forEach {
             put(
                 it.copy(
                     charging = store.onlyCharging, unmeteredWifi = store.onlyWifi, minBattery = store.minBattery, keep = store.keep,
-                    records = if (it.phone) records else emptyList(),
-                ),
+                ).withRecords(it.phone, status),
             )
         }
         main(api.templates())?.let { store.templateId = it.id }
@@ -49,10 +49,11 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
     /** Writes the plans again that name other records than the phone hands out, as after root came or went. */
     suspend fun followRecords() {
         val templates = api.templates()
-        val records = records()
+        val status = api.status()
         (listOfNotNull(main(templates)) + own(templates).filter { it.phone })
-            .filter { it.records.toSet() != records.toSet() }
-            .forEach { put(it.copy(records = records)) }
+            .map { it to it.withRecords(true, status) }
+            .filter { (old, new) -> old.records.toSet() != new.records.toSet() }
+            .forEach { (_, new) -> put(new) }
     }
 
     suspend fun plans(): List<Plan> = own(api.templates()).map {
@@ -96,12 +97,15 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
         parts = if (PlanPart.Apps in parts) BackupModel.ROOT_PARTS else emptyList(),
         folders = PlanPart.Folders in parts,
         phone = PlanPart.Phone in parts,
-        records = if (PlanPart.Phone in parts) records() else emptyList(),
         keep = store.keep,
         minBattery = store.minBattery,
-    )
+    ).withRecords(PlanPart.Phone in parts, api.status())
 
-    private suspend fun records() = store.recordsFor(api.status()).map { it.engine }
+    /** Names the records an engine that says [status] takes along when they [goAlong], or none. */
+    private fun Template.withRecords(goAlong: Boolean, status: AndroidStatus) = copy(
+        records = if (goAlong) store.recordsFor(status).map { it.engine } else emptyList(),
+        accounts = if (goAlong) store.accountsFor(status).map { it.engine } else emptyList(),
+    )
 
     private suspend fun put(t: Template) = api.saveTemplate(t, store.excluded, store.withoutPermissions, store.storage?.repo ?: "")
 

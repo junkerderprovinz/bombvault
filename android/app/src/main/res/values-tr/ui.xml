@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Yalnızca bu telefonda kayıtlı olanlar</string>
     <string name="ui_calendar">Takvim</string>
     <string name="ui_calendar_sub">Yalnızca bu telefonda kayıtlı etkinlikler</string>
+    <string name="ui_accounts">Hesaplardan da</string>
+    <string name="ui_accounts_sub">Geri yüklenen kayıtlar hesaba değil, yalnızca telefona kaydedilir. Yeni bir telefonda önce hesapta oturum aç, yoksa bazıları iki kez görünür.</string>
     <string name="ui_not_allowed">Android izin vermiyor</string>
     <string name="ui_wifi_fail">Wi-Fi ağları kaydedilemedi.</string>
     <string name="ui_selected">%1$d seçildi</string>

@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Όσες είναι αποθηκευμένες μόνο σε αυτό το κινητό</string>
     <string name="ui_calendar">Ημερολόγιο</string>
     <string name="ui_calendar_sub">Συμβάντα αποθηκευμένα μόνο σε αυτό το κινητό</string>
+    <string name="ui_accounts">Και από λογαριασμούς</string>
+    <string name="ui_accounts_sub">Οι εγγραφές που επαναφέρονται αποθηκεύονται μόνο στο κινητό, όχι στον λογαριασμό. Σε νέο κινητό συνδέσου πρώτα στον λογαριασμό, αλλιώς κάποιες θα εμφανιστούν δύο φορές.</string>
     <string name="ui_not_allowed">Δεν επιτρέπεται από το Android</string>
     <string name="ui_wifi_fail">Τα δίκτυα Wi-Fi δεν αποθηκεύτηκαν.</string>
     <string name="ui_selected">%1$d επιλεγμένα</string>

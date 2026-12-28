@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Ty, které jsou uložené jen v tomto telefonu</string>
     <string name="ui_calendar">Kalendář</string>
     <string name="ui_calendar_sub">Události uložené jen v tomto telefonu</string>
+    <string name="ui_accounts">Také z účtů</string>
+    <string name="ui_accounts_sub">Obnovené položky se uloží jen v telefonu, ne v účtu. Na novém telefonu se nejdřív přihlas k účtu, jinak se některé objeví dvakrát.</string>
     <string name="ui_not_allowed">Android to nepovolil</string>
     <string name="ui_wifi_fail">Sítě Wi-Fi se nepodařilo uložit.</string>
     <string name="ui_selected">Vybráno: %1$d</string>

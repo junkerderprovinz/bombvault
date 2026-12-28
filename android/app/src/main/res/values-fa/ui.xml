@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">اونایی که فقط روی همین گوشی ذخیره شدن</string>
     <string name="ui_calendar">تقویم</string>
     <string name="ui_calendar_sub">رویدادهایی که فقط روی همین گوشی ذخیره شدن</string>
+    <string name="ui_accounts">از حساب‌ها هم</string>
+    <string name="ui_accounts_sub">موارد بازیابی‌شده فقط روی گوشی ذخیره می‌شن، نه توی حساب. روی گوشی جدید اول وارد حساب شو، وگرنه بعضی‌ها دو بار نشون داده می‌شن.</string>
     <string name="ui_not_allowed">اندروید اجازه نداده</string>
     <string name="ui_wifi_fail">شبکه‌های Wi-Fi ذخیره نشدند.</string>
     <string name="ui_selected">%1$d انتخاب شده</string>

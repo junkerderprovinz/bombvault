@@ -131,6 +131,11 @@ class PhoneStore(private val v: Values) {
         get() = PhoneRecord.entries.filter { v.flag("records.${it.engine}", true) }.toSet()
         set(chosen) = PhoneRecord.entries.forEach { v.put("records.${it.engine}", it in chosen) }
 
+    /** Which records also go into the backup when an account holds them. */
+    var accounts: Set<PhoneRecord>
+        get() = PhoneRecord.entries.filter { v.flag(accountsKey(it)) }.toSet()
+        set(chosen) = PhoneRecord.entries.filter { it.inAccounts }.forEach { v.put(accountsKey(it), it in chosen) }
+
     /** The records Android let the app read when it was last asked. A backup that cannot read one of them any more fails. */
     var allowed: Set<PhoneRecord>
         get() = recordsOf("allowed")
@@ -153,6 +158,9 @@ class PhoneStore(private val v: Values) {
         status.records -> records intersect allowed
         else -> emptySet()
     }
+
+    /** Those of [recordsFor] that a backup also reads from accounts. */
+    fun accountsFor(status: AndroidStatus): Set<PhoneRecord> = recordsFor(status) intersect accounts
 
     /** The switch of [record], with what Android has [granted] the app. With root Android is not asked. */
     fun switchOf(record: PhoneRecord, root: Boolean, granted: Set<PhoneRecord>): RecordSwitch {
@@ -296,12 +304,14 @@ class PhoneStore(private val v: Values) {
 
     companion object {
         const val DEFAULT_KEEP = 3
+        private fun accountsKey(record: PhoneRecord) = "records.${record.engine}.accounts"
+
         private val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "withoutPermissions", "wifi", "records", "notice", "lock", "look")
         private val NUMBERS = setOf("sched.min", "sched.n", "sched.keep", "sched.battery", "lock.count")
         private val SWITCHES = setOf(
             "keyWritten", "wifi", "sched.on", "sched.wifi", "sched.charge", "lock.bio", "lock.hours",
             "look.rainbow", "look.disco", "look.reactive", "look.rotate",
-        ) + PhoneRecord.entries.map { "records.${it.engine}" } + NoticeKind.entries.map { "notice.${it.channel}" }
+        ) + PhoneRecord.entries.flatMap { listOf("records.${it.engine}", accountsKey(it)) } + NoticeKind.entries.map { "notice.${it.channel}" }
     }
 }
 

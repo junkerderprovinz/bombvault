@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Те, что сохранены только на этом телефоне</string>
     <string name="ui_calendar">Календарь</string>
     <string name="ui_calendar_sub">События, сохранённые только на этом телефоне</string>
+    <string name="ui_accounts">Также из аккаунтов</string>
+    <string name="ui_accounts_sub">Восстановленные записи сохраняются только на телефоне, а не в аккаунте. На новом телефоне сначала войди в аккаунт, иначе некоторые появятся дважды.</string>
     <string name="ui_not_allowed">Android не разрешает</string>
     <string name="ui_wifi_fail">Не удалось сохранить сети Wi-Fi.</string>
     <string name="ui_selected">Выбрано: %1$d</string>

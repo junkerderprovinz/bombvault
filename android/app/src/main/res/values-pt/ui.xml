@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Os que estão salvos só neste celular</string>
     <string name="ui_calendar">Agenda</string>
     <string name="ui_calendar_sub">Eventos salvos só neste celular</string>
+    <string name="ui_accounts">Também das contas</string>
+    <string name="ui_accounts_sub">As entradas restauradas são salvas só no celular, não na conta. Em um celular novo, entre primeiro na conta, senão algumas aparecem duas vezes.</string>
     <string name="ui_not_allowed">Não permitido pelo Android</string>
     <string name="ui_wifi_fail">Não foi possível salvar as redes Wi-Fi.</string>
     <string name="ui_selected">%1$d selecionados</string>

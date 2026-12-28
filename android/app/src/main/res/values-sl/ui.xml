@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Tisti, ki so shranjeni samo v tem telefonu</string>
     <string name="ui_calendar">Koledar</string>
     <string name="ui_calendar_sub">Dogodki, ki so shranjeni samo v tem telefonu</string>
+    <string name="ui_accounts">Tudi iz računov</string>
+    <string name="ui_accounts_sub">Obnovljeni vnosi se shranijo samo v telefon, ne v račun. Na novem telefonu se najprej prijavi v račun, sicer se nekateri prikažejo dvakrat.</string>
     <string name="ui_not_allowed">Android tega ne dovoli</string>
     <string name="ui_wifi_fail">Omrežij Wi-Fi ni bilo mogoče shraniti.</string>
     <string name="ui_selected">Izbrano: %1$d</string>

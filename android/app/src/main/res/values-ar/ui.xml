@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">المحفوظة على هذا الهاتف فقط</string>
     <string name="ui_calendar">التقويم</string>
     <string name="ui_calendar_sub">المواعيد المحفوظة على هذا الهاتف فقط</string>
+    <string name="ui_accounts">من الحسابات أيضًا</string>
+    <string name="ui_accounts_sub">تُحفظ العناصر المستعادة على الهاتف فقط، وليس في الحساب. على هاتف جديد، سجّل الدخول إلى الحساب أولًا، وإلا سيظهر بعضها مرتين.</string>
     <string name="ui_not_allowed">غير مسموح به من أندرويد</string>
     <string name="ui_wifi_fail">تعذر حفظ شبكات Wi-Fi.</string>
     <string name="ui_selected">تم تحديد %1$d</string>

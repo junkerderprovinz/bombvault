@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Những liên hệ chỉ lưu trên điện thoại này</string>
     <string name="ui_calendar">Lịch</string>
     <string name="ui_calendar_sub">Những sự kiện chỉ lưu trên điện thoại này</string>
+    <string name="ui_accounts">Cả từ tài khoản</string>
+    <string name="ui_accounts_sub">Các mục khôi phục chỉ được lưu trên điện thoại, không vào tài khoản. Trên điện thoại mới, hãy đăng nhập vào tài khoản trước, nếu không một số mục sẽ hiện hai lần.</string>
     <string name="ui_not_allowed">Android không cho phép</string>
     <string name="ui_wifi_fail">Không thể lưu các mạng Wi-Fi.</string>
     <string name="ui_selected">Đã chọn %1$d</string>

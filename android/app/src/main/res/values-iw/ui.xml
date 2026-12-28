@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">אלה ששמורים רק בטלפון הזה</string>
     <string name="ui_calendar">יומן</string>
     <string name="ui_calendar_sub">אירועים ששמורים רק בטלפון הזה</string>
+    <string name="ui_accounts">גם מחשבונות</string>
+    <string name="ui_accounts_sub">פריטים משוחזרים נשמרים רק בטלפון, לא בחשבון. בטלפון חדש צריך להתחבר קודם לחשבון, אחרת חלקם יופיעו פעמיים.</string>
     <string name="ui_not_allowed">Android לא מאפשר</string>
     <string name="ui_wifi_fail">לא הצלחתי לגבות את רשתות ה Wi-Fi.</string>
     <string name="ui_selected">%1$d נבחרו</string>

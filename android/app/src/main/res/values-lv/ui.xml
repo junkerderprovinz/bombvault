@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Tie, kas saglabāti tikai šajā tālrunī</string>
     <string name="ui_calendar">Kalendārs</string>
     <string name="ui_calendar_sub">Notikumi, kas saglabāti tikai šajā tālrunī</string>
+    <string name="ui_accounts">Arī no kontiem</string>
+    <string name="ui_accounts_sub">Atjaunotie ieraksti tiek saglabāti tikai tālrunī, nevis kontā. Jaunā tālrunī vispirms pieraksties kontā, citādi daži parādīsies divreiz.</string>
     <string name="ui_not_allowed">Android to neatļauj</string>
     <string name="ui_wifi_fail">Wi-Fi tīklus neizdevās dublēt.</string>
     <string name="ui_selected">Atlasīts: %1$d</string>

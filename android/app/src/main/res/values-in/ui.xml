@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Yang hanya tersimpan di ponsel ini</string>
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Acara yang hanya tersimpan di ponsel ini</string>
+    <string name="ui_accounts">Juga dari akun</string>
+    <string name="ui_accounts_sub">Entri yang dipulihkan hanya tersimpan di ponsel, bukan di akun. Di ponsel baru, masuk ke akun dulu, kalau tidak sebagian akan muncul dua kali.</string>
     <string name="ui_not_allowed">Tidak diizinkan oleh Android</string>
     <string name="ui_wifi_fail">Jaringan Wi-Fi tidak bisa dicadangkan.</string>
     <string name="ui_selected">%1$d dipilih</string>

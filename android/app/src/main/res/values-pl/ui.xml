@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">Te zapisane tylko w tym telefonie</string>
     <string name="ui_calendar">Kalendarz</string>
     <string name="ui_calendar_sub">Wydarzenia zapisane tylko w tym telefonie</string>
+    <string name="ui_accounts">Także z kont</string>
+    <string name="ui_accounts_sub">Przywrócone wpisy zapisują się tylko w telefonie, nie na koncie. Na nowym telefonie najpierw zaloguj się na konto, inaczej niektóre pojawią się dwa razy.</string>
     <string name="ui_not_allowed">Android na to nie pozwala</string>
     <string name="ui_wifi_fail">Nie udało się zapisać sieci Wi-Fi.</string>
     <string name="ui_selected">Zaznaczono: %1$d</string>

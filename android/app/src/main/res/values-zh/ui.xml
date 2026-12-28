@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">仅保存在这部手机上的联系人</string>
     <string name="ui_calendar">日历</string>
     <string name="ui_calendar_sub">仅保存在这部手机上的日程</string>
+    <string name="ui_accounts">也包括账号中的</string>
+    <string name="ui_accounts_sub">恢复的条目只保存在手机上，不会进入账号。在新手机上请先登录账号，否则有些会出现两次。</string>
     <string name="ui_not_allowed">Android 不允许</string>
     <string name="ui_wifi_fail">Wi-Fi 网络保存失败。</string>
     <string name="ui_selected">已选 %1$d 项</string>

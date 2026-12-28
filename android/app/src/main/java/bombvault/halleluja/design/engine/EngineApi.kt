@@ -149,6 +149,8 @@ data class Template(
     val phone: Boolean = false,
     /** The parts with the messages, calls and contacts that go along. */
     val records: List<String> = emptyList(),
+    /** Those of [records] that are read from accounts too. */
+    val accounts: List<String> = emptyList(),
     /** Whether it deletes the backups of removed apps instead of making any. */
     val cleanup: Boolean = false,
     /** Spares younger backups in a clean-up, and 0 spares none. */
@@ -279,13 +281,18 @@ class EngineApi(private val transport: Transport) {
         )
     }
 
-    /** Backs up the apps, the networks, the [records] of the phone and then the file sets [folders] in one run. */
+    /**
+     * Backs up the apps, the networks, the [records] of the phone, those in [accounts] with what its accounts hold, and then the file sets
+     * [folders] in one run.
+     */
     suspend fun backup(
         packages: List<String>, parts: List<String>, repo: String = "", withoutPermissions: Set<String> = emptySet(),
-        folders: List<String> = emptyList(), wifi: Boolean = false, records: List<String> = emptyList(), keep: Int = 0,
+        folders: List<String> = emptyList(), wifi: Boolean = false, records: List<String> = emptyList(), accounts: List<String> = emptyList(),
+        keep: Int = 0,
     ) {
         val body = runBody(packages, parts, repo).put("withoutPermissions", JSONArray(withoutPermissions.sorted()))
-        post("/api/android/apps/backup", body.put("folders", JSONArray(folders)).put("wifi", wifi).put("records", JSONArray(records)).put("keep", keep))
+            .put("records", JSONArray(records)).put("accounts", JSONArray(accounts))
+        post("/api/android/apps/backup", body.put("folders", JSONArray(folders)).put("wifi", wifi).put("keep", keep))
     }
 
     /** The last backups, restores and clean-ups of the phone, the newest first. */
@@ -497,6 +504,7 @@ class EngineApi(private val transport: Transport) {
             folders = t.optBoolean("folders"),
             phone = t.optBoolean("phone"),
             records = strings(t.optJSONArray("records")),
+            accounts = strings(t.optJSONArray("accounts")),
             cleanup = t.optString("task") == CLEANUP,
             olderThanDays = t.optInt("olderThanDays"),
             keep = t.optInt("keep"),
@@ -514,6 +522,7 @@ class EngineApi(private val transport: Transport) {
             .put("folders", t.folders)
             .put("phone", t.phone)
             .put("records", JSONArray(t.records))
+            .put("accounts", JSONArray(t.accounts))
             .put("task", if (t.cleanup) CLEANUP else "")
             .put("olderThanDays", t.olderThanDays)
             .put("cadence", t.cadence)

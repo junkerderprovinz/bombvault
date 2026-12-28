@@ -55,6 +55,13 @@ class BackupNowTest {
     }
 
     @Test
+    fun accountsAreReadOnlyForTheRecordsThatGoAlong() = runBlocking {
+        val engine = engine(root = true)
+        backup(engine, phoneStore().also { it.records = setOf(PhoneRecord.Contacts); it.accounts = setOf(PhoneRecord.Contacts, PhoneRecord.Calendar) }).start()
+        assertEquals("""["contacts"]""", sent(engine).getJSONArray("accounts").toString())
+    }
+
+    @Test
     fun recordsStayOutWhenTheEngineCannotReachThem() = runBlocking {
         val engine = engine(root = false)
         backup(engine, phoneStore().also { it.answered(setOf(PhoneRecord.Calls), setOf(PhoneRecord.Calls)) }).start()

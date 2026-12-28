@@ -67,6 +67,8 @@
     <string name="ui_contacts_sub">De som bara är sparade på den här telefonen</string>
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Händelser som bara är sparade på den här telefonen</string>
+    <string name="ui_accounts">Även från konton</string>
+    <string name="ui_accounts_sub">Återställda poster sparas bara på telefonen, inte i kontot. Logga in på kontot först på en ny telefon, annars visas vissa två gånger.</string>
     <string name="ui_not_allowed">Tillåts inte av Android</string>
     <string name="ui_wifi_fail">Wi-Fi-nätverken kunde inte sparas.</string>
     <string name="ui_selected">%1$d markerade</string>
