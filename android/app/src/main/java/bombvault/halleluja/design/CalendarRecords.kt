@@ -15,10 +15,11 @@ import org.json.JSONObject
 import java.util.UUID
 
 /**
- * The events of the calendars that live on the phone alone. Each comes with its calendar, its reminders and attendees, and a series also
- * with the occurrences that were moved or cancelled.
+ * The events of the calendars that live on the phone alone, and with [accounts] those of the others too. Each comes with its calendar, its
+ * reminders and attendees, and a series also with the occurrences that were moved or cancelled. All of them come back into calendars of
+ * the phone.
  */
-internal class Appointments(private val phone: RecordAccess) : RecordSource {
+internal class Appointments(private val phone: RecordAccess, private val accounts: Boolean) : RecordSource {
     private val provider = phone.provider(CalendarContract.AUTHORITY)
 
     private class Event(val id: Long, val calendar: Long, val series: Long?, val record: JSONObject)
@@ -28,7 +29,7 @@ internal class Appointments(private val phone: RecordAccess) : RecordSource {
 
     override fun read(): List<JSONObject> {
         val synced = phone.synced(CalendarContract.AUTHORITY)
-        return events { onThePhone(it.text(Calendars.ACCOUNT_NAME), it.text(Calendars.ACCOUNT_TYPE), synced) }
+        return events { accounts || onThePhone(it.text(Calendars.ACCOUNT_NAME), it.text(Calendars.ACCOUNT_TYPE), synced) }
     }
 
     override fun add(saved: List<JSONObject>): Int {

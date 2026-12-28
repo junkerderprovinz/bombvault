@@ -2,7 +2,9 @@ package bombvault.halleluja.design
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -13,6 +15,12 @@ class RecordServerTest {
         assertEquals("export", request.verb)
         assertEquals("calendar", request.kind)
         assertEquals(File("/data/app/scratch/calendar.json"), request.file)
+        assertFalse(request.accounts)
+    }
+
+    @Test
+    fun aRequestCanAskForWhatTheAccountsHold() {
+        assertTrue(recordRequest("""{"verb":"export","kind":"contacts","file":"/f","accounts":true}""").accounts)
     }
 
     @Test

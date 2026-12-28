@@ -41,6 +41,14 @@ func (p phone) ran(command string) bool {
 	return slices.ContainsFunc(p.log.snapshot(), func(l string) bool { return strings.Contains(l, command) })
 }
 
+// readAccounts is whether the backup of part asked the helper for what the
+// accounts hold.
+func (p phone) readAccounts(part string) bool {
+	return slices.ContainsFunc(p.log.snapshot(), func(l string) bool {
+		return strings.Contains(l, "Records export "+part+" ") && strings.HasSuffix(l, " accounts")
+	})
+}
+
 func TestABackupTakesTheChosenRecordsAlong(t *testing.T) {
 	p := phoneWithRecords(t)
 	if m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["sms","contacts"]}`); m["ok"] != true {
@@ -87,6 +95,43 @@ func TestAPlanTakesTheRecordsAlong(t *testing.T) {
 	p.finish(t)
 	if !p.ran("Records export calls ") {
 		t.Fatalf("commands %v", p.log.snapshot())
+	}
+}
+
+func TestARunReadsTheAccountsItNames(t *testing.T) {
+	p := phoneWithRecords(t)
+	if m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["contacts","calendar"],"accounts":["contacts"]}`); m["ok"] != true {
+		t.Fatalf("start: %v", m)
+	}
+	p.finish(t)
+	if !p.readAccounts("contacts") || p.readAccounts("calendar") {
+		t.Fatalf("commands %v", p.log.snapshot())
+	}
+}
+
+func TestAPlanReadsTheAccountsItNames(t *testing.T) {
+	p := phoneWithRecords(t)
+	m := p.call(t, http.MethodPost, "/api/android/templates", `{"name":"x","records":["calendar"],"accounts":["calendar"],"cadence":"off"}`)
+	if m["ok"] != true {
+		t.Fatalf("create: %v", m)
+	}
+	id := m["template"].(map[string]any)["id"].(string)
+	if m := p.call(t, http.MethodPost, "/api/android/templates/"+id+"/run", "{}"); m["ok"] != true {
+		t.Fatalf("run: %v", m)
+	}
+	p.finish(t)
+	if !p.readAccounts("calendar") {
+		t.Fatalf("commands %v", p.log.snapshot())
+	}
+}
+
+func TestOnlyContactsAndEventsHaveAccounts(t *testing.T) {
+	p := phoneWithRecords(t)
+	if m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["sms"],"accounts":["sms"]}`); m["ok"] != false {
+		t.Fatalf("start: %v", m)
+	}
+	if m := p.call(t, http.MethodPost, "/api/android/templates", `{"name":"x","records":["sms"],"accounts":["sms"],"cadence":"off"}`); m["ok"] != false {
+		t.Fatalf("plan: %v", m)
 	}
 }
 

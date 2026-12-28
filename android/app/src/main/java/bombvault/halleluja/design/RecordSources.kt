@@ -28,22 +28,22 @@ internal interface RecordAccess {
     fun <T> writingMessages(work: () -> T): T
 }
 
-/** Reads the records of a [kind] into [file] with "export" or adds those in it with "import", and returns how many that were. */
-internal fun moveRecords(verb: String, kind: String, file: File, phone: RecordAccess): Int {
-    val records = when (kind) {
+/** Reads the records [asked] for into their file with "export" or adds those in it with "import", and returns how many that were. */
+internal fun moveRecords(asked: RecordRequest, phone: RecordAccess): Int {
+    val records = when (asked.kind) {
         "sms" -> Messages(phone)
         "calls" -> Calls(phone)
-        "contacts" -> Contacts(phone)
-        "calendar" -> Appointments(phone)
-        else -> error("unknown records $kind")
+        "contacts" -> Contacts(phone, asked.accounts)
+        "calendar" -> Appointments(phone, asked.accounts)
+        else -> error("unknown records ${asked.kind}")
     }
-    return when (verb) {
+    return when (asked.verb) {
         "export" -> records.read().let { found ->
-            file.writeText(JSONArray(found).toString())
+            asked.file.writeText(JSONArray(found).toString())
             found.size
         }
-        "import" -> records.add(JSONArray(file.readText()).objects)
-        else -> error("unknown verb $verb")
+        "import" -> records.add(JSONArray(asked.file.readText()).objects)
+        else -> error("unknown verb ${asked.verb}")
     }
 }
 
@@ -93,13 +93,16 @@ private class Calls(phone: RecordAccess) : Table(
     key = listOf("date", "number", "duration", "type"),
 )
 
-/** The contacts that live on the phone alone. Those of an account come back with its next sync. */
-private class Contacts(private val phone: RecordAccess) : RecordSource {
+/**
+ * The contacts that live on the phone alone, and with [accounts] those that an account brings back with its next sync too. All of them
+ * come back as contacts of the phone.
+ */
+private class Contacts(private val phone: RecordAccess, private val accounts: Boolean) : RecordSource {
     private val provider = phone.provider(RawContacts.CONTENT_URI.authority!!)
 
     override fun read(): List<JSONObject> {
         val synced = phone.synced(RawContacts.CONTENT_URI.authority!!)
-        return withData { onThePhone(it.getString(1), it.getString(2), synced) }.map { (id, contact) ->
+        return withData { accounts || onThePhone(it.getString(1), it.getString(2), synced) }.map { (id, contact) ->
             photo(id)?.let { contact.getJSONArray("data").put(JSONObject().put("mimetype", PHOTO_ROW).put(PHOTO + BYTES, encoded(it))) }
             contact
         }

@@ -45,7 +45,7 @@ internal class RecordServer private constructor(private val context: Context, pr
     private fun move(request: RecordRequest): Int {
         val missing = PhoneRecord.of(listOf(request.kind)).flatMap(context::missingFor)
         check(missing.isEmpty()) { context.getString(R.string.ui_not_allowed) + " (" + missing.joinToString { it.substringAfterLast('.') } + ")" }
-        return AppRecords(context).use { moveRecords(request.verb, request.kind, request.file, it) }
+        return AppRecords(context).use { moveRecords(request, it) }
     }
 
     override fun close() {
@@ -73,12 +73,13 @@ internal class RecordServer private constructor(private val context: Context, pr
     }
 }
 
-internal class RecordRequest(val verb: String, val kind: String, val file: File)
+/** What the engine asks for. With [accounts] an export also reads what the accounts on the phone hold. */
+internal class RecordRequest(val verb: String, val kind: String, val file: File, val accounts: Boolean = false)
 
 /** Reads the [line] the engine asks with, and throws when it is none. */
 internal fun recordRequest(line: String?): RecordRequest {
     val asked = JSONObject(line ?: throw IOException("the engine asked nothing"))
-    return RecordRequest(asked.getString("verb"), asked.getString("kind"), File(asked.getString("file")))
+    return RecordRequest(asked.getString("verb"), asked.getString("kind"), File(asked.getString("file")), asked.optBoolean("accounts"))
 }
 
 /** The line that tells the engine how many records [work] moved, or why it did not. */

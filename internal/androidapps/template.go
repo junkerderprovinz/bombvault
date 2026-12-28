@@ -109,6 +109,8 @@ type Template struct {
 	Folders bool     `json:"folders,omitempty"`
 	Phone   bool     `json:"phone,omitempty"`
 	Records []string `json:"records,omitempty"`
+	// Accounts names the Records that are read from accounts too.
+	Accounts []string `json:"accounts,omitempty"`
 	// Task is empty for a backup or TaskCleanup.
 	Task string `json:"task,omitempty"`
 	// OlderThanDays spares younger backups in a clean-up, zero spares none.
@@ -187,6 +189,9 @@ func (t Template) Validate() error {
 		}
 	}
 	if _, err := ParseRecords(t.Records); err != nil {
+		return err
+	}
+	if _, err := ParseAccounts(t.Accounts); err != nil {
 		return err
 	}
 	if err := CheckKeep(t.Keep); err != nil {

@@ -82,6 +82,9 @@ type Engine struct {
 	// RecordsSocket, when set, is the address where the Android app reads and
 	// adds the records in place of the helper, which needs root.
 	RecordsSocket string
+	// Accounts are the records a backup reads from the accounts on the phone
+	// too, and not only what no sync brings back.
+	Accounts []Part
 	// SSAIDFile replaces the system's file of per-app device IDs.
 	SSAIDFile string
 	// RestoreSSAID makes a restore of permissions queue the device ID the

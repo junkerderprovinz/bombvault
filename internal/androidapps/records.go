@@ -21,6 +21,9 @@ const recordsClass = "bombvault.halleluja.design.Records"
 // which Android hands out through its providers.
 var RecordParts = []Part{PartMessages, PartCalls, PartContacts, PartCalendar}
 
+// accountParts are the records that accounts on the phone can hold too.
+var accountParts = []Part{PartContacts, PartCalendar}
+
 // phoneParts belong to the phone itself. Each goes by its own name where an
 // app's package would stand, and no real package has a name without a dot.
 var phoneParts = append([]Part{PartWifi}, RecordParts...)
@@ -35,10 +38,15 @@ func PhoneApp(part Part) App { return App{Package: string(part), Label: phoneLab
 func OfPhone(pkg string) bool { return slices.Contains(phoneParts, Part(pkg)) }
 
 // ParseRecords turns names into the parts they stand for.
-func ParseRecords(names []string) ([]Part, error) {
+func ParseRecords(names []string) ([]Part, error) { return parseRecords(names, RecordParts) }
+
+// ParseAccounts is ParseRecords for the records a backup reads from accounts too.
+func ParseAccounts(names []string) ([]Part, error) { return parseRecords(names, accountParts) }
+
+func parseRecords(names []string, known []Part) ([]Part, error) {
 	var out []Part
 	for _, n := range names {
-		if !slices.Contains(RecordParts, Part(n)) {
+		if !slices.Contains(known, Part(n)) {
 			return nil, fmt.Errorf("unknown records %q", n)
 		}
 		if !slices.Contains(out, Part(n)) {
@@ -95,7 +103,11 @@ func (e *Engine) records(ctx context.Context, verb string, part Part, file strin
 	if e.RecordsSocket != "" {
 		return e.askApp(ctx, verb, part, file)
 	}
-	out, err := e.Runner.Run(ctx, sysBin+"app_process", "-Djava.class.path="+e.APK, "/system/bin", recordsClass, verb, string(part), file)
+	args := []string{"-Djava.class.path=" + e.APK, "/system/bin", recordsClass, verb, string(part), file}
+	if slices.Contains(e.Accounts, part) {
+		args = append(args, "accounts")
+	}
+	out, err := e.Runner.Run(ctx, sysBin+"app_process", args...)
 	if err != nil {
 		return 0, err
 	}
@@ -122,7 +134,7 @@ func (e *Engine) askApp(ctx context.Context, verb string, part Part, file string
 		Count *int   `json:"count"`
 		Error string `json:"error"`
 	}
-	err = json.NewEncoder(conn).Encode(map[string]string{"verb": verb, "kind": string(part), "file": file})
+	err = json.NewEncoder(conn).Encode(map[string]any{"verb": verb, "kind": string(part), "file": file, "accounts": slices.Contains(e.Accounts, part)})
 	if err == nil {
 		err = json.NewDecoder(conn).Decode(&answer)
 	}

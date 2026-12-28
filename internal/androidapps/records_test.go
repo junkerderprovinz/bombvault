@@ -25,7 +25,7 @@ type recordsRunner struct {
 }
 
 func (r *recordsRunner) Run(ctx context.Context, name string, args ...string) (string, error) {
-	if len(args) == 6 && args[3] == "export" {
+	if len(args) >= 6 && args[3] == "export" {
 		if err := os.WriteFile(args[5], []byte(r.records), 0o600); err != nil {
 			return "", err
 		}
@@ -91,6 +91,20 @@ func TestContactsComeBackThroughTheHelper(t *testing.T) {
 	}
 }
 
+func TestTheHelperReadsAccountsOnlyWhereAsked(t *testing.T) {
+	e, l, _, _ := recordsEngine(t, `[{}]`, "1")
+	e.Accounts = []androidapps.Part{androidapps.PartContacts}
+	for _, part := range []androidapps.Part{androidapps.PartContacts, androidapps.PartCalendar} {
+		if _, err := backUpRecords(context.Background(), e, part); err != nil {
+			t.Fatal(err)
+		}
+	}
+	contacts, calendar := l.lines[l.index(recordsTool+"export contacts ")], l.lines[l.index(recordsTool+"export calendar ")]
+	if !strings.HasSuffix(contacts, " accounts") || strings.HasSuffix(calendar, " accounts") {
+		t.Fatalf("log %v", l.lines)
+	}
+}
+
 func TestAHelperThatFailsFailsTheBackup(t *testing.T) {
 	e, l, run, _ := recordsEngine(t, "", "")
 	run.err = map[string]error{recordsTool: errors.New("no provider for sms")}
@@ -100,9 +114,15 @@ func TestAHelperThatFailsFailsTheBackup(t *testing.T) {
 	}
 }
 
+// appCall is what the engine asks the Android app.
+type appCall struct {
+	Verb, Kind, File string
+	Accounts         bool
+}
+
 // recordsApp stands in for the Android app on a phone without root. It hands
 // each call to answer, closes the connection and returns where it listens.
-func recordsApp(t *testing.T, answer func(call map[string]string) string) string {
+func recordsApp(t *testing.T, answer func(call appCall) string) string {
 	t.Helper()
 	// The folder of t.TempDir carries the test's name, and a socket address
 	// holds only about a hundred characters.
@@ -124,7 +144,7 @@ func recordsApp(t *testing.T, answer func(call map[string]string) string) string
 				return
 			}
 			line, _ := bufio.NewReader(conn).ReadBytes('\n')
-			var call map[string]string
+			var call appCall
 			if json.Unmarshal(line, &call) == nil {
 				_, _ = conn.Write([]byte(answer(call)))
 			}
@@ -148,10 +168,10 @@ func backUpRecords(ctx context.Context, e *androidapps.Engine, part androidapps.
 func TestWithoutRootTheAppExportsTheRecords(t *testing.T) {
 	for _, part := range androidapps.RecordParts {
 		t.Run(string(part), func(t *testing.T) {
-			calls := make(chan map[string]string, 1)
-			e, l, _ := rootlessEngine(t, recordsApp(t, func(call map[string]string) string {
+			calls := make(chan appCall, 1)
+			e, l, _ := rootlessEngine(t, recordsApp(t, func(call appCall) string {
 				calls <- call
-				if err := os.WriteFile(call["file"], []byte(`[{},{}]`), 0o600); err != nil {
+				if err := os.WriteFile(call.File, []byte(`[{},{}]`), 0o600); err != nil {
 					return `{"error":"the file cannot be written"}`
 				}
 				return `{"count":2}` + "\n"
@@ -160,7 +180,7 @@ func TestWithoutRootTheAppExportsTheRecords(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := <-calls; got["verb"] != "export" || got["kind"] != string(part) || !filepath.IsAbs(got["file"]) {
+			if got := <-calls; got.Verb != "export" || got.Kind != string(part) || !filepath.IsAbs(got.File) || got.Accounts {
 				t.Fatalf("call %v", got)
 			}
 			if len(rep.Parts) != 1 || rep.Parts[0].Snapshot == "" || rep.Parts[0].Part != part {
@@ -176,8 +196,23 @@ func TestWithoutRootTheAppExportsTheRecords(t *testing.T) {
 	}
 }
 
+func TestWithoutRootTheAppIsAskedForAccounts(t *testing.T) {
+	calls := make(chan appCall, 1)
+	e, _, _ := rootlessEngine(t, recordsApp(t, func(call appCall) string {
+		calls <- call
+		return `{"count":0}` + "\n"
+	}))
+	e.Accounts = []androidapps.Part{androidapps.PartCalendar}
+	if _, err := backUpRecords(context.Background(), e, androidapps.PartCalendar); err != nil {
+		t.Fatal(err)
+	}
+	if got := <-calls; !got.Accounts {
+		t.Fatalf("call %v", got)
+	}
+}
+
 func TestWithoutRootAnEmptyCalendarIsSkipped(t *testing.T) {
-	e, l, _ := rootlessEngine(t, recordsApp(t, func(map[string]string) string { return `{"count":0}` + "\n" }))
+	e, l, _ := rootlessEngine(t, recordsApp(t, func(appCall) string { return `{"count":0}` + "\n" }))
 	rep, err := backUpRecords(context.Background(), e, androidapps.PartCalendar)
 	if err != nil {
 		t.Fatal(err)
@@ -188,10 +223,10 @@ func TestWithoutRootAnEmptyCalendarIsSkipped(t *testing.T) {
 }
 
 func TestWithoutRootTheAppImportsTheRecords(t *testing.T) {
-	calls := make(chan map[string]string, 1)
-	e, l, repo := rootlessEngine(t, recordsApp(t, func(call map[string]string) string {
-		body, _ := os.ReadFile(call["file"])
-		call["body"] = string(body)
+	calls := make(chan appCall, 1)
+	var body []byte
+	e, l, repo := rootlessEngine(t, recordsApp(t, func(call appCall) string {
+		body, _ = os.ReadFile(call.File)
 		calls <- call
 		return `{"count":1}` + "\n"
 	}))
@@ -201,8 +236,8 @@ func TestWithoutRootTheAppImportsTheRecords(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := <-calls; got["verb"] != "import" || got["kind"] != "calendar" || got["body"] != `[{"title":"Dentist"}]` {
-		t.Fatalf("call %v", got)
+	if got := <-calls; got.Verb != "import" || got.Kind != "calendar" || string(body) != `[{"title":"Dentist"}]` {
+		t.Fatalf("call %v, file %s", got, body)
 	}
 	if len(l.lines) != 1 || !strings.HasPrefix(l.lines[0], "restic restore ") {
 		t.Fatalf("log %v", l.lines)
@@ -224,7 +259,7 @@ func TestTheAppsReasonFailsTheBackup(t *testing.T) {
 		"no answer":            {"", "did not answer"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			e, l, _ := rootlessEngine(t, recordsApp(t, func(map[string]string) string { return c.answer }))
+			e, l, _ := rootlessEngine(t, recordsApp(t, func(appCall) string { return c.answer }))
 			_, err := backUpRecords(context.Background(), e, androidapps.PartMessages)
 			if err == nil || !strings.Contains(err.Error(), c.want) || len(l.lines) != 0 {
 				t.Fatalf("error %v, log %v", err, l.lines)
@@ -246,7 +281,7 @@ func TestCancellingEndsTheWaitForTheApp(t *testing.T) {
 	defer cancel()
 	release := make(chan struct{})
 	defer close(release)
-	e, _, _ := rootlessEngine(t, recordsApp(t, func(map[string]string) string {
+	e, _, _ := rootlessEngine(t, recordsApp(t, func(appCall) string {
 		cancel()
 		<-release
 		return ""

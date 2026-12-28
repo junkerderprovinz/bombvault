@@ -403,6 +403,8 @@ type androidRun struct {
 	fresh int
 	// ssaid makes a restore take the device IDs along, which needs root.
 	ssaid bool
+	// accounts are the records read from the accounts on the phone too.
+	accounts []androidapps.Part
 	// target is the folder a restore writes to instead of into the apps.
 	target string
 }
@@ -529,6 +531,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 				s.failAndroidItem(rec, "", place.err)
 			} else {
 				place.eng.RestoreSSAID = run.ssaid && s.androidRoot()
+				place.eng.Accounts = run.accounts
 			}
 		}
 		if place.err != nil {
@@ -750,6 +753,9 @@ func (s *Service) startAndroidBackupPlan(t androidapps.Template, plan string) er
 	err := s.addPlannedApps(&run, t)
 	ofPhone, rErr := androidapps.ParseRecords(t.Records)
 	if rErr != nil {
+		return rErr
+	}
+	if run.accounts, rErr = androidapps.ParseAccounts(t.Accounts); rErr != nil {
 		return rErr
 	}
 	if t.Phone {
@@ -1002,6 +1008,8 @@ type androidRunRequest struct {
 	Folders []string `json:"folders"`
 	Wifi    bool     `json:"wifi"`
 	Records []string `json:"records"`
+	// Accounts names the Records that are read from accounts too.
+	Accounts []string `json:"accounts"`
 	// WithoutPermissions lists the packages whose permissions stay out.
 	WithoutPermissions []string `json:"withoutPermissions"`
 	// Versions are the backups a restore puts back instead of the newest ones
@@ -1039,6 +1047,10 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 		}
 		for _, part := range records {
 			run.items = append(run.items, phoneItem(part, req.Repo))
+		}
+		if run.accounts, err = androidapps.ParseAccounts(req.Accounts); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
 		}
 	}
 	if kind == "restore" && strings.TrimSpace(req.Target) != "" {
