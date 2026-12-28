@@ -19,9 +19,9 @@ import bombvault.halleluja.design.model.Hero
 import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.Plan
 import bombvault.halleluja.design.model.PlanPart
-import bombvault.halleluja.design.model.Rhythm
 import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.Timing
+import bombvault.halleluja.design.model.rhythmsFor
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
@@ -30,7 +30,6 @@ import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimSkeletonRow
 import io.github.junkerderprovinz.glimstone.GlimSwitch
 import io.github.junkerderprovinz.glimstone.GlimTimePicker
-import java.time.DayOfWeek
 
 private const val FIRST_APPS = 4
 
@@ -109,7 +108,8 @@ private fun PlansCard(c: AppController) = Card(stringResource(R.string.ui_card_p
         onClick = { c.go(AppController.SCHEDULE) },
     )
     c.plans.forEach { p ->
-        ListRow(p.name, glyph = if (p.cleanup) GlimGlyphs.prune else GlimGlyphs.schedules, sub = planText(p)) {
+        // Without the arrow the delete button keeps its place at the edge.
+        ListRow(p.name, glyph = if (p.cleanup) GlimGlyphs.prune else GlimGlyphs.schedules, sub = planText(p), opens = false, onClick = { c.window = Window.OnePlan(p) }) {
             AskBtn(stringResource(R.string.ui_delete), GlimGlyphs.trash, stringResource(R.string.ui_delete_ask), { c.deletePlan(p) }, lone = true)
         }
     }
@@ -216,26 +216,33 @@ private const val PLAN_MINUTES = 180
 
 private val OLDER = listOf(0, 30, 90, 180)
 
+/** The window for a new plan, or for changing [plan]. */
 @Composable
-fun PlanSheet(c: AppController, close: () -> Unit) {
+fun PlanSheet(c: AppController, plan: Plan?, close: () -> Unit) {
     val backUp = stringResource(R.string.ui_plan_new)
     val cleanUp = stringResource(R.string.ui_plan_clean)
-    var cleanup by remember { mutableStateOf(false) }
-    val start = if (cleanup) cleanUp else backUp
-    val name = rememberTextFieldState(backUp)
-    var parts by remember { mutableStateOf(setOf(PlanPart.Apps)) }
-    var older by remember { mutableIntStateOf(0) }
-    var rhythm by remember { mutableStateOf(Timing()) }
-    var minutes by remember { mutableIntStateOf(PLAN_MINUTES) }
+    var cleanup by remember { mutableStateOf(plan?.cleanup ?: false) }
+    val start = plan?.name ?: if (cleanup) cleanUp else backUp
+    val name = rememberTextFieldState(start)
+    var parts by remember { mutableStateOf(plan?.parts?.ifEmpty { null } ?: setOf(PlanPart.Apps)) }
+    var older by remember { mutableIntStateOf(plan?.olderThanDays ?: 0) }
+    val ages = remember { (OLDER + older).distinct().sorted() }
+    val rhythms = remember { rhythmsFor(plan?.timing) }
+    // A cadence this app cannot read stays until the person picks another.
+    var rhythm by remember { mutableStateOf(if (plan == null) Timing() else plan.timing?.copy(minutes = Timing().minutes)) }
+    var minutes by remember { mutableIntStateOf(plan?.timing?.minutes ?: PLAN_MINUTES) }
     BottomSheet(
-        backUp, close,
+        plan?.name ?: backUp, close,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(
-                stringResource(R.string.ui_create), GlimGlyphs.add,
+                stringResource(if (plan == null) R.string.ui_create else R.string.ui_save), if (plan == null) GlimGlyphs.add else GlimGlyphs.save,
                 if (cleanup || parts.isNotEmpty()) {
                     {
-                        c.addPlan(name.text.toString().trim().ifEmpty { start }, rhythm.copy(minutes = minutes), if (cleanup) emptySet() else parts, older)
+                        val called = name.text.toString().trim().ifEmpty { start }
+                        val timing = rhythm?.copy(minutes = minutes)
+                        val chosen = if (cleanup) emptySet() else parts
+                        if (plan != null) c.changePlan(plan, called, timing, chosen, older) else if (timing != null) c.addPlan(called, timing, chosen, older)
                         leave()
                     }
                 } else {
@@ -258,7 +265,7 @@ fun PlanSheet(c: AppController, close: () -> Unit) {
         Field(stringResource(R.string.ui_plan_name), name)
         if (cleanup) {
             val which = stringResource(R.string.ui_plan_which)
-            FormRow(which) { Dropdown(which, OLDER.map { Choice(it, olderText(it)) }, older, { older = it }) }
+            FormRow(which) { Dropdown(which, ages.map { Choice(it, olderText(it)) }, older, { older = it }) }
         } else {
             GroupHead(stringResource(R.string.ui_plan_parts))
             PlanPart.entries.forEach { part ->
@@ -267,16 +274,11 @@ fun PlanSheet(c: AppController, close: () -> Unit) {
         }
         val repeat = stringResource(R.string.ui_repeat)
         FormRow(repeat) {
-            Dropdown(
-                repeat,
-                listOf(
-                    Choice(Timing(), stringResource(R.string.ui_rep_daily)),
-                    Choice(Timing(Rhythm.Every, 2, Span.Days), stringResource(R.string.ui_rep_two)),
-                    Choice(Timing(Rhythm.Weekdays, days = setOf(DayOfWeek.MONDAY)), stringResource(R.string.ui_rep_week)),
-                ),
-                rhythm, { rhythm = it },
-            )
+            val usual = listOf(R.string.ui_rep_daily, R.string.ui_rep_two, R.string.ui_rep_week).map { stringResource(it) }
+            Dropdown(repeat, rhythms.mapIndexed { i, r -> Choice<Timing?>(r, usual.getOrNull(i) ?: timingText(r.copy(minutes = minutes))) }, rhythm, { rhythm = it })
         }
-        FormRow(stringResource(R.string.ui_plan_at)) { GlimTimePicker(minutes, { minutes = it }, label = stringResource(R.string.ui_copies_at)) }
+        if (rhythm != null && rhythm?.span != Span.Hours) {
+            FormRow(stringResource(R.string.ui_plan_at)) { GlimTimePicker(minutes, { minutes = it }, label = stringResource(R.string.ui_copies_at)) }
+        }
     }
 }

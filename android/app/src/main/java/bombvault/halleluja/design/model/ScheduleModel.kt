@@ -1,7 +1,9 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.Template
+import java.time.DayOfWeek
 
 enum class PlanPart { Apps, Folders, Phone }
 
@@ -23,6 +25,11 @@ data class Plan(
 
 /** The first run of the [main] plan and [plans], or null when none is due. */
 fun soonest(main: Long?, plans: List<Plan>): Long? = (plans.map { it.nextRun }.filter { it > 0 } + listOfNotNull(main)).minOrNull()
+
+/** The rhythms a plan can take, with the [own] one of a plan that runs at other times. Their time of day says nothing. */
+fun rhythmsFor(own: Timing?): List<Timing> = (USUAL_RHYTHMS + listOfNotNull(own?.copy(minutes = Timing().minutes))).distinct()
+
+private val USUAL_RHYTHMS = listOf(Timing(), Timing(Rhythm.Every, 2, Span.Days), Timing(Rhythm.Weekdays, days = setOf(DayOfWeek.MONDAY)))
 
 /** Keeps the plans as the templates the engine runs on time, the main one and the person's own. */
 class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
@@ -72,6 +79,18 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
     /** Adds a plan that deletes the backups of removed apps that are older than [olderThanDays], or all of them for 0. */
     suspend fun addCleanup(name: String, timing: Timing, olderThanDays: Int = 0) =
         put(template(free(name), timing.cadence, emptySet()).copy(cleanup = true, olderThanDays = olderThanDays))
+
+    /** Changes the plan [id], which cleans up when [parts] is empty. Without a [timing] it keeps the cadence it has. */
+    suspend fun change(id: String, name: String, timing: Timing?, parts: Set<PlanPart>, olderThanDays: Int = 0) {
+        val old = api.templates().firstOrNull { it.id == id } ?: throw EngineRefused("the plan is gone")
+        val new = template(if (name == old.name) name else free(name), timing?.cadence ?: old.cadence, parts)
+        put(
+            old.copy(
+                name = new.name, cadence = new.cadence, parts = new.parts, folders = new.folders, phone = new.phone, records = new.records,
+                cleanup = parts.isEmpty(), olderThanDays = if (parts.isEmpty()) olderThanDays else 0,
+            ),
+        )
+    }
 
     suspend fun delete(id: String) = api.deleteTemplate(id)
 
