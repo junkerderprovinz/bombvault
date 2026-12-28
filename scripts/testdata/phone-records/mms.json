@@ -1,0 +1,34 @@
+[
+  {
+    "message": {"date": "1700000200", "date_sent": "1700000190", "msg_box": "1", "read": "1", "seen": "1", "m_id": "cake-1@mms.example.org", "sub": "Party", "sub_cs": "106", "ct_t": "application/vnd.wap.multipart.related", "m_cls": "personal", "m_type": "132", "v": "18", "m_size": "2048", "text_only": "0"},
+    "thread": ["+15550100", "+15550199"],
+    "addresses": [
+      {"address": "+15550100", "type": "137", "charset": "106"},
+      {"address": "+15550199", "type": "151", "charset": "106"}
+    ],
+    "parts": [
+      {"seq": "-1", "ct": "application/smil", "cid": "<smil>", "cl": "smil.xml", "text": "<smil><head><layout><region id=\"Image\"/></layout></head><body><par dur=\"5000ms\"><img src=\"cake.png\" region=\"Image\"/></par></body></smil>"},
+      {"seq": "0", "ct": "text/plain", "chset": "106", "cid": "<text_0>", "cl": "text_0.txt", "text": "The \"cake\" is ready 🎂"},
+      {"seq": "0", "ct": "image/png", "name": "cake.png", "cid": "<image_0>", "cl": "cake.png", "file": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"}
+    ]
+  },
+  {
+    "message": {"date": "1700000300", "msg_box": "2", "read": "1", "seen": "1", "ct_t": "application/vnd.wap.multipart.mixed", "m_type": "128", "v": "18", "text_only": "1"},
+    "thread": ["+15550100", "+15550199"],
+    "addresses": [
+      {"address": "+15550100", "type": "151", "charset": "106"},
+      {"address": "+15550199", "type": "151", "charset": "106"}
+    ],
+    "parts": [
+      {"seq": "0", "ct": "text/plain", "chset": "106", "cid": "<text_0>", "cl": "text_0.txt", "text": "We are on our way"}
+    ]
+  },
+  {
+    "message": {"date": "1700000400", "date_sent": "1700000395", "msg_box": "1", "read": "0", "seen": "0", "m_id": "cake-2@mms.example.org", "ct_t": "application/vnd.wap.multipart.mixed", "m_type": "132", "v": "18", "text_only": "0"},
+    "thread": ["+15550199"],
+    "addresses": [{"address": "+15550199", "type": "137", "charset": "106"}],
+    "parts": [
+      {"seq": "0", "ct": "image/png", "name": "door.png", "cid": "<image_0>", "cl": "door.png", "file": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"}
+    ]
+  }
+]
