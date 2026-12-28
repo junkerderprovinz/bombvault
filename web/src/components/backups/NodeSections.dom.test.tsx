@@ -4,7 +4,7 @@
 // folder sets through them too. A node that is not adopted yet gets no section.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { I18nProvider, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
 import type { NodeView } from "../../lib/api";
@@ -50,6 +50,17 @@ afterEach(() => {
   localStorage.clear();
 });
 
+// jsdom has no PointerEvent, and without a pointer type a press counts as a mouse.
+function firePointer(on: Element, type: string) {
+  const event = new MouseEvent(type, { bubbles: true, clientX: 40, clientY: 60 });
+  Object.defineProperty(event, "pointerType", { value: "touch" });
+  fireEvent(on, event);
+}
+
+function Path() {
+  return <span data-testid="path">{useLocation().pathname}</span>;
+}
+
 async function renderSections(nodes: NodeView[], kinds: NodeEntryKind[] = ["container"]) {
   await act(async () => {
     render(
@@ -57,6 +68,7 @@ async function renderSections(nodes: NodeView[], kinds: NodeEntryKind[] = ["cont
         <I18nProvider>
           <ToastProvider>
             <NodeSections nodes={nodes} kinds={kinds} firstHue={1} />
+            <Path />
           </ToastProvider>
         </I18nProvider>
       </MemoryRouter>,
@@ -124,6 +136,22 @@ describe("NodeSections", () => {
         { url: "/api/nodes/n1/api/files/sets/s1", body: { name: "Uploads", path: "srv/uploads", excludes: [], enabled: true } },
       ]),
     );
+  });
+
+  it("opens a node entry's menu for a finger that rests on it, and stays on the page", async () => {
+    await renderSections([NODE]);
+    const link = await screen.findByRole("link", { name: "nextcloud" });
+    vi.useFakeTimers();
+    try {
+      firePointer(link, "pointerdown");
+      act(() => void vi.advanceTimersByTime(600));
+      firePointer(link, "pointerup");
+      fireEvent.click(link);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(screen.getByRole("menuitem", { name: en["containers.backupNow"] })).toBeTruthy();
+    expect(screen.getByTestId("path").textContent).toBe("/");
   });
 
   it("asks in the menu before a node's container stops for its backup, and backs it up on the second choice", async () => {

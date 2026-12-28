@@ -46,10 +46,10 @@ services:
       # container side of this mount.
       #
       # Named volumes outside this mount are read through a short-lived
-      # helper container, which needs the SYS_CHROOT capability Docker grants
-      # by default. Anything else outside it is not backed up, and the run
-      # names it. The "Host system config" preset on the Files page reads
-      # /etc, so it needs a mount that covers /etc, usually /, with
+      # helper container. For that, BombVault itself needs the SYS_CHROOT
+      # capability Docker grants by default. Anything else outside it is not
+      # backed up, and the run names it. The "Host system config" preset on
+      # the Files page reads /etc, so it needs a mount that covers /etc, usually /, with
       # HOST_SOURCE_ROOT set to the same path. See "Backup source detection"
       # in docs/configuration.md.
       - ./data:/host/user

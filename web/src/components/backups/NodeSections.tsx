@@ -182,7 +182,7 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
                       showIp={false}
                       onClick={() => false}
                       onMenu={(e: MouseEvent) => setMenu({ place: { x: e.clientX, y: e.clientY }, item })}
-                      onLongPress={() => undefined}
+                      onLongPress={(place) => setMenu({ place, item })}
                       to={nodeEntryPath(node.id, item.kind as NodeEntryKind, item.key)}
                       t={t}
                       lang={lang}

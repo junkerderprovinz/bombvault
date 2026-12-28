@@ -215,7 +215,7 @@ export function BackupRow({
   /** Picks the row or lets it go. A list whose rows cannot be picked passes none. */
   onPick?: (next: boolean) => void;
   onMenu: (e: MouseEvent) => void;
-  onLongPress: () => void;
+  onLongPress: (at: { x: number; y: number }) => void;
   /** Where the row leads, the entry's own page unless the entry lives elsewhere. */
   to?: string;
   t: T;

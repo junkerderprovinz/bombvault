@@ -18,9 +18,9 @@ export interface LongPress {
   byTouch: () => boolean;
 }
 
-/** useLongPress calls back when a finger has rested on an element. A mouse
+/** useLongPress calls back with the point where a finger has rested. A mouse
  *  has its right button for that and never triggers it. */
-export function useLongPress(onLongPress: () => void): LongPress {
+export function useLongPress(onLongPress: (at: { x: number; y: number }) => void): LongPress {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const origin = useRef({ x: 0, y: 0 });
   const fired = useRef(false);
@@ -41,7 +41,7 @@ export function useLongPress(onLongPress: () => void): LongPress {
         cancel();
         timer.current = setTimeout(() => {
           fired.current = true;
-          callback.current();
+          callback.current(origin.current);
         }, HOLD_MS);
       },
       onPointerMove(e) {
