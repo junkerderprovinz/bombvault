@@ -58,7 +58,7 @@ Klicke beim Kanal auf **Test senden** und lies die Zeile darunter.
 - **Discord:** Nimm einen Kanal **Discord**, nicht **Webhook**.
 - **Webhook:** Prüfe die Schreibweise der Platzhalter, etwa `%%title%%`.
 - **Unraid:** Teste zuerst **Einstellungen > Anbindungen > Host-SSH**.
-- **E-Mail:** Nimm **STARTTLS** mit Port 587 und **TLS (implicit)** mit 465.
+- **E-Mail:** Nimm **STARTTLS** mit Port 587 und **TLS** mit 465.
 
 ## Ein Knoten funktioniert nicht {#node-waiting}
 

@@ -732,8 +732,8 @@ function ChannelForm({
               label={t("notify.smtpTls")}
               options={[
                 { value: "starttls", label: "STARTTLS" },
-                { value: "tls", label: "TLS (implicit)" },
-                { value: "none", label: "None" },
+                { value: "tls", label: "TLS" },
+                { value: "none", label: t("dest.ftpTls.none") },
               ]}
               className={`${selectCls} ${fieldInputCls} ${shook("smtp.tls")}`}
             />

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { I18nProvider, en, useT } from "../../lib/i18n";
+import { I18nProvider, de, en, useT } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
 import { REDACTED, type NotifyAnswer, type NotifyChannel, type NotifyConfig } from "../../lib/api";
 
@@ -86,6 +86,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.clear();
   vi.useRealTimers();
   cleanup();
   saved.length = 0;
@@ -133,6 +134,20 @@ describe("the channel list", () => {
     expect(saved).toHaveLength(1);
     expect(saved[0].channels[1].ntfy?.url).toBe("https://ntfy.example/other");
     expect(saved[0].channels[0].gotify?.token).toBe(REDACTED);
+  });
+
+  it("names the encryption choices of an email channel in the language of the page", async () => {
+    localStorage.setItem("bv-lang", "de");
+    onServer = {
+      ...stored(),
+      channels: [{ id: "mail", kind: "smtp", enabled: true, smtp: { host: "mail.example", port: 587, from: "", to: "", tls: "none" } }],
+    };
+    show();
+    await screen.findByRole("switch", { name: de["notify.smtp"] });
+    fireEvent.click(within(row("mail")).getByRole("button", { name: de["common.edit"] }));
+    fireEvent.click(await screen.findByRole("combobox", { name: de["notify.smtpTls"] }));
+    const choices = (await screen.findAllByRole("option")).map((o) => o.textContent);
+    expect(choices).toEqual(["STARTTLS", "TLS", de["dest.ftpTls.none"]]);
   });
 
   it("saves a switch at once", async () => {

@@ -58,7 +58,7 @@ Click **Send test** on the channel and read the line below it.
 - **Discord:** use a **Discord** channel, not a **Webhook**.
 - **Webhook:** check the spelling of placeholders, such as `%%title%%`.
 - **Unraid:** test **Settings > Integrations > Host SSH** first.
-- **Email:** use **STARTTLS** with port 587 and **TLS (implicit)** with 465.
+- **Email:** use **STARTTLS** with port 587 and **TLS** with 465.
 
 ## A node does not work {#node-waiting}
 
