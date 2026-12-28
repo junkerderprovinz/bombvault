@@ -83,7 +83,8 @@ fun StandSheet(c: AppController, at: Long, close: () -> Unit) {
 @Composable
 private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppEntry>) {
     val time = clockOf(event.at)
-    fun named(target: String) = labels[target]?.label ?: target
+    @Composable
+    fun named(target: String) = labels[target]?.label ?: subjectText(target)
     when (event) {
         is Happened.Backup -> ListRow(
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,

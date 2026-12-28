@@ -17,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.BackupRun
+import bombvault.halleluja.design.model.PhoneRecord
+import bombvault.halleluja.design.model.RestoreUi
 import bombvault.halleluja.design.model.Rhythm
 import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.Timing
@@ -131,12 +133,17 @@ fun contentsOf(run: BackupRun): String {
     return listOfNotNull(what, sizeOf(run.bytes)).joinToString(" · ")
 }
 
+/** The name of what a run was about, where the engine calls a part of the phone by its key. */
+@Composable
+fun subjectText(subject: String): String =
+    if (subject == RestoreUi.WIFI) stringResource(R.string.ui_wifi_name) else PhoneRecord.of(listOf(subject)).firstOrNull()?.let { stringResource(it.label) } ?: subject
+
 /** What a backup put away itself, or the state it left when nothing was noted about it. */
 @Composable
 fun savedBy(run: BackupRun): String {
     val by = run.by?.takeIf { !it.running } ?: return contentsOf(run)
     val what = listOfNotNull(
-        by.subject.ifEmpty { if (by.apps > 0) appsText(by.apps) else null },
+        subjectText(by.subject).ifEmpty { if (by.apps > 0) appsText(by.apps) else null },
         if (by.folders > 0) pluralStringResource(R.plurals.ui_folders, by.folders, by.folders) else null,
         run.saved?.let { sizeOf(it) },
     )

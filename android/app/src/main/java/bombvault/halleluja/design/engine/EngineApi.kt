@@ -92,7 +92,8 @@ data class EngineRun(
 
 /**
  * One backup, restore or clean-up of the phone over its apps and folders. [plan] names the plan whose time had
- * come and is empty for one a person started. [subject] is the one app it was about, empty for several.
+ * come and is empty for one a person started. [subject] is the one app it was about, or a part of
+ * the phone such as sms, and empty for several.
  */
 data class PhoneRun(
     val id: String,

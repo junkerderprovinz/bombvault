@@ -14,7 +14,8 @@ type AndroidRun struct {
 	Kind string
 	// Plan names the plan whose time had come, empty for a run a person started.
 	Plan string
-	// Subject is the one app or folder the run was about, empty for several.
+	// Subject is the one app or part of the phone the run was about, empty for
+	// several.
 	Subject    string
 	Status     string
 	StartedAt  int64
