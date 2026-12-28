@@ -632,7 +632,7 @@ describe("what this server does for the instance", () => {
   it("adds a received repository for this instance without asking which one", async () => {
     await open();
     fireEvent.click(screen.getByRole("button", { name: en["receiver.addRepo"] }));
-    const dialog = await screen.findByRole("dialog", { name: en["receiver.addTitle"] });
+    const dialog = await screen.findByRole("dialog", { name: en["receiver.addRepo"] });
     fireEvent.change(within(dialog).getByPlaceholderText("tower off-site"), { target: { value: "Attic copies" } });
     fireEvent.change(within(dialog).getByPlaceholderText(/^rest:http/), { target: { value: "/mnt/user/restic/attic" } });
     await act(async () => {

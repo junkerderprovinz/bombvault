@@ -440,7 +440,7 @@ export function ReceiverDialog({
 
   return (
     <InstanceWindow
-      title={editing ? t("receiver.editTitle") : t("receiver.addTitle")}
+      title={editing ? t("receiver.editTitle") : t("receiver.addRepo")}
       onClose={onClose}
       footer={
         <>

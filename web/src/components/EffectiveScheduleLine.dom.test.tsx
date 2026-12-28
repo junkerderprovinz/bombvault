@@ -37,7 +37,7 @@ describe("EffectiveScheduleLine", () => {
 
   it("says why a set is switched off on purpose, muted rather than red", () => {
     const cases = [
-      ["domain-off", "Not backed up automatically: the Folders domain is off"],
+      ["domain-off", "Not backed up automatically: the Folders section is off"],
       ["excluded", "Not backed up automatically: left out of the schedule"],
       ["override-off", "Not backed up automatically: its own schedule is off"],
       ["schedule-off", "Not backed up automatically: neither the Folders schedule nor the full backup is on"],

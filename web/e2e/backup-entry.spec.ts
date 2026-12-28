@@ -760,9 +760,9 @@ test("the buttons beside the name take a folder set off the list in one of two w
   const actions = page.locator('[data-new="entry-menu"]');
   await expect(actions.getByRole("button")).toHaveText(["Neueste Sicherung exportieren", "Aus der Liste entfernen", "Sicherungen überall löschen"]);
   await actions.getByRole("button", { name: "Aus der Liste entfernen" }).click();
-  const remove = page.getByRole("dialog", { name: "Fotos aus der Liste nehmen?" });
+  const remove = page.getByRole("dialog", { name: "Fotos aus der Liste entfernen?" });
   await expect(remove.getByRole("radio")).toHaveCount(2);
-  await expect(remove.getByRole("button", { name: "Aus der Liste nehmen" })).toBeVisible();
+  await expect(remove.getByRole("button", { name: "Aus der Liste entfernen" })).toBeVisible();
   await remove.getByRole("radio", { name: /Auch alle Sicherungen löschen/ }).click();
   await expect(remove.getByRole("button", { name: "Sicherungen löschen" })).toBeVisible();
   await remove.getByRole("button", { name: "Abbrechen" }).click();

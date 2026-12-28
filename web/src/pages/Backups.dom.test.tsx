@@ -523,7 +523,7 @@ describe("the entries that are not backed up like the rest", () => {
     await renderPage();
     expect(rowNames()).toEqual(["Documents"]);
     expect(row("Documents").className).toContain("opacity-55");
-    expect(within(row("Documents")).getByLabelText("Not backed up automatically: the Folders domain is off.")).toBeTruthy();
+    expect(within(row("Documents")).getByLabelText("Not backed up automatically: the Folders section is off.")).toBeTruthy();
   });
 
   it("keeps a paused entry undimmed and names the pause in its bubble", async () => {
