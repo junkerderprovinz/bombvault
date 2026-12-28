@@ -49,6 +49,8 @@ data class AppEntry(
     /** When the app itself last changed, in seconds. */
     val updatedAt: Long = 0,
     val versionCode: Long = 0,
+    /** The version code in the newest backup of the app itself, 0 when there is none or it is unknown. */
+    val backupVersionCode: Long = 0,
 )
 
 /**
@@ -276,6 +278,7 @@ class EngineApi(private val transport: Transport) {
             parts = strings(a.optJSONArray("parts")),
             updatedAt = a.optLong("updatedAt") / 1000,
             versionCode = a.optLong("versionCode"),
+            backupVersionCode = a.optLong("backupVersionCode"),
         )
     }
 

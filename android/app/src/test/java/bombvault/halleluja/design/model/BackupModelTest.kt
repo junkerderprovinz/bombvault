@@ -1,5 +1,6 @@
 package bombvault.halleluja.design.model
 
+import bombvault.halleluja.design.engine.AppEntry
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.Reply
 import bombvault.halleluja.design.engine.Transport
@@ -207,6 +208,15 @@ class BackupModelTest {
         assertEquals(listOf("a.one"), m.state.value.updated.map { it.packageName })
         m.exclude(setOf("a.one", "b.two"))
         assertTrue(m.state.value.missing.isEmpty() && m.state.value.updated.isEmpty())
+    }
+
+    @Test
+    fun anAppThatCameBackInTheReleaseOfItsBackupHasNotChanged() {
+        val app = AppEntry("a.one", "One", "1", false, "", lastBackup = 500, bytes = 10, parts = listOf("apk"), updatedAt = 900, versionCode = 7)
+        fun changed(backedUp: Long) = BackupUi(apps = listOf(app.copy(backupVersionCode = backedUp))).updated.isNotEmpty()
+        assertFalse(changed(backedUp = 7))
+        assertTrue(changed(backedUp = 6))
+        assertTrue(changed(backedUp = 0))
     }
 
     @Test

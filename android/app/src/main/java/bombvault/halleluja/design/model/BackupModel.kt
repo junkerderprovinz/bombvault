@@ -36,8 +36,8 @@ data class BackupUi(
     /** The apps of the backup that were never backed up. */
     val missing: List<AppEntry> get() = picked.filter { it.lastBackup == 0L }
 
-    /** The apps that changed since their last backup. */
-    val updated: List<AppEntry> get() = picked.filter { it.lastBackup in 1..<it.updatedAt }
+    /** The apps that changed since their last backup. A restore sets the time of the update too, but not the release. */
+    val updated: List<AppEntry> get() = picked.filter { it.lastBackup in 1..<it.updatedAt && (it.backupVersionCode == 0L || it.backupVersionCode != it.versionCode) }
 }
 
 /** What Sichern shows: the apps, the folders and the run in progress. */

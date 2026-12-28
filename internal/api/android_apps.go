@@ -897,6 +897,9 @@ type androidAppView struct {
 	Parts       []string `json:"parts"`
 	Labels      []string `json:"labels"`
 	UpdatedAt   int64    `json:"updatedAt"`
+	// BackupVersionCode is the release of the newest installer backup, or 0
+	// without one.
+	BackupVersionCode int64 `json:"backupVersionCode"`
 }
 
 // androidApps lists the apps of the phone without BombVault, which would stop
@@ -935,6 +938,9 @@ func (s *Service) androidAppViews() ([]androidAppView, error) {
 			v.LastBackup = max(v.LastBackup, r.At)
 			v.Bytes += r.Bytes
 			v.Parts = append(v.Parts, r.Part)
+			if r.Part == string(androidapps.PartAPK) {
+				v.BackupVersionCode = r.VersionCode
+			}
 		}
 		out = append(out, v)
 	}

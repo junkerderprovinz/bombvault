@@ -206,6 +206,25 @@ func TestABackupStopsTheAppFirstAndRecordsWhatItWrote(t *testing.T) {
 	}
 }
 
+func TestAnAppNamesTheReleaseOfItsNewestInstallerBackup(t *testing.T) {
+	p := newPhone(t, true)
+	backedUp := func(parts string) any {
+		t.Helper()
+		if m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["org.example.notes"],"parts":[`+parts+`]}`); m["ok"] != true {
+			t.Fatalf("start: %v", m)
+		}
+		p.finish(t)
+		return p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any)[0].(map[string]any)["backupVersionCode"]
+	}
+	if got := backedUp(`"data"`); got != float64(0) {
+		t.Fatalf("a backup of the data alone names release %v", got)
+	}
+	installed := p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any)[0].(map[string]any)["versionCode"]
+	if got := backedUp(`"apk","data"`); got != installed || installed == float64(0) {
+		t.Fatalf("got release %v, installed is %v", got, installed)
+	}
+}
+
 func TestThePhoneNeverBacksUpBombVaultItself(t *testing.T) {
 	p := newPhone(t, true)
 	own := strings.Replace(phoneApps, "org.example.notes", ownPackage, 1)
