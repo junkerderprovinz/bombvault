@@ -34,6 +34,29 @@ class RecordKeysTest {
         assertNotEquals(contactKey(contact("vnd.android.cursor.item/note" to "one")), contactKey(contact("vnd.android.cursor.item/note" to "two")))
     }
 
+    private fun mms(id: String? = null, box: Int = 1, date: Int = 1700000000, from: String = "+4930123456", text: String = "Look") = JSONObject()
+        .put("message", JSONObject().put("m_id", id).put("msg_box", "$box").put("date", "$date"))
+        .put("addresses", JSONArray(listOf(JSONObject().put("type", "137").put("address", from))))
+        .put("parts", JSONArray(listOf(JSONObject().put("ct", "image/png").put("file", "ab12"), JSONObject().put("ct", "text/plain").put("text", text))))
+
+    @Test
+    fun theIdOfTheNetworkTellsMultimediaMessagesApart() {
+        assertEquals(mmsKey(mms(id = "a@mms")), mmsKey(mms(id = "a@mms", date = 5, from = "+49 30 123456", text = "")))
+        assertNotEquals(mmsKey(mms(id = "a@mms")), mmsKey(mms(id = "b@mms")))
+    }
+
+    @Test
+    fun aMessageToOneselfIsThereOnceInEachBox() {
+        assertNotEquals(mmsKey(mms(id = "a@mms", box = 1)), mmsKey(mms(id = "a@mms", box = 2)))
+    }
+
+    @Test
+    fun withoutAnIdDateBoxAddressesAndTextTellMultimediaMessagesApart() {
+        assertEquals(mmsKey(mms()), mmsKey(mms(from = "+49 (30) 123-456")))
+        val others = listOf(mms(box = 2), mms(date = 1700000001), mms(from = "+4930123457"), mms(text = "Look!"))
+        assertEquals(others.size, others.map(::mmsKey).toSet().minus(setOf(mmsKey(mms()))).size)
+    }
+
     @Test
     fun whatAnAccountSyncsIsLeftToIt() {
         val synced = { name: String, type: String -> name == "ada@example.org" && type == "org.example.sync" }

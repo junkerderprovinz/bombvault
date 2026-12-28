@@ -28,21 +28,22 @@ internal interface RecordAccess {
     fun <T> writingMessages(work: () -> T): T
 }
 
-/** Reads the records [asked] for into their file with "export" or adds those in it with "import", and returns how many that were. */
-internal fun moveRecords(asked: RecordRequest, phone: RecordAccess): Int {
+/**
+ * Reads the records [asked] for into their file with "export" or adds those in it with "import", and returns those it read or added.
+ * Multimedia messages go into a file of their own beside the one of the text messages, which older backups have alone.
+ */
+internal fun moveRecords(asked: RecordRequest, phone: RecordAccess): List<JSONObject> {
     val records = when (asked.kind) {
-        "sms" -> Messages(phone)
-        "calls" -> Calls(phone)
-        "contacts" -> Contacts(phone, asked.accounts)
-        "calendar" -> Appointments(phone, asked.accounts)
+        "sms" -> listOf(asked.file to Messages(phone), asked.file.resolveSibling("mms.json") to MultimediaMessages(phone, asked.file.resolveSibling("mms")))
+        "calls" -> listOf(asked.file to Calls(phone))
+        "contacts" -> listOf(asked.file to Contacts(phone, asked.accounts))
+        "calendar" -> listOf(asked.file to Appointments(phone, asked.accounts))
         else -> error("unknown records ${asked.kind}")
     }
+    val add = { records.filter { (file) -> file.exists() }.flatMap { (file, source) -> source.add(JSONArray(file.readText()).objects) } }
     return when (asked.verb) {
-        "export" -> records.read().let { found ->
-            asked.file.writeText(JSONArray(found).toString())
-            found.size
-        }
-        "import" -> records.add(JSONArray(asked.file.readText()).objects)
+        "export" -> records.flatMap { (file, source) -> source.read().also { file.writeText(JSONArray(it).toString()) } }
+        "import" -> if (asked.kind == "sms") phone.writingMessages(add) else add()
         else -> error("unknown verb ${asked.verb}")
     }
 }
@@ -50,8 +51,8 @@ internal fun moveRecords(asked: RecordRequest, phone: RecordAccess): Int {
 internal interface RecordSource {
     fun read(): List<JSONObject>
 
-    /** Adds what is missing and returns how many that were. */
-    fun add(saved: List<JSONObject>): Int
+    /** Adds what is missing and returns it. */
+    fun add(saved: List<JSONObject>): List<JSONObject>
 }
 
 /** A table whose rows stand on their own. Phones leave out columns, so it takes those of [columns] that are there. */
@@ -66,16 +67,16 @@ private open class Table(
 
     override fun read(): List<JSONObject> = provider.rows(uri, where, "date, _id") { it.json(columns) }
 
-    override fun add(saved: List<JSONObject>): Int {
+    override fun add(saved: List<JSONObject>): List<JSONObject> {
         val missing = missingRecords(saved, read(), keyOf(key))
         val added = missing.chunked(CHUNK).sumOf { part -> provider.bulkInsert(uri, part.map { it.values() }.toTypedArray()) }
         check(added == missing.size) { "Android took $added of ${missing.size}" }
-        return added
+        return missing
     }
 }
 
 /** What came in and went out. Drafts and messages that wait to be sent stay out, so that no phone sends one again. */
-private class Messages(private val phone: RecordAccess) : Table(
+private class Messages(phone: RecordAccess) : Table(
     phone, Telephony.Sms.CONTENT_URI,
     listOf(
         "address", "date", "date_sent", "protocol", "read", "status", "type", "reply_path_present", "subject", "body", "service_center",
@@ -83,9 +84,7 @@ private class Messages(private val phone: RecordAccess) : Table(
     ),
     key = listOf("date", "type", "address", "body"),
     where = "type IN (${Telephony.Sms.MESSAGE_TYPE_INBOX}, ${Telephony.Sms.MESSAGE_TYPE_SENT})",
-) {
-    override fun add(saved: List<JSONObject>): Int = phone.writingMessages { super.add(saved) }
-}
+)
 
 private class Calls(phone: RecordAccess) : Table(
     phone, CallLog.Calls.CONTENT_URI,
@@ -108,10 +107,10 @@ private class Contacts(private val phone: RecordAccess, private val accounts: Bo
         }
     }
 
-    override fun add(saved: List<JSONObject>): Int {
+    override fun add(saved: List<JSONObject>): List<JSONObject> {
         val missing = missingRecords(saved, withData { true }.map { it.second }, ::contactKey)
         missing.forEach { provider.applyBatch(insertion(it)) }
-        return missing.size
+        return missing
     }
 
     /** The contacts that [wanted] takes by their row, with everything but their photos. */
@@ -151,6 +150,10 @@ internal fun <T> ContentProviderClient.rows(uri: Uri, where: String?, order: Str
     val found = query(uri, columns, where, null, order) ?: error("${uri.authority} did not answer")
     return found.use { generateSequence { if (it.moveToNext()) read(it) else null }.toList() }
 }
+
+internal fun Cursor.text(column: String): String? = getString(getColumnIndexOrThrow(column))
+
+internal fun Cursor.id(column: String): Long = getLong(getColumnIndexOrThrow(column))
 
 internal fun Cursor.json(columns: List<String>): JSONObject {
     val row = JSONObject()

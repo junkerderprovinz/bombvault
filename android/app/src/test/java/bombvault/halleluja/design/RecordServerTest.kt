@@ -32,7 +32,15 @@ class RecordServerTest {
 
     @Test
     fun theAnswerIsTheNumberOfRecords() {
-        assertEquals(12, JSONObject(recordAnswer { 12 }).getInt("count"))
+        val answer = JSONObject(recordAnswer { List(12) { JSONObject() } })
+        assertEquals(12 to 0, answer.getInt("count") to answer.getInt("unread"))
+    }
+
+    @Test
+    fun theAnswerCountsTheAttachmentsThatCouldNotBeRead() {
+        val message = JSONObject("""{"parts":[{"text":"Look"},{"ct":"image/png","unread":true},{"ct":"image/png","file":"ab12"},{"ct":"image/png","unread":true}]}""")
+        val answer = JSONObject(recordAnswer { listOf(message, JSONObject()) })
+        assertEquals(2 to 2, answer.getInt("count") to answer.getInt("unread"))
     }
 
     @Test

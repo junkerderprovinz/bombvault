@@ -20,15 +20,14 @@ import kotlin.system.exitProcess
 /**
  * Reads and writes the messages, calls, contacts and calendars of a phone with
  * root. The engine starts it with app_process, so the app itself asks for none
- * of the permissions. The last line it prints is how many records it read or
- * added.
+ * of the permissions. The last line it prints is the answer.
  */
 object Records {
     @JvmStatic
     fun main(args: Array<String>) {
         try {
             val (verb, kind, path) = args
-            println(moveRecords(RecordRequest(verb, kind, File(path), "accounts" in args), RootContext(systemContext())))
+            println(movedAnswer(moveRecords(RecordRequest(verb, kind, File(path), "accounts" in args), RootContext(systemContext()))))
         } catch (e: Throwable) {
             System.err.println(e)
             exitProcess(1)

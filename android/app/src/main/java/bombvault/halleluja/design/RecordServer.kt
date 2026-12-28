@@ -42,7 +42,7 @@ internal class RecordServer private constructor(private val context: Context, pr
         peer.outputStream.write((recordAnswer { move(recordRequest(line)) } + "\n").toByteArray())
     }
 
-    private fun move(request: RecordRequest): Int {
+    private fun move(request: RecordRequest): List<JSONObject> {
         val missing = PhoneRecord.of(listOf(request.kind)).flatMap(context::missingFor)
         check(missing.isEmpty()) { context.getString(R.string.ui_not_allowed) + " (" + missing.joinToString { it.substringAfterLast('.') } + ")" }
         return AppRecords(context).use { moveRecords(request, it) }
@@ -82,9 +82,13 @@ internal fun recordRequest(line: String?): RecordRequest {
     return RecordRequest(asked.getString("verb"), asked.getString("kind"), File(asked.getString("file")), asked.optBoolean("accounts"))
 }
 
-/** The line that tells the engine how many records [work] moved, or why it did not. */
-internal fun recordAnswer(work: () -> Int): String = try {
-    JSONObject().put("count", work())
+internal fun movedAnswer(moved: List<JSONObject>): JSONObject = JSONObject()
+    .put("count", moved.size)
+    .put("unread", moved.sumOf { record -> record.optJSONArray("parts")?.objects.orEmpty().count { it.has(UNREAD) } })
+
+/** The line that tells the engine how many records [work] moved and how many of their attachments are missing, or why it did not. */
+internal fun recordAnswer(work: () -> List<JSONObject>): String = try {
+    movedAnswer(work())
 } catch (e: Exception) {
     JSONObject().put("error", e.message ?: e.toString())
 }.toString()
