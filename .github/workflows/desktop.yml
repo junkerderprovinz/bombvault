@@ -23,11 +23,11 @@ concurrency:
 jobs:
   pommelporter:
     if: github.ref_type == 'tag'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@7771a004f1ccc88a619b284acfc942f1bdedcb8d # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/pommelporter-current.yml@d79fd4ca2bca015cccda679fa5fa6e0a0aa9c979 # main
 
   glimstone:
     if: github.ref_type == 'tag'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@7771a004f1ccc88a619b284acfc942f1bdedcb8d # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-current.yml@d79fd4ca2bca015cccda679fa5fa6e0a0aa9c979 # main
 
   build:
     needs: [pommelporter, glimstone]
@@ -274,7 +274,7 @@ jobs:
   itch-io:
     needs: release
     if: github.ref_type == 'tag'
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/itch-io.yml@7771a004f1ccc88a619b284acfc942f1bdedcb8d # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/itch-io.yml@d79fd4ca2bca015cccda679fa5fa6e0a0aa9c979 # main
     with:
       game: bombvault
       files: |
