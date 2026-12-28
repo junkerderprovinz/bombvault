@@ -7,9 +7,9 @@ Click a row under **Backups** to open the entry. The head shows its state and it
 ![The Backups tab of a container: a bar per day, and the storage locations that hold each snapshot.](assets/screenshots/backups/entry-backups-dark.png#only-dark)
 ![The Backups tab of a container: a bar per day, and the storage locations that hold each snapshot.](assets/screenshots/backups/entry-backups-light.png#only-light)
 
-- **Click a snapshot** to restore it. Click a storage location inside a snapshot to restore from exactly there.
-- **The menu of a snapshot** adds a tag, compares it with another snapshot, exports it or deletes it at one place.
-- **Storage locations** shows how many backups each place holds. Click **Check** to read off-site places, because that can take a while.
+- **Click a snapshot**, which is one single backup, to restore it. Click a storage location inside a snapshot to restore from exactly there.
+- **The menu of a snapshot** labels it with **Add tag**, compares it with another snapshot, exports it or deletes it at one place.
+- **Storage locations** shows how many backups each place holds. BombVault reads off-site places only when you click **Check**. That can take a while.
 - **Earlier backups only** marks a place the entry no longer backs up to. You can still restore from it.
 - **Database dumps** have a list of their own. See [Database dumps](database-dumps.md).
 
@@ -27,7 +27,7 @@ The first card is the same for every entry:
 | **On schedule** | Takes the entry in or out of scheduled runs. |
 | **Own plan** | Gives this entry times of its own. See [Schedules](schedules.md#own-plan). |
 | **Storage locations** | Picks where its backups go. See [Choose where an entry goes](placement.md). |
-| **Stored on** | Shows the repository of the entry. |
+| **Stored on** | Shows where the entry's backups are written first. From the first backup on, you cannot change it for this entry. If you change the [whole section](placement.md#placement-defaults), the entry moves along as long as it follows the default. |
 
 The other cards depend on the kind:
 
@@ -56,8 +56,10 @@ The other cards depend on the kind:
 
 ## Rarely needed actions {#entry-page}
 
+These buttons are at the top beside the entry's name. Which ones there are depends on its kind.
+
 - **Export container** and **Export VM:** write plain files. See [Exports](exports.md).
-- **Link to a former entry:** takes over the backups of a container or VM you renamed.
+- **Link to a former entry:** takes over the backups of a container or VM you renamed. The button appears only while the new name has no backup yet.
 - **Delete backups everywhere:** see below.
 
 ### Delete backups everywhere {#delete-everywhere}

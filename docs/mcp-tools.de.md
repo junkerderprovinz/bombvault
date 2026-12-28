@@ -1,5 +1,7 @@
 # MCP-Tools und Limits
 
+Über MCP spricht ein KI-Assistent mit BombVault. Wie du einen verbindest, steht unter [MCP-Server](mcp.md).
+
 ## Tools {#tools}
 
 | Tool | Was es tut |
@@ -31,7 +33,7 @@
 | Offene Wiederherstellungsanfragen je Schlüssel | 5 |
 | Aktive Schlüssel | 10 |
 
-**Aufbewahrungsschutz:** Behältst du nur eine feste Zahl von Sicherungen, kann ein Assistent die letzte, die du oder der Plan gemacht hat, nicht verdrängen. Er muss auf die nächste geplante Sicherung warten. Behältst du nur eine Sicherung, kann er gar nicht sichern.
+**Aufbewahrungsschutz:** Behältst du nur eine feste Zahl von Sicherungen, löscht jede neue die älteste. Ein Assistent kann nie so viele starten, dass die letzte Sicherung verschwindet, die von dir oder vom Zeitplan kam. Ist es so weit, muss er auf die nächste geplante Sicherung warten. Behältst du nur eine Sicherung, kann er gar nicht sichern.
 
 Auch die [API](api.md) und [Home Assistant](home-assistant.md) zählen für die Limits je Eintrag mit.
 
@@ -46,12 +48,12 @@ Auch die [API](api.md) und [Home Assistant](home-assistant.md) zählen für die 
 
 | Du siehst | Was du tust |
 |---|---|
-| `404` | Lege einen Schlüssel an, oder prüfe die Adresse. Sie endet auf `/mcp`. |
-| `401` | Prüfe den Schlüssel. Verwirft der Proxy `Authorization`, nimm `X-API-Key`. Nach einem geänderten `APP_KEY` nimm **Schlüssel ersetzen**. Mit OAuth melde dich neu an. |
-| `403` | Eine Webseite unter einer anderen Adresse hat die Anfrage geschickt. Nimm einen Desktop-Client. |
+| `404` | Lege unter **Einstellungen > Anbindungen > Verbundene Clients** einen Schlüssel an. Hast du schon einen, prüfe die Adresse im Assistenten. Sie endet auf `/mcp`. |
+| `401` | Prüfe den Schlüssel. Hinter einem [Reverse Proxy](configuration.md#network) kann er unterwegs verloren gehen. Trage ihn dann im Assistenten als `X-API-Key` statt als `Authorization` ein, siehe [Jeder andere Client](mcp-clients.md#other-clients). Nach einem geänderten `APP_KEY` nimm **Schlüssel ersetzen**. Mit OAuth melde dich neu an. |
+| `403` | Der Assistent läuft als Webseite in deinem Browser. Solche Anfragen lehnt BombVault ab. Nimm einen Assistenten, den du auf deinem Computer installierst. |
 | `405` bei GET | Normal. Nur `POST` geht. |
-| `400` mit `Accept` | Aktualisiere den Client. |
-| `400` mit `batch` | Der Client muss eine Nachricht pro Anfrage schicken. |
+| `400` mit `Accept` | Aktualisiere den Assistenten. |
+| `400` mit `batch` | Aktualisiere den Assistenten. Er schickt mehrere Nachrichten auf einmal, und BombVault nimmt nur eine pro Anfrage an. Bleibt der Fehler, nimm einen anderen. |
 | `429` | Warte eine Minute. Prüfe, ob der Assistent in einer Schleife hängt. |
 | Zertifikatsfehler | Siehe [Zertifikate](mcp-clients.md#tls). |
 | `busy` | Eine andere Sicherung läuft. Versuch es später. |
@@ -63,7 +65,7 @@ Auch die [API](api.md) und [Home Assistant](home-assistant.md) zählen für die 
 | `too_many` | Beantworte die offenen Wiederherstellungsanfragen. |
 | `domain_off` | Schalte den Bereich unter **Einstellungen > Allgemein** ein. |
 | `not_found` | Lege den Eintrag zuerst in BombVault an. |
-| Kein Autorisierungsserver gefunden | Schalte OAuth ein, setze ein Passwort und lass `/.well-known/` durch den Proxy. |
+| Kein Autorisierungsserver gefunden | Schalte unter **Einstellungen > Anbindungen > MCP-Server** die **Anmeldung über OAuth** ein. Damit melden sich Assistenten in der Cloud mit deinem Passwort an, also setze eines. Dein Proxy muss `/.well-known/` durchlassen. Siehe [Assistenten in der Cloud](mcp-cloud.md#oauth). |
 | Rücksprungadresse nicht registriert | Entferne den Connector im Client und füge ihn neu hinzu. |
 
 Setze die Variable `MCPGODEBUG` nicht. Ein falscher Wert verhindert, dass BombVault startet.

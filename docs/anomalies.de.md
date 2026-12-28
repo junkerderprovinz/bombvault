@@ -15,7 +15,7 @@ BombVault vergleicht jede Sicherung mit den früheren desselben Eintrags. Sind p
 |---|---|
 | ein Schaden oder ein Angriff | Stelle zuerst die letzte gute Sicherung wieder her. Der Fund verlinkt sie. Dann **Quittieren**. |
 | du selbst, etwa nach dem Aufräumen | **Als erwartet markieren**. Die neue Größe gilt nach 10 Sicherungen als normal. |
-| nichts Wichtiges | **Quittieren**. Der Fund kommt nur wieder, wenn die Ursache verschwindet und zurückkehrt. |
+| nichts Wichtiges | **Quittieren**. Solange die Ursache bleibt, warnt BombVault dich nicht noch einmal. Verschwindet sie und kehrt zurück, bekommst du eine neue Warnung. |
 
 Warnungen schließen sich von selbst, sobald ihre Ursache weg ist. Kritische Funde zu verlorenen Daten oder einer volllaufenden Platte bleiben, bis du handelst.
 
@@ -24,7 +24,7 @@ Warnungen schließen sich von selbst, sobald ihre Ursache weg ist. Kritische Fun
 Solange ein Fund zu verlorenen oder neu geschriebenen Daten offen ist, löscht BombVault keine alten Sicherungen dieses Eintrags.
 
 !!! warning "Erst wiederherstellen, dann schließen"
-    Sobald du den Fund schließt, löscht das nächste Aufräumen wieder alte Sicherungen nach den Aufbewahrungsregeln.
+    Sobald du den Fund im Browser schließt, löscht das nächste Aufräumen wieder alte Sicherungen nach den Aufbewahrungsregeln. Schließt du ihn auf dem Handy, bleiben sie. Klicke dann im Browser unter **Geschlossen in den letzten 30 Tagen** auf **Alte Sicherungen nicht mehr zurückhalten**.
 
 ## Was geprüft wird {#checks}
 
@@ -36,7 +36,7 @@ Solange ein Fund zu verlorenen oder neu geschriebenen Daten offen ist, löscht B
 
 Ein Eintrag lernt aus seinen ersten 10 Sicherungen. Eine fast leere Quelle, neu geschriebene Daten und Fehler werden von Anfang an gemeldet. **Lernfortschritt** zeigt, wie weit jeder Eintrag ist.
 
-ZFS-Bäume werden Dataset für Dataset geprüft. Siehe [ZFS-Probleme](zfs-problems.md#anomalies).
+Ein ZFS-Eintrag kann mehrere Datasets enthalten, also eigenständige Bereiche eines ZFS-Speichers. BombVault prüft jedes für sich. Siehe [ZFS-Probleme](zfs-problems.md#anomalies).
 
 ## Einstellungen {#settings}
 

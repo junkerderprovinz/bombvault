@@ -18,7 +18,7 @@ Schalte sie ein und scanne den Code mit deiner Authenticator-App. Sichere die ac
 
 ## Passkeys {#passkeys}
 
-Mit Passkeys meldest du dich per Fingerabdruck, PIN oder Sicherheitsschlüssel an. Sie brauchen einen echten Domainnamen und ein vertrauenswürdiges Zertifikat, unter `https://<ip>:3443` gehen sie also nicht. Trage deine Adresse bei **Adresse dieser Instanz** ein.
+Mit Passkeys meldest du dich per Fingerabdruck, PIN oder Sicherheitsschlüssel an. Sie brauchen einen echten Domainnamen und ein vertrauenswürdiges Zertifikat, unter `https://<ip>:3443` gehen sie also nicht. Beides bekommst du meist über einen [Reverse Proxy](configuration.md#network). Trage bei **Adresse dieser Instanz** die Adresse ein, unter der du BombVault dann öffnest, etwa `https://backup.example.com`.
 
 ## Sitzungen und die Passwortabfrage {#sessions}
 
@@ -28,7 +28,7 @@ Liegt deine Anmeldung mehr als 10 Minuten zurück, fragt BombVault vor einer hei
 
 ## BombVault ohne Anmeldung öffnen {#no-sign-in}
 
-Schalte **Anmeldung verlangen** aus. Die Dateien bleiben verschlüsselt, und Schlüssel lassen sich nicht herunterladen.
+Schalte **Anmeldung verlangen** aus. Die Dateien von BombVault bleiben verschlüsselt. Das Recovery-Kit und alles andere, worin Schlüssel stehen, etwa Flash-Sicherungen, lässt sich so nicht herunterladen.
 
 !!! warning "Nur in einem Netzwerk, dem du voll vertraust"
     Jeder darin kann dann Sicherungen starten, wiederherstellen und löschen.
@@ -39,6 +39,6 @@ Schalte **Anmeldung verlangen** aus. Die Dateien bleiben verschlüsselt, und Sch
 2. Öffne das Log des Containers. Auf Unraid: Tab **Docker**, BombVault-Symbol, **Logs**.
 3. Gib innerhalb von 10 Minuten den Code mit 12 Zeichen von dort und ein neues Passwort ein.
 
-Das schaltet die Zwei-Faktor-Authentifizierung aus und entfernt Passkeys, API-Tokens und MCP-Schlüssel. Handys melden sich von selbst wieder an.
+Das schaltet die Zwei-Faktor-Authentifizierung aus und entfernt Passkeys, API-Tokens (Schlüssel für Skripte und andere Programme) und MCP-Schlüssel (für KI-Assistenten). Was du davon benutzt, legst du danach neu an. Handys melden sich von selbst wieder an.
 
 Auch das Wiederherstellen der Einstellungen von BombVault entfernt Passkeys, API-Tokens und MCP-Schlüssel.

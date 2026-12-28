@@ -5,7 +5,7 @@ The settings are fifteen tiles. Changes save themselves. The **(i)** beside a co
 ![Settings with the General tile open.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Settings with the General tile open.](assets/screenshots/getting-started/settings-rail-light.png#only-light)
 
-Press `/` to search them. To change their order, go to **Look > Order of the settings pages**, hold a tab and drag it.
+Press `/` to search them. To change their order, press and hold a tile and drag it into place. **Look > Order of the settings pages** brings the original order back.
 
 | Tile | What you set there |
 |---|---|
@@ -33,7 +33,7 @@ A section that is off is not backed up by any plan, and its entries do not count
 
 Under **Verify > Check backups**, each section shows its last check. **More** has two actions:
 
-- **Unlock** removes a lock that was left behind. A lock in use stays.
+- **Unlock** is for runs that report `repository is already locked`. The storage location is locked during a backup, and after a crash the lock can stay behind. **Unlock** removes it. A lock in use stays.
 - **Prune** applies the keep rules at once.
 
 **Verify > Automatic checks** sets the plan for restore checks, the off-site trial restore, the delete protection test and **Start test**, which starts one container as an isolated copy.
@@ -45,9 +45,9 @@ Under **System > Performance**:
 | Setting | Use it when |
 |---|---|
 | **CPU threads** | Backups take too much of the CPU. |
-| **Cache size limit** | `/config` grows too large. |
+| **Cache size limit** | BombVault's folder (`/config`, on Unraid `appdata/bombvault`) grows too large. It holds a cache that makes backups faster. |
 | **Memory limit per backup** | Large backups are killed for lack of memory. |
 
 ## Look {#appearance}
 
-The server remembers the look for new browsers. **OLED** and **System color** stay on each device. If your system asks for less motion, BombVault follows it.
+The server remembers the look for new browsers. You set **OLED** and **System color** on each device separately. If your system asks for less motion, BombVault follows it.

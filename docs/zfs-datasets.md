@@ -6,7 +6,7 @@ BombVault backs up a dataset with everything below it from one snapshot. You can
 
 - The [SSH link to the server](vm-backup-ssh-setup.md), the same one VMs use.
 - Unraid 6.12 or newer, or TrueNAS SCALE.
-- **Host Data** set to `/mnt` with the access mode **Read/Write - Slave**, which is the default.
+- **Host Data**, the folder of your server that BombVault sees. On Unraid, `/mnt` with the access mode **Read/Write - Slave** is the default. You see it when you edit the BombVault container. For TrueNAS [see below](#truenas).
 
 ## Add a dataset {#items-and-children}
 
@@ -22,7 +22,7 @@ BombVault backs up a dataset with everything below it from one snapshot. You can
 
 New child datasets are included by themselves. A dataset BombVault cannot read is skipped and named on the run. The [reason codes](zfs-problems.md#reason-codes) say what to do.
 
-**A dataset can be in one entry only.**{#overlap} To merge entries, delete the small ones, keep their backups and add the dataset above. The history goes on.
+**A dataset can be in one entry only.**{#overlap} To turn several entries into one, click **Remove from the list** on each and choose **Only remove from the list**. Their backups stay. Then add the dataset above them. The history goes on.
 
 ## Stop apps for the snapshot {#consistency}
 
@@ -45,18 +45,18 @@ Not in it:
 - **Volumes (zvols).**{#volumes} A VM's volume is saved with the VM. BombVault does not back up other volumes.
 - Your own ZFS snapshots.
 - The owner and mode of each dataset's top folder.
-- **Docker's image storage.** Add the datasets below it, such as `appdata`.
+- **Docker's image storage.** If the dataset you pick contains it, BombVault refuses that dataset. Add the datasets inside it one by one instead, such as `cache/appdata` rather than `cache`.
 
 Check that NFSv4 ACLs of TrueNAS SMB shares come back the way you need. This has not been confirmed.
 
 ## Encrypted datasets {#encryption}
 
-They are backed up only while their key is loaded. Run `zfs load-key` and mount them. The data in the backup is protected by BombVault's own encryption, if that is on.
+They are backed up only while their key is loaded and they are mounted. To do that, type `zfs load-key <dataset>` and then `zfs mount <dataset>` in the server's terminal. The data in the backup is protected by BombVault's own encryption, if that is on.
 
 ## On TrueNAS {#truenas}
 
-- The SSH service must be on, with the Host SSH key at **root** under **Credentials > Users**.
-- **Host Data** must be a host path above the datasets, such as `/mnt/tank`. See [Install on TrueNAS SCALE](install-truenas.md).
+- The SSH service must be on. In BombVault, copy the public key under **Settings > Integrations > Host SSH**, then enter it in TrueNAS at **root** under **Credentials > Users**.
+- **Host Data** is the path of your pool here, such as `/mnt/tank`. In the YAML, enter it wherever it says `/mnt/tank`. See [Install on TrueNAS SCALE](install-truenas.md).
 - For another user than root, run this on the top dataset:
 
     ```sh

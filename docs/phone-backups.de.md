@@ -1,16 +1,16 @@
 # Handy-Sicherungen im Detail
 
-Was gesichert wird, hängt von Root ab. Wie du das einrichtest, steht unter [Android-App](android.md#phone).
+Was gesichert wird, hängt davon ab, ob dein Handy Root hat, also Vollzugriff auf das System. Ab Werk hat das kein Handy, und BombVault geht auch ohne. Wie du die Sicherung einrichtest, steht unter [Android-App](android.md#phone).
 
 ## Die Teile einer App {#apps}
 
 | Teil | Was darin steckt | Braucht Root |
 |---|---|---|
-| App | Die APK und ihre Split-APKs | Nein |
+| App | Die Installationsdateien der App (APK) | Nein |
 | Daten | Einstellungen, Konten, Spielstände | Ja |
-| Geschützte Daten | Der geräteverschlüsselte Datenordner | Ja |
+| Geschützte Daten | Was die App schon vor dem ersten Entsperren braucht, etwa ein Wecker seine Alarme | Ja |
 | Geteilte Daten | `Android/data/<package>` | Ja |
-| Medien und OBB | `Android/media/<package>` und `Android/obb/<package>` | Ja |
+| Medien und OBB | Große Spieldaten und Medien: `Android/media/<package>` und `Android/obb/<package>` | Ja |
 | Berechtigungen | Die erteilten Berechtigungen und die Geräte-ID | Ja |
 
 Jeden Teil kannst du einzeln zurückholen.
@@ -36,7 +36,7 @@ Zeigt ein Schalter **Von Android nicht erlaubt**, schalte ihn noch einmal ein. A
 
 ## Eine App wiederherstellen {#restore}
 
-BombVault installiert die App, stoppt sie und schreibt ihre Daten zurück. Bei manchen Apps musst du dich neu anmelden. Ohne Root fragt Android dich bei jeder App, und BombVault muss dabei geöffnet bleiben.
+Wähle die Sicherung und die App unter **Wiederherstellen**, wie in [Android-App](android.md#restore) beschrieben. BombVault installiert die App, stoppt sie und schreibt ihre Daten zurück. Bei manchen Apps musst du dich neu anmelden. Ohne Root fragt Android dich bei jeder App, und BombVault muss dabei geöffnet bleiben.
 
 ## Root {#root}
 
@@ -55,7 +55,7 @@ Seine letzte Version ist von Mai 2025. Für neue Android-Versionen probiere [Shi
 
 Eine App bekommt ihre früheren Berechtigungen zurück, wenn sie noch danach fragt. Das Protokoll des Laufs nennt alle, die das System verweigert hat.
 
-Manche Apps erkennen das Handy an seiner Geräte-ID. Mit Root kannst du die IDs übernehmen. Am Ende startet das Handy einmal neu.
+Manche Apps erkennen das Handy an seiner Geräte-ID. Mit Root kannst du die alte ID mitnehmen: Schalte beim Wiederherstellen unter **Für Fortgeschrittene** die Option **Geräte-ID der Apps übernehmen** ein. Ist alles zurück, startet das Handy einmal neu.
 
 ## WLAN-Netze {#wifi}
 

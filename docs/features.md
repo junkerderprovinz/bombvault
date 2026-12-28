@@ -17,7 +17,7 @@ What BombVault does, with a link to each page.
 
 - [Plans](schedules.md) for everything, a section or one entry
 - [Waiting](app-busy.md) while someone watches a film
-- [Short stops](stop-containers.md), dependencies and whole stacks
+- [Short stops](stop-containers.md) for single containers and for whole stacks, which are containers that belong together
 - [Updates](stop-containers.md#updates) after a good backup
 
 ## Store {#storage}

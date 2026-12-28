@@ -1,17 +1,19 @@
 # Set up an MCP client
 
-**Choose a client** in BombVault shows the exact steps for each client. This page has the background.
+Open **Settings > Integrations** and click **Choose a client** in the **MCP server** card. The window creates the key and shows the exact steps for your client, the program with the AI assistant. See [Connect an assistant](mcp.md#switch-on). This page has the background.
 
 ![The Choose a client window, with the clients in groups such as Editor and Terminal.](assets/screenshots/integrations/mcp-clients-dark.png#only-dark)
 ![The Choose a client window, with the clients in groups such as Editor and Terminal.](assets/screenshots/integrations/mcp-clients-light.png#only-light)
 
 ## Clients {#clients}
 
+Each client keeps the key in a different place. The **Choose a client** window shows how to enter it there.
+
 | Where the key is kept | Clients |
 |---|---|
-| Environment variable `BOMBVAULT_MCP_KEY` | Antigravity, Codex CLI, Cursor, Gemini CLI, Goose, Mistral Vibe, opencode, Qwen Code, Roo Code, Windsurf |
+| Environment variable `BOMBVAULT_MCP_KEY`, a value your system hands to programs | Antigravity, Codex CLI, Cursor, Gemini CLI, Goose, Mistral Vibe, opencode, Qwen Code, Roo Code, Windsurf |
 | A key file | Claude Code, Claude Desktop, Perplexity (Mac) |
-| `~/.continue/.env` | Continue |
+| The file `.continue/.env` in your user folder | Continue |
 | A masked prompt | GitHub Copilot in VS Code |
 | The client's configuration file | AnythingLLM, Cline, Copilot CLI, JetBrains, Kimi Code, LM Studio, Visual Studio, Warp, Zed |
 | The app's settings | Jan, Msty, n8n, Open WebUI |
@@ -22,15 +24,15 @@ If a key ends up readable in a configuration file, give it read access only.
 
 ## Claude Code {#claude-code}
 
-You need Node.js.
+First install [Node.js](https://nodejs.org), which is free.
 
-1. Save the key in a text file only you can read:
+1. Create a key in BombVault with **Choose a client**. Save it like this in a text file only you can read:
 
     ```text
     X-API-Key: <your key>
     ```
 
-2. Click **Download certificate** in the MCP card.
+2. Open BombVault at the address you use in step 3 and go to **Settings > Integrations**. In the **MCP server** card, click **Add this address to the certificate** if it is there, then **Download certificate**.
 3. Run this with your paths and address:
 
     ```bash
@@ -68,6 +70,8 @@ On Windows, write paths with forward slashes and without spaces, such as `C:/Use
 
 ## Any other client {#other-clients}
 
+Address and key are usually enough. You need the rest only if your client asks for it or you write one yourself.
+
 | | |
 |---|---|
 | Address | The web interface plus `/mcp`, such as `https://192.168.1.10:3443/mcp` |
@@ -76,14 +80,14 @@ On Windows, write paths with forward slashes and without spaces, such as `C:/Use
 | Headers | `Content-Type: application/json`, `Accept: application/json, text/event-stream` |
 | Protocol versions | 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26 |
 
-Send one message per request. Batches are refused.
+Send one message per request. BombVault refuses several at once (batches).
 
 ## Certificates {#tls}
 
 BombVault's own certificate is made for `localhost`. Most clients refuse it at another address. Pick one:
 
-1. **Add the address.** Open the MCP card at the address you use, click **Add this address to the certificate**, then **Download certificate** and give it to the client. Clients with an older download need the new file.
-2. **A reverse proxy** with a trusted certificate, such as Nginx Proxy Manager, SWAG, Caddy or Traefik.
+1. **Add the address.** Open BombVault at the address the client uses. Go to the **MCP server** card, click **Add this address to the certificate**, then **Download certificate** and give it to the client. Clients with an older download need the new file.
+2. **A reverse proxy**, a service that passes requests on to BombVault, with a trusted certificate, such as Nginx Proxy Manager, SWAG, Caddy or Traefik.
 3. **Tailscale** with `tailscale serve`.
 4. **`HTTP_ONLY=true`**, only behind a proxy or on a network you trust. The key is sent unencrypted.
 
@@ -103,4 +107,4 @@ location /mcp {
 }
 ```
 
-Name the proxy in [`TRUSTED_PROXY`](configuration.md#environment-variables). Otherwise one client with a wrong key locks out all of them for a minute.
+Enter the proxy's IP address in the variable [`TRUSTED_PROXY`](configuration.md#environment-variables) of the BombVault container. Otherwise one client with a wrong key locks out all of them for a minute.

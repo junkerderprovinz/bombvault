@@ -13,11 +13,11 @@ Die Desktop-App sichert Ordner auf einem Computer mit Windows, Linux oder macOS.
 | macOS 11 oder neuer, Apple Silicon | [Disk-Image](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-arm64.dmg) |
 | macOS 11 oder neuer, Intel | [Disk-Image](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-x86_64.dmg) |
 
-Einen Download prüfst du mit [SHA256SUMS](https://github.com/junkerderprovinz/bombvault/releases/latest/download/SHA256SUMS).
+Ob ein Download heil angekommen ist, zeigt seine Prüfsumme. Lass sie dir im Terminal ausgeben und vergleiche sie mit der Zeile in [SHA256SUMS](https://github.com/junkerderprovinz/bombvault/releases/latest/download/SHA256SUMS): unter Windows mit `certutil -hashfile <file> SHA256`, unter Linux mit `sha256sum <file>`, unter macOS mit `shasum -a 256 <file>`.
 
 === "Windows"
 
-    Starte das Installationsprogramm und bestätige die Abfrage für Administratoren. Setze den Haken bei **BombVault beim Anmelden im Infobereich starten**. Für eine stille Installation nimm `/S`.
+    Starte das Installationsprogramm und bestätige die Abfrage für Administratoren. Setze den Haken bei **BombVault beim Anmelden im Infobereich starten**. Ohne Fenster installierst du in der Eingabeaufforderung mit `bombvault-windows-installer.exe /S`.
 
     Dabei wird auch [WinFsp](https://github.com/winfsp/winfsp) (GPLv3) installiert, das Festplattenabbilder als Laufwerke öffnet. Du kannst den Haken dafür entfernen.
 
@@ -30,7 +30,7 @@ Einen Download prüfst du mit [SHA256SUMS](https://github.com/junkerderprovinz/b
     ./bombvault-linux-x86_64.AppImage
     ```
 
-    Starte es einmal mit `install-unit`, damit es beim Anmelden startet. Wiederhole das, wenn du die Datei verschiebst.
+    Damit es beim Anmelden startet, führe einmal `./bombvault-linux-x86_64.AppImage install-unit` aus. Wiederhole das, wenn du die Datei verschiebst.
 
 === "Flatpak"
 
@@ -66,13 +66,13 @@ Schließt du das Fenster, bleibt BombVault im Infobereich, wo du **Jetzt sichern
 
 Öffne **Wiederherstellung**, klicke auf den Ordner und wähle dann die Sicherung und die Dateien. Sie landen in `BombVault/Restored` in deinem persönlichen Ordner, es wird also nichts überschrieben.
 
-**Der Computer ist verloren?** Installiere BombVault auf dem neuen, öffne **Wiederherstellung** und folge **Computer verloren oder neu aufgesetzt?** Dafür brauchst du das Recovery-Kit, also lade es frühzeitig herunter.
+**Der Computer ist verloren?** Installiere BombVault auf dem neuen, öffne **Wiederherstellung** und folge **Computer verloren oder neu aufgesetzt?** Dafür brauchst du das Recovery-Kit. Lade es gleich nach dem Einrichten unter **Einstellungen > Wiederherstellung** herunter und bewahre es nicht auf diesem Computer auf. Ein Passwort ist dafür nicht nötig.
 
 ## Mit deinem Server verbinden {#join}
 
-1. Öffne auf dem Server **Instanzen > Hinzufügen > Computer** und klicke auf **Phrase zeigen**.
+1. Öffne auf dem Server **Einstellungen > Instanzen > Öffnen**. Wähle **Hinzufügen > Computer** und klicke auf **Phrase zeigen**. Beim ersten Mal heißt der Knopf **Phrase generieren**.
 2. Wähle in der Desktop-App **Mit meinem Server verbinden**, oder später **Einstellungen > Kopplung > Phrase eingeben**. Gib die zwölf Wörter ein.
-3. Klicke auf dem Server auf **Weiter** und entscheide, ob er die Sicherungen des Computers plant. Siehe [Knoten](nodes.md#add).
+3. Klicke auf dem Server auf **Weiter**. Lass **Von diesem Server planen lassen** an, wenn der Server festlegen soll, was, wann und wohin der Computer sichert. Siehe [Knoten](nodes.md#add).
 
 **Verbindung trennen** in der App beendet das.
 
@@ -97,9 +97,9 @@ Ohne Schlüsselspeicher steht der Schlüssel in `app.key`: unter Windows im Date
 | System | So geht es |
 |---|---|
 | Windows | **Einstellungen > Apps** |
-| AppImage | Starte es mit `uninstall-unit`, und mit `uninstall-imager`, falls du Festplattenabbilder erstellt hast. Beende es und lösche die Datei. |
+| AppImage | `./bombvault-linux-x86_64.AppImage uninstall-unit`. Hast du Festplattenabbilder erstellt, danach auch `./bombvault-linux-x86_64.AppImage uninstall-imager`. Beende BombVault und lösche die Datei. |
 | Flatpak | `flatpak run io.github.junkerderprovinz.bombvault uninstall-unit`, dann `flatpak uninstall io.github.junkerderprovinz.bombvault` |
-| macOS | Starte die Programmdatei der App mit `uninstall-unit`, beende sie und ziehe sie in den Papierkorb. |
+| macOS | `/Applications/BombVault.app/Contents/MacOS/BombVault uninstall-unit` im Terminal. Beende die App und ziehe sie in den Papierkorb. |
 
 Deine Sicherungen und der Schlüssel bleiben, eine neue Installation macht also dort weiter, wo du aufgehört hast.
 

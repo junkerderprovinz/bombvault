@@ -4,21 +4,22 @@ BombVault kann alle Einstellungen in eine Datei schreiben, für den Umzug auf ei
 
 ## Automatisch {#automatic}
 
-Jeden Tag um 03:00 sichert BombVault seine Einstellungen und behält die letzten sieben Dateien. Das änderst du unter **Einstellungen > System > Automatische Sicherungen**.
+Hat sich etwas geändert, sichert BombVault um 03:00 seine Einstellungen und behält die letzten sieben Dateien. Das stellst du unter **Einstellungen > System > Automatische Sicherungen** ein.
+
+Die Dateien liegen in `/config/settings-copies`, auf Unraid ist das `/mnt/user/appdata/bombvault/settings-copies`. Um einen Fehler rückgängig zu machen, kopiere eine davon auf deinen Computer und wähle sie mit **Einstellungen importieren** aus.
 
 ![Die Karte Automatische Sicherungen: täglich um 03:00, sieben Dateien bleiben, darunter die Knöpfe zum Exportieren und Importieren der Einstellungen.](assets/screenshots/settings/export-import-dark.png#only-dark)
 ![Die Karte Automatische Sicherungen: täglich um 03:00, sieben Dateien bleiben, darunter die Knöpfe zum Exportieren und Importieren der Einstellungen.](assets/screenshots/settings/export-import-light.png#only-light)
 
 ## Auf einen neuen Server umziehen {#portable-settings-export-and-import}
 
-1. Öffne auf dem alten Server **Einstellungen > System** und klicke auf **Einstellungen exportieren**. Schalte **Zugangsdaten** ein, um sie mitzunehmen.
-2. Trage auf dem neuen Server vor dem ersten Start den alten `APP_KEY` in die Vorlage ein.
-3. Klicke auf **Einstellungen importieren**, prüfe **Diese Datei enthält** und bestätige.
+1. Setze auf dem alten Server unter **Einstellungen > Sicherheit** ein Anmeldepasswort, falls er keines hat. Es sperrt die Datei.
+2. Öffne **Einstellungen > System**, schalte **Zugangsdaten** ein und klicke auf **Einstellungen exportieren**.
+3. Klicke auf dem neuen Server vor der ersten Sicherung auf **Einstellungen importieren**. Gib das Passwort ein, prüfe **Diese Datei enthält** und bestätige.
 
-!!! warning "Der Schlüssel steckt nicht in der Datei"
-    Mit einem anderen `APP_KEY` melden deine Repositories **wrong password**. Verloren ist nichts. Setze den alten Schlüssel, oder übernimm ihn mit dem [Notfall-Assistenten](emergency.md).
+!!! warning "Ohne Passwort oder Zugangsdaten fehlt der Schlüssel"
+    Nur eine gesperrte Datei mit Zugangsdaten enthält auch den Schlüssel deiner Sicherungen. Fehlt er, melden deine Repositories **wrong password**. Verloren ist nichts. Übernimm ihn mit dem [Notfall-Assistenten](emergency.md).
 
-- Mit einem Anmeldepasswort ist die Datei damit gesperrt. Ohne eines enthält sie nie Zugangsdaten.
 - Ein älteres BombVault kann eine gesperrte Datei nicht lesen.
-- Ein Import ändert keine Sicherungen. Läuft gerade eine ZFS-Replik, wird er abgelehnt.
+- Ein Import ändert keine Sicherungen. Wird gerade eine [ZFS-Replik](zfs-replica.md) gesendet, warte, bis sie fertig ist.
 - Verweise auf Speicherorte, die es nicht mehr gibt, bleiben weg, und die Vorschau nennt sie.

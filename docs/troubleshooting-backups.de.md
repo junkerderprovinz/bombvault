@@ -4,8 +4,8 @@
 
 Der Container legt Daten dort ab, wo BombVault sie nicht sieht, etwa in einem ixVolume auf TrueNAS. Die Karte **Sicherungsordner** markiert diese Ordner rot.
 
-- **Du brauchst die Daten:** Binde den Ordner unter Host Data ein. Für ein Docker-Volume gib dem Container von BombVault `SYS_CHROOT`.
-- **Du brauchst sie nicht:** Trage den Pfad bei **Ausschlussmuster** ein. Dann verschwindet die Warnung.
+- **Du brauchst die Daten:** [Host Data](configuration.md#mounts) ist der Ordner deines Servers, den BombVault sieht, meist `/mnt`. Ändere in den Einstellungen des Containers den Host-Pfad auf einen Ordner darunter und verschiebe die Daten dorthin. Ein Docker-Volume darf bleiben. Dafür braucht BombVault das Docker-Recht `SYS_CHROOT`, das auf TrueNAS [unter `cap_add`](install-truenas.md) stehen muss.
+- **Du brauchst sie nicht:** Trage bei **Ausschlussmuster** den Pfad ein, der in der Karte links vom Pfeil steht. Dann verschwindet die Warnung.
 
 ## Eine Sicherung ist zurückgestellt {#deferred-backups}
 
@@ -30,11 +30,11 @@ Der Ordner liegt im Arbeitsspeicher und wäre nach einem Neustart weg. Hänge de
 
 ## Einer Sicherung ging der Speicher aus {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Setze unter **Einstellungen > System > Leistung** das **Speicherlimit pro Sicherung**, deutlich unter dem, was der Container nutzen darf.
+Setze unter **Einstellungen > System > Leistung** das **Speicherlimit pro Sicherung**. Es muss deutlich unter dem liegen, was der Container von BombVault nutzen darf. Das zeigt `docker stats` im Terminal des Servers in der Spalte `LIMIT`.
 
 ## Ein Live-Snapshot einer VM ist nicht gelaufen {#a-live-vm-snapshot-did-not-run}
 
-Die Disk muss auf `/mnt/cache` oder `/mnt/diskX` liegen, nicht auf `/mnt/user`. Siehe [Methode wählen](vm-methods.md#per-vm-method).
+Der Pfad der Disk muss mit `/mnt/cache` oder `/mnt/diskX` beginnen, nicht mit `/mnt/user`. Stoppe die VM, bearbeite sie in Unraid und trage den Pfad ein, unter dem die Datei wirklich liegt. **Graceful (Herunterfahren)** geht auch mit `/mnt/user`. Siehe [Methode wählen](vm-methods.md#per-vm-method).
 
 ## Eine VM-Sicherung nennt eine fehlende Datei {#vm-chain}
 
@@ -50,7 +50,8 @@ Die Sicherung selbst ist in Ordnung. Der Grund steht beim Lauf des Dumps:
 | Fehlende Rechte | Setze ein echtes Root-Passwort statt eines zufälligen. |
 | Systemtabellen brauchen ein Upgrade | Setze `MARIADB_AUTO_UPGRADE=1` und starte den Container neu. |
 | Kein Dump-Werkzeug | Nimm das offizielle Image, oder schalte den Dump aus. |
-| Zeitlimit | Erhöhe `DB_DUMP_MAX_HOURS`. Kam er nicht voran, hält die App eine Sperre. |
+| Zeitlimit | Erhöhe `DB_DUMP_MAX_HOURS` am Container von BombVault. |
+| Kam nicht mehr voran | Meist blockiert die App, der die Datenbank gehört. Die nächste Sicherung versucht es wieder. |
 | Container pausiert oder startet neu | Schau in sein Log. |
 
 Ist ein Dump als beschädigt markiert, lösche ihn aus der Liste.
@@ -85,4 +86,4 @@ Sagt die Karte **Anomalien**, dass sich ein Repository nicht lesen ließ, versuc
 
 ## Ein Export ist fehlgeschlagen {#a-plain-export-failed-instead-of-writing-a-file}
 
-Deine Exporte werden noch mit eigenen age-Schlüsseln versiegelt, und keiner davon ist gültig. Entferne sie unter **Einstellungen > System**. Ohne Schlüssel sperrt ein Anmeldepasswort die Exporte.
+Für die Exporte sind eigene Schlüssel des Verschlüsselungsprogramms age eingetragen, und age nimmt sie nicht an. Klicke unter **Einstellungen > System** bei **Deine eigenen age-Schlüssel** auf **Entfernen**. Danach schützt dein Anmeldepasswort die Exporte. Ohne Passwort sind sie nicht verschlüsselt.

@@ -6,7 +6,7 @@ An AI assistant such as Claude Code can read how your backups are doing. If you 
 
 1. Open **Settings > Integrations > Connected clients** and click **Choose a client**.
 2. Pick your assistant. If it is not listed, use **Other client**.
-3. Keep **New key** and its name. Use one key per assistant, so you can revoke each on its own.
+3. Keep the preselected **New key** and the suggested name. Use one key per assistant, so you can revoke each on its own.
 4. Switch on **Allow starting backups** if it should be able to start some. Otherwise it can only read.
 5. Click **Create key** and copy it. It shows only once.
 6. Follow the steps in the window. It turns green when the assistant calls for the first time.
@@ -20,9 +20,9 @@ ChatGPT and claude.ai connect differently. See [Assistants in the cloud](mcp-clo
 
 | It can | It cannot |
 |---|---|
-| Read status, runs, coverage, storage and anomalies | Restore, delete or prune |
+| Read what is backed up and what is not, how the runs went, how full the storage is and which [anomalies](anomalies.md) there are, meaning unusual backups | Restore, delete or prune |
 | Search files in backups | Change settings, keys or storage locations |
-| Start a backup, if you allow it | Acknowledge anomalies |
+| Start a backup, if you allow it | Acknowledge anomalies, which marks them as dealt with |
 | Cancel a backup it started | Cancel other backups |
 | Ask for a restore, if you allow it | Approve that restore |
 
@@ -43,7 +43,7 @@ Each key has a row under **Connected clients**. **Details** renames, replaces or
 ![The details of an access key: what it may do, when it was last used and its log.](assets/screenshots/integrations/mcp-key-dark.png#only-dark)
 ![The details of an access key: what it may do, when it was last used and its log.](assets/screenshots/integrations/mcp-key-light.png#only-light)
 
-Restoring BombVault's settings revokes all keys. After a changed `APP_KEY`, use **Replace key**.
+Restoring BombVault's settings revokes all keys. They also stop working when you change the [`APP_KEY`](encryption.md#keys), the server's main key. Then click **Replace key** in the **Details** and enter the new one in the assistant.
 
 ## What the assistant's provider sees {#privacy}
 

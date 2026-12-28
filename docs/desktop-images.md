@@ -1,10 +1,10 @@
 # Disk images
 
-An image holds a whole disk with all its partitions, so you can bring back a computer that no longer starts. This works on Windows and with the Linux AppImage.
+An image holds a whole disk with all its partitions, so you can bring back a computer that no longer starts. This works with the [desktop app](desktop.md#install) on Windows and Linux. On Linux, use the AppImage, because the Flatpak cannot take images.
 
 ## Take an image {#images}
 
-1. Open **Backup > Images**.
+1. Open the desktop app on the computer you want to back up, and there **Backup > Images**.
 2. Click **Set it up** once. BombVault installs a small helper, because reading a disk needs administrator rights.
 3. Pick the disks and set a plan.
 
@@ -14,9 +14,9 @@ On Windows, only an administrator can set up the helper.
 
 ## Make a rescue stick {#rescue}
 
-**Rescue media** writes BombVault Rescue to a USB stick or saves it as an ISO. Do this before you need it. A computer started from the stick can write an image back to its own system disk, or copy single files out.
+Under **Backup > Images**, click **BombVault Rescue** in the **Rescue stick** card. The app downloads it and writes it to a USB stick or saves it as an ISO file. Everything on the stick is erased. Do this before you need it.
 
-It finds your backups with the twelve words and the recovery code, or with a recovery kit file. You can also point it at a local disk, SMB, a rest-server or S3.
+A computer started from the stick can write an image back to its own system disk, or copy single files out. It finds your backups with your [recovery kit](recovery-kit.md) file. With a [key keeper](key-keeper.md), the twelve words of your [group](pairing.md) and the recovery code work too. You can also point it at a local disk, SMB, a rest-server or S3.
 
 Secure Boot can stay on. Turn it off only to restore a ZFS pool, and on again afterwards.
 
@@ -33,7 +33,7 @@ Secure Boot can stay on. Turn it off only to restore a ZFS pool, and on again af
 - The disk your running system uses can be written only from the rescue stick.
 - On a bigger disk, the system partition grows. BombVault then repairs the start.
 - You can also write back a single partition.
-- For Linux with LVM or RAID over several disks, pick a target for each disk. LUKS asks for its passphrase.
+- If your Linux is spread over several disks (LVM or RAID), pick a target for each one. If it is encrypted with LUKS, enter its passphrase.
 
 Without BombVault, use [restic, tar and dd](restore-images-with-restic.md).
 

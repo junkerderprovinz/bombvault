@@ -11,7 +11,7 @@ Setze zuerst auf beiden Servern ein Anmeldepasswort. Ohne kann jeder, der die Ob
 
 1. Öffne auf dem ersten Server **Einstellungen > Kopplung** und klicke auf **Phrase generieren**. Kopiere die zwölf Wörter. Mach das nur auf einem Server.
 2. Öffne auf dem zweiten Server dieselbe Seite, klicke auf **Phrase eingeben** und tippe die Wörter ein oder füge sie ein.
-3. Vergleiche zurück auf dem ersten Server den Schlüssel unter **Wartet auf Freigabe** mit dem, den der zweite Server zeigt, und klicke auf **Freigeben**.
+3. Geh zurück zum ersten Server. Unter **Wartet auf Freigabe** steht der zweite mit einem Schlüssel. Auf dem zweiten Server steht unter **Einstellungen > Kopplung** der **Schlüssel dieser Instanz**. Sind beide gleich, klicke auf dem ersten auf **Freigeben**.
 4. Mach dasselbe auf dem zweiten Server, falls dort der erste wartet.
 
 Als Nächstes vergibst du [Rollen](roles.md).
@@ -20,7 +20,7 @@ Behandle die Wörter wie ein Passwort. **Phrase zeigen** zeigt sie noch einmal, 
 
 ## Server an verschiedenen Orten {#relay}
 
-Im selben Netz finden sich die Server von selbst. Sonst nutzen sie ein Relay. Wähle eines in der Karte **Relay**:
+Im selben Netz finden sich die Server von selbst. Sonst nutzen sie ein Relay, also einen Vermittlungsserver. Wähle eines unter **Einstellungen > Kopplung** in der Karte **Relay**:
 
 | Relay | Wann |
 |---|---|
@@ -28,9 +28,12 @@ Im selben Netz finden sich die Server von selbst. Sonst nutzen sie ein Relay. W�
 | **Selbst gehostet** | Du betreibst den Container [ParleyPort](https://github.com/junkerderprovinz/parleyport). Gib seine Adresse auf jedem Server ein. |
 | **Diese Instanz** | Dieses BombVault ist von außen erreichbar. Prüfe **Adresse dieser Instanz von außen**. |
 
-Für **Diese Instanz** muss dein Reverse Proxy `/relay/connect`, `/relay/bridge` und `/relay/ygg` mit WebSockets durchreichen. Für direkte Verbindungen leite außerdem UDP an den Port `3443/udp` des Containers weiter.
+Nur für **Diese Instanz** stellst du noch etwas ein:
 
-Sicherungen laufen nie über ein Relay. Sie gehen direkt zum Speicherort, also müssen die Server ihn auf anderem Weg erreichen.
+- **Im Reverse Proxy**, also dem Dienst, der Anfragen aus dem Internet an BombVault weiterreicht: Lass `/relay/connect`, `/relay/bridge` und `/relay/ygg` durch und schalte dafür WebSockets ein.
+- **Im Router:** Leite den Port deiner Adresse von außen für UDP an den Port 3443 (UDP) des Containers weiter. Bei `https://backup.example.com` ist das außen der Port 443, bei `https://backup.example.com:8443` der Port 8443. Dann können sich die Server auch direkt verbinden.
+
+Sicherungen laufen nie über ein Relay. Jeder Server muss den Speicherort selbst erreichen, zum Beispiel über ein VPN.
 
 ## Was das Relay sieht {#relay-privacy}
 

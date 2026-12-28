@@ -4,17 +4,19 @@ The run and the entry's page name a problem with a code. Most show the fix besid
 
 ## Check the connection {#mountinfo}
 
-**Test snapshot access** on the entry's **Settings** tab takes a snapshot, looks for it and removes it. To look yourself:
+**Test snapshot access** on the entry's **Settings** tab takes a snapshot, looks for it and removes it. To look yourself, enter this in the server's terminal, on Unraid with the `>_` icon at the top right:
 
 ```sh
 docker exec BombVault grep zfs /proc/self/mountinfo
 ```
 
-Each dataset should have a line with `master:` and a number. If not, set the access mode of **Host Data** to **Read/Write - Slave** and restart BombVault.
+Each dataset should have a line with `master:` and a number. If not, open the settings of BombVault on Unraid's **Docker** tab (**Edit**). Set the access mode of **Host Data** to **Read/Write - Slave** there and restart BombVault.
 
 ## Codes {#reason-codes}
 
 ### Connection to the server {#codes-connection}
+
+All **Host SSH** fields and the **Host Data** field are in the container settings of BombVault, on Unraid under **Docker** > BombVault > **Edit**.
 
 | Code | What to do |
 |---|---|
@@ -22,10 +24,10 @@ Each dataset should have a line with `master:` and a number. If not, set the acc
 | `host-placeholder` | Set **Host SSH: Address** to the server's IP. |
 | `host-fallback` | Nothing. The placeholder is still set, but the link works. |
 | `ssh-unreachable` | Check address, port and whether SSH is on. |
-| `ssh-auth` | Run the command under **Connection to this server** once on the server. |
+| `ssh-auth` | Open **Backups > More > ZFS connection to this server** and run the command from there once on the server. |
 | `zfs-not-found` | Point **Host SSH: Address** at the machine with the pools. |
-| `zfs-permission` | Use root, or [give the user rights](zfs-datasets.md#truenas). |
-| `uri-mismatch` | `LIBVIRT_URI` and the SSH fields name different hosts. Clear the fields. |
+| `zfs-permission` | Set **Host SSH: User** to `root`, or [give the user rights](zfs-datasets.md#truenas). |
+| `uri-mismatch` | The variable [`LIBVIRT_URI`](configuration.md#environment-variables) is the full address for VMs. It names a different server or user than the SSH fields. Clear **Host SSH: Address** and **Host SSH: User**, and BombVault takes both from the variable. |
 | `propagation-missing`, `snapshot-loop` | Set **Host Data** to **Read/Write - Slave** and restart BombVault. |
 | `zfs-error` | Read the message in the details. |
 
@@ -33,13 +35,13 @@ Each dataset should have a line with `master:` and a number. If not, set the acc
 
 | Code | What to do |
 |---|---|
-| `canmount-off` | Fine for a dataset that only holds others. Otherwise mount it. |
-| `legacy-mount`, `no-mountpoint` | Give it a mountpoint below `/mnt`. |
-| `not-mounted` | Run `zfs mount`, or set `canmount=on`. |
-| `key-not-loaded` | Run `zfs load-key` and mount it. |
+| `canmount-off` | Fine for a dataset that only holds others. If it holds data, run `zfs set canmount=on <dataset>` and then `zfs mount <dataset>` on the server. |
+| `legacy-mount`, `no-mountpoint` | On the server, give it a folder below `/mnt`: `zfs set mountpoint=/mnt/<pool>/<name> <dataset>`. |
+| `not-mounted` | Run `zfs mount <dataset>` on the server. To keep it that way after a restart, also run `zfs set canmount=on <dataset>`. |
+| `key-not-loaded` | Run `zfs load-key <dataset>` and then `zfs mount <dataset>` on the server. |
 | `snapdir-disabled` | Run `zfs set snapdir=hidden <dataset>`. |
-| `not-visible` | Move its mountpoint below Host Data. |
-| `shfs-only` | Map `/mnt`, not `/mnt/user`, as Host Data. |
+| `not-visible` | Its folder (mountpoint) is outside Host Data. Move it with `zfs set mountpoint=/mnt/<pool>/<name> <dataset>`. Apps that use it then need the new path. |
+| `shfs-only` | On Unraid, map `/mnt`, not `/mnt/user`, as Host Data. |
 | `snapshot-not-visible` | Run **Test snapshot access**. |
 | `zvol`, `not-filesystem` | It is a volume. See [What is in the backup](zfs-datasets.md#volumes). |
 | `gone`, `not-found` | The dataset no longer exists. Its backups can still be restored. |
@@ -49,7 +51,7 @@ Each dataset should have a line with `master:` and a number. If not, set the acc
 | Code | What to do |
 |---|---|
 | `invalid-name` | Rename the dataset. |
-| `name-too-long` | Rename it, or add a dataset below it. |
+| `name-too-long` | Rename the dataset named in the message. If you cannot, add single datasets with shorter names as entries instead of the whole tree. |
 | `invalid-exclude` | Fix the pattern. To leave out a child dataset, switch it off instead. |
 | `overlaps-item` | The dataset is already in [another entry](zfs-datasets.md#overlap). |
 | `docker-storage` | Add the datasets below, such as `appdata`. |
@@ -63,7 +65,7 @@ Each dataset should have a line with `master:` and a number. If not, set the acc
 | `snapshot-failed`, `backup-failed` | Read the message in the run. |
 | `containers-busy` | Try again later. A container backup was running. |
 | `consistency-stop-failed` | A container did not stop. Check it or take it off the list. |
-| `pre-snapshot-failed` | Your command failed. The run shows its output. |
+| `pre-snapshot-failed` | The command you set in the entry under **Command before the snapshot** failed. The run shows its output. |
 | `not-reached` | Run the backup again. |
 | `leftover-snapshots` | Click **Remove now**. See below. |
 

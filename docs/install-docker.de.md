@@ -4,7 +4,7 @@ BombVault läuft auf jedem Linux-Host mit Docker.
 
 ## Mit Docker Compose {#compose}
 
-1. Speichere das als `docker-compose.yml`. Setze an beiden Stellen den Ordner mit den Daten deiner Container anstelle von `/srv/appdata` ein:
+1. Lege auf dem Server einen Ordner an und speichere das darin als `docker-compose.yml`. Ersetze `/srv/appdata` an beiden Stellen durch den Ordner mit den Daten deiner Container. Im Handbuch heißt er Host Data.
 
     ```yaml
     services:
@@ -25,7 +25,7 @@ BombVault läuft auf jedem Linux-Host mit Docker.
           - "3443:3443"
     ```
 
-2. Führe `docker compose up -d` aus.
+2. Öffne in diesem neuen Ordner ein Terminal und führe `docker compose up -d` aus.
 3. Öffne `https://<host-ip>:3443/` und bestätige die Zertifikatswarnung.
 4. Weiter geht es mit deiner [ersten Sicherung](first-backup.md).
 
@@ -33,16 +33,16 @@ Setze `TZ` auf deine Zeitzone, sonst laufen alle Zeitpläne in UTC. Im Repositor
 
 ## Was anders ist als bei Unraid {#differences}
 
-- **Kein Flash-Bereich.** Es gibt keinen Boot-Stick. Reicht Host Data bis `/etc`, bietet **Hinzufügen** auf der Seite Sicherungen stattdessen **Systemkonfiguration** als Ordner-Set an.
+- **Kein Flash-Bereich.** Es gibt keinen Boot-Stick. Ist Host Data bei dir das ganze System (`/`), kannst du stattdessen auf der Seite **Sicherungen** über **Hinzufügen** die **Systemkonfiguration** sichern.
 - **Keine Unraid-Benachrichtigungen.** Nimm einen der anderen [Kanäle](notifications.md).
-- **VMs brauchen einen libvirt-Host**, den BombVault über SSH erreicht.
+- **VMs** sichert BombVault nur, wenn dein Host sie mit libvirt betreibt, einer verbreiteten VM-Verwaltung für Linux. BombVault muss den Host außerdem über SSH erreichen.
 - **Die Daten eines Containers** findet BombVault über den Ordnernamen, Docker-Volumes, den Projektordner von Compose und ein Label. Siehe [So findet BombVault Container-Daten](configuration.md#backup-source-detection).
 
 ## Docker-Volumes {#volumes}
 
-BombVault sichert auch benannte Volumes außerhalb deines Datenordners, über einen kurzlebigen Hilfscontainer. Der braucht die Capability `SYS_CHROOT`, die Docker von Haus aus gewährt.
+Ein Volume ist ein Speicher, den Docker selbst verwaltet. Liegt es außerhalb deines Datenordners, sichert BombVault es über einen Hilfscontainer. Der Container von BombVault braucht dafür das Recht `SYS_CHROOT`, das Docker von Haus aus vergibt.
 
-Entzieht dein Host diese Capability, binde einen Ordner ein, der deine Daten und Dockers Datenverzeichnis enthält, und setze `HOST_SOURCE_ROOT` darauf. Auf den meisten Hosts ist das `/`. So siehst du Dockers Datenverzeichnis:
+Fehlt das Recht auf deinem Host, lässt die Sicherung das Volume aus und nennt es im Lauf. Binde dann einen Ordner ein, der deine Daten und Dockers Datenverzeichnis enthält, und setze `HOST_SOURCE_ROOT` darauf. Auf den meisten Hosts ist das `/`. So siehst du Dockers Datenverzeichnis:
 
 ```sh
 docker info -f '{{.DockerRootDir}}'

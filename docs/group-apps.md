@@ -1,14 +1,14 @@
 # Other apps in the group
 
-ShipLog, TowerTorch, FireSquire and TollRoll can join BombVault's group with the same twelve words.
+Your BombVault servers and phones form a [group](pairing.md). You join with twelve secret words, the phrase. ShipLog, TowerTorch, FireSquire and TollRoll can join too.
 
 ## Connect an app {#fortress}
 
-1. In BombVault, open **Settings > Pairing** and click **Show phrase**. Enter the words in the other app, or scan the QR code.
+1. In BombVault, open **Settings > Pairing** and click **Show phrase**, or **Generate phrase** the first time. Enter the words in the other app, or scan the QR code.
 2. If the other app has a group already and BombVault has none, click **Enter phrase** in BombVault instead.
-3. Switch on **Other apps in the group**.
+3. On the same page, switch on **Other apps in the group**.
 
-**Permissions** holds a switch for everything an app may do. All start on.
+Below it, **Permissions** has a switch for everything an app may do. All start on except [giving backups back](#app-backup).
 
 | App | What it does with BombVault |
 |---|---|
@@ -19,9 +19,12 @@ ShipLog, TowerTorch, FireSquire and TollRoll can join BombVault's group with the
 
 ## The app's own backup {#app-backup}
 
-Before BombVault backs up such an app's container, it fetches the app's own backup too. It needs an encrypted repository. You find it in the container's list of backups.
+Before BombVault backs up such an app's container, it also fetches the app's own backup. This works only while your backups are [encrypted](encryption.md), which is the default.
 
-To hand one back, switch on **Give backups back to apps** and use **Give back to**. This replaces what the app holds.
+To give it back, for example to ShipLog:
+
+1. Under **Permissions**, switch on **Give ShipLog its own backup back from BombVault**.
+2. Open the container under **Backups** and click **Give back to ShipLog** in the backup's menu. It replaces what the app holds.
 
 ## Change the phrase {#change}
 

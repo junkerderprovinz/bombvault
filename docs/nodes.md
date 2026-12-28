@@ -1,6 +1,6 @@
 # Nodes
 
-A node is another BombVault whose backups you plan from here, for example on a VPS or a computer. The server that plans is called home on this page.
+A node is another BombVault whose backups you plan from here, for example on a computer or on a VPS, a rented server on the internet. The server that plans is called home on this page.
 
 ![The card of the node vps-falkenstein on the Instances page: Connected, its version, its backups on the receiving server and when each section backs up.](assets/screenshots/nodes/card-dark.png#only-dark)
 ![The card of the node vps-falkenstein on the Instances page: Connected, its version, its backups on the receiving server and when each section backs up.](assets/screenshots/nodes/card-light.png#only-light)
@@ -9,16 +9,16 @@ A node is another BombVault whose backups you plan from here, for example on a V
 
 - A server backs up containers and folders. A computer backs up folders.
 - It needs no open port, unless it keeps its backups itself.
-- Its backups go straight to the storage location, never through the relay.
-- A BombVault that has nodes cannot become one.
+- Its backups go straight to the storage location, never through the [relay](pairing.md#relay), the server that connects your group.
+- A BombVault that already plans nodes of its own cannot become the node of another one.
 
 ## Add a node {#add}
 
 You need a login password on home, and BombVault [on the other server](install-docker.md) or the [desktop app](desktop.md) on the computer.
 
-1. On home, open **Instances** and click **Add**.
+1. On home, open **Settings > Instances > Open** and click **Add**.
 2. Pick **Server with BombVault** or **Computer**, then **Next**.
-3. Click **Show phrase**. On the new one, open **Settings > Pairing**, click **Enter phrase** and enter the twelve words. On a computer, use **Connect to my server** at the first start.
+3. Click **Show phrase**. If home has none yet, the button is called **Generate phrase**. On the new one, open **Settings > Pairing**, click **Enter phrase** and enter the twelve words. On a computer, use **Connect to my server** at the first start.
 4. When it says the server has joined, click **Next**.
 5. Leave **Let this server plan it** on. Pick [where the backups go](node-placement.md) and set **Backs up daily at**.
 
@@ -47,14 +47,14 @@ The node's entries have a section of their own in the **Backups** list.
 ![The section of the node vps-falkenstein in the Containers list: nextcloud, nextcloud-db, caddy and uptime-kuma.](assets/screenshots/nodes/backups-section-dark.png#only-dark)
 ![The section of the node vps-falkenstein in the Containers list: nextcloud, nextcloud-db, caddy and uptime-kuma.](assets/screenshots/nodes/backups-section-light.png#only-light)
 
-- **Back up now** in the menu starts a backup on the node.
-- **Restore** on the entry's page writes it back on the node and replaces what is there.
-- **Add folder set** adds a folder on the node.
+- **Back up now** starts a backup on the node. You find it on the entry's page and with a right-click on the entry in the list.
+- **Restore** on the entry's page writes a container back on the node and replaces what is there. For a folder set, you first choose where the files go.
+- **Add folder set** adds another folder of the node to its backups.
 
 ![The page of nextcloud on vps-falkenstein with its backups and a Restore button beside each.](assets/screenshots/nodes/entry-dark.png#only-dark)
 ![The page of nextcloud on vps-falkenstein with its backups and a Restore button beside each.](assets/screenshots/nodes/entry-light.png#only-light)
 
-Settings, keys and storage of the node stay out of reach from home, and home cannot delete there.
+Home cannot reach the settings, keys and storage locations of the node. It cannot delete entries or backups on the node either.
 
 ## Hear about problems {#watch}
 
@@ -65,9 +65,9 @@ Home sends a message when a node's backup or copy fails, or when the node was no
 
 ## Replace or release a node {#replace-release}
 
-**The server was set up again or replaced:** install BombVault there, click **Connect again** on the card and enter the words. The node gets its key, its folder sets and its backups back. Shut the old server down first. If the new one already had a plan of its own, turn on **Let this server plan it**.
+**The server was set up again or replaced:** first shut the old server down, if it still runs. Then install BombVault on the new one. On home, click **Connect again** on the node's card and enter the twelve words on the new server. The node gets its key, its folder sets and its backups back. If the new one already had a plan of its own, turn on **Let this server plan it**.
 
-**A node from a compose file** comes back with the same `APP_KEY` and `NODE_HOME`. Never run two servers with the same key.
+**The node's compose file says `MODE: node`:** start the same file on the new server. Home knows the node again by `APP_KEY`, its key, and `NODE_HOME`, which names home. If the values are lost, [the API](api-nodes.md) returns them. Never run two servers with the same key.
 
 **You no longer want it:** click **Release**. Its backups and copies stay.
 

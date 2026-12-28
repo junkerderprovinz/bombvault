@@ -5,15 +5,15 @@ BombVault kopiert jede neue Sicherung gleich danach an deine anderen Speicherort
 ## Eine Kopie einrichten {#set-up}
 
 1. [Füge einen Speicherort](storage-locations.md) außer Haus hinzu.
-2. Hake die Bereiche an, die dorthin sollen.
-3. Warte auf die nächste Sicherung oder klicke in der Karte **Off-site-Kopien** auf **Jetzt replizieren**.
+2. Hake im letzten Schritt, **Für welche Bereiche**, an, was dorthin soll.
+3. Warte auf die nächste Sicherung oder klicke unter **Einstellungen > Speicherorte** in der Karte **Off-site-Kopien** auf **Jetzt replizieren**.
 
 Ein Bereich kann an mehrere Orte gleichzeitig kopieren.
 
 ## Wann kopiert wird {#when}
 
 - **Ein Speicherort:** Öffne seine Seite und stelle in der Karte **Kopieren** bei **Wann kopieren** ein: **Nach jeder Sicherung** oder einen Plan.
-- **Ein Bereich:** Nimm **Einstellungen > Zeitplan > Off-site-Kopien pro Bereich > Ausnahme**.
+- **Ein Bereich:** Klicke unter **Einstellungen > Zeitplan > Off-site-Kopien pro Bereich** auf **Ausnahme**, wähle den Bereich und stelle seinen Plan ein.
 
 ## Tempo begrenzen {#bandwidth}
 
@@ -26,7 +26,7 @@ Ein leeres Feld heißt ohne Limit. 1024 KB/s sind 1 MB/s.
 
 Schalte in der Karte **Streaming** die Option **Off-site-Kopien beim Streaming bremsen** ein und stelle **Upload-Grenze beim Streaming** ein. Plex, Jellyfin und Emby werden am Namen ihres Images erkannt, und unter **Mediaserver** kannst du andere wählen. Ein paar Minuten nach dem Ende des Streams gilt wieder das normale Tempo.
 
-Einen Mediaserver im Host-Netz kann BombVault nicht messen. SFTP-Kopien und lokale Ordner werden erst beim nächsten Schritt langsamer.
+Läuft dein Mediaserver im Netzwerk `host`, merkt BombVault nicht, dass jemand streamt, denn Docker zählt dort keinen Verkehr. Eine Kopie per SFTP oder in einen lokalen Ordner lässt sich nicht mittendrin bremsen. Die Grenze gilt dort erst für den nächsten Teil der Kopie.
 
 ## Speicherklasse, Kompression, Verbindungen {#connection}
 
@@ -40,7 +40,7 @@ Das alles findest du in der Karte **Verbindung** eines Speicherorts.
 
 ## Warnung, bevor es zu groß wird {#growth-budget}
 
-Klicke bei **Off-site-Kopien** in der Zeile des Bereichs auf **Bearbeiten** und setze ein **Wachstumsbudget**. BombVault warnt dich oberhalb dieser Größe und löscht nichts. Setze es für jede Kopie mit Löschschutz, weil BombVault dort nicht aufräumt.
+Klicke bei **Off-site-Kopien** in der Zeile des Bereichs auf **Bearbeiten** und setze ein **Wachstumsbudget**. BombVault warnt dich oberhalb dieser Größe und löscht nichts. Hat eine Kopie Löschschutz, brauchst du es auf jeden Fall, denn dort räumt BombVault nicht auf, und sie wächst immer weiter.
 
 ## Alles im Haus behalten {#no-off-site}
 
@@ -48,12 +48,12 @@ Schalte am Ende der Karte **Off-site-Kopien** die Option **Keine Off-site-Kopien
 
 ## Nach einem Neuaufbau {#after-a-rebuild}
 
-Nach **Sicherungen entdecken** oder einem Notfall ohne die alten Einstellungen weiß BombVault nicht, welche Einträge du ausgenommen hattest. Die Kopien dieser Bereiche warten auf dich.
+Nach **Sicherungen entdecken** oder einem Notfall ohne die alten Einstellungen weiß BombVault nicht, welche Einträge im Haus bleiben sollten. Die Kopien der betroffenen Bereiche warten deshalb, bis du entscheidest.
 
 ![Braucht dich nach einem Neuaufbau: Die Ordner-Sets haben Sicherungen aus der Zeit vor dieser Datenbank gefunden, und ihre Off-site-Kopien warten auf die Entscheidung.](assets/screenshots/offsite/copy-decision-dark.png#only-dark)
 ![Braucht dich nach einem Neuaufbau: Die Ordner-Sets haben Sicherungen aus der Zeit vor dieser Datenbank gefunden, und ihre Off-site-Kopien warten auf die Entscheidung.](assets/screenshots/offsite/copy-decision-light.png#only-light)
 
 1. Klicke auf der Übersicht unter **Braucht dich** auf **Erst die Regeln prüfen** und schau, wohin jeder Eintrag geht.
-2. Klicke auf **Als eigene dieses Servers übernehmen**. Du siehst, was der nächste Lauf kopiert, und kannst Namen weglassen.
+2. Klicke auf **Als eigene dieses Servers übernehmen**. Du siehst, was der nächste Lauf kopiert. Hake Namen an, zu denen es hier keinen Eintrag gibt, wenn sie nicht mitkopiert werden sollen.
 
 Importierst du eine [Einstellungsdatei](settings-file.md), kommen die Regeln zurück, bestätigen musst du trotzdem.

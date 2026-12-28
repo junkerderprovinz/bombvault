@@ -11,14 +11,14 @@ Eine Sicherung stoppt ihren Container. Mit dieser Karte wartet eine geplante Sic
 
 | Einstellung | Was sie macht |
 |---|---|
-| **Aktivitätsprüfung** | Fragt Plex, Jellyfin oder Emby, ob gerade jemand schaut. Plex braucht sonst nichts. Jellyfin und Emby brauchen einen API-Schlüssel aus ihrem Dashboard. |
+| **Aktivitätsprüfung** | Fragt Plex, Jellyfin oder Emby, ob gerade jemand schaut. Für Plex musst du nichts weiter eintragen. Bei Jellyfin und Emby erstellst du im Dashboard einen API-Schlüssel, also ein Passwort für Programme, und trägst ihn bei **API-Schlüssel** ein. |
 | **Pausierte Sitzungen ignorieren nach** | Nach dieser Zeit zählt ein pausierter Film nicht mehr. |
 | **Sichern, wenn der Server nicht antwortet** | An: Die Sicherung läuft. Aus: Sie wartet. |
-| **Warten, solange der Container Daten sendet** | Für andere Apps. Die Sicherung wartet, solange der Verkehr in den letzten **Ruhig für** Minuten über **Beschäftigt ab** liegt. |
+| **Warten, solange der Container Daten sendet** | Für andere Apps. Die Sicherung wartet, bis der Container eine Weile kaum noch Daten sendet. Die Grenze stellst du bei **Beschäftigt ab** ein, die Minuten bei **Ruhig für**. |
 | **Neuer Versuch alle** | Die Zeit zwischen zwei Versuchen. |
 | **Nur in einem Zeitfenster versuchen** | Beschränkt die Versuche auf diese Stunden. |
 | **Höchstens warten** | Die längste Wartezeit. |
-| **Am Ende der Wartezeit** | **Aufgeben** zeigt sie unter **Braucht dich**. **Trotzdem sichern** stoppt den Container. |
+| **Am Ende der Wartezeit** | **Aufgeben** lässt sie ausfallen und meldet das auf der Übersicht unter **Braucht dich**. **Trotzdem sichern** stoppt den Container. |
 
 Eine wartende Sicherung zeigt **Zurückgestellt** mit der Uhrzeit des nächsten Versuchs. Der Rest des Laufs geht weiter. Du bekommst eine Nachricht, wenn das Warten beginnt, und eine, wenn es endet.
 
@@ -37,13 +37,13 @@ Um 03:00 schaut noch jemand, also wartet die Sicherung. Der Film endet um 04:10,
 
 ## Deine eigene Prüfung {#own-check}
 
-Lass den **Befehl vor der Sicherung** mit Code 75 enden, solange die App beschäftigt ist:
+Kennst du einen Befehl, der zeigt, ob die App beschäftigt ist? Dann trage ihn im selben Tab unter **Befehle vorher und nachher** bei **Befehl vor der Sicherung** ein. Er läuft im Container. Dieses Beispiel ist für einen Spielserver, der die Zahl der Spieler in die Datei `/tmp/players` schreibt:
 
 ```sh
 [ "$(cat /tmp/players)" = 0 ] || exit 75
 ```
 
-Jeder andere Code außer 0 lässt die Sicherung fehlschlagen.
+Ersetze `cat /tmp/players` durch einen Befehl, der `0` ausgibt, wenn niemand die App nutzt. Gibt er etwas anderes aus, endet die Zeile mit dem Code 75, und die Sicherung wartet. Jeder andere Code außer 0 lässt sie fehlschlagen.
 
 ## Ein einfacherer Weg {#idle}
 

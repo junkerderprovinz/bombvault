@@ -7,13 +7,33 @@ Ein [Festplattenabbild](desktop-images.md) kannst du mit `restic`, `tar` und `dd
 
 ## Unter Linux wiederherstellen {#linux}
 
-Starte ein Linux-Live-System oder die Shell des Rettungssticks. Du brauchst `restic` und `tar` und eine Zielplatte, die mindestens so groß ist wie die ursprüngliche.
+Starte den Computer mit einem Linux-Live-System, also einem Linux, das direkt vom USB-Stick läuft. Öffne dort ein Terminal als root. Unter Ubuntu und Debian installierst du die nötigen Programme mit `apt update && apt install -y restic jq gdisk parted cifs-utils`. Die Zielplatte muss mindestens so groß sein wie die ursprüngliche.
 
-1. Gib das Repository und sein Passwort an. Im [Recovery-Kit](recovery-kit.md) stehen das Passwort und deine Speicherorte:
+1. Lege eine Datei mit dem restic-Passwort aus dem [Recovery-Kit](recovery-kit.md) an:
 
     ```sh
-    export RESTIC_REPOSITORY=/mnt/backup/images
+    echo '<password>' > /root/restic-password
     export RESTIC_PASSWORD_FILE=/root/restic-password
+    ```
+
+    Das Kit nennt auch den Ort deiner Abbilder und die Anmeldedaten dafür. Führe nur die Zeilen aus, die zu diesem Ort passen, mit deinen Angaben:
+
+    ```sh
+    # Folder on a connected disk
+    export RESTIC_REPOSITORY=/mnt/backup/images
+
+    # Network share
+    mkdir -p /mnt/backup
+    mount -t cifs //192.168.1.10/backups /mnt/backup -o username=<user>
+    export RESTIC_REPOSITORY=/mnt/backup/images
+
+    # rest-server
+    export RESTIC_REST_USERNAME=<user> RESTIC_REST_PASSWORD=<password>
+    export RESTIC_REPOSITORY=rest:http://192.168.1.10:8000/bombvault/images
+
+    # S3
+    export AWS_ACCESS_KEY_ID=<key> AWS_SECRET_ACCESS_KEY=<secret>
+    export RESTIC_REPOSITORY=s3:https://s3.example.com/bucket/images
     ```
 
 2. Suche den Snapshot. Nimm den neuesten, dessen Tag mit `disk:` beginnt, nicht mit `disk-partial:`:
@@ -23,9 +43,9 @@ Starte ein Linux-Live-System oder die Shell des Rettungssticks. Du brauchst `res
     restic ls <snapshot> /
     ```
 
-    `restic ls` zeigt für jede Festplatte einen Ordner, zum Beispiel `/SNA`. Wiederhole die nächsten Schritte für jede Festplatte.
+    Setze für `<snapshot>` die ID aus der ersten Spalte ein. `restic ls` zeigt für jede Festplatte einen Ordner, zum Beispiel `/SNA`. Wiederhole die nächsten Schritte für jede Festplatte.
 
-3. Prüfe, dass das Ziel nicht kleiner ist. Setze deine Festplatte für `/dev/sdX` ein:
+3. Prüfe, ob das Ziel groß genug ist. `lsblk` allein zeigt dir alle Festplatten. Setze deine für `/dev/sdX` ein. Die Zahl unter `SIZE` darf nicht kleiner sein als die Zahl aus der ersten Zeile:
 
     ```sh
     restic dump <snapshot> /SNA/bombvault-disk.json | jq .size
@@ -56,9 +76,9 @@ restic dump <snapshot> /SNA/seg | tar -xO | dd of=disk.img bs=4M conv=notrunc,sp
 
 ## Unter Windows wiederherstellen {#windows}
 
-Auch für Windows-Platten klappt der Linux-Weg von oben, mit einem Live-Stick, am besten.
+Am besten nimmst du auch für eine Windows-Platte den Linux-Weg von oben.
 
-Unter Windows brauchst du `restic.exe` von [restic.net](https://restic.net) und einen zweiten Computer oder Windows PE. Auf eine Festplatte, die Windows gerade nutzt, lässt es dich nicht schreiben.
+Willst du es unter Windows machen, brauchst du `restic.exe` von [restic.net](https://restic.net). Auf die Festplatte, von der Windows gerade läuft, kannst du nicht schreiben. Schließe die Zielplatte deshalb an einen zweiten Computer an, oder starte von einem USB-Stick mit Windows PE, einem kleinen Windows für Reparaturen.
 
 1. Speichere das als `write-disk.ps1`. Es schreibt das Abbild auf die Festplatte:
 
@@ -85,7 +105,7 @@ Unter Windows brauchst du `restic.exe` von [restic.net](https://restic.net) und 
     [Console]::Error.WriteLine("wrote $total bytes to $Target")
     ```
 
-2. Öffne eine Eingabeaufforderung als Administrator. PowerShell würde die Daten unterwegs beschädigen. Suche den Snapshot:
+2. Öffne die Eingabeaufforderung als Administrator und wechsle mit `cd /d <folder>` in den Ordner mit `restic.exe` und `write-disk.ps1`. Nimm nicht PowerShell, das würde die Daten unterwegs beschädigen. Setze deinen Speicherort und deine Passwortdatei ein und suche den Snapshot wie unter Linux:
 
     ```bat
     set RESTIC_REPOSITORY=D:\backup\images
@@ -94,23 +114,28 @@ Unter Windows brauchst du `restic.exe` von [restic.net](https://restic.net) und 
     restic ls <snapshot> /
     ```
 
-3. Finde die Nummer der Zielplatte und leere sie. Vergleiche die Nummer mit der Größe in der Liste:
+3. Lass dir die Festplatten anzeigen und suche deine Zielplatte an ihrer Größe:
 
     ```bat
     diskpart
     list disk
+    ```
+
+4. Leere die Zielplatte. Setze ihre Nummer statt `2` ein, denn `clean` löscht die gewählte Platte sofort und ohne Rückfrage:
+
+    ```bat
     select disk 2
     clean
     exit
     ```
 
-4. Schreibe das Abbild:
+5. Schreibe das Abbild. Auch bei `PhysicalDrive2` setzt du die Nummer deiner Platte ein:
 
     ```bat
     restic dump <snapshot> /SNA/seg | tar -xOf - | powershell -NoProfile -ExecutionPolicy Bypass -File write-disk.ps1 -Target \\.\PhysicalDrive2
     ```
 
-5. Öffne `diskpart` noch einmal und führe `rescan` aus.
+6. Öffne `diskpart` noch einmal und führe `rescan` aus.
 
 ## Größere oder zweite Festplatte {#bigger-disk}
 

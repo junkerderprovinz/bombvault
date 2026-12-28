@@ -1,6 +1,6 @@
 # Den eigenen Ordner eines Bereichs verschieben
 
-Jeder Bereich schreibt seine Sicherungen zuerst in seinen eigenen Ordner, und von dort gehen die Kopien weg. Bei Neuinstallationen liegt er auf diesem Server unter `/mnt/user/bombvault`. Du kannst ihn auf ein NAS, einen rest-server oder einen Bucket verschieben. Dann gehen die Sicherungen direkt dorthin.
+Ein Bereich ist alles einer Art, etwa alle Container oder alle VMs. Jeder Bereich sichert zuerst in seinen eigenen Ordner. Von dort kopiert BombVault die Sicherungen an deine anderen Speicherorte. Bei Neuinstallationen liegt er auf diesem Server unter `/mnt/user/bombvault`. Du kannst ihn auf ein NAS, einen rest-server oder einen Bucket verschieben. Dann gehen die Sicherungen direkt dorthin.
 
 ## Schritt für Schritt {#move-own-folder}
 
@@ -16,7 +16,7 @@ Jeder Bereich schreibt seine Sicherungen zuerst in seinen eigenen Ordner, und vo
 BombVault kopiert die alten Sicherungen im Hintergrund und stellt dann um. Der alte Ordner bleibt, und nichts darin wird gelöscht.
 
 - **Du schaltest das Kopieren aus:** Die alten Sicherungen stehen nicht mehr beim Eintrag. Lesen kannst du sie weiter mit [Aus einem alten Sicherungsordner](restore-other-server.md#old-backup-folder).
-- **Weniger aufheben? erscheint:** Der neue Ort behält weniger Sicherungen. Wähle **Bisherige Werte für** den Bereich **behalten**, um die heutige Regel mitzunehmen.
+- **Weniger aufheben? erscheint:** Der neue Ort behält weniger Sicherungen. Soll die heutige Regel weiter gelten, schalte im selben Fenster **Bisherige Werte für Container unter Regeln je Bereich behalten** ein. Statt „Container“ steht dort der Name deines Bereichs.
 - **Ab dann** gelten Anmeldedaten, Löschschutz, Tempolimits und Aufbewahrungsregel des neuen Orts.
 
 Um mehrere Bereiche auf einmal zu verschieben, öffne den Speicherort **Lokal** und klicke auf **Eigene Ordner verschieben**.

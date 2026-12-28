@@ -1,6 +1,6 @@
 # Fehlersuche
 
-Hol dir zuerst unter **Anpassen** die Karte **Host-Integration** auf die Übersicht. Sie prüft Docker, SSH, restic und alle Mounts und nennt, was fehlt.
+Klicke zuerst auf der Übersicht auf **Anpassen** und füge die Karte **Host-Integration** hinzu. Sie prüft Docker, SSH, restic und alle Mounts und nennt, was fehlt.
 
 ## Finde dein Problem {#index}
 
@@ -15,7 +15,7 @@ Hol dir zuerst unter **Anpassen** die Karte **Host-Integration** auf die Übersi
 
 ## Die Seite öffnet sich nicht {#i-cannot-reach-the-web-ui}
 
-Öffne `https://<server-ip>:3443`, mit `https`, und akzeptiere die Zertifikatswarnung. Mit `HTTP_ONLY=true` ist es `http://<server-ip>:3000`.
+Öffne `https://<server-ip>:3443`, mit `https`, und akzeptiere die Zertifikatswarnung. Nur wenn du beim Container `HTTP_ONLY` auf `true` gestellt hast, ist es `http://<server-ip>:3000`.
 
 Startet der Container immer wieder neu, schau in sein Log.
 
@@ -29,11 +29,12 @@ Dein Anmeldepasswort, das [Recovery-Kit](recovery-kit.md) oder eine [Schlüsselh
 
 ## BombVault fragt nach dem Passwort, bevor es startet {#locked-after-a-move}
 
-`/config` kommt von einem anderen Rechner, oder das Mainboard wurde getauscht. Gib das Anmeldepasswort oder einen Wiederherstellungscode aus der Karte **Verschlüsselung** ein. Hast du beides nicht, setze die Variable `APP_KEY` auf den Schlüssel aus deinem Recovery-Kit und starte neu.
+`/config` kommt von einem anderen Rechner, oder das Mainboard wurde getauscht. Gib das Anmeldepasswort oder einen Wiederherstellungscode aus der Karte **Verschlüsselung** ein. Hast du beides nicht, trage den Schlüssel aus deinem Recovery-Kit beim Container als Variable `APP_KEY` ein und starte neu. Auf Unraid bearbeitest du dafür den Container und klickst unten auf **Add another Path, Port, Variable, Label or Device**.
 
 ## Es heißt, app.key fehlt {#app-key-missing}
 
-Lege `/config/app.key` aus einer Kopie zurück, oder setze `APP_KEY` auf den Schlüssel aus deinem Recovery-Kit. Starte neu, melde dich einmal mit deinem Passwort an und entferne die Variable.
+- **Du hast eine Kopie der Datei:** Lege sie als `app.key` in den Ordner `/config` zurück, auf Unraid `appdata/bombvault`, und starte neu.
+- **Du hast nur das Recovery-Kit:** Trage dessen Schlüssel als Variable `APP_KEY` ein, wie im Abschnitt darüber, und starte neu. Melde dich einmal mit deinem Passwort an und entferne die Variable dann wieder.
 
 ## Sicherungen stehen still, der Schlüssel lässt sich nicht mehr öffnen {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
@@ -44,7 +45,7 @@ Lege `/config/app.key` aus einer Kopie zurück, oder setze `APP_KEY` auf den Sch
 | Du siehst | Was du tust |
 |---|---|
 | Die Anmeldeseite | Aktualisiere die App. Öffne auf der Seite **Instanzen** des Servers die **Details** des Handys und schalte unter **Überwachung** **Diese Instanz abfragen** ein. |
-| **Nicht erreichbar** | Weder der Server noch das Relay antwortet. Prüfe, ob der Server läuft. |
+| **Nicht erreichbar** | Weder der Server noch das [Relay](pairing.md#relay) antwortet. Das Relay verbindet das Handy unterwegs mit dem Server. Prüfe, ob der Server läuft. |
 | **Zertifikat geändert**, **Schlüssel der Instanz geändert** | Vertraue nur, wenn du den Grund kennst, etwa nach einer Neuinstallation. |
 
 ## Benachrichtigungen kommen nicht an {#notifications-do-not-arrive}
@@ -61,8 +62,10 @@ Klicke beim Kanal auf **Test senden** und lies die Zeile darunter.
 
 ## Ein Knoten funktioniert nicht {#node-waiting}
 
+Ein [Knoten](nodes.md) ist ein BombVault, dessen Sicherungen du von hier aus planst.
+
 - **Wartet auf den Knoten:** Prüfe, ob er läuft und das Relay erreicht.
-- **Der Knoten erreicht sein Repository nicht:** Öffne die **Adresse für Knoten** vom Server des Knotens aus. Antwortet sie, wähle **Ziel ändern** und speichere noch einmal. Bei einem Knoten, der seine Sicherungen selbst behält, öffne den Port in seiner Firewall.
+- **Der Knoten erreicht sein Repository nicht:** Klicke auf der Karte des Knotens auf **Ziel ändern** und kopiere die **Adresse für Knoten**. Führe auf dem Server des Knotens im Terminal `curl <Adresse>` aus. Kommt eine Antwort, speichere das Ziel noch einmal. Kommt keine, stimmt die Adresse nicht oder eine Firewall sperrt sie. Bei einem Knoten, der seine Sicherungen selbst behält, öffne den Port in seiner Firewall.
 - **Du hast einen Knoten freigegeben und willst ihn zurück:** Füge ihn mit **Hinzufügen** wieder hinzu. Ein Knoten aus einer Compose-Datei braucht einen leeren Ordner `config` und weder `MODE` noch `NODE_HOME`.
 
 Ein Knoten aus einer Compose-Datei schreibt den Grund in sein Log (`docker logs bombvault-node`):

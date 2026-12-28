@@ -11,19 +11,19 @@
 - **One entry:** click it, then **Back up now**.
 - **A few:** select them, then **Back up selected**. See [Select several entries](#select).
 
-A run goes on when you close the browser. You can cancel it safely, because an unfinished backup leaves no snapshot.
+A run goes on when you close the browser. You can cancel it safely, because no half backup is left behind.
 
 ## Read a row {#list}
 
-Each row shows the last ten runs as small squares and a status, such as **Protected**, **Not protected** or **Deferred**. Point at the row for details. A mark beside a container's name means it was recreated with other settings since its last backup.
+Each row shows the last ten runs as small squares and a status, such as **Protected**, **Not protected** or **Deferred**. Point at the row for details. **Changed since backup** beside a container's name means it was recreated with other settings since its last backup.
 
 **Filters**, **Sort** and **Search** narrow the list down. Entries that are gone from the server but still have backups are under **Not installed (backups only)**. You can restore them or delete their backups.
 
 **More** at the bottom right has:
 
 - **Discover backups:** finds entries from the backups in your storage locations, for example after a fresh install.
-- **ZFS connection to this server:** tests the SSH link for ZFS datasets.
-- **Replicate all now:** sends the replica of every ZFS entry. It shows while the ZFS tile is picked.
+- **ZFS connection to this server:** checks whether BombVault reaches the server. You need it for [ZFS datasets](zfs-datasets.md) only.
+- **Replicate all now:** sends the latest state of every ZFS entry to its [second ZFS server](zfs-replica.md). It shows while the ZFS tile is picked.
 
 ## Select several entries {#select}
 
@@ -40,7 +40,7 @@ Containers, VMs and the flash drive show up by themselves. Folders and datasets 
 
 1. Click **Add**.
 2. Choose **One folder** or **A ZFS dataset**.
-3. For a folder, pick a share or any folder below Host Data and give the set a name, such as `Documents`. The name cannot change after the first backup.
+3. For a folder, pick a share or any folder below Host Data, which is `/mnt` on Unraid. Give the entry a name, such as `Documents`. The name cannot change after the first backup.
 
 For datasets, see [ZFS datasets](zfs-datasets.md#items-and-children).
 
@@ -49,13 +49,13 @@ For datasets, see [ZFS datasets](zfs-datasets.md#items-and-children).
 | Choice | What happens |
 |---|---|
 | **Pause schedule** | No scheduled backups. The entry counts as not protected. **Back up now** still works. |
-| **Don't back up** | The entry no longer counts as missing. **No longer exclude** brings it back. |
+| **Don't back up** | The entry no longer counts as missing. It is on the entry's page under **More**, as long as no schedule backs the entry up. **No longer exclude** in the same place brings it back. |
 
 ## What is saved {#what-is-saved}
 
 | Section | Details |
 |---|---|
-| **Containers** | Appdata and the definition. You choose the folders on the entry's page. Data outside Host Data is not saved, and the run names those folders. |
+| **Containers** | The app's data (appdata) and the settings the container was created with. You choose the folders on the entry's page. Docker volumes are saved too. Other folders outside Host Data are not saved, and the run names them. |
 | **VMs** | Disks, definition and NVRAM. See [VM backups](vm-backup-ssh-setup.md). |
 | **Flash** | The whole `/boot`. Unraid only. |
 | **Self-backup** | BombVault's `/config`: settings, sign-ins, SSH keys and certificates. |

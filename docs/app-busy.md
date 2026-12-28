@@ -11,14 +11,14 @@ Open the container under **Backups**, then its **Settings** tab, and go to **Whe
 
 | Setting | What it does |
 |---|---|
-| **Activity check** | Asks Plex, Jellyfin or Emby whether someone is watching. Plex needs nothing else. Jellyfin and Emby need an API key from their dashboard. |
+| **Activity check** | Asks Plex, Jellyfin or Emby whether someone is watching. For Plex you enter nothing else. For Jellyfin and Emby, create an API key in their dashboard, which is a password for programs, and enter it in **API key**. |
 | **Ignore paused sessions after** | A paused film stops counting after this time. |
 | **Back up when the server does not answer** | On: the backup runs. Off: it waits. |
-| **Wait while the container sends data** | For other apps. The backup waits while the traffic is above **Busy from** within the last **Quiet for** minutes. |
+| **Wait while the container sends data** | For other apps. The backup waits until the container has sent hardly any data for a while. You set the limit in **Busy from** and the minutes in **Quiet for**. |
 | **Try again every** | The time between two tries. |
 | **Try only within a time window** | Limits the tries to these hours. |
 | **Wait at most** | The longest wait. |
-| **At the end of the wait** | **Give up** shows it under **Needs you**. **Back up anyway** stops the container. |
+| **At the end of the wait** | **Give up** skips it and reports that on the overview under **Needs you**. **Back up anyway** stops the container. |
 
 A waiting backup says **Deferred** with the time of the next try. The rest of the run goes on. You get one message when the wait starts and one when it ends.
 
@@ -37,13 +37,13 @@ Someone still watches at 03:00, so the backup waits. The film ends at 04:10, and
 
 ## Your own check {#own-check}
 
-Let the **Pre-backup command** exit with code 75 while the app is busy:
+Do you know a command that tells whether the app is busy? Then enter it on the same tab under **Commands before and after**, in **Pre-backup command**. It runs inside the container. This example is for a game server that writes its number of players to the file `/tmp/players`:
 
 ```sh
 [ "$(cat /tmp/players)" = 0 ] || exit 75
 ```
 
-Any other code except 0 fails the backup.
+Replace `cat /tmp/players` with a command that prints `0` when nobody uses the app. If it prints anything else, the line ends with code 75 and the backup waits. Any other code except 0 fails the backup.
 
 ## A simpler way {#idle}
 

@@ -1,10 +1,10 @@
 # Festplattenabbilder
 
-Ein Abbild enthält eine ganze Festplatte mit allen Partitionen, sodass du auch einen Computer zurückholst, der nicht mehr startet. Das geht unter Windows und mit dem Linux-AppImage.
+Ein Abbild enthält eine ganze Festplatte mit allen Partitionen, sodass du auch einen Computer zurückholst, der nicht mehr startet. Das geht mit der [Desktop-App](desktop.md#install) unter Windows und Linux. Unter Linux nimm das AppImage, denn das Flatpak kann keine Abbilder.
 
 ## Ein Abbild erstellen {#images}
 
-1. Öffne **Sicherung > Abbilder**.
+1. Öffne die Desktop-App auf dem Computer, den du sichern willst, und dort **Sicherung > Abbilder**.
 2. Klicke einmal auf **Einrichten**. BombVault installiert dabei ein kleines Hilfsprogramm, weil das Lesen einer Festplatte Administratorrechte braucht.
 3. Wähle die Festplatten und lege einen Plan fest.
 
@@ -14,9 +14,9 @@ Unter Windows kann nur ein Administrator das Hilfsprogramm einrichten.
 
 ## Einen Rettungsstick erstellen {#rescue}
 
-**Rettungsmedium** schreibt BombVault Rescue auf einen USB-Stick oder speichert es als ISO. Mach das, bevor du es brauchst. Ein Computer, der vom Stick startet, kann ein Abbild auf seine eigene Systemplatte zurückschreiben oder einzelne Dateien herauskopieren.
+Klicke unter **Sicherung > Abbilder** in der Karte **Rettungsstick** auf **BombVault Rescue**. Die App lädt es herunter und schreibt es auf einen USB-Stick oder speichert es als ISO-Datei. Alles auf dem Stick wird dabei gelöscht. Mach das, bevor du ihn brauchst.
 
-Deine Sicherungen findet er mit den zwölf Wörtern und dem Wiederherstellungscode oder mit einer Recovery-Kit-Datei. Du kannst ihm auch eine lokale Festplatte, SMB, einen rest-server oder S3 angeben.
+Ein Computer, der vom Stick startet, kann ein Abbild auf seine eigene Systemplatte zurückschreiben oder einzelne Dateien herauskopieren. Deine Sicherungen findet er mit der Datei deines [Recovery-Kits](recovery-kit.md). Gibt es einen [Schlüsselhüter](key-keeper.md), gehen auch die zwölf Wörter deiner [Gruppe](pairing.md) zusammen mit dem Wiederherstellungscode. Du kannst ihm auch eine lokale Festplatte, SMB, einen rest-server oder S3 angeben.
 
 Secure Boot kann an bleiben. Schalte es nur aus, um einen ZFS-Pool wiederherzustellen, und danach wieder ein.
 
@@ -33,7 +33,7 @@ Secure Boot kann an bleiben. Schalte es nur aus, um einen ZFS-Pool wiederherzust
 - Auf die Festplatte, von der dein System gerade läuft, lässt sich nur vom Rettungsstick aus schreiben.
 - Auf einer größeren Festplatte wächst die Systempartition mit. Danach repariert BombVault den Start.
 - Du kannst auch eine einzelne Partition zurückschreiben.
-- Bei Linux mit LVM oder RAID über mehrere Festplatten wählst du für jede Festplatte ein Ziel. LUKS fragt nach seiner Passphrase.
+- Verteilt sich dein Linux auf mehrere Festplatten (LVM oder RAID), wähle für jede ein Ziel. Ist es mit LUKS verschlüsselt, gib seine Passphrase ein.
 
 Ohne BombVault nimmst du [restic, tar und dd](restore-images-with-restic.md).
 

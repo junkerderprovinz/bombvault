@@ -9,15 +9,15 @@ Klicke unter **Einstellungen > Speicherorte** auf einen Ort, um seine Seite zu �
 
 | Karte | Was du dort machst |
 |---|---|
-| **Eigene Ordner** | Sehen, welche Bereiche zuerst hierher schreiben, und [einen verschieben](own-folder.md). |
-| **Sichert direkt hierher** | Die Einträge sehen, die die lokale Kopie überspringen. Siehe [Direkte Repositorys](placement.md#direct-repositories). |
+| **Eigene Ordner** | Sehen, welche Bereiche (etwa Container oder VMs) zuerst hierher sichern, und [einen verschieben](own-folder.md). |
+| **Sichert direkt hierher** | Sehen, was sofort hierher sichert, ohne erst eine Sicherung auf deinem Server abzulegen. Siehe [Direkte Repositorys](placement.md#direct-repositories). |
 | **Verbindung** | Den Ort umbenennen, seine Adresse ändern, Kompression, [Speicherklasse und Verbindungen](offsite-copies.md#connection) einstellen. **Verfügbar** aus stoppt alle Schreibvorgänge hierher. |
-| **Anmeldedaten** | Den Schlüssel oder das Passwort ändern. |
-| **rclone.conf** | Die Konfiguration eines rclone-Orts lesen. |
+| **Anmeldedaten** | Bei S3-Diensten und rest-servern den Schlüssel oder das Passwort ändern. Bei allen anderen Orten klickst du dafür in der Karte **Verbindung** auf **Ändern**. |
+| **rclone.conf** | Die Konfiguration eines rclone-Orts lesen, nicht ändern. |
 | **Löschschutz** | Ihn einschalten und testen. Siehe [Löschschutz](delete-protection.md). |
 | **Kopieren** | Einstellen, wann und wie schnell Kopien laufen. Siehe [Off-site-Kopien](offsite-copies.md). |
 | **Wie lange aufheben** | Die [Aufbewahrungsregel](retention.md) festlegen. |
-| **Liegt schon unter diesem Speicherort** | Eine von Hand getippte Adresse übernehmen, die in diesem Ort liegt. Die Daten bleiben, wo sie sind. |
+| **Liegt schon unter diesem Speicherort** | Die Karte erscheint, wenn du für einen Bereich eine [Adresse von Hand eingetippt](own-folder.md#remote-primary-repositories) hast, die in diesem Ort liegt. **Übernehmen** gibt dem Bereich Anmeldedaten und Löschschutz dieses Orts. Die Daten bleiben, wo sie sind. |
 | **Regeln je Bereich** | Einem Bereich hier ein eigenes Repository, eine eigene Aufbewahrungsregel oder Kompression geben. **Auf den Speicherort zurücksetzen** macht das rückgängig. |
 
 Ein Bild zeigt, wie voll der Ort ist und wann er voll sein wird. Orte, die keine Größe melden, sagen **Größe unbekannt**.
@@ -42,11 +42,11 @@ Klicke auf **Umziehen** und wähle dann den Bereich und den neuen Ort. Der ganze
 
 | Meldung | Was du tust |
 |---|---|
-| Das Repository ist weg | Vielleicht ist die Platte drüben nicht eingehängt. Hänge sie wieder ein. Klicke nur dann auf **Hier ein neues Repository anlegen**, wenn du sie absichtlich geleert hast. |
+| Das Repository ist weg | Vielleicht ist auf dem Gerät, auf dem der Speicherort liegt, die Platte nicht eingehängt. Hänge sie dort wieder ein. Klicke nur dann auf **Hier ein neues Repository anlegen**, wenn du sie absichtlich geleert hast. |
 | **Diesen Bucket gibt es auf dem Server nicht** | Prüfe den Namen des Buckets. BombVault legt ihn nicht an. |
 | **Hier liegt schon ein restic-Repository, und der Schlüssel dieser Instanz öffnet es nicht** | Die Sicherungen gehören einem anderen BombVault. Wähle einen anderen Ordner. |
 
-Fügst du einen Ort wieder hinzu, an dem noch deine Sicherungen liegen, erscheinen sie sofort unter **Wiederherstellung**. Kopiert wird dorthin erst, wenn du einen Bereich anhakst.
+Fügst du einen Ort wieder hinzu, an dem noch deine Sicherungen liegen, erscheinen sie sofort unter **Wiederherstellung**. Neue Kopien gehen erst dorthin, wenn du beim Hinzufügen unter **Für welche Bereiche** einen Bereich anhakst oder ihn später in der Karte **Speicherorte je Bereich** einschaltest.
 
 ![Dieselbe Seite auf dem Handy.](assets/screenshots/storage/location-page-phone-dark.png#only-dark)
 ![Dieselbe Seite auf dem Handy.](assets/screenshots/storage/location-page-phone-light.png#only-light)

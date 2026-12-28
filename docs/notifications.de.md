@@ -9,19 +9,19 @@ BombVault sagt dir Bescheid, wenn eine Sicherung fehlschlägt, überfällig ist 
 
 1. Klicke bei **Kanäle** auf **Kanal hinzufügen** und wähle einen Dienst.
 2. Füll die Felder aus.
-3. Wähle bei **Benachrichtigen**, wann er sich meldet: **Nie**, **Nur bei Fehler** oder **Bei Erfolg und Fehler**. Ein neuer Kanal steht auf **Nur bei Fehler**, und dazu zählen auch Sicherungen, die etwas ausgelassen haben.
+3. Wähle bei **Benachrichtigen**, wann er sich meldet: **Nie**, **Nur bei Fehler** oder **Bei Erfolg und Fehler**. Ein neuer Kanal steht auf **Nur bei Fehler**. Als Fehler zählt auch eine Sicherung, die etwas ausgelassen hat.
 4. Schalte den Kanal ein.
 5. Klicke auf **Test senden**. Die Zeile darunter sagt dir, ob es geklappt hat.
 
 | Kanal | Was du brauchst |
 |---|---|
 | **Unraid-Benachrichtigungen** | Die [SSH-Verbindung zum Host](vm-backup-ssh-setup.md). Nur auf Unraid. |
-| **ntfy** | Die Adresse mit deinem Topic. Ein Token für geschützte Topics. |
+| **ntfy** | Die Adresse mit deinem Topic, einem Kanalnamen, den du dir ausdenkst. Ein Token nur für geschützte Topics. |
 | **Gotify** | Serveradresse und App-Token |
 | **Discord**, **Slack** | Eine Webhook-Adresse |
 | **Matrix** | Homeserver, Access-Token, Raum-ID. Das Konto muss im Raum sein. |
 | **E-Mail (SMTP)** | Server, Port, Zugangsdaten und Adressen |
-| **Apprise** | Die Adresse deines Apprise-API-Containers, `/notify/<key>` mit optionalen Tags. Oder lass sie auf `/notify` enden und liste Apprise-Adressen wie `tgram://` auf. |
+| **Apprise** | Bei **Apprise-API-URL** die Adresse deines Apprise-API-Containers. Sind deine Dienste dort gespeichert, endet sie auf `/notify/<key>`, und mit **Tags** wählst du einige davon aus. Sonst endet sie auf `/notify`, und du trägst die Dienste bei **Apprise-Adressen** ein, etwa `tgram://` für Telegram. |
 | **Webhook** | Eine beliebige Adresse, siehe [unten](#webhook) |
 | **Healthchecks** | Eine Ping-Adresse, siehe [unten](#healthchecks) |
 
@@ -33,7 +33,7 @@ Du kannst mehrere Kanäle derselben Art anlegen. Eine fehlgeschlagene Nachricht 
 |---|---|
 | **Geplante Läufe zusammenfassen** | Schickt eine Nachricht je Lauf statt eine je Eintrag. Dringendes, etwa eine eingefrorene VM, geht trotzdem sofort raus. |
 | **Bei Container-Update benachrichtigen** | Sagt dir, wenn ein Container nach seiner Sicherung aktualisiert wurde. |
-| **Überfällige Sicherungen melden** | Sucht täglich um 09:00 nach Einträgen, die älter sind als das Doppelte ihres Zeitplans. |
+| **Überfällige Sicherungen melden** | Sucht täglich um 09:00 nach Einträgen, deren letzte gute Sicherung mehr als doppelt so lange her ist, wie ihr Plan vorsieht. |
 | **Wochenbericht** | Schickt einmal pro Woche eine Zusammenfassung. |
 
 Welche Anomalien gemeldet werden, stellst du unter [Anomalien](anomalies.md#settings) ein.
@@ -60,7 +60,7 @@ Fehler sollen klingeln, Erfolge sollen still bleiben.
 
 [Healthchecks.io](https://healthchecks.io) schlägt Alarm, wenn BombVault verstummt. Lege einen Kanal **Healthchecks** an und füge die **Ping-URL** ein. BombVault pingt sie am Anfang und am Ende jeder Sicherung an.
 
-Alle Bereiche teilen sich einen Check. Er bleibt rot, bis der fehlgeschlagene Eintrag eine gute Sicherung hat oder du den Fehler unter **Braucht dich** quittierst. Mit **Ausnahme** bekommt ein Bereich seinen eigenen Check.
+Alle Bereiche nutzen dieselbe Adresse und damit denselben Check, so heißt bei Healthchecks eine überwachte Aufgabe. Er bleibt rot, bis der fehlgeschlagene Eintrag eine gute Sicherung hat oder du den Fehler unter **Braucht dich** quittierst. Soll ein Bereich seinen eigenen Check haben, klicke in den Einstellungen dieses Kanals auf **Ausnahme** und trage dessen Ping-URL ein.
 
 ## Webhook {#webhook}
 

@@ -4,7 +4,7 @@ BombVault runs on any Linux host with Docker.
 
 ## With Docker Compose {#compose}
 
-1. Save this as `docker-compose.yml`. Put the folder with your containers' data in place of `/srv/appdata`, both times:
+1. Create a folder on the server and save this in it as `docker-compose.yml`. Replace `/srv/appdata`, both times, with the folder that holds your containers' data. The manual calls it Host Data.
 
     ```yaml
     services:
@@ -25,7 +25,7 @@ BombVault runs on any Linux host with Docker.
           - "3443:3443"
     ```
 
-2. Run `docker compose up -d`.
+2. Open a terminal in that new folder and run `docker compose up -d`.
 3. Open `https://<host-ip>:3443/` and accept the certificate warning.
 4. Go on with your [first backup](first-backup.md).
 
@@ -33,16 +33,16 @@ Set `TZ` to your time zone, or all schedules run in UTC. The repository has a [l
 
 ## What differs from Unraid {#differences}
 
-- **No Flash section.** There is no boot stick. If Host Data reaches `/etc`, **Add** on the Backups page offers **System configuration** as a folder set instead.
+- **No Flash section.** There is no boot stick. If your Host Data is the whole system (`/`), you can back up the **System configuration** instead, with **Add** on the **Backups** page.
 - **No Unraid notifications.** Use one of the other [channels](notifications.md).
-- **VMs need a libvirt host** that BombVault reaches over SSH.
+- **VMs** are only backed up if your host runs them with libvirt, a common VM manager for Linux. BombVault must also reach the host over SSH.
 - **Finding container data** goes by the folder name, Docker volumes, the Compose project folder and a label. See [How BombVault finds container data](configuration.md#backup-source-detection).
 
 ## Docker volumes {#volumes}
 
-BombVault also backs up named volumes outside your data folder, through a short-lived helper container. The helper needs the `SYS_CHROOT` capability, which Docker grants by default.
+A volume is storage that Docker manages itself. If it is outside your data folder, BombVault backs it up through a helper container. BombVault's own container needs the `SYS_CHROOT` right for this, which Docker grants by default.
 
-If your host drops that capability, mount a folder that holds both your data and Docker's data root, and set `HOST_SOURCE_ROOT` to it. On most hosts that folder is `/`. This shows Docker's data root:
+If your host does not grant it, the backup leaves the volume out and names it in the run. Then mount a folder that holds both your data and Docker's data root, and set `HOST_SOURCE_ROOT` to it. On most hosts that folder is `/`. This shows Docker's data root:
 
 ```sh
 docker info -f '{{.DockerRootDir}}'

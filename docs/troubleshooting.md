@@ -1,6 +1,6 @@
 # Troubleshooting
 
-First add the **Host Integration** card to the overview under **Customize**. It checks Docker, SSH, restic and all mounts, and names what is missing.
+First click **Customize** on the overview and add the **Host Integration** card. It checks Docker, SSH, restic and all mounts, and names what is missing.
 
 ## Find your problem {#index}
 
@@ -15,7 +15,7 @@ First add the **Host Integration** card to the overview under **Customize**. It 
 
 ## The page does not open {#i-cannot-reach-the-web-ui}
 
-Open `https://<server-ip>:3443`, with `https`, and accept the certificate warning. With `HTTP_ONLY=true` it is `http://<server-ip>:3000`.
+Open `https://<server-ip>:3443`, with `https`, and accept the certificate warning. Only if you set `HTTP_ONLY` to `true` on the container, it is `http://<server-ip>:3000`.
 
 If the container keeps restarting, look at its log.
 
@@ -29,11 +29,12 @@ Your login password, the [recovery kit](recovery-kit.md) or a [key deposit](key-
 
 ## BombVault asks for the password before it starts {#locked-after-a-move}
 
-`/config` came from another machine, or the mainboard was replaced. Type the login password or a recovery code from the **Encryption** card. If you have neither, set the variable `APP_KEY` to the key in your recovery kit and start again.
+`/config` came from another machine, or the mainboard was replaced. Type the login password or a recovery code from the **Encryption** card. If you have neither, enter the key from your recovery kit on the container as the variable `APP_KEY` and start again. On Unraid, edit the container for that and click **Add another Path, Port, Variable, Label or Device** at the bottom.
 
 ## It says app.key is missing {#app-key-missing}
 
-Put `/config/app.key` back from a copy, or set `APP_KEY` to the key in your recovery kit. Start again, then sign in once with your password and remove the variable.
+- **You have a copy of the file:** put it back as `app.key` into the folder `/config`, `appdata/bombvault` on Unraid, and start again.
+- **You only have the recovery kit:** enter its key as the variable `APP_KEY`, as in the section above, and start again. Sign in once with your password, then remove the variable.
 
 ## Backups stopped, the key can no longer be opened {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
@@ -44,7 +45,7 @@ Put `/config/app.key` back from a copy, or set `APP_KEY` to the key in your reco
 | You see | What to do |
 |---|---|
 | The login page | Update the app. On the server's **Instances** page, open the phone's **Details** and switch on **Poll this instance** under **Monitoring**. |
-| **Unreachable** | Neither the server nor the relay answers. Check that the server runs. |
+| **Unreachable** | Neither the server nor the [relay](pairing.md#relay) answers. The relay connects the phone to the server when you are away. Check that the server runs. |
 | **Certificate changed**, **Instance key changed** | Trust it only if you know why, for example after a reinstall. |
 
 ## Notifications do not arrive {#notifications-do-not-arrive}
@@ -61,8 +62,10 @@ Click **Send test** on the channel and read the line below it.
 
 ## A node does not work {#node-waiting}
 
+A [node](nodes.md) is a BombVault whose backups you plan from here.
+
 - **Waiting for the node:** check that it runs and can reach the relay.
-- **The node cannot reach its repository:** open **Address for nodes** from the node's server. If it answers, choose **Edit placement** and save again. For a node that keeps its backups itself, open the port in its firewall.
+- **The node cannot reach its repository:** click **Edit placement** on the node's card and copy the **Address for nodes**. On the node's server, run `curl <address>` in the terminal. If there is an answer, save the placement again. If there is none, the address is wrong or a firewall blocks it. For a node that keeps its backups itself, open the port in its firewall.
 - **You released a node and want it back:** add it again with **Add**. A node from a compose file needs an empty `config` folder and no `MODE` or `NODE_HOME`.
 
 A node from a compose file writes the reason to its log (`docker logs bombvault-node`):

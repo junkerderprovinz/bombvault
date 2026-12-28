@@ -18,7 +18,7 @@ Switch it on and scan the code with your authenticator app. Save the eight recov
 
 ## Passkeys {#passkeys}
 
-Passkeys let you sign in with a fingerprint, a PIN or a security key. They need a real domain name and a trusted certificate, so they do not work at `https://<ip>:3443`. Enter your address under **Address of this instance**.
+Passkeys let you sign in with a fingerprint, a PIN or a security key. They need a real domain name and a trusted certificate, so they do not work at `https://<ip>:3443`. You usually get both through a [reverse proxy](configuration.md#network). Under **Address of this instance**, enter the address you then open BombVault with, such as `https://backup.example.com`.
 
 ## Sessions and the password check {#sessions}
 
@@ -28,7 +28,7 @@ When you signed in more than 10 minutes ago, BombVault asks for your password ag
 
 ## Open BombVault without signing in {#no-sign-in}
 
-Switch off **Require sign-in**. The files stay encrypted, and keys cannot be downloaded.
+Switch off **Require sign-in**. BombVault's files stay encrypted. The recovery kit and everything else that holds keys, such as flash backups, cannot be downloaded this way.
 
 !!! warning "Only on a network you fully trust"
     Everyone there can then run, restore and delete backups.
@@ -39,6 +39,6 @@ Switch off **Require sign-in**. The files stay encrypted, and keys cannot be dow
 2. Open the container's log. On Unraid: **Docker** tab, BombVault's icon, **Logs**.
 3. Enter the 12-character code from there and a new password within 10 minutes.
 
-This switches off two-factor authentication and removes passkeys, API tokens and MCP keys. Phones sign in again by themselves.
+This switches off two-factor authentication and removes passkeys, API tokens (keys for scripts and other programs) and MCP keys (for AI assistants). Create the ones you use again afterwards. Phones sign in again by themselves.
 
 Restoring BombVault's settings also removes passkeys, API tokens and MCP keys.

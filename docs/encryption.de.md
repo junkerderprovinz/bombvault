@@ -1,6 +1,6 @@
 # Verschlüsselung und Schlüssel
 
-restic verschlüsselt deine Sicherungen. Das ist von Anfang an so: **Einstellungen > Sicherheit > Verschlüsselung > Sicherungen verschlüsseln**.
+BombVault verschlüsselt deine Sicherungen mit restic. Das ist ab Werk eingeschaltet, du musst nichts tun. Der Schalter **Sicherungen verschlüsseln** steht unter **Einstellungen > Sicherheit > Verschlüsselung** und gilt für neue Speicherorte.
 
 ![Die Karte Verschlüsselung: Alles ist verschlüsselt, fünf Wiederherstellungscodes sind noch unbenutzt.](assets/screenshots/security/encryption-dark.png#only-dark)
 ![Die Karte Verschlüsselung: Alles ist verschlüsselt, fünf Wiederherstellungscodes sind noch unbenutzt.](assets/screenshots/security/encryption-light.png#only-light)
@@ -11,9 +11,11 @@ restic verschlüsselt deine Sicherungen. Das ist von Anfang an so: **Einstellung
 |---|---|
 | Das Anmeldepasswort | BombVault, seine Dateien und die Sicherungen |
 | Das [Recovery-Kit](recovery-kit.md) | Alle Sicherungen, auch ohne BombVault |
-| `APP_KEY` in `/config/app.key` | Alle Sicherungen dieses Servers |
-| Einen Wiederherstellungscode aus der Karte **Verschlüsselung** | Die Dateien von BombVault auf einem anderen Rechner, nicht die Sicherungen |
-| Den Wiederherstellungscode eines [Schlüsselhüters](key-keeper.md) | Das dort verwahrte Recovery-Kit |
+| Den `APP_KEY`, den Schlüssel dieses Servers | Alle Sicherungen dieses Servers |
+| Einen der fünf Codes aus der Karte **Verschlüsselung** | Nur die Dateien von BombVault auf einem anderen Rechner, nicht die Sicherungen |
+| Den Code, den du beim Einrichten eines [Schlüsselhüters](key-keeper.md) bekommst | Das dort verwahrte Recovery-Kit und damit alle Sicherungen |
+
+Der `APP_KEY` steht im Recovery-Kit und in der Datei `/config/app.key`. Hast du ein Anmeldepasswort gesetzt, ist diese Datei verschlüsselt, und du kannst ihn dort nicht ablesen. Nimm dann das Kit.
 
 ## Das Passwort verschlüsselt die Dateien von BombVault {#one-password}
 
@@ -21,7 +23,7 @@ Einstellungen, Zugangsdaten, Verlauf und Vorlagen in `/config` werden verschlüs
 
 - **Nach einem Umzug auf andere Hardware** fragt BombVault einmal nach dem Passwort oder einem Wiederherstellungscode. Bis dahin läuft keine Sicherung.
 - **Wiederherstellungscodes:** Klicke in der Karte **Verschlüsselung** auf **Codes erstellen**. Du bekommst fünf, und jeder gilt einmal.
-- **Zurück auf eine ältere Version:** Entferne zuerst das Passwort und warte, bis die Karte sagt, dass nichts mehr übrig ist. Ältere Versionen können die verschlüsselten Dateien nicht lesen.
+- **Zurück auf eine ältere Version:** Entferne zuerst das Passwort und warte, bis auf der Karte **Nicht verschlüsselt** steht. Ältere Versionen können die verschlüsselten Dateien nicht lesen.
 
 Zwei Schlüssel bleiben lesbar, weil BombVault sie vor deiner Anmeldung braucht: den des Zertifikats in `certs/` und den für ZFS-Repliken in `ssh-replica/`.
 
@@ -33,8 +35,8 @@ Nach einem Totalverlust tippst du dein Anmeldepasswort in den [Notfall-Assistent
     Wer einen Speicherort kopiert, kann beliebig lange Passwörter daran ausprobieren.
 
 - War ein Speicherort offline, als du das Passwort gesetzt hast, nennt ihn die Karte **Verschlüsselung**. Melde dich noch einmal an, während er erreichbar ist.
-- Änderst du das Passwort, nimmt ein Speicherort mit Löschschutz auch das alte noch an.
-- Für [Knoten](nodes.md) und [Gemeinsame Repositories](shared-repository.md) gilt das nicht. Nimm dafür das Recovery-Kit.
+- Änderst du das Passwort, lässt sich ein Speicherort mit Löschschutz auch mit dem alten noch öffnen.
+- Die Sicherungen von [Knoten](nodes.md) und in [gemeinsamen Repositories](shared-repository.md) öffnet dein Passwort nicht. Nimm dafür das Recovery-Kit.
 
 ## Nach der Übernahme eines anderen Servers {#backup-key}
 

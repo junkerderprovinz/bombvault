@@ -9,7 +9,7 @@ Jedes Beispiel geht eine Aufgabe von Anfang bis Ende durch, mit Namen und Zahlen
 | **Sicherungen anderswo lagern** | |
 | in die Cloud kopieren | [Backblaze B2 oder Cloudflare R2](example-backblaze.md) |
 | auf einen Server kopieren, der Löschen verweigert | [Ein eigener rest-server](example-rest-server.md) |
-| wissen, was eine Aufbewahrungsregel übrig lässt | [Was Ausgewogen behält](retention.md#example-retention) |
+| wissen, was eine Aufbewahrungsregel übrig lässt | [Was die Regel „Ausgewogen“ behält](retention.md#example-retention) |
 | direkt auf ein NAS schreiben | [Container ziehen auf ein NAS um](own-folder.md#example-own-folder) |
 | **Sicherungen planen** | |
 | mehrere Pläne kombinieren | [Drei Pläne, die zusammenpassen](schedules.md#example) |

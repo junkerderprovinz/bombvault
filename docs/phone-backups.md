@@ -1,16 +1,16 @@
 # Phone backups in detail
 
-What is saved depends on root. How to set it up is on [Android app](android.md#phone).
+What is saved depends on whether your phone has root, which is full access to the system. Phones are sold without it, and BombVault works without it too. How to set up the backup is on [Android app](android.md#phone).
 
 ## Parts of an app {#apps}
 
 | Part | What it holds | Needs root |
 |---|---|---|
-| App | The APK and its split APKs | No |
+| App | The app's install files (APK) | No |
 | Data | Settings, accounts, saved games | Yes |
-| Protected data | The device protected data folder | Yes |
+| Protected data | What the app needs before the first unlock, such as the alarms of a clock | Yes |
 | Shared data | `Android/data/<package>` | Yes |
-| Media and OBB | `Android/media/<package>` and `Android/obb/<package>` | Yes |
+| Media and OBB | Large game data and media: `Android/media/<package>` and `Android/obb/<package>` | Yes |
 | Permissions | The permissions you gave, and the device ID | Yes |
 
 You can bring back each part on its own.
@@ -36,7 +36,7 @@ If a switch says **Not allowed by Android**, turn it on again. Android then asks
 
 ## Restoring an app {#restore}
 
-BombVault installs the app, stops it and writes its data back. Some apps ask you to sign in again. Without root, Android asks you to confirm each app, and BombVault has to stay open.
+Pick the backup and the app on **Restore**, as described in [Android app](android.md#restore). BombVault installs the app, stops it and writes its data back. Some apps ask you to sign in again. Without root, Android asks you to confirm each app, and BombVault has to stay open.
 
 ## Root {#root}
 
@@ -55,7 +55,7 @@ Its last release is from May 2025. For new Android versions, try [Shizuku-Next](
 
 An app gets back the permissions it had, if it still asks for them. The run log names any the system refused.
 
-Some apps recognise the phone by its device ID. With root you can take over the IDs. The phone restarts once at the end.
+Some apps recognise the phone by its device ID. With root you can take the old ID along: when you restore, turn on **Take over the device ID of the apps** under **For advanced users**. Once everything is back, the phone restarts once.
 
 ## Wi-Fi networks {#wifi}
 

@@ -6,7 +6,7 @@
 
 1. Öffne **Wiederherstellung > Andere Quellen > Aus einem alten Sicherungsordner**.
 2. Wähle den Ordner oder tippe die Adresse ein.
-3. Gib das Anmeldepasswort des alten Servers ein oder lege sein Recovery-Kit ab.
+3. Gib das Anmeldepasswort des alten Servers ein, oder ziehe die Datei seines [Recovery-Kits](recovery-kit.md) in das Feld **Recovery-Kit auswählen**.
 4. Wähle einen Snapshot und stelle ihn wieder her.
 
 So liest du auch Ordner, die du beim Verschieben oder Entfernen eines Speicherorts zurückgelassen hast.
@@ -27,4 +27,4 @@ Nutzt du ein [gemeinsames Repository](shared-repository.md), stehen seine Mitgli
 
 ## Knoten {#nodes}
 
-Die Einträge eines Knotens stellst du auf ihrer Seite unter **Sicherungen** wieder her. Siehe [Knoten](nodes.md#entries). Ist der Knoten selbst weg, richte ihn mit [Neu verbinden](nodes.md#replace-release) wieder ein.
+Ein Knoten ist ein anderes BombVault, dessen Sicherungen dieser Server plant. Klicke unter **Sicherungen** im Abschnitt des Knotens auf den Eintrag und stelle ihn auf seiner Seite wieder her. Siehe [Knoten](nodes.md#entries). Ist der Knoten selbst weg, richte ihn mit [Neu verbinden](nodes.md#replace-release) wieder ein.

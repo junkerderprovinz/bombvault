@@ -13,7 +13,7 @@ A storage location is a place backups go: a folder, a NAS, a server or a cloud s
     ![Add storage location: the first step, with the cloud services as tiles.](assets/screenshots/storage/add-providers-dark.png#only-dark)
     ![Add storage location: the first step, with the cloud services as tiles.](assets/screenshots/storage/add-providers-light.png#only-light)
 
-3. **Sign in:** enter the keys or the password and click **Test connection**. A cloud drive shows a command to run on a computer with a browser. Paste the token it prints.
+3. **Sign in:** enter the keys or the password and click **Test connection**. For cloud drives such as Google Drive you see a command instead. Install [rclone](https://rclone.org) on your computer, run the command in a terminal there and sign in through the browser. rclone then prints a long text, the token. Paste it under **Token**.
 
     ![Add storage location: the sign-in step after a successful test.](assets/screenshots/storage/add-signin-dark.png#only-dark)
     ![Add storage location: the sign-in step after a successful test.](assets/screenshots/storage/add-signin-light.png#only-light)
@@ -22,13 +22,13 @@ A storage location is a place backups go: a folder, a NAS, a server or a cloud s
 5. **Protection:** switch on **Delete protection (append-only)** only if the far side really refuses deletes. See [Delete protection](delete-protection.md).
 6. **For which sections:** tick the sections that back up here, then save.
 
-The first copy brings the whole history along. Full examples: [Backblaze B2](example-backblaze.md) and [a rest-server you run yourself](example-rest-server.md).
+If you already have backups, the first copy takes all the older ones to the new place too. Full examples: [Backblaze B2](example-backblaze.md) and [a rest-server you run yourself](example-rest-server.md).
 
 ## Which place suits {#kinds}
 
 | Kind | Examples | Good to know |
 |---|---|---|
-| **Local folder** | A second disk, a mounted share | Does not survive a fire |
+| **Local folder** | A second disk, a mounted NFS share | Does not survive a fire |
 | **NAS or server** | rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV | A rest-server can refuse deletes |
 | **S3 service** | Backblaze B2, Wasabi, Cloudflare R2, Hetzner, Amazon S3, or a server of your own such as Garage | Fast, and you pay for what you use |
 | **Cloud storage** | OneDrive, Google Drive, Dropbox, pCloud, Nextcloud | Slows down under many requests, cannot refuse deletes |
@@ -50,7 +50,7 @@ For anything else, **Own rclone configuration** takes remotes pasted from an `rc
 | **Own certificate** | Put the PEM file into `/config/certs` (`appdata/bombvault/certs` on Unraid). No restart needed. |
 
 !!! warning "Do not mount an SMB share for this"
-    restic advises against repositories on a mounted CIFS share. Use the **SMB** tile, which needs no mount.
+    Do not add a share from Windows or a NAS as **Local folder**. restic, the program behind the backups, advises against it. Use the **SMB** tile under **NAS or server**. It needs no mount.
 
 ## Change a saved sign-in {#sign-ins}
 
@@ -60,9 +60,9 @@ For anything else, **Own rclone configuration** takes remotes pasted from an `rc
 The **Sign-ins** card holds the keys of S3 services and rest-servers. One sign-in can serve several locations.
 
 - **Edit** changes it for all of them. **Test** tries it first.
-- The star marks the default. It is used for addresses typed by hand.
+- The star marks the default. BombVault uses it wherever you picked no other sign-in.
 - You can remove a sign-in only when nothing uses it.
 
-SMB, WebDAV, SFTP and cloud drives keep theirs in the **rclone.conf** card of the location.
+You change the sign-ins for SMB, WebDAV, SFTP and cloud drives on the location's page. Click **Change** in the **Connection** card there.
 
 What you can do with a location afterwards is under [Manage a storage location](manage-storage.md).

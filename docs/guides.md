@@ -9,7 +9,7 @@ Each example goes through one job from start to end, with names and numbers fill
 | **Store backups elsewhere** | |
 | copy to the cloud | [Backblaze B2 or Cloudflare R2](example-backblaze.md) |
 | copy to a server that refuses deletes | [A rest-server you run yourself](example-rest-server.md) |
-| know what a keep rule leaves | [What Balanced keeps](retention.md#example-retention) |
+| know what a keep rule leaves | [What the "Balanced" rule keeps](retention.md#example-retention) |
 | write straight to a NAS | [Containers move to a NAS](own-folder.md#example-own-folder) |
 | **Plan backups** | |
 | combine several plans | [Three plans that fit together](schedules.md#example) |

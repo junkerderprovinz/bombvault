@@ -4,8 +4,8 @@
 
 The container keeps data where BombVault cannot see it, for example in an ixVolume on TrueNAS. The **Backup folders** card marks these folders in red.
 
-- **You need the data:** map the folder to a path below Host Data. For a Docker volume, give BombVault's container `SYS_CHROOT`.
-- **You do not:** add its path to **Exclude patterns**. The warning stops.
+- **You need the data:** [Host Data](configuration.md#mounts) is the folder of your server that BombVault sees, usually `/mnt`. In the container's settings, change the host path to a folder below it and move the data there. A Docker volume can stay. For that, BombVault needs the Docker permission `SYS_CHROOT`, which on TrueNAS has to be listed [under `cap_add`](install-truenas.md).
+- **You do not:** add the path to the left of the arrow in that card to **Exclude patterns**. The warning stops.
 
 ## A backup says Deferred {#deferred-backups}
 
@@ -30,11 +30,11 @@ The folder lies in memory and would be gone after a reboot. Mount the pool and r
 
 ## A backup ran out of memory {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Set **Memory limit per backup** under **Settings > System > Performance**, well below what the container may use.
+Set **Memory limit per backup** under **Settings > System > Performance**. It has to be well below what BombVault's container may use. `docker stats` in the server's terminal shows that in the `LIMIT` column.
 
 ## A live VM snapshot did not run {#a-live-vm-snapshot-did-not-run}
 
-The disk has to be on `/mnt/cache` or `/mnt/diskX`, not on `/mnt/user`. See [Pick a method](vm-methods.md#per-vm-method).
+The disk's path has to start with `/mnt/cache` or `/mnt/diskX`, not with `/mnt/user`. Stop the VM, edit it in Unraid and enter the path where the file really is. **Graceful (shutdown)** works with `/mnt/user` too. See [Pick a method](vm-methods.md#per-vm-method).
 
 ## A VM backup names a missing file {#vm-chain}
 
@@ -50,7 +50,8 @@ The backup itself is fine. The reason is on the dump's own run:
 | Missing privileges | Set a real root password instead of a random one. |
 | System tables need an upgrade | Set `MARIADB_AUTO_UPGRADE=1` and restart the container. |
 | No dump tool | Use the official image, or switch the dump off. |
-| Time limit | Raise `DB_DUMP_MAX_HOURS`. If it made no progress, the app holds a lock. |
+| Time limit | Raise `DB_DUMP_MAX_HOURS` on BombVault's container. |
+| Stopped making progress | Usually the database's app blocks it. The next backup tries again. |
 | Container paused or restarting | Look at its log. |
 
 If a dump is marked as damaged, delete it from the list.
@@ -85,4 +86,4 @@ If the **Anomalies** card says a repository could not be read, BombVault tries a
 
 ## An export failed {#a-plain-export-failed-instead-of-writing-a-file}
 
-Your exports are still sealed for age keys of your own, and none of them is valid. Remove them under **Settings > System**. A login password locks exports without keys.
+Your exports are set to use your own keys for the encryption program age, and age does not accept them. Under **Settings > System**, click **Remove** next to **Your own age keys**. After that, your login password protects the exports. Without a password they are not encrypted.

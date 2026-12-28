@@ -10,11 +10,11 @@ The overview answers two questions: is everything backed up, and does anything n
 | It says | What it means |
 |---|---|
 | **Everything backed up** | Every entry has a current backup. |
-| **Backed up, with notes** | Everything is backed up, but some runs left something out, such as files they could not read. |
+| **Backed up, with notes** | Every entry has a current backup, but something is worth a look. Single files may be missing because they could not be read, or a check under **Protection status** is yellow or red. |
 | **Not everything is protected yet** | Some entries have no current backup, for example because they wait for their first one. |
 | **3 things need you** | Something failed or waits for a decision. |
 | **Backing up now** | A backup runs. **View run** opens it. |
-| **Off-site copy running** | A copy runs. It shows no percentage, because restic reports none. |
+| **Off-site copy running** | A copy runs. It shows no percentage. |
 
 ## Needs you {#needs-you}
 
@@ -27,7 +27,7 @@ This card lists what to look at, newest first. Each row has its own way out:
 | An anomaly | **Check** |
 | A new container that nothing backs up yet | **Start backing up** or **Don't back up** |
 | A backup gave up because its app was busy | **Try again**, see [When the app is busy](app-busy.md) |
-| Backups from before this database | See [After a rebuild](offsite-copies.md#after-a-rebuild) |
+| Backups from before this database, so from before a new install | **Check the rules first**, then **Take them as this server's own**, see [After a rebuild](offsite-copies.md#after-a-rebuild) |
 | Save your recovery kit | Download it, store it, click **I've stored it safely** |
 
 ## Protection status {#protection-status}
@@ -41,14 +41,14 @@ Every section has a row with four checks:
 | **Delete protection** | a test proved that the far side refuses deletes |
 | **Trial restore** | a restore from the off-site copy worked |
 
-A grey ring means the check does not count, for example because you switched on **No off-site copies** or accepted a location without delete protection. A click on a section spells out every check. You can start a trial restore there too.
+A grey ring means the check does not count, for example because the switch **No off-site copies** is on or you accepted a location without delete protection. A click on a section spells out every check. You can start a trial restore there too.
 
 ![The protection window of the Containers section with its checks spelled out.](assets/screenshots/overview/protection-window-dark.png#only-dark)
 ![The protection window of the Containers section with its checks spelled out.](assets/screenshots/overview/protection-window-light.png#only-light)
 
 **What counts as protected:** an entry that a schedule reaches and that has a backup. An old backup of an entry you took off the schedule does not count. Entries marked **Don't back up** are left out of the count.
 
-**When a section is overdue:** when the entry that fell furthest behind is past its own plan. A section that waits for its first scheduled run says **No backup yet** and is not overdue.
+**When a section is overdue:** when the last backup of one of its entries is more than twice as old as the plan allows. With a daily plan, that is after two days. A section that waits for its first scheduled run says **No backup yet** and is not overdue.
 
 ## Storage locations {#storage-locations}
 
@@ -72,7 +72,7 @@ These cards start hidden:
 | **Anomalies** | open findings |
 | **Not backed up** | everything no schedule covers, with the reason |
 | **Calendar** | the last 90 days, one square per day |
-| **Storage** | the size of each section and how well it deduplicates |
+| **Storage** | the size of each section and how much space it saves to store equal data only once |
 | **Overview** | the oldest snapshot, the next backup, the last one |
 | **Statistics** | counts of containers, VMs, errors and plans |
 | **Host Integration** | whether BombVault reaches Docker, libvirt, restic and rclone |

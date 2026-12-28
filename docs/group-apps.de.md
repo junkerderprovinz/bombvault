@@ -1,14 +1,14 @@
 # Weitere Apps der Gruppe
 
-ShipLog, TowerTorch, FireSquire und TollRoll können mit denselben zwölf Wörtern in die Gruppe von BombVault kommen.
+Deine BombVault-Server und Handys bilden eine [Gruppe](pairing.md). Hinein kommt man mit zwölf geheimen Wörtern, der Phrase. Auch ShipLog, TowerTorch, FireSquire und TollRoll können beitreten.
 
 ## Eine App verbinden {#fortress}
 
-1. Öffne in BombVault **Einstellungen > Kopplung** und klicke auf **Phrase zeigen**. Gib die Wörter in der anderen App ein oder scanne den QR-Code.
+1. Öffne in BombVault **Einstellungen > Kopplung** und klicke auf **Phrase zeigen**, beim ersten Mal auf **Phrase generieren**. Gib die Wörter in der anderen App ein oder scanne den QR-Code.
 2. Hat die andere App schon eine Gruppe und BombVault noch keine, klicke stattdessen in BombVault auf **Phrase eingeben**.
-3. Schalte **Weitere Apps der Gruppe** ein.
+3. Schalte auf derselben Seite **Weitere Apps der Gruppe** ein.
 
-Unter **Berechtigungen** gibt es für alles, was eine App darf, einen Schalter. Alle sind anfangs an.
+Darunter hat **Berechtigungen** einen Schalter für alles, was eine App darf. Anfangs sind alle an, außer dem zum [Zurückgeben](#app-backup).
 
 | App | Was sie mit BombVault macht |
 |---|---|
@@ -19,9 +19,12 @@ Unter **Berechtigungen** gibt es für alles, was eine App darf, einen Schalter. 
 
 ## Die eigene Sicherung der App {#app-backup}
 
-Bevor BombVault den Container so einer App sichert, holt es auch die eigene Sicherung der App. Dafür braucht es ein verschlüsseltes Repository. Du findest sie in der Liste der Sicherungen des Containers.
+Bevor BombVault den Container so einer App sichert, holt es auch die Sicherung, die die App von sich selbst macht. Das geht nur, solange deine Sicherungen [verschlüsselt](encryption.md) sind, wie von Haus aus.
 
-Um eine zurückzugeben, schalte **Sicherungen an Apps zurückgeben** ein und nimm **An … zurückgeben**. Das ersetzt, was die App gerade hat.
+So gibst du sie zurück, etwa an ShipLog:
+
+1. Schalte unter **Berechtigungen** den Punkt **ShipLog die eigene Sicherung aus BombVault zurückgeben** ein.
+2. Öffne den Container unter **Sicherungen** und klicke im Menü der Sicherung auf **An ShipLog zurückgeben**. Das ersetzt, was die App gerade hat.
 
 ## Die Phrase ändern {#change}
 

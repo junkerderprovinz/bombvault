@@ -29,10 +29,18 @@ A restore into the dataset does not touch child datasets inside it. Restore thos
 
 Before it writes into a dataset, BombVault takes a snapshot `bombvault-prerestore-<time>`. **Keep a ZFS snapshot of the current state first** is on by default.
 
-To undo, copy files from `.zfs/snapshot/bombvault-prerestore-<time>`, or run `zfs rollback <dataset>@bombvault-prerestore-<time>`. A rollback works only while it is the newest snapshot.
+This is how you undo the restore. The exact name of the snapshot is on the entry's page, on the **Settings** tab in the card of the safety snapshots. Enter the commands in the server's terminal.
+
+- **Single files:** copy them back from the hidden folder `.zfs/snapshot` in the dataset:
+
+    ```sh
+    cp /mnt/cache/appdata/.zfs/snapshot/bombvault-prerestore-<time>/plex/Preferences.xml /mnt/cache/appdata/plex/
+    ```
+
+- **The whole dataset:** stop every container and VM that uses the dataset, run `zfs rollback <dataset>@bombvault-prerestore-<time>` and start them again. Everything that changed since then is lost too. This works only while there is no newer snapshot.
 
 !!! warning "`zfs rollback -r` deletes newer snapshots"
-    That includes your automatic ones.
+    If there are newer ones, the rollback works only with `-r`. They are all gone afterwards, including your automatic ones.
 
 Safety snapshots stay until you delete them on the entry's page. They take up space, and BombVault warns you after 30 days.
 
@@ -40,6 +48,6 @@ Safety snapshots stay until you delete them on the entry's page. They take up sp
 
 A new dataset gets the saved properties, such as compression and quota. The mountpoint, `canmount`, `readonly` and encryption are not taken over. Below an encrypted dataset it is encrypted too.
 
-For an existing dataset, switch on **Also set these properties**.
+An existing dataset keeps its properties. If you want the saved ones back there too, switch on **Also set these properties**.
 
 To move to a new pool, create it and restore each dataset with **Into a new dataset**.

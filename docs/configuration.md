@@ -4,14 +4,20 @@ Most settings are in the app. This page lists what you set on the container.
 
 ## Environment variables {#environment-variables}
 
-None is required. These are the ones you may need:
+None is required. To set one:
+
+- **Unraid:** On the **Docker** tab, click BombVault, then **Edit**. If the variable is not there, add it with **Add another Path, Port, Variable, Label or Device**.
+- **Docker Compose:** Add it under `environment` in the compose file.
+- **TrueNAS:** Edit the app.
+
+These are the ones you may need:
 
 | Variable | Default | What it does |
 |---|---|---|
 | `TZ` | UTC | Time zone for all plans, such as `Europe/Berlin`. Unraid sets it for you. |
 | `PLATFORM` | detected | `unraid`, `truenas` or `generic`. Set it outside Unraid. |
-| `HOST_SOURCE_ROOT` | `/mnt` | The host path you mounted as Host Data. |
-| `HOST_MOUNT_ROOT` | `/host/user` | Where Host Data is in the container. On TrueNAS the same path as on the host. |
+| `HOST_SOURCE_ROOT` | `/mnt` | The folder of your server with your data. BombVault sees it as **Host Data**. |
+| `HOST_MOUNT_ROOT` | `/host/user` | Where Host Data is in the container. On TrueNAS the same path as on the server. |
 | `APP_KEY` | made at the first start | An existing key with 64 characters. See [Your key](getting-started.md#the-one-required-setting). |
 | `HTTPS_PORT` | `3443` | Port of the web interface. |
 | `HTTP_ONLY` | off | `true` serves plain HTTP on `PORT` (`3000`). Only behind a proxy with TLS. |
@@ -70,7 +76,7 @@ It picks these up by itself:
 - Docker volumes
 - the project folder of a Compose stack
 
-Change the choice on the container's page under [Backup folders](excludes.md#folders), or with a label:
+Change the choice on the container's page under [Backup folders](excludes.md#folders), or with a label, an [extra entry on the container](database-dumps.md#switch):
 
 | Label | What it does |
 |---|---|
@@ -78,13 +84,16 @@ Change the choice on the container's page under [Backup folders](excludes.md#fol
 | `bombvault.dbdump=false` | Makes no database dump. |
 | `bombvault.dbdump=postgres` | Dumps this engine. Also `mysql` and `mariadb`. |
 
-A Docker volume outside Host Data is read through a short-lived helper container. The container is then stopped for its whole backup. The helper needs the `SYS_CHROOT` capability. Without it the volume is left out, and the run names it.
+A Docker volume outside Host Data is read through a short-lived helper container. The container you back up is then stopped for its whole backup. BombVault needs the Docker permission `SYS_CHROOT` for this. Docker grants it by default, only a YAML of your own on TrueNAS lists it [under `cap_add`](install-truenas.md). Without it the volume is left out, and the run names it.
 
 ## Behind a reverse proxy {#network}
 
-- Set `TRUSTED_PROXY`. Otherwise five wrong passwords from one person lock out everybody for a minute.
-- Pass `Authorization` and `X-API-Key` on to `/mcp`, and do not buffer it. See [Certificates](mcp-clients.md#tls).
-- Let WebSockets through if this instance is the [relay](pairing.md#relay).
+On BombVault's container, set `TRUSTED_PROXY`. Otherwise five wrong passwords from one person lock out everybody for a minute.
+
+In the reverse proxy itself, only if it applies:
+
+- **An AI assistant connects through the proxy:** for `/mcp`, the proxy has to pass on the headers `Authorization` and `X-API-Key` and send answers on at once, without buffering. See [Certificates](mcp-clients.md#tls).
+- **This instance is the [relay](pairing.md#relay) for your other servers:** switch on WebSockets, which are connections that stay open.
 
 ## Security {#security-model}
 

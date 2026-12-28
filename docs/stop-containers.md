@@ -6,16 +6,16 @@ A container is stopped while its data is read, so files do not change halfway. T
 
 If all of a container's data lies on ZFS, BombVault stops it only for a snapshot, usually a few seconds. The backup is then read from the snapshot. This is on by default: **Settings > Schedule > Stop containers on ZFS only for a snapshot**.
 
-It needs the [SSH link to the host](vm-backup-ssh-setup.md), and on TrueNAS the `SYS_CHROOT` capability. A container with some data elsewhere is stopped for the whole backup, and the run says why.
+It needs the [SSH link to the host](vm-backup-ssh-setup.md), and on TrueNAS the permission (capability) `SYS_CHROOT`. The [YAML for TrueNAS](install-truenas.md#custom-app) already has it. A container with some data elsewhere is stopped for the whole backup, and the run says why.
 
 ## Stop other containers too {#commands}
 
-On the container's **Settings** tab:
+Open the container under **Backups**, then its **Settings** tab:
 
 - **Stop other containers** names containers to stop along with this one, such as its database.
-- **Commands before and after** run inside the container with `sh -c`. If the command before the backup fails, the backup does not run.
+- **Commands before and after** run inside the container. Enter only the command itself. BombVault puts `sh -c` in front. If the command before the backup fails, the backup does not run.
 
-Afterwards the containers start in the order of their Compose `depends_on`. By default each one has to report healthy before the next starts. **Wait for dependencies to be healthy before starting the next** and its **Per-container health timeout** (120 s, from 5 to 3600 s) are in **Settings > Schedule > Order**.
+Afterwards, what other containers need starts first, such as the database before the app. The order is set under `depends_on` in the Compose file, which describes containers that belong together. By default each one has to report healthy before the next starts. **Wait for dependencies to be healthy before starting the next** and its **Per-container health timeout** (120 s, from 5 to 3600 s) are in **Settings > Schedule > Order**.
 
 Containers that share a network with a stopped one, such as apps behind a VPN container, stop and start with it.
 

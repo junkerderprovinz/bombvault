@@ -15,7 +15,7 @@ BombVault compares every backup with the earlier ones of the same entry. If sudd
 |---|---|
 | damage or an attack | Restore from the last good backup first. The finding links to it. Then **Acknowledge**. |
 | you, for example after a clean-up | **Mark as expected**. The new size becomes normal after 10 backups. |
-| nothing important | **Acknowledge**. It comes back only if the cause goes away and returns. |
+| nothing important | **Acknowledge**. While the cause stays, BombVault does not warn you again. If it goes away and returns, you get a new warning. |
 
 Warnings close by themselves once their cause is gone. Critical findings about lost data or a filling disk stay until you act.
 
@@ -24,7 +24,7 @@ Warnings close by themselves once their cause is gone. Critical findings about l
 While a finding about lost or rewritten data is open, BombVault deletes no old backups of that entry.
 
 !!! warning "Restore first, then close"
-    Once you close the finding, the next clean-up deletes old backups by the keep rules again.
+    Once you close the finding in a browser, the next clean-up deletes old backups by the keep rules again. If you close it on the phone, they stay. Then click **Stop keeping old backups** in a browser, under **Closed in the last 30 days**.
 
 ## What is checked {#checks}
 
@@ -36,7 +36,7 @@ While a finding about lost or rewritten data is open, BombVault deletes no old b
 
 An entry learns from its first 10 backups. An almost empty source, rewritten data and failures are reported from the start. **Learning progress** shows how far each entry is.
 
-ZFS trees are checked dataset by dataset. See [ZFS problems](zfs-problems.md#anomalies).
+A ZFS entry can hold several datasets, which are separate areas of a ZFS storage. BombVault checks each one by itself. See [ZFS problems](zfs-problems.md#anomalies).
 
 ## Settings {#settings}
 

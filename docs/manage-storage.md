@@ -9,15 +9,15 @@ Click a location under **Settings > Storage locations** to open its page. It sho
 
 | Card | What you do there |
 |---|---|
-| **Own folders** | See which sections write here first, and [move one](own-folder.md). |
-| **Backs up straight here** | See the entries that skip the local copy. See [Direct repositories](placement.md#direct-repositories). |
+| **Own folders** | See which sections (such as containers or VMs) back up here first, and [move one](own-folder.md). |
+| **Backs up straight here** | See what backs up here at once, without putting a backup on your server first. See [Direct repositories](placement.md#direct-repositories). |
 | **Connection** | Rename the location, change its address, set compression, [storage class and connections](offsite-copies.md#connection). **Available** off stops all writes here. |
-| **Sign-in** | Change the key or password. |
-| **rclone.conf** | Read the configuration of an rclone location. |
+| **Sign-in** | Change the key or password of an S3 service or rest-server. For all other locations, click **Change** in the **Connection** card. |
+| **rclone.conf** | Read the configuration of an rclone location. You cannot change it here. |
 | **Delete protection** | Switch it on and test it. See [Delete protection](delete-protection.md). |
 | **Copy** | Set when copies run and how fast. See [Off-site copies](offsite-copies.md). |
 | **How long to keep** | Set the [keep rule](retention.md). |
-| **Already under this storage location** | Take over a hand-typed address that lies in this location. The data stays where it is. |
+| **Already under this storage location** | The card shows when you [typed an address by hand](own-folder.md#remote-primary-repositories) for a section and it lies in this location. **Take over** gives the section this location's sign-in and delete protection. The data stays where it is. |
 | **Rules per section** | Give one section its own repository, keep rule or compression here. **Reset to the storage location** undoes it. |
 
 A picture shows how full the location is and when it will be full. Places that report no size say **Size unknown**.
@@ -42,11 +42,11 @@ Click **Move**, then pick the section and the new location. The whole history go
 
 | Message | What to do |
 |---|---|
-| The repository is gone | The far disk may not be mounted. Mount it again. Click **Start a new repository here** only if you emptied it on purpose. |
+| The repository is gone | On the device that holds the storage location, the disk may not be mounted. Mount it there again. Click **Start a new repository here** only if you emptied it on purpose. |
 | **This bucket does not exist on the server** | Check the bucket's name. BombVault does not create it. |
 | **There is already a restic repository here, and this instance's key does not open it** | The backups belong to another BombVault. Pick another folder. |
 
-If you add a location again that still holds your backups, they show under **Restore** right away. Nothing is copied there until you tick a section.
+If you add a location again that still holds your backups, they show under **Restore** right away. New copies go there only once you tick a section under **For which sections** while adding it, or switch it on later in the **Storage locations per section** card.
 
 ![The same page on a phone.](assets/screenshots/storage/location-page-phone-dark.png#only-dark)
 ![The same page on a phone.](assets/screenshots/storage/location-page-phone-light.png#only-light)

@@ -4,14 +4,20 @@ Die meisten Einstellungen findest du in der App. Diese Seite listet, was du am C
 
 ## Umgebungsvariablen {#environment-variables}
 
-Keine ist Pflicht. Diese brauchst du vielleicht:
+Keine ist Pflicht. So setzt du eine:
+
+- **Unraid:** Klicke im Tab **Docker** auf BombVault und dann auf **Edit**. Fehlt die Variable dort, lege sie mit **Add another Path, Port, Variable, Label or Device** an.
+- **Docker Compose:** Trage sie in der Compose-Datei unter `environment` ein.
+- **TrueNAS:** Bearbeite die App.
+
+Diese brauchst du vielleicht:
 
 | Variable | Standard | Was sie tut |
 |---|---|---|
 | `TZ` | UTC | Zeitzone für alle Pläne, etwa `Europe/Berlin`. Unraid setzt sie für dich. |
 | `PLATFORM` | erkannt | `unraid`, `truenas` oder `generic`. Außerhalb von Unraid setzt du sie. |
-| `HOST_SOURCE_ROOT` | `/mnt` | Der Host-Pfad, den du als Host Data eingebunden hast. |
-| `HOST_MOUNT_ROOT` | `/host/user` | Wo Host Data im Container liegt. Auf TrueNAS derselbe Pfad wie auf dem Host. |
+| `HOST_SOURCE_ROOT` | `/mnt` | Der Ordner deines Servers mit deinen Daten. BombVault sieht ihn als **Host Data**. |
+| `HOST_MOUNT_ROOT` | `/host/user` | Wo Host Data im Container liegt. Auf TrueNAS derselbe Pfad wie auf dem Server. |
 | `APP_KEY` | beim ersten Start erzeugt | Ein vorhandener Schlüssel mit 64 Zeichen. Siehe [Dein Schlüssel](getting-started.md#the-one-required-setting). |
 | `HTTPS_PORT` | `3443` | Port der Weboberfläche. |
 | `HTTP_ONLY` | aus | `true` liefert einfaches HTTP auf `PORT` (`3000`). Nur hinter einem Proxy mit TLS. |
@@ -70,7 +76,7 @@ Diese nimmt es von selbst:
 - Docker-Volumes
 - den Projektordner eines Compose-Stacks
 
-Die Auswahl änderst du auf der Seite des Containers unter [Sicherungsordner](excludes.md#folders) oder mit einem Label:
+Die Auswahl änderst du auf der Seite des Containers unter [Sicherungsordner](excludes.md#folders) oder mit einem Label, einem [Zusatz am Container](database-dumps.md#switch):
 
 | Label | Was es tut |
 |---|---|
@@ -78,13 +84,16 @@ Die Auswahl änderst du auf der Seite des Containers unter [Sicherungsordner](ex
 | `bombvault.dbdump=false` | Macht keinen Datenbank-Dump. |
 | `bombvault.dbdump=postgres` | Dumpt diese Datenbank. Auch `mysql` und `mariadb`. |
 
-Ein Docker-Volume außerhalb von Host Data wird über einen kurzlebigen Hilfscontainer gelesen. Der Container steht dann während seiner ganzen Sicherung. Der Helfer braucht die Capability `SYS_CHROOT`. Ohne sie bleibt das Volume außen vor, und der Lauf nennt es.
+Ein Docker-Volume außerhalb von Host Data wird über einen kurzlebigen Hilfscontainer gelesen. Der gesicherte Container steht dann während seiner ganzen Sicherung. BombVault braucht dafür das Docker-Recht `SYS_CHROOT`. Docker gibt es von selbst, nur ein eigenes YAML auf TrueNAS nennt es [unter `cap_add`](install-truenas.md). Fehlt es, bleibt das Volume außen vor, und der Lauf nennt es.
 
 ## Hinter einem Reverse Proxy {#network}
 
-- Setze `TRUSTED_PROXY`. Sonst sperren fünf falsche Passwörter einer Person alle für eine Minute aus.
-- Reiche `Authorization` und `X-API-Key` an `/mcp` durch und puffere nicht. Siehe [Zertifikate](mcp-clients.md#tls).
-- Lass WebSockets durch, wenn diese Instanz das [Relay](pairing.md#relay) ist.
+Am Container von BombVault setzt du `TRUSTED_PROXY`. Sonst reichen fünf falsche Passwörter von einer Person, und alle sind für eine Minute ausgesperrt.
+
+Im Reverse Proxy selbst, nur bei Bedarf:
+
+- **Ein KI-Assistent greift über den Proxy zu:** Der Proxy muss bei `/mcp` die Kopfzeilen `Authorization` und `X-API-Key` weitergeben und Antworten sofort durchreichen, also nicht puffern. Siehe [Zertifikate](mcp-clients.md#tls).
+- **Diese Instanz ist das [Relay](pairing.md#relay) für deine anderen Server:** Schalte WebSockets ein, also Verbindungen, die offen bleiben.
 
 ## Sicherheit {#security-model}
 

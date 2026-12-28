@@ -19,7 +19,7 @@
 | **Every N days** | The number of days and the time |
 | **Cron** | Five fields, such as `0 */6 * * *` for every 6 hours. The window shows the next runs. |
 
-Times are in the server's time zone. Outside Unraid, set the variable `TZ`, or plans run in UTC.
+Times are in the server's time zone. Unraid sets it for you. Elsewhere you set it on the container as the variable `TZ`, in the compose file for example as `TZ: Europe/Berlin`. Without it, plans run in UTC, the world time, and backups start at the wrong hour.
 
 Two more settings in this card:
 
@@ -43,7 +43,7 @@ Open the entry under **Backups**, then **Settings**, and switch on **Own plan**.
 
 ## Set the order {#order}
 
-Drag containers and VMs in the **Order** card. Scheduled runs follow it. The rest is backed up with the most overdue first.
+Drag containers and VMs in the **Order** card. Scheduled runs follow it. What you did not sort comes after that, starting with what was not backed up for the longest time.
 
 ## See the week {#week}
 

@@ -4,17 +4,17 @@ Auf **TOWER** laufen die Container. **VAULT** ist eine zweite Unraid-Kiste, die 
 
 ## Schritt für Schritt {#worked-example-two-unraid-boxes-end-to-end}
 
-1. **Setze** auf beiden ein **Anmeldepasswort**.
-2. **Kopple sie.** Öffne auf TOWER **Einstellungen > Kopplung** und klicke auf **Phrase generieren**. Klicke auf VAULT auf **Phrase eingeben** und gib die zwölf Wörter ein. Gib auf jedem den anderen frei.
-3. **Stell die Anfrage.** Öffne auf TOWER **Instanzen** und schalte auf der Karte von VAULT **Empfänger** ein. Wähle die Bereiche und den **Empfangsserver von VAULT**.
-4. **Erlaube sie.** Öffne auf VAULT **Instanzen** und klicke auf der Karte von TOWER auf **Erlauben**. Beim ersten Mal fragt VAULT nach einem Ordner, etwa `user/appdata/rest-server`, und startet den Server.
+1. **Bereite beide vor.** Setze unter **Einstellungen > Sicherheit** ein Anmeldepasswort. Schalte unter **Einstellungen > Instanzen** den Punkt **Instanzen** ein, dann steht die Seite im Menü.
+2. **Kopple sie.** Öffne auf TOWER **Einstellungen > Kopplung** und klicke auf **Phrase generieren**. Gibt es schon eine, nimm **Phrase zeigen**. Klicke auf VAULT auf **Phrase eingeben** und gib die zwölf Wörter ein. Klicke dann auf beiden unter **Wartet auf Freigabe** auf **Freigeben**.
+3. **Stell die Anfrage.** Öffne auf TOWER **Instanzen** und schalte auf der Karte von VAULT **Empfänger** ein. Wähle, was kopiert werden soll, etwa Container, und als Ort den **Empfangsserver von VAULT**. Klicke auf **Anfrage senden**.
+4. **Erlaube sie.** Öffne auf VAULT **Instanzen** und klicke auf der Karte von TOWER auf **Erlauben**. Beim ersten Mal fragt VAULT nach einem Ordner, etwa `user/appdata/rest-server`. Klicke auf **Einrichten und weiter**, dann startet der Empfangsserver.
 5. **Prüfe.** Auf TOWER steht der neue Speicherort unter **Speicherorte** mit eingeschaltetem Löschschutz. Nach der nächsten Sicherung ist die Kopie da.
 
-Meldet der Test **Nicht geschützt**, fehlt `--append-only` beim rest-server. **Prüfung ohne Ergebnis** bedeutet meist eine falsche Adresse oder Anmeldung.
+Den Schutz prüfst du auf der Seite des Speicherorts mit **Löschschutz jetzt testen**. Bei **Nicht geschützt** fehlt dem Container `rest-server` auf VAULT die Option `--append-only`. Ist der Test nicht eindeutig, stimmt meist die Adresse oder die Anmeldung nicht.
 
 ## Die Kopien auf VAULT im Blick {#watch}
 
-Schalte auf VAULT **Empfänger** unter **Einstellungen > Instanzen** ein. Öffne die **Details** von TOWER und füge das empfangene Repository aus der Liste hinzu.
+Schalte auf VAULT unter **Einstellungen > Instanzen** den Schalter **Empfänger** ein. Er ist ein anderer als der in Schritt 3. Öffne dann im Menü **Instanzen** die **Details** von TOWER, klicke auf **Repository hinzufügen** und wähle das empfangene Repository.
 
 ## Die andere Richtung {#mutual}
 

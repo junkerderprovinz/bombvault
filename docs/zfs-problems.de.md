@@ -4,17 +4,19 @@ Der Lauf und die Seite des Eintrags benennen ein Problem mit einem Code. Bei den
 
 ## Die Verbindung prüfen {#mountinfo}
 
-**Snapshot-Zugriff testen** im Tab **Einstellungen** des Eintrags erstellt einen Snapshot, sucht ihn und entfernt ihn wieder. So schaust du selbst nach:
+**Snapshot-Zugriff testen** im Tab **Einstellungen** des Eintrags erstellt einen Snapshot, sucht ihn und entfernt ihn wieder. Willst du selbst nachsehen, gib das im Terminal des Servers ein, in Unraid über das Symbol `>_` oben rechts:
 
 ```sh
 docker exec BombVault grep zfs /proc/self/mountinfo
 ```
 
-Zu jedem Dataset sollte es eine Zeile mit `master:` und einer Zahl geben. Wenn nicht, stelle den Access Mode von **Host Data** auf **Read/Write - Slave** und starte BombVault neu.
+Zu jedem Dataset sollte es eine Zeile mit `master:` und einer Zahl geben. Wenn nicht, öffne in Unraid im Tab **Docker** die Einstellungen von BombVault (**Edit**). Stelle dort bei **Host Data** den Access Mode auf **Read/Write - Slave** und starte BombVault neu.
 
 ## Codes {#reason-codes}
 
 ### Verbindung zum Server {#codes-connection}
+
+Alle Felder mit **Host SSH** und das Feld **Host Data** stehen in den Container-Einstellungen von BombVault, in Unraid unter **Docker** > BombVault > **Edit**.
 
 | Code | Was du tust |
 |---|---|
@@ -22,10 +24,10 @@ Zu jedem Dataset sollte es eine Zeile mit `master:` und einer Zahl geben. Wenn n
 | `host-placeholder` | Trage bei **Host SSH: Address** die IP des Servers ein. |
 | `host-fallback` | Nichts. Der Platzhalter steht noch drin, aber die Verbindung klappt. |
 | `ssh-unreachable` | Prüfe Adresse, Port und ob SSH an ist. |
-| `ssh-auth` | Führe den Befehl unter **Verbindung zu diesem Server** einmal auf dem Server aus. |
+| `ssh-auth` | Öffne **Sicherungen > Mehr > ZFS-Verbindung zu diesem Server** und führe den Befehl von dort einmal auf dem Server aus. |
 | `zfs-not-found` | Richte **Host SSH: Address** auf den Rechner mit den Pools. |
-| `zfs-permission` | Nimm root, oder [gib dem Benutzer Rechte](zfs-datasets.md#truenas). |
-| `uri-mismatch` | `LIBVIRT_URI` und die SSH-Felder nennen verschiedene Hosts. Leere die Felder. |
+| `zfs-permission` | Trage bei **Host SSH: User** `root` ein, oder [gib dem Benutzer Rechte](zfs-datasets.md#truenas). |
+| `uri-mismatch` | Die Variable [`LIBVIRT_URI`](configuration.md#environment-variables) ist die volle Adresse für VMs. Sie nennt einen anderen Server oder Benutzer als die SSH-Felder. Leere **Host SSH: Address** und **Host SSH: User**, dann nimmt BombVault beides aus der Variable. |
 | `propagation-missing`, `snapshot-loop` | Stelle **Host Data** auf **Read/Write - Slave** und starte BombVault neu. |
 | `zfs-error` | Lies die Meldung in den Details. |
 
@@ -33,13 +35,13 @@ Zu jedem Dataset sollte es eine Zeile mit `master:` und einer Zahl geben. Wenn n
 
 | Code | Was du tust |
 |---|---|
-| `canmount-off` | In Ordnung bei einem Dataset, das nur andere enthält. Sonst hänge es ein. |
-| `legacy-mount`, `no-mountpoint` | Gib ihm einen Mountpoint unterhalb von `/mnt`. |
-| `not-mounted` | Führe `zfs mount` aus, oder setze `canmount=on`. |
-| `key-not-loaded` | Führe `zfs load-key` aus und hänge es ein. |
+| `canmount-off` | In Ordnung bei einem Dataset, das nur andere enthält. Liegen Daten darin, führe auf dem Server `zfs set canmount=on <dataset>` und dann `zfs mount <dataset>` aus. |
+| `legacy-mount`, `no-mountpoint` | Gib ihm auf dem Server einen Ordner unterhalb von `/mnt`: `zfs set mountpoint=/mnt/<pool>/<name> <dataset>`. |
+| `not-mounted` | Führe auf dem Server `zfs mount <dataset>` aus. Damit es nach einem Neustart so bleibt, führe auch `zfs set canmount=on <dataset>` aus. |
+| `key-not-loaded` | Führe auf dem Server `zfs load-key <dataset>` und dann `zfs mount <dataset>` aus. |
 | `snapdir-disabled` | Führe `zfs set snapdir=hidden <dataset>` aus. |
-| `not-visible` | Lege seinen Mountpoint unter Host Data. |
-| `shfs-only` | Binde `/mnt` als Host Data ein, nicht `/mnt/user`. |
+| `not-visible` | Sein Ordner (Mountpoint) liegt außerhalb von Host Data. Verlege ihn mit `zfs set mountpoint=/mnt/<pool>/<name> <dataset>`. Apps, die ihn nutzen, brauchen dann den neuen Pfad. |
+| `shfs-only` | Binde in Unraid `/mnt` als Host Data ein, nicht `/mnt/user`. |
 | `snapshot-not-visible` | Nutze **Snapshot-Zugriff testen**. |
 | `zvol`, `not-filesystem` | Es ist ein Volume. Siehe [Was in der Sicherung steckt](zfs-datasets.md#volumes). |
 | `gone`, `not-found` | Das Dataset gibt es nicht mehr. Seine Sicherungen lassen sich trotzdem wiederherstellen. |
@@ -49,7 +51,7 @@ Zu jedem Dataset sollte es eine Zeile mit `master:` und einer Zahl geben. Wenn n
 | Code | Was du tust |
 |---|---|
 | `invalid-name` | Benenne das Dataset um. |
-| `name-too-long` | Benenne es um, oder füge ein Dataset darunter hinzu. |
+| `name-too-long` | Benenne das Dataset um, das die Meldung nennt. Geht das nicht, nimm statt des ganzen Baums einzelne Datasets mit kürzeren Namen als Einträge. |
 | `invalid-exclude` | Korrigiere das Muster. Ein untergeordnetes Dataset lässt du weg, indem du es ausschaltest. |
 | `overlaps-item` | Das Dataset steckt schon in [einem anderen Eintrag](zfs-datasets.md#overlap). |
 | `docker-storage` | Füge die Datasets darunter hinzu, etwa `appdata`. |
@@ -63,7 +65,7 @@ Zu jedem Dataset sollte es eine Zeile mit `master:` und einer Zahl geben. Wenn n
 | `snapshot-failed`, `backup-failed` | Lies die Meldung im Lauf. |
 | `containers-busy` | Versuch es später noch einmal. Gerade lief eine Container-Sicherung. |
 | `consistency-stop-failed` | Ein Container ließ sich nicht stoppen. Prüfe ihn oder nimm ihn aus der Liste. |
-| `pre-snapshot-failed` | Dein Befehl ist fehlgeschlagen. Der Lauf zeigt seine Ausgabe. |
+| `pre-snapshot-failed` | Der Befehl, den du beim Eintrag unter **Befehl vor dem Snapshot** eingetragen hast, ist fehlgeschlagen. Der Lauf zeigt seine Ausgabe. |
 | `not-reached` | Starte die Sicherung noch einmal. |
 | `leftover-snapshots` | Klicke auf **Jetzt entfernen**. Siehe unten. |
 

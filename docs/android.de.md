@@ -13,7 +13,7 @@ Die App sichert das Handy selbst und steuert deine BombVault-Server. Nutze eins 
 | [APK](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-android.apk) | **Einstellungen > Apps** auf deinem Server zeigt dafür einen QR-Code. |
 | [F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/) | Ein paar Tage später als die anderen. Deinstalliere die APK, bevor du wechselst. |
 
-Du brauchst Android 10 oder neuer, und zum Sichern des Handys ein Handy mit 64-Bit-ARM. Server brauchen Version 9.7.0 oder neuer.
+Du brauchst Android 10 oder neuer. Das Handy selbst sichern kann die App nur auf einem 64-Bit-ARM-Prozessor, und den hat fast jedes Handy. Server brauchen Version 9.7.0 oder neuer.
 
 Wie du deine Server vom Handy aus steuerst, steht unter [Deine Server in der App](android-server.md).
 
@@ -22,8 +22,10 @@ Wie du deine Server vom Handy aus steuerst, steht unter [Deine Server in der App
 1. Öffne die App und wähle **Dieses Handy sichern**.
 2. Wähle einen **Speicherort** (Tabelle unten).
 3. Wähle unter **Sichern** die Apps und Ordner und was sonst noch mitkommt.
-4. Lege den Plan fest. Er kann auf WLAN, das Ladegerät oder genug Akku warten.
-5. Schreib dir den **Wiederherstellungsschlüssel** auf.
+4. Schreib dir den **Wiederherstellungsschlüssel** auf.
+5. Tippe auf der **Übersicht** auf **Jetzt sichern**.
+
+Danach sichert die App von selbst, ab Werk täglich um 02:00, wenn das Handy im WLAN ist und lädt. Das änderst du unter **Einstellungen > Zeitplan**.
 
 !!! danger "Schreib die zwölf Wörter auf Papier"
     Du findest sie unter **Einstellungen > Wiederherstellungsschlüssel**. Ist das Handy weg, kann ohne sie niemand die Sicherung öffnen, nicht einmal du.
@@ -39,19 +41,19 @@ Ist der Speicherort voll, listet **Platz schaffen** Sicherungen auf, die du lös
 
 ## Was gesichert wird {#plans}
 
-- **Apps, die du installiert hast.** Mit Root auch ihre Daten und Berechtigungen. Apps, die schon beim Handy dabei waren, werden nicht gesichert.
+- **Apps, die du installiert hast.** Mit Root auch ihre Daten und Berechtigungen. Root ist der volle Zugriff auf das Handy. Hast du ihn nie selbst freigeschaltet, hast du ihn nicht. Apps, die schon beim Handy dabei waren, werden nicht gesichert.
 - **Ordner**, die du auswählst.
 - **SMS, Anrufliste, Kontakte und Kalender.** Schalte jedes davon unter **Sichern** ein. Ohne Root fragt Android dich um Erlaubnis.
 - **WLAN-Netze.** Dafür braucht es Root.
 
 Mehr dazu steht unter [Handy-Sicherungen im Detail](phone-backups.md).
 
-Behalten werden die letzten drei Sicherungen einer App und jede Sicherung eines Ordners. Die Zahl änderst du im Plan. Im **Verlauf** kannst du eine Sicherung schützen oder eine Notiz dazuschreiben.
+Von jeder App bleiben die letzten drei Sicherungen, von Ordnern bleiben alle. Stellst du unter **Einstellungen > Zeitplan** bei **Sicherungen behalten** eine Zahl ein, gilt sie für Apps und Ordner. Im **Verlauf** kannst du eine Sicherung schützen oder eine Notiz dazuschreiben.
 
 Steckt der Stick oder die Karte nicht, wartet die Sicherung und startet, sobald es wieder da ist.
 
 !!! note "Android 12 und älter, mit Root"
-    Öffne nach einer Sicherung einmal deinen Messenger und deinen Wecker. Bis dahin hält Android ihre Alarme zurück.
+    BombVault beendet jede App, bevor es ihre Daten sichert. Bei diesen Versionen löscht Android dabei ihre Wecker und Erinnerungen, bis du die App wieder öffnest. Öffne nach einer Sicherung also deinen Wecker, deinen Messenger und alles, was sich von selbst melden soll.
 
 ## Im Hintergrund laufen lassen {#access}
 
@@ -63,7 +65,7 @@ Unter **Einstellungen > Zugriff**:
 | **Akku-Optimierung** | Schalte sie für BombVault aus, sonst beendet Android vielleicht nachts eine Sicherung. |
 | **Hintergrundregeln des Handys** | Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung und Asus haben eigene Regeln. Erlaube BombVault dort. |
 | **Root** | Sichert auch die Daten der Apps. |
-| **Shizuku** | Installiert wiederhergestellte Apps, ohne jedes Mal zu fragen. |
+| **Shizuku** | Eine eigene App für Handys ohne Root. Mit ihr installiert BombVault wiederhergestellte Apps, ohne jedes Mal zu fragen. Siehe [Shizuku](phone-backups.md#shizuku). |
 
 ## Wiederherstellen {#restore}
 
@@ -84,7 +86,7 @@ Wähle unter **Wiederherstellen** eine Sicherung und was zurückkommen soll, an 
 
 ## Einstellungen der App {#settings}
 
-- **Aussehen** ändert den Look auf diesem Handy und schaltet einzelne Arten von Benachrichtigungen aus.
+- **Aussehen** ändert Farben und Darstellung auf diesem Handy. Dort schaltest du auch einzelne Benachrichtigungen aus.
 - **App-Sperre** fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre.
 - Die **Kachel „Jetzt sichern“** legt einen Knopf in die Schnelleinstellungen.
 - **Einstellungssicherung** speichert die Einstellungen der App in eine Datei.

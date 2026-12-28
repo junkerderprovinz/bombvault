@@ -13,7 +13,7 @@ The app backs up the phone itself and controls your BombVault servers. Use eithe
 | [APK](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-android.apk) | **Settings > Apps** on your server shows a QR code for it. |
 | [F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/) | A few days later than the others. Uninstall the APK before you switch. |
 
-You need Android 10 or newer, and a 64-bit ARM phone for backing up the phone. Servers need version 9.7.0 or newer.
+You need Android 10 or newer. To back up the phone itself, it needs a 64-bit ARM processor, which almost every phone has. Servers need version 9.7.0 or newer.
 
 To control your servers from the phone, see [Your servers in the app](android-server.md).
 
@@ -22,8 +22,10 @@ To control your servers from the phone, see [Your servers in the app](android-se
 1. Open the app and choose **Back up this phone**.
 2. Pick a **Storage place** (table below).
 3. On **Back up**, choose apps and folders, and what else goes along.
-4. Set the plan. It can wait for Wi-Fi, the charger or enough battery.
-5. Write down the **Recovery key**.
+4. Write down the **Recovery key**.
+5. On the **Overview**, tap **Back up now**.
+
+After that, the app backs up by itself. By default it does so daily at 02:00, when the phone is on Wi-Fi and charging. You change that under **Settings > Schedule**.
 
 !!! danger "Write the twelve words on paper"
     You find them under **Settings > Recovery key**. Without them, nobody can open the backup once the phone is gone, not even you.
@@ -39,19 +41,19 @@ When the place is full, **Make room** lists backups you can delete. Protected ba
 
 ## What is backed up {#plans}
 
-- **Apps you installed.** With root also their data and permissions. Apps that came with the phone are not backed up.
+- **Apps you installed.** With root also their data and permissions. Root is full access to the phone. If you never unlocked it yourself, you do not have it. Apps that came with the phone are not backed up.
 - **Folders** you pick.
 - **SMS, the call log, contacts and calendar.** Turn each one on under **Back up**. Without root, Android asks you to allow it.
 - **Wi-Fi networks.** They need root.
 
 More on this: [Phone backups in detail](phone-backups.md).
 
-The last three backups of an app and every backup of a folder are kept. Change the number in the plan. In **History**, you can protect a backup or add a note.
+BombVault keeps the last three backups of each app and all backups of a folder. If you set a number under **Settings > Schedule** in **Backups to keep**, it counts for apps and folders. In **History**, you can protect a backup or add a note.
 
 If the stick or card is not plugged in, the backup waits and starts once it is.
 
 !!! note "Android 12 and older, with root"
-    Open your messenger and your alarm clock once after a backup. Android holds back their alarms until you do.
+    BombVault closes each app before it saves the app's data. On these versions, Android then drops the app's alarms and reminders until you open it again. So after a backup, open your alarm clock, your messenger and anything else that should alert you by itself.
 
 ## Let it run in the background {#access}
 
@@ -63,7 +65,7 @@ Under **Settings > Access**:
 | **Battery optimisation** | Turn it off for BombVault, or Android may stop a backup at night. |
 | **Phone background rules** | Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus have rules of their own. Allow BombVault there. |
 | **Root** | Backs up the data of apps too. |
-| **Shizuku** | Installs restored apps without asking each time. |
+| **Shizuku** | A separate app for phones without root. With it, BombVault installs restored apps without asking each time. See [Shizuku](phone-backups.md#shizuku). |
 
 ## Restore {#restore}
 
@@ -84,7 +86,7 @@ On **Restore**, pick a backup and choose what comes back, to the original place 
 
 ## Settings of the app {#settings}
 
-- **Appearance** changes the look on this phone and switches kinds of notifications off.
+- **Appearance** changes colours and layout on this phone. You also switch off single kinds of notifications there.
 - **App lock** asks for your fingerprint, face or screen lock.
 - **Back up now tile** adds a button to the quick settings.
 - **Settings backup** saves the app's settings to a file.

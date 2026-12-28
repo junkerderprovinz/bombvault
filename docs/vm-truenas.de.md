@@ -2,30 +2,30 @@
 
 ## Einrichten {#truenas-socket}
 
-1. Schalte unter **System > Services** den SSH-Dienst ein.
-2. Kopiere in BombVault den öffentlichen Schlüssel unter **Einstellungen > Anbindungen > Host-SSH**. Trage ihn unter **Credentials > Users** bei **root** ein.
-3. Setze `LIBVIRT_URI` im YAML der App, mit der Adresse deines TrueNAS:
+1. Schalte in TrueNAS unter **System > Services** den SSH-Dienst ein.
+2. Kopiere in BombVault den öffentlichen Schlüssel unter **Einstellungen > Anbindungen > Host-SSH**. Bearbeite dann in TrueNAS unter **Credentials > Users** den Benutzer **root** und füge ihn in das Feld für den öffentlichen SSH-Schlüssel ein.
+3. Öffne in TrueNAS **Apps**, wähle BombVault und klicke auf **Edit**. Trage im YAML unter `environment:` diese Zeile mit der IP deines TrueNAS ein, eingerückt wie die anderen dort:
 
-    ```sh
-    LIBVIRT_URI=qemu+ssh://root@192.168.1.30/system?socket=/run/truenas_libvirt/libvirt-sock
+    ```yaml
+    LIBVIRT_URI: qemu+ssh://root@192.168.1.30/system?socket=/run/truenas_libvirt/libvirt-sock
     ```
 
 4. Gib der App die Capability `SETPCAP`. Das [YAML für TrueNAS](install-truenas.md#custom-app) enthält sie schon.
 5. Klicke unter **Einstellungen > Anbindungen > Host-SSH** auf **Verbindung testen**.
 
-`LIBVIRT_HOST`, `LIBVIRT_SSH_USER` und `LIBVIRT_SSH_PORT` brauchst du nicht. BombVault liest sie aus der Adresse. Für einen anderen Benutzer als root nimm ein Admin-Konto mit sudo. ZFS-Datasets brauchen dann [mehr Rechte](zfs-datasets.md#truenas).
+`LIBVIRT_HOST`, `LIBVIRT_SSH_USER` und `LIBVIRT_SSH_PORT` brauchst du nicht. BombVault liest sie aus der Adresse. Willst du nicht root benutzen, nimm ein Admin-Konto, das Befehle als Verwalter ausführen darf (`sudo`). ZFS-Datasets brauchen dann [mehr Rechte](zfs-datasets.md#truenas).
 
-!!! warning "TrueNAS rechnet mit seinen eigenen Werkzeugen"
-    BombVault ändert VMs mit `virsh`, an der Oberfläche von TrueNAS vorbei. TrueNAS kann so eine Änderung später überschreiben.
+!!! warning "Prüfe eine wiederhergestellte VM in TrueNAS"
+    BombVault stellt VMs an der Oberfläche von TrueNAS vorbei wieder her, und TrueNAS kann die Einstellungen später überschreiben. Öffne die VM nach dem Wiederherstellen in TrueNAS. Fehlt dort eine Einstellung, trage sie nach.
 
 ## Disks auf zvols {#truenas-zvols}
 
-BombVault erstellt einen ZFS-Snapshot, liest die Disk daraus und entfernt den Snapshot wieder. Unveränderte Blöcke werden nicht noch einmal gespeichert.
+TrueNAS speichert die Disks von VMs meist als zvol, ein Volume direkt in ZFS statt einer Datei. BombVault erstellt einen ZFS-Snapshot, liest die Disk daraus und entfernt den Snapshot wieder. Gespeichert wird nur, was sich geändert hat.
 
 Bevor beim Wiederherstellen ein zvol überschrieben wird, erstellt BombVault den Snapshot `<dataset>@bombvault-before-restore-<time>`. Entferne ihn mit `zfs destroy`, sobald die VM läuft.
 
 - **VM exportieren** lässt zvols aus.
-- **Auf einem anderen Server** braucht das Wiederherstellen einen Ziel-Pool. Im Fenster gibt es dafür kein Feld. Nimm den Parameter `zvolPool` von `POST /api/foreign/restore`.
+- **Auf einem anderen Server** braucht das Wiederherstellen den Namen des ZFS-Pools, in den die Disks sollen. Im Fenster gibt es dafür kein Feld. Stelle die VM deshalb auf dem Server wieder her, von dem sie stammt. Nur wer selbst programmiert, kann den Pool angeben, als `zvolPool` bei `POST /api/foreign/restore`. API-Tokens gelten dort nicht.
 
 ## TPM {#truenas-vtpm}
 

@@ -5,7 +5,7 @@ Die Einstellungen sind fünfzehn Kacheln. Änderungen speichern sich selbst. Das
 ![Die Einstellungen mit geöffneter Kachel Allgemein.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Die Einstellungen mit geöffneter Kachel Allgemein.](assets/screenshots/getting-started/settings-rail-light.png#only-light)
 
-Mit `/` durchsuchst du sie. Die Reihenfolge änderst du unter **Aussehen > Reihenfolge der Einstellungsseiten**: Halte einen Reiter gedrückt und ziehe ihn.
+Mit `/` durchsuchst du sie. Um die Reihenfolge zu ändern, halte eine Kachel gedrückt und ziehe sie an ihren Platz. **Aussehen > Reihenfolge der Einstellungsseiten** stellt die ursprüngliche wieder her.
 
 | Kachel | Was du dort einstellst |
 |---|---|
@@ -33,7 +33,7 @@ Ein ausgeschalteter Bereich wird von keinem Plan gesichert, und seine Einträge 
 
 Unter **Prüfung > Sicherungen prüfen** zeigt jeder Bereich seine letzte Prüfung. **Mehr** hat zwei Aktionen:
 
-- **Entsperren** entfernt eine zurückgebliebene Sperre. Eine genutzte Sperre bleibt.
+- **Entsperren** brauchst du, wenn Läufe `repository is already locked` melden. Während einer Sicherung ist der Speicherort gesperrt, und nach einem Absturz kann die Sperre liegen bleiben. **Entsperren** entfernt sie. Eine Sperre, die gerade genutzt wird, bleibt.
 - **Aufräumen** wendet die Aufbewahrungsregeln sofort an.
 
 **Prüfung > Automatische Prüfungen** legt den Plan für Wiederherstellungsprüfungen, die Off-site-Probe-Wiederherstellung und den Test des Löschschutzes fest und hat den **Start-Test**, der einen Container als isolierte Kopie startet.
@@ -45,9 +45,9 @@ Unter **System > Leistung**:
 | Einstellung | Nimm sie, wenn |
 |---|---|
 | **CPU-Threads** | Sicherungen zu viel CPU brauchen. |
-| **Cache-Größenlimit** | `/config` zu groß wird. |
+| **Cache-Größenlimit** | der Ordner von BombVault (`/config`, auf Unraid `appdata/bombvault`) zu groß wird. Dort liegt ein Zwischenspeicher, der Sicherungen schneller macht. |
 | **Speicherlimit pro Sicherung** | Große Sicherungen mangels Speicher abgebrochen werden. |
 
 ## Aussehen {#appearance}
 
-Der Server merkt sich das Aussehen für neue Browser. **OLED** und **Systemfarbe** bleiben auf jedem Gerät. Wünscht dein System weniger Bewegung, hält sich BombVault daran.
+Der Server merkt sich das Aussehen für neue Browser. **OLED** und **Systemfarbe** stellst du auf jedem Gerät einzeln ein. Wünscht dein System weniger Bewegung, hält sich BombVault daran.

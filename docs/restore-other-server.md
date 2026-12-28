@@ -6,7 +6,7 @@ Opens the backups of a BombVault that no longer runs. Your own settings and back
 
 1. Open **Restore > Other sources > From an old backup folder**.
 2. Pick the folder or type the address.
-3. Enter the old server's login password or drop its recovery kit.
+3. Enter the old server's login password, or drag the file of its [recovery kit](recovery-kit.md) onto the **Choose recovery kit** field.
 4. Pick a snapshot and restore it.
 
 This also reads folders you left behind when you moved or removed a storage location.
@@ -27,4 +27,4 @@ If you use a [shared repository](shared-repository.md), its members are listed u
 
 ## Nodes {#nodes}
 
-Restore a node's entries from their page under **Backups**. See [Nodes](nodes.md#entries). If the node itself is gone, set it up again with [Connect again](nodes.md#replace-release).
+A node is another BombVault whose backups this server plans. Under **Backups**, click the entry in the node's section and restore it on its page. See [Nodes](nodes.md#entries). If the node itself is gone, set it up again with [Connect again](nodes.md#replace-release).

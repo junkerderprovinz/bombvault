@@ -6,16 +6,16 @@ Ein Container wird gestoppt, während seine Daten gelesen werden, damit sich Dat
 
 Liegen alle Daten eines Containers auf ZFS, stoppt BombVault ihn nur für einen Snapshot, meist ein paar Sekunden. Die Sicherung wird dann aus dem Snapshot gelesen. Das ist von Haus aus an: **Einstellungen > Zeitplan > Container auf ZFS nur für einen Snapshot stoppen**.
 
-Dafür braucht es die [SSH-Verbindung zum Host](vm-backup-ssh-setup.md) und auf TrueNAS die Capability `SYS_CHROOT`. Ein Container mit einem Teil der Daten anderswo bleibt für die ganze Sicherung gestoppt, und der Lauf sagt, warum.
+Dafür braucht es die [SSH-Verbindung zum Host](vm-backup-ssh-setup.md) und auf TrueNAS die Berechtigung (Capability) `SYS_CHROOT`. Im [YAML für TrueNAS](install-truenas.md#custom-app) ist sie schon drin. Ein Container mit einem Teil der Daten anderswo bleibt für die ganze Sicherung gestoppt, und der Lauf sagt, warum.
 
 ## Auch andere Container stoppen {#commands}
 
-Im Tab **Einstellungen** des Containers:
+Öffne den Container unter **Sicherungen** und dann seinen Tab **Einstellungen**:
 
 - **Andere Container stoppen** nennt Container, die mit diesem zusammen gestoppt werden, etwa seine Datenbank.
-- **Befehle vorher und nachher** laufen mit `sh -c` im Container. Schlägt der Befehl vor der Sicherung fehl, läuft die Sicherung nicht.
+- **Befehle vorher und nachher** laufen im Container. Trage nur den Befehl selbst ein, BombVault stellt `sh -c` davor. Schlägt der Befehl vor der Sicherung fehl, läuft die Sicherung nicht.
 
-Danach starten die Container in der Reihenfolge ihrer `depends_on` aus Compose. Von Haus aus muss sich jeder gesund melden, bevor der nächste startet. **Vor dem Start des nächsten warten, bis Abhängigkeiten gesund sind** und das **Gesundheits-Timeout pro Container** (120 s, von 5 bis 3600 s) stehen unter **Einstellungen > Zeitplan > Reihenfolge**.
+Danach startet zuerst, was andere Container brauchen, etwa die Datenbank vor der App. Die Reihenfolge steht unter `depends_on` in der Compose-Datei, die zusammengehörige Container beschreibt. Von Haus aus muss sich jeder gesund melden, bevor der nächste startet. **Vor dem Start des nächsten warten, bis Abhängigkeiten gesund sind** und das **Gesundheits-Timeout pro Container** (120 s, von 5 bis 3600 s) stehen unter **Einstellungen > Zeitplan > Reihenfolge**.
 
 Container, die sich das Netz mit einem gestoppten teilen, etwa Apps hinter einem VPN-Container, stoppen und starten mit ihm.
 

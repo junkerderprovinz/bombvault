@@ -8,9 +8,9 @@ Das klappt mit den offiziellen Images, PostGIS, TimescaleDB, pgvector, pgautoupg
 
 - **Alle Datenbanken:** **Einstellungen > Allgemein > Automatische Datenbank-Dumps**.
 - **Ein Container:** die Karte **Datenbank** in seinem Tab **Einstellungen**. Sieht ein Container nur wie eine Datenbank aus, ist der Dump erst einmal aus.
-- **Per Label:** `bombvault.dbdump=false` schaltet den Dump aus. Mit `postgres`, `mysql` oder `mariadb` als Wert nennst du die Datenbank-Engine. Das Label hat Vorrang vor der Karte.
+- **Per Label:** Ein Label ist ein Zusatz am Container. Du trägst es in Unraid beim Bearbeiten des Containers ein, sonst unter `labels:` in der Compose-Datei. `bombvault.dbdump=false` schaltet den Dump aus. Mit `postgres`, `mysql` oder `mariadb` als Wert nennst du die Art der Datenbank. Das Label hat Vorrang vor der Karte.
 
-Geht ein Dump schief, gilt die Sicherung trotzdem nicht als fehlgeschlagen. Er erscheint als eigener fehlgeschlagener Lauf mit dem Grund. Siehe [Ein Datenbank-Dump ist fehlgeschlagen](troubleshooting-backups.md#a-database-dump-failed).
+Geht ein Dump schief, läuft die Sicherung trotzdem weiter. Der Dump steht dann als eigener fehlgeschlagener Lauf mit dem Grund im Verlauf. Siehe [Ein Datenbank-Dump ist fehlgeschlagen](troubleshooting-backups.md#a-database-dump-failed).
 
 ## Einen Dump importieren {#import}
 
@@ -22,14 +22,14 @@ Geht ein Dump schief, gilt die Sicherung trotzdem nicht als fehlgeschlagen. Er e
 
 3. Klicke auf **In eine frische Datenbank importieren** und bestätige.
 
-BombVault stoppt den Container, legt seinen Datenordner beiseite, lässt das Image eine leere Datenbank anlegen und spielt den Dump ein. Die alten Daten bleiben daneben als `<data folder>.bombvault-before-import-<timestamp>` liegen. Du kannst den Dump auch herunterladen oder in einen Ordner speichern.
+BombVault stoppt den Container, legt den alten Datenordner beiseite und spielt den Dump in eine neue, leere Datenbank ein. Der alte Ordner bleibt daneben liegen. An seinem Namen hängt dann `.bombvault-before-import-` mit Datum und Uhrzeit. Du kannst den Dump auch herunterladen oder in einen Ordner speichern.
 
 !!! warning "Ein voller Dump ersetzt die Konten"
-    Ein als root erstellter Dump von MySQL oder MariaDB enthält die Systemdatenbank `mysql`. Beim Import ersetzt er die Konten des Servers und das Root-Passwort.
+    Steht das Root-Passwort in den Variablen des Containers, sichert BombVault bei MySQL und MariaDB auch alle Benutzerkonten mit. Nach dem Import gelten die Benutzer und Passwörter aus der Zeit des Dumps, auch das Root-Passwort.
 
 ## Einen Dump ohne BombVault holen {#without-bombvault}
 
-Du brauchst restic und das [Recovery-Kit](recovery-kit.md), das `<repo>` und `<host>` nennt.
+Du brauchst restic, das Programm hinter den Sicherungen, und das [Recovery-Kit](recovery-kit.md), das `<repo>` und `<host>` nennt.
 
 1. Suche den neuesten Dump und speichere ihn:
 
@@ -39,7 +39,7 @@ Du brauchst restic und das [Recovery-Kit](recovery-kit.md), das `<repo>` und `<h
     ```
 
 2. Prüfe das Ende der Datei. Ein vollständiger Dump endet mit `-- PostgreSQL database cluster dump complete` oder `-- Dump completed`.
-3. Starte einmal einen Datenbank-Container mit leerem Datenordner. PostgreSQL braucht dieselbe oder eine neuere Version, MySQL und MariaDB dieselbe Hauptversion. Das Tag `dbversion:` an der Sicherung nennt sie.
+3. Lege den Datenbank-Container mit einem leeren Datenordner neu an und starte ihn, damit er eine leere Datenbank einrichtet. PostgreSQL braucht dieselbe oder eine neuere Version, MySQL und MariaDB dieselbe Hauptversion. Die alte Version steht in der Liste aus Schritt 1 hinter `dbversion:`.
 4. Importiere mit der Zeile für deine Datenbank:
 
     ```sh

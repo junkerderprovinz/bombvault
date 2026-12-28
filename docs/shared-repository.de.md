@@ -1,13 +1,13 @@
 # Gemeinsames Repository
 
-Mehrere Server können in ein Repository kopieren. Daten, die sie gemeinsam haben, liegen nur einmal dort, das spart Platz.
+Mehrere Server können in ein gemeinsames Repository kopieren. So heißt der Ordner, in dem die Sicherungen verschlüsselt liegen. Daten, die sie gemeinsam haben, liegen nur einmal dort, das spart Platz.
 
 Ein Server, der Halter, verwaltet das Repository und räumt es auf. Die anderen können nur etwas hinzufügen.
 
 ## Bevor du dich entscheidest {#shared-limits}
 
 !!! warning "Alle Mitglieder können alles lesen"
-    Jeder Server in einem gemeinsamen Repository kann die Sicherungen der anderen öffnen. Ein Server, den du entfernst, könnte den Schlüssel behalten haben. Erst ein neues Repository sperrt ihn aus.
+    Jeder Server in einem gemeinsamen Repository kann die Sicherungen der anderen öffnen. Entfernst du einen Server, könnte er den Schlüssel behalten haben. Sicher ausgesperrt ist er erst mit einem neuen gemeinsamen Repository.
 
 - Der Halter kann die Sicherungen aller löschen.
 - Ein Schaden am Repository trifft jeden Server, bewahre also woanders eine weitere Kopie auf.
@@ -22,7 +22,7 @@ Du brauchst eine [Gruppe](pairing.md), einen laufenden Empfangsserver und auf je
 2. Wähle einen **Ordner für das gemeinsame Repository** mit viel Platz. Lass Port 8001, außer er ist belegt.
 3. Klicke auf **Einrichten und starten**. BombVault startet den Container `rest-server-shared` und testet ihn.
 
-**Eigene Sicherungen auch hineinkopieren** nimmt die Sicherungen des Halters dazu. Für den Halter ist das keine Kopie außer Haus.
+Soll auch der Halter dort sichern, klicke danach in der Karte **Gemeinsames Repository** auf **Eigene Sicherungen auch hineinkopieren** und schalte dann unter **Speicherorte** die Bereiche ein. Eine Kopie außer Haus ersetzt das nicht, denn das Repository liegt auf seinen eigenen Platten.
 
 ## Als Mitglied beitreten {#shared-join}
 
@@ -38,7 +38,7 @@ Jeder Server erscheint im Repository unter seinem eigenen Namen. Zwei Server mit
 
 ## Aufräumen {#shared-upkeep}
 
-Das macht nur der Halter. Die Einstellungen stehen in seinem Fenster **Empfangsserver**:
+Das macht nur der Halter. Er löscht dabei Daten, die keine Sicherung mehr braucht, was auch Prune heißt. Die Einstellungen stehen in seinem Fenster **Empfangsserver**:
 
 | Einstellung | Voreinstellung |
 |---|---|
@@ -65,6 +65,6 @@ Klicke beim Mitglied auf **Austreten** oder beim Halter auf **Entfernen**. Die S
 ## Wenn ein Server verloren geht {#shared-emergency}
 
 - **Ein Mitglied:** Starte den [Notfall-Assistenten](emergency.md) auf dem neuen Server. Er findet das Repository und die eigenen Sicherungen darin.
-- **Der Halter:** Starte den Assistenten mit dem Kit des Halters. Kopple dann den neuen Server neu, richte seinen Empfangsserver ein und lege die Aufräumregeln wieder fest. Die Mitglieder prüfen ihn und ziehen von selbst nach.
+- **Der Halter:** Starte den Assistenten mit dem Kit des Halters. Kopple dann den neuen Server neu, richte seinen Empfangsserver ein und lege die Aufräumregeln wieder fest. Die Mitglieder prüfen, ob der neue Server das Repository wirklich hat, und kopieren danach von selbst dorthin.
 
-Hast du das Kit des Halters versehentlich übernommen, klicke beim alten Halter auf **Zurückholen**.
+Mit dem Kit des Halters übernimmt ein anderer Server das Repository. War das ein Versehen und der alte Halter läuft noch, klicke bei ihm in der Karte **Gemeinsames Repository** auf **Zurückholen**.

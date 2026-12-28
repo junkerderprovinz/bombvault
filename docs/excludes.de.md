@@ -10,13 +10,15 @@
 
 Schreib unter **Ausschlussmuster** ein Muster pro Zeile. Die Vorschau zeigt, worauf jede Zeile passt.
 
+Bei einem Container zählt der Pfad, den der Container selbst sieht. Du findest ihn in der Karte **Sicherungsordner**: In `/config ← /mnt/user/appdata/plex` ist es der linke Teil, `/config`.
+
 ![Die Karte Ausschlussmuster eines Plex-Containers. Unter dem Feld steht, was jede Zeile auslässt.](assets/screenshots/backups/excludes-dark.png#only-dark)
 ![Die Karte Ausschlussmuster eines Plex-Containers. Unter dem Feld steht, was jede Zeile auslässt.](assets/screenshots/backups/excludes-light.png#only-light)
 
 | Muster | Lässt aus |
 |---|---|
-| `/config/cache` | Diesen Ordner. Bei einem Container nimmst du den Pfad im Container. |
-| `/mnt/user/data/cache` | Diesen Ordner. Bei einem Ordner-Set nimmst du den Pfad auf dem Host. |
+| `/config/cache` | Diesen Ordner eines Containers |
+| `/mnt/user/data/cache` | Diesen Ordner eines Ordner-Sets, mit dem Pfad auf dem Server |
 | `.git` | Alles mit diesem Namen, egal wie tief. |
 
 Eine Zeile, die die Sicherung leeren würde, etwa `/` oder `*`, wird ignoriert. Um einen ganzen gemappten Ordner auszulassen, entferne unter **Sicherungsordner** seinen Haken.

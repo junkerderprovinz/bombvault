@@ -11,14 +11,25 @@ Ein Export ist eine einfache Kopie, für die du weder BombVault noch restic brau
 ![Das Fenster zum Exportieren einer Sicherung mit Format und Ordner auf dem Server.](assets/screenshots/backups/export-dark.png#only-dark)
 ![Das Fenster zum Exportieren einer Sicherung mit Format und Ordner auf dem Server.](assets/screenshots/backups/export-light.png#only-light)
 
-Einen VM-Export startest du wieder mit `virsh define`. VM-Platten auf zvols fehlen darin.
+Ein VM-Export liegt auf dem Server im Ordner `export` neben den Sicherungen der Container, auf Unraid meist `/mnt/user/bombvault/export`. So holst du die VM zurück:
+
+1. Schalte die VM aus, falls es sie noch gibt. Ihre Platten werden überschrieben.
+2. Enden die Dateien auf `.age`, [öffne sie zuerst](#exports).
+3. Führe im Terminal des Servers in diesem Ordner das aus. `/mnt` ist dabei dein Host Data:
+
+    ```bash
+    tar -xzf <Name>.tar.gz -C /mnt
+    virsh define <Name>.xml
+    ```
+
+Virtuelle Platten, die als ZFS-Volume (zvol) gespeichert sind, fehlen im Export. Die normale Sicherung enthält sie.
 
 ## Einen gesperrten Export öffnen {#exports}
 
-Hast du ein Anmeldepasswort gesetzt, enden tar- und ZIP-Dateien auf `.age` und sind mit diesem Passwort gesperrt. Daneben liegt eine Schlüsseldatei namens `open-with-password-….key`. Bewahr sie beim Export auf.
+Hast du ein Anmeldepasswort gesetzt, enden tar- und ZIP-Dateien auf `.age` und sind mit diesem Passwort gesperrt. Daneben liegt eine Schlüsseldatei namens `open-with-password-….key`. Bewahr sie zusammen mit der exportierten Datei auf.
 
 1. Installiere [age](https://age-encryption.org) 1.3 oder neuer.
-2. Führ das hier aus und tippe dein Passwort ein:
+2. Öffne ein Terminal in dem Ordner mit den beiden Dateien. Führe das mit deinen Dateinamen aus und tippe dein Passwort ein:
 
     ```bash
     age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age

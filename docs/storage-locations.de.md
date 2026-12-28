@@ -13,7 +13,7 @@ Ein Speicherort ist ein Platz für Sicherungen: ein Ordner, ein NAS, ein Server 
     ![Speicherort hinzufügen: der erste Schritt mit den Cloud-Diensten als Kacheln.](assets/screenshots/storage/add-providers-dark.png#only-dark)
     ![Speicherort hinzufügen: der erste Schritt mit den Cloud-Diensten als Kacheln.](assets/screenshots/storage/add-providers-light.png#only-light)
 
-3. **Anmelden:** Gib die Schlüssel oder das Passwort ein und klicke auf **Verbindung testen**. Ein Cloud-Laufwerk zeigt dir einen Befehl für einen Rechner mit Browser. Füge das Token ein, das er ausgibt.
+3. **Anmelden:** Gib die Schlüssel oder das Passwort ein und klicke auf **Verbindung testen**. Bei Cloud-Laufwerken wie Google Drive siehst du stattdessen einen Befehl. Installiere [rclone](https://rclone.org) auf deinem Computer, führe den Befehl dort im Terminal aus und melde dich im Browser an. rclone gibt danach einen langen Text aus, das Token. Füge ihn bei **Token** ein.
 
     ![Speicherort hinzufügen: der Schritt Anmelden nach einem erfolgreichen Test.](assets/screenshots/storage/add-signin-dark.png#only-dark)
     ![Speicherort hinzufügen: der Schritt Anmelden nach einem erfolgreichen Test.](assets/screenshots/storage/add-signin-light.png#only-light)
@@ -22,13 +22,13 @@ Ein Speicherort ist ein Platz für Sicherungen: ein Ordner, ein NAS, ein Server 
 5. **Schutz:** Schalte **Löschschutz (append-only)** nur ein, wenn die Gegenseite das Löschen wirklich verweigert. Siehe [Löschschutz](delete-protection.md).
 6. **Für welche Bereiche:** Hake die Bereiche an, die hierher sichern, und speichere.
 
-Die erste Kopie bringt den ganzen Verlauf mit. Ganze Beispiele: [Backblaze B2](example-backblaze.md) und [ein eigener rest-server](example-rest-server.md).
+Hast du schon Sicherungen, nimmt die erste Kopie auch alle älteren an den neuen Ort mit. Ganze Beispiele: [Backblaze B2](example-backblaze.md) und [ein eigener rest-server](example-rest-server.md).
 
 ## Welcher Ort passt {#kinds}
 
 | Art | Beispiele | Gut zu wissen |
 |---|---|---|
-| **Lokaler Ordner** | Eine zweite Platte, eine eingehängte Freigabe | Übersteht keinen Brand |
+| **Lokaler Ordner** | Eine zweite Platte, eine eingehängte NFS-Freigabe | Übersteht keinen Brand |
 | **NAS oder Server** | rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV | Ein rest-server kann das Löschen verweigern |
 | **S3-Dienst** | Backblaze B2, Wasabi, Cloudflare R2, Hetzner, Amazon S3 oder ein eigener Server wie Garage | Schnell, und du zahlst, was du nutzt |
 | **Cloud-Speicher** | OneDrive, Google Drive, Dropbox, pCloud, Nextcloud | Wird bei vielen Anfragen langsam, kann das Löschen nicht verweigern |
@@ -50,7 +50,7 @@ Für alles andere gibt es **Eigene rclone-Konfiguration**, dort fügst du Remote
 | **Eigenes Zertifikat** | Lege die PEM-Datei nach `/config/certs` (`appdata/bombvault/certs` auf Unraid). Ein Neustart ist nicht nötig. |
 
 !!! warning "Hänge dafür keine SMB-Freigabe ein"
-    restic rät von Repositorys auf einer eingehängten CIFS-Freigabe ab. Nimm die Kachel **SMB**, die ohne Einhängen auskommt.
+    Füge eine Freigabe von Windows oder einem NAS nicht als **Lokaler Ordner** hinzu. restic, das Programm hinter den Sicherungen, rät davon ab. Nimm unter **NAS oder Server** die Kachel **SMB**. Dafür musst du nichts einhängen.
 
 ## Gespeicherte Zugangsdaten ändern {#sign-ins}
 
@@ -60,9 +60,9 @@ Für alles andere gibt es **Eigene rclone-Konfiguration**, dort fügst du Remote
 Die Karte **Anmeldedaten** enthält die Schlüssel für S3-Dienste und rest-server. Ein Eintrag kann für mehrere Speicherorte gelten.
 
 - **Bearbeiten** ändert ihn für alle. **Prüfen** probiert ihn vorher aus.
-- Der Stern markiert den Standard. Er gilt für Adressen, die du von Hand eintippst.
+- Der Stern markiert den Standard. BombVault nimmt ihn überall, wo du keine anderen Anmeldedaten gewählt hast.
 - Entfernen kannst du ihn nur, wenn ihn nichts mehr nutzt.
 
-SMB, WebDAV, SFTP und Cloud-Laufwerke haben ihre in der Karte **rclone.conf** des Speicherorts.
+Die Anmeldedaten für SMB, WebDAV, SFTP und Cloud-Laufwerke änderst du auf der Seite des Speicherorts. Klicke dort in der Karte **Verbindung** auf **Ändern**.
 
 Was du danach mit einem Speicherort anstellen kannst, steht unter [Speicherort verwalten](manage-storage.md).

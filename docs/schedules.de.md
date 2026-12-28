@@ -19,7 +19,7 @@ Unter **Einstellungen > Zeitplan** liegen alle Pläne. Von Haus aus läuft jede 
 | **Alle N Tage** | Die Zahl der Tage und die Uhrzeit |
 | **Cron** | Fünf Felder, etwa `0 */6 * * *` für alle 6 Stunden. Das Fenster zeigt die nächsten Läufe. |
 
-Die Zeiten gelten in der Zeitzone des Servers. Außerhalb von Unraid setzt du die Variable `TZ`, sonst laufen die Pläne in UTC.
+Die Zeiten gelten in der Zeitzone des Servers. Unraid setzt sie für dich. Sonst trägst du sie beim Container als Variable `TZ` ein, in der Compose-Datei zum Beispiel als `TZ: Europe/Berlin`. Ohne sie gilt die Weltzeit UTC, und die Sicherungen starten zur falschen Stunde.
 
 Zwei weitere Einstellungen auf dieser Karte:
 
@@ -43,7 +43,7 @@ Klicke unter **Pläne pro Bereich** auf **Ausnahme**, wähle den Bereich und ste
 
 ## Die Reihenfolge festlegen {#order}
 
-Ziehe Container und VMs auf der Karte **Reihenfolge** an ihren Platz. Geplante Läufe folgen ihr. Der Rest wird gesichert, das am längsten Überfällige zuerst.
+Ziehe Container und VMs auf der Karte **Reihenfolge** an ihren Platz. Geplante Läufe folgen ihr. Was du nicht einsortiert hast, kommt danach. Dabei ist zuerst dran, was am längsten nicht gesichert wurde.
 
 ## Die Woche ansehen {#week}
 

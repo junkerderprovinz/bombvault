@@ -6,7 +6,7 @@ BombVault sichert ein Dataset samt allem darunter aus einem einzigen Snapshot. D
 
 - Die [SSH-Verbindung zum Server](vm-backup-ssh-setup.md), dieselbe wie für VMs.
 - Unraid 6.12 oder neuer, oder TrueNAS SCALE.
-- **Host Data** auf `/mnt` mit dem Access Mode **Read/Write - Slave**, das ist die Vorgabe.
+- **Host Data**, also der Ordner deines Servers, den BombVault sieht. In Unraid ist `/mnt` mit dem Access Mode **Read/Write - Slave** die Vorgabe. Du siehst es, wenn du den BombVault-Container bearbeitest. Für TrueNAS [siehe unten](#truenas).
 
 ## Ein Dataset hinzufügen {#items-and-children}
 
@@ -22,7 +22,7 @@ BombVault sichert ein Dataset samt allem darunter aus einem einzigen Snapshot. D
 
 Neue untergeordnete Datasets kommen von selbst dazu. Ein Dataset, das BombVault nicht lesen kann, wird übersprungen und im Lauf genannt. Was dann zu tun ist, sagen dir die [Fehlercodes](zfs-problems.md#reason-codes).
 
-**Ein Dataset kann nur in einem Eintrag stecken.**{#overlap} Um Einträge zusammenzuführen, lösche die kleinen, behalte ihre Sicherungen und füge das Dataset darüber hinzu. Der Verlauf geht weiter.
+**Ein Dataset kann nur in einem Eintrag stecken.**{#overlap} Willst du mehrere Einträge zu einem machen, klicke bei jedem auf **Aus der Liste entfernen** und wähle **Nur aus der Liste nehmen**. Ihre Sicherungen bleiben. Füge danach das Dataset hinzu, das über ihnen liegt. Der Verlauf geht weiter.
 
 ## Apps für den Snapshot stoppen {#consistency}
 
@@ -45,18 +45,18 @@ Nicht dabei sind:
 - **Volumes (zvols).**{#volumes} Das Volume einer VM wird mit der VM gesichert. Andere Volumes sichert BombVault nicht.
 - Deine eigenen ZFS-Snapshots.
 - Eigentümer und Rechte des obersten Ordners jedes Datasets.
-- **Der Image-Speicher von Docker.** Füge die Datasets darunter hinzu, etwa `appdata`.
+- **Der Image-Speicher von Docker.** Steckt er in dem Dataset, das du wählst, lehnt BombVault es ab. Füge stattdessen die Datasets darin einzeln hinzu, etwa `cache/appdata` statt `cache`.
 
 Prüfe selbst, ob die NFSv4-ACLs von SMB-Freigaben auf TrueNAS so zurückkommen, wie du sie brauchst. Bestätigt ist das noch nicht.
 
 ## Verschlüsselte Datasets {#encryption}
 
-Sie werden nur gesichert, solange ihr Schlüssel geladen ist. Führe `zfs load-key` aus und hänge sie ein. Die Daten in der Sicherung schützt die Verschlüsselung von BombVault, falls sie eingeschaltet ist.
+Sie werden nur gesichert, solange ihr Schlüssel geladen ist und sie eingehängt sind. Gib dafür im Terminal des Servers `zfs load-key <dataset>` und dann `zfs mount <dataset>` ein. Die Daten in der Sicherung schützt die Verschlüsselung von BombVault, falls sie eingeschaltet ist.
 
 ## Auf TrueNAS {#truenas}
 
-- Der SSH-Dienst muss laufen, und der Host-SSH-Schlüssel muss unter **Credentials > Users** bei **root** stehen.
-- **Host Data** muss ein Pfad auf dem Host oberhalb der Datasets sein, etwa `/mnt/tank`. Siehe [Installation auf TrueNAS SCALE](install-truenas.md).
+- Der SSH-Dienst muss laufen. Kopiere in BombVault unter **Einstellungen > Anbindungen > Host-SSH** den öffentlichen Schlüssel und trage ihn in TrueNAS unter **Credentials > Users** bei **root** ein.
+- **Host Data** ist hier der Pfad deines Pools, etwa `/mnt/tank`. Im YAML trägst du ihn überall ein, wo `/mnt/tank` steht. Siehe [Installation auf TrueNAS SCALE](install-truenas.md).
 - Für einen anderen Benutzer als root führe das auf dem obersten Dataset aus:
 
     ```sh

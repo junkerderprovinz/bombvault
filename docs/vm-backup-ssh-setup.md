@@ -8,7 +8,7 @@ In Unraid, open **Settings > Management Access** and set **Use SSH** to **Yes**.
 
 ## 2. Authorize BombVault's key {#step-2}
 
-Run this in the Unraid terminal. It also saves the key on the flash drive, so it survives a reboot.
+In Unraid, click the terminal icon `>_` at the top right and run this there. The container has to be named `BombVault`, as in the template. The key is also saved on the flash drive, so it survives a reboot.
 
 ```sh
 K=$(docker exec BombVault cat /config/ssh/id_ed25519.pub)
@@ -20,7 +20,7 @@ chmod 600 /root/.ssh/authorized_keys
 
 ## 3. Set the address {#step-3}
 
-Which network does the BombVault container use?
+On Unraid's **Docker** tab, look up the network in BombVault's row.
 
 | Network | What to do |
 |---|---|
@@ -61,14 +61,16 @@ First check that the container reaches the server. Use your own IP and port:
 docker exec BombVault timeout 6 bash -c 'echo > /dev/tcp/192.168.1.10/22' && echo OPEN || echo UNREACHABLE
 ```
 
+`OPEN` means it does. Then look up the message **Test connection** shows in BombVault in this table:
+
 | You see | What to do |
 |---|---|
-| `UNREACHABLE`, or the test hangs | Check step 3. If the server's IP still does not answer from `br0`, use its shim address in the container's network. Find it with `ip -4 addr show`. |
+| `UNREACHABLE`, or the test hangs | Check step 3. If the server's IP still does not answer from `br0`, use the second address Unraid sets up for itself on this network. Run `ip -4 addr show` in the Unraid terminal. It is after `inet` at the entry whose name starts with `shim-`. |
 | `Permission denied (publickey)` | Repeat step 2. If the key is there, see below. |
 | `Host key verification failed` | Run `docker exec BombVault rm -f /config/ssh/known_hosts` and test again. |
 | The fields are missing in the template | Import the template again. |
 
-This command lists your VMs over the same link:
+This command lists your VMs over the same link. Put in your own IP and port here too:
 
 ```sh
 docker exec BombVault virsh -c "qemu+ssh://root@192.168.1.10:22/system?keyfile=/config/ssh/id_ed25519&known_hosts=/config/ssh/known_hosts&known_hosts_verify=auto" list --all
@@ -76,7 +78,7 @@ docker exec BombVault virsh -c "qemu+ssh://root@192.168.1.10:22/system?keyfile=/
 
 ### The key is there but refused {#persistence}
 
-The server's log says `Authentication refused: bad ownership or modes for directory`. This happens when `/root/.ssh` is a link to the flash drive. Allow it with `StrictModes no`. Unraid rewrites the SSH settings at every boot, so add this to `/boot/config/go`:
+In Unraid, **Tools > System Log** then says `Authentication refused: bad ownership or modes for directory`. This happens when `/root/.ssh` is a link to the flash drive. The setting `StrictModes no` allows it. Unraid forgets it at every reboot, but runs the file `/boot/config/go` each time. Open that file in the terminal with `nano /boot/config/go` and add this at the end:
 
 ```sh
 ( for i in $(seq 1 30); do [ -f /etc/ssh/sshd_config ] && break; sleep 2; done

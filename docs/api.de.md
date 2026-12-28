@@ -12,9 +12,11 @@ Skripte und Dashboards können lesen, wie es um deine Sicherungen steht, und ein
 ![Die Karte API-Tokens mit zwei Tokens, von denen eines Sicherungen starten darf.](assets/screenshots/integrations/api-tokens-dark.png#only-dark)
 ![Die Karte API-Tokens mit zwei Tokens, von denen eines Sicherungen starten darf.](assets/screenshots/integrations/api-tokens-light.png#only-light)
 
-Jede Anfrage braucht ein Token, auch ohne Anmeldepasswort. Das Wiederherstellen der Einstellungen von BombVault widerruft alle Tokens.
+Jede Anfrage braucht ein Token, auch ohne Anmeldepasswort. Stellst du die Einstellungen von BombVault wieder her, werden alle Tokens ungültig.
 
 ## Probiere es aus {#examples}
+
+Gib die Befehle in einem Terminal ein. Ersetze vorher `$BOMBVAULT_TOKEN` durch dein Token und `tower` durch den Namen oder die IP deines Servers.
 
 ```sh
 # How are the backups doing?
@@ -26,7 +28,7 @@ curl -s -X POST -H "Authorization: Bearer $BOMBVAULT_TOKEN" \
   https://tower:3443/api/v1/backups
 ```
 
-Beim eigenen Zertifikat von BombVault hängst du `--cacert bombvault-cert.pem` an. Die Datei gibt dir **Zertifikat herunterladen** auf der MCP-Karte. `X-API-Key: <token>` geht auch.
+Nutzt BombVault noch das Zertifikat, das es selbst ausgestellt hat, hänge `--cacert bombvault-cert.pem` an. Öffne BombVault dafür unter derselben Adresse wie im Befehl und geh zu **Einstellungen > Anbindungen > MCP-Server**. Steht dort **Diese Adresse ins Zertifikat eintragen**, klicke zuerst darauf. **Zertifikat herunterladen** gibt dir dann die Datei. Statt `Authorization: Bearer <token>` geht auch `X-API-Key: <token>`.
 
 ## Routen {#endpoints}
 
@@ -72,12 +74,14 @@ BombVault erscheint über MQTT als Gerät. Siehe [Home Assistant](home-assistant
 
 ## Prometheus {#metrics}
 
-Schalte unter **Einstellungen > Anbindungen > Dienste** **/metrics bereitstellen** ein. Unter `/metrics` kommen Status, Größen und Zeiten. Ein **Scrape-Token (optional)** schützt den Zugriff.
+Prometheus ist ein Programm, das Messwerte sammelt. Schalte unter **Einstellungen > Anbindungen > Dienste** **/metrics bereitstellen** ein, dann holt es sich unter `/metrics` Status, Größen und Zeiten. Damit das sonst niemand kann, denk dir bei **Scrape-Token (optional)** ein Passwort aus und trage es auch in Prometheus ein. Die API-Tokens von oben gelten hier nicht.
 
 ## Dashboard-Widget {#dashboard-widget}
 
-**Einstellungen > Anbindungen > Dashboard-Widget** gibt dir eine Adresse für Homepage, Heimdall, Organizr oder jedes Dashboard, das einen iframe zeigt. Es zeigt das Live-Log und sonst nichts. **Deaktivieren** beendet es.
+Klicke unter **Einstellungen > Anbindungen > Dashboard-Widget** auf **Token erzeugen**. Du bekommst eine Adresse für Homepage, Heimdall, Organizr oder jedes Dashboard, das eine andere Webseite einbetten kann (iframe). Das Widget zeigt das Live-Log und sonst nichts. **Deaktivieren** beendet es.
 
 ## BombVault über seinen Namen finden {#mdns}
 
-In den Netzwerken `br0` und `host` öffnest du `https://bombvault.local:3443`. Im Standardnetzwerk `bridge` kommt der Name nicht in deinem LAN an, nimm dort die Adresse des Servers. Ist der Name belegt, nutzt BombVault `bombvault-2.local`. Der Schalter heißt **Im Netzwerk finden** und liegt in der Karte **Dienste**.
+Öffne `https://bombvault.local:3443`. Das klappt, wenn der Container im Netzwerk `br0` oder `host` läuft. Welches er nutzt, siehst du in Unraid beim Bearbeiten des Containers unter **Network Type**. Im voreingestellten `bridge` geht der Name nicht, nimm dort die Adresse des Servers.
+
+Ist der Name belegt, nutzt BombVault `bombvault-2.local`. Der Schalter heißt **Im lokalen Netz ankündigen** und liegt in der Karte **Dienste**.

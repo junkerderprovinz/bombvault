@@ -10,11 +10,11 @@ Die Übersicht beantwortet zwei Fragen: Ist alles gesichert, und braucht dich et
 | Da steht | Was es bedeutet |
 |---|---|
 | **Alles gesichert** | Jeder Eintrag hat eine aktuelle Sicherung. |
-| **Gesichert, mit Hinweisen** | Alles ist gesichert, aber manche Läufe haben etwas ausgelassen, etwa Dateien, die sie nicht lesen konnten. |
+| **Gesichert, mit Hinweisen** | Jeder Eintrag hat eine aktuelle Sicherung, aber etwas solltest du dir ansehen. Vielleicht fehlen einzelne Dateien, die nicht lesbar waren, oder eine Prüfung unter **Schutzstatus** ist gelb oder rot. |
 | **Noch nicht alles geschützt** | Manche Einträge haben keine aktuelle Sicherung, zum Beispiel weil sie noch auf ihre erste warten. |
 | **3 Sachen brauchen dich** | Etwas ist fehlgeschlagen oder wartet auf eine Entscheidung. |
 | **Sichert gerade** | Eine Sicherung läuft. **Lauf ansehen** öffnet sie. |
-| **Off-site-Kopie läuft** | Eine Kopie läuft. Sie zeigt keinen Prozentwert, weil restic keinen meldet. |
+| **Off-site-Kopie läuft** | Eine Kopie läuft. Einen Prozentwert gibt es dabei nicht. |
 
 ## Braucht dich {#needs-you}
 
@@ -27,7 +27,7 @@ Diese Karte listet auf, was du dir ansehen solltest, das Neueste zuerst. Jede Ze
 | Eine Anomalie | **Prüfen** |
 | Ein neuer Container, den noch nichts sichert | **Ab jetzt sichern** oder **Nicht sichern** |
 | Eine Sicherung hat aufgegeben, weil ihre App beschäftigt war | **Erneut versuchen**, siehe [Wenn die App beschäftigt ist](app-busy.md) |
-| Sicherungen aus der Zeit vor dieser Datenbank | Siehe [Nach einem Neuaufbau](offsite-copies.md#after-a-rebuild) |
+| Sicherungen aus der Zeit vor dieser Datenbank, also von vor einer Neuinstallation | **Erst die Regeln prüfen**, dann **Als eigene dieses Servers übernehmen**, siehe [Nach einem Neuaufbau](offsite-copies.md#after-a-rebuild) |
 | Sichere dein Recovery-Kit | Herunterladen, ablegen und auf **Sicher aufbewahrt** klicken |
 
 ## Schutzstatus {#protection-status}
@@ -41,14 +41,14 @@ Jeder Bereich hat eine Zeile mit vier Prüfungen:
 | **Löschschutz** | ein Test gezeigt hat, dass die Gegenseite Löschen verweigert |
 | **Probe-Wiederherstellung** | eine Wiederherstellung aus der Off-site-Kopie geklappt hat |
 
-Ein grauer Ring heißt, dass die Prüfung nicht zählt, etwa weil du **Keine Off-site-Kopien** eingeschaltet oder einen Ort ohne Löschschutz akzeptiert hast. Ein Klick auf einen Bereich erklärt jede Prüfung im Einzelnen. Dort startest du auch eine Probe-Wiederherstellung.
+Ein grauer Ring heißt, dass die Prüfung nicht zählt, etwa weil der Schalter **Keine Off-site-Kopien** an ist oder du einen Ort ohne Löschschutz akzeptiert hast. Ein Klick auf einen Bereich erklärt jede Prüfung im Einzelnen. Dort startest du auch eine Probe-Wiederherstellung.
 
 ![Das Schutzfenster des Bereichs Container mit seinen ausgeschriebenen Prüfungen.](assets/screenshots/overview/protection-window-dark.png#only-dark)
 ![Das Schutzfenster des Bereichs Container mit seinen ausgeschriebenen Prüfungen.](assets/screenshots/overview/protection-window-light.png#only-light)
 
 **Was als geschützt zählt:** ein Eintrag, den ein Zeitplan erreicht und der eine Sicherung hat. Eine alte Sicherung eines Eintrags, den du aus dem Zeitplan genommen hast, zählt nicht. Einträge mit **Nicht sichern** werden nicht mitgezählt.
 
-**Wann ein Bereich überfällig ist:** wenn der Eintrag, der am weitesten zurückliegt, seinen eigenen Plan überschritten hat. Ein Bereich, der auf seinen ersten geplanten Lauf wartet, zeigt **Noch keine Sicherung** und ist nicht überfällig.
+**Wann ein Bereich überfällig ist:** wenn bei einem seiner Einträge die letzte Sicherung mehr als doppelt so alt ist, wie der Plan vorsieht. Bei einem täglichen Plan ist das nach zwei Tagen so. Ein Bereich, der auf seinen ersten geplanten Lauf wartet, zeigt **Noch keine Sicherung** und ist nicht überfällig.
 
 ## Speicherorte {#storage-locations}
 
@@ -72,7 +72,7 @@ Diese Karten sind anfangs versteckt:
 | **Anomalien** | offene Funde |
 | **Nicht gesichert** | alles, was kein Zeitplan abdeckt, mit dem Grund |
 | **Kalender** | die letzten 90 Tage, ein Quadrat pro Tag |
-| **Speicher** | die Größe jedes Bereichs und wie gut er dedupliziert |
+| **Speicher** | die Größe jedes Bereichs und wie viel Platz es spart, dass gleiche Daten nur einmal gespeichert werden |
 | **Überblick** | den ältesten Snapshot, die nächste Sicherung, die letzte |
 | **Statistik** | die Zahl der Container, VMs, Fehler und Pläne |
 | **Host-Integration** | ob BombVault Docker, libvirt, restic und rclone erreicht |

@@ -1,6 +1,6 @@
 # Move a section's own folder
 
-Each section writes its backups to its own folder first, and copies go out from there. New installs keep it on this server below `/mnt/user/bombvault`. You can move it to a NAS, a rest-server or a bucket. Backups then go straight there.
+A section is everything of one kind, such as all containers or all VMs. Each section backs up to its own folder first. From there, BombVault copies the backups to your other storage locations. New installs keep it on this server below `/mnt/user/bombvault`. You can move it to a NAS, a rest-server or a bucket. Backups then go straight there.
 
 ## Step by step {#move-own-folder}
 
@@ -16,7 +16,7 @@ Each section writes its backups to its own folder first, and copies go out from 
 BombVault copies the old backups in the background and then switches. The old folder stays, and nothing in it is deleted.
 
 - **You switch the copying off:** the old backups are no longer listed on the entry. You can still read them with [From an old backup folder](restore-other-server.md#old-backup-folder).
-- **Keep less? appears:** the new place keeps fewer backups. Choose **Keep the current values for** the section to carry today's rule along.
+- **Keep less? appears:** the new place keeps fewer backups. To carry today's rule along, switch on **Keep the current values for Containers under Rules per section** in the same window. In place of "Containers" it names your section.
 - **From then on** the new location's sign-in, delete protection, speed limits and keep rule apply.
 
 To move several sections at once, open the **Local** location and click **Move own folders**.

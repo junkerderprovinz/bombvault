@@ -7,7 +7,7 @@ Jeder Speicherort hat eine Regel, wie viele Sicherungen bleiben. Du stellst sie 
 
 ## Eine Regel wählen {#keep}
 
-Eine Regel behält die neueste Sicherung jedes Tags, jeder Woche, jedes Monats und jedes Jahres, so weit zurück, wie du einstellst.
+Eine Regel behält von jedem Tag, jeder Woche, jedem Monat und jedem Jahr die neueste Sicherung. Wie weit das zurückreicht, stellst du ein.
 
 | Regel | Tage | Wochen | Monate | Jahre |
 |---|---|---|---|---|

@@ -2,7 +2,7 @@
 
 Eine Replik ist eine Kopie deiner Datasets auf einem zweiten ZFS-Server, die mit `zfs send` aktuell gehalten wird. Fällt der erste Server aus, kannst du sie sofort nutzen.
 
-Eine Sicherung ersetzt sie nicht, denn sie hält nur die letzten paar Stände.
+Mach trotzdem Sicherungen, denn eine Replik hält nur die letzten paar Stände.
 
 ![Die Karte Replik eines ZFS-Eintrags.](assets/screenshots/zfs/replica-dark.png#only-dark)
 ![Die Karte Replik eines ZFS-Eintrags.](assets/screenshots/zfs/replica-light.png#only-light)
@@ -11,7 +11,7 @@ Eine Sicherung ersetzt sie nicht, denn sie hält nur die letzten paar Stände.
 
 | Ziel | Wann |
 |---|---|
-| **ZFS-Server über SSH** | Jeder Rechner mit ZFS. BombVault muss dort nicht laufen. BombVault besitzt einen Schlüssel, der dort schreiben darf. |
+| **ZFS-Server über SSH** | Jeder Rechner mit ZFS. BombVault muss dort nicht laufen. BombVault darf dort schreiben und auch löschen. |
 | **Gekoppelte Instanz** | Dort läuft BombVault auch. Der Absender kann darauf nichts löschen. |
 
 ## An einen ZFS-Server senden {#replica-push}
@@ -22,7 +22,7 @@ Eine Sicherung ersetzt sie nicht, denn sie hält nur die letzten paar Stände.
 4. Teste die Verbindung und wähle einen Pool.
 5. Wähle den Server bei **Repliziert nach** und klicke auf **Jetzt replizieren**.
 
-Für einen anderen Benutzer als root führe das erst auf dem Ziel und dann auf diesem Server aus:
+Mit einem anderen Benutzer als root führe die erste Zeile auf dem Ziel aus und die zweite auf diesem Server:
 
 ```sh
 zfs allow <user> receive,create,mount,rollback,destroy,userprop,readonly,canmount <pool>
@@ -36,7 +36,7 @@ Installierst du das Ziel neu, klicke auf seiner Seite auf **Host-Schlüssel verg
 1. Wähle auf der Karte **Replik** die [gekoppelte](pairing.md) Instanz.
 2. Öffne auf dieser Instanz **Instanzen** und bei der Anfrage **Details**. Wähle den Pool und wie viele Snapshots bleiben, dann klicke auf **Erlauben**.
 
-Sie muss über HTTPS erreichbar sein. Ein Zehntel ihres Pools lässt sie immer frei. **Freigabe entziehen** beendet das dort, und die Kopien bleiben.
+Die gekoppelte Instanz muss über HTTPS erreichbar sein. Sie nimmt nichts mehr an, wenn ihr Pool sonst zu über neun Zehnteln voll wäre. **Freigabe entziehen** beendet das dort, und die Kopien bleiben.
 
 ## Einstellungen {#replica-retention}
 
@@ -45,7 +45,7 @@ Sie muss über HTTPS erreichbar sein. Ein Zehntel ihres Pools lässt sie immer f
 | **Wann** | **Nach jeder Sicherung** oder **Eigener Plan** |
 | **Auf dem Ziel behalten** | Von Haus aus 7 tägliche und 3 wöchentliche Snapshots |
 | **Auf diesem Server behalten** | Wie viele Snapshots der Replik für den schnellen Zugriff auch hier bleiben. Sie belegen Platz. |
-| **Nur Replik, keine Sicherung** | Der ganze Bereich ZFS sendet Repliken und macht keine Sicherungen. |
+| **Nur Replik, keine Sicherung** | Gilt für alle ZFS-Einträge: Sie senden nur Repliken und werden nicht gesichert. |
 
 **Mehr > Alle jetzt replizieren** auf der Seite **Sicherungen** sendet alle Repliken.
 
@@ -59,7 +59,7 @@ Hast du BombVault neu eingerichtet, führt **Ordner übernehmen** die alte Kopie
 
 Alles im Eintrag, auch Volumes. Mountpoint, Freigabe-Einstellungen und Reservierungen bleiben zurück. Verschlüsselte Datasets werden verschlüsselt gesendet, also bewahre ihren Schlüssel auf.
 
-Eine Kopie, die ein anderes BombVault an diesen Server geschickt hat, wird nicht weitergegeben. Schalte sie im Eintrag aus.
+Hat ein anderes BombVault ein Dataset als Kopie hierher geschickt, sendet dein Eintrag es nicht weiter und meldet das. Schalte dieses Dataset im Eintrag aus.
 
 ## Beispiel: eine Replik auf eine zweite Unraid-Kiste {#example-replica}
 

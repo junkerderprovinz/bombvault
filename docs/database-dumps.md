@@ -8,9 +8,9 @@ This works for the official images, PostGIS, TimescaleDB, pgvector, pgautoupgrad
 
 - **All databases:** **Settings > General > Automatic database dumps**.
 - **One container:** the **Database** card on its **Settings** tab. A container that only looks like a database starts switched off.
-- **By label:** `bombvault.dbdump=false` switches the dump off. `postgres`, `mysql` or `mariadb` as the value names the engine. The label wins over the card.
+- **By label:** a label is an extra entry on the container. On Unraid you add it when you edit the container, elsewhere under `labels:` in the compose file. `bombvault.dbdump=false` switches the dump off. `postgres`, `mysql` or `mariadb` as the value names the kind of database. The label wins over the card.
 
-A failed dump does not fail the backup. It shows as a failed run of its own with the reason. See [A database dump failed](troubleshooting-backups.md#a-database-dump-failed).
+If a dump fails, the backup still goes on. The dump then shows in the history as a failed run of its own, with the reason. See [A database dump failed](troubleshooting-backups.md#a-database-dump-failed).
 
 ## Import a dump {#import}
 
@@ -22,14 +22,14 @@ A failed dump does not fail the backup. It shows as a failed run of its own with
 
 3. Click **Import into a fresh database** and confirm.
 
-BombVault stops the container, moves its data folder aside, lets the image create an empty database and loads the dump. The old data stays beside it as `<data folder>.bombvault-before-import-<timestamp>`. You can also download the dump or save it to a folder.
+BombVault stops the container, moves the old data folder aside and loads the dump into a new, empty database. The old folder stays beside it. Its name then ends in `.bombvault-before-import-` with the date and time. You can also download the dump or save it to a folder.
 
 !!! warning "A full dump replaces the accounts"
-    A MySQL or MariaDB dump made as root holds the `mysql` system database. Importing it replaces the server's accounts and the root password.
+    If the root password is in the container's variables, a MySQL or MariaDB dump holds all user accounts too. After the import, the users and passwords from the time of the dump apply, including the root password.
 
 ## Get a dump without BombVault {#without-bombvault}
 
-You need restic and the [recovery kit](recovery-kit.md), which names `<repo>` and `<host>`.
+You need restic, the program behind the backups, and the [recovery kit](recovery-kit.md), which names `<repo>` and `<host>`.
 
 1. Find and save the newest dump:
 
@@ -39,7 +39,7 @@ You need restic and the [recovery kit](recovery-kit.md), which names `<repo>` an
     ```
 
 2. Check the end of the file. A complete dump ends with `-- PostgreSQL database cluster dump complete` or `-- Dump completed`.
-3. Start a database container once with an empty data folder. PostgreSQL needs the same version or a newer one, MySQL and MariaDB the same major version. The tag `dbversion:` on the snapshot names it.
+3. Create the database container again with an empty data folder and start it, so it sets up an empty database. PostgreSQL needs the same version or a newer one, MySQL and MariaDB the same major version. The list from step 1 shows the old version after `dbversion:`.
 4. Import with the line for your database:
 
     ```sh

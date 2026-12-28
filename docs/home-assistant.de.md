@@ -1,6 +1,6 @@
 # Home Assistant
 
-BombVault erscheint in Home Assistant als Gerät mit Sensoren und Knöpfen. Du brauchst die MQTT-Integration und einen Broker, etwa das Mosquitto-Add-on.
+BombVault erscheint in Home Assistant als Gerät mit Sensoren und Knöpfen. Die Verbindung läuft über MQTT, einen Nachrichtendienst für Smart-Home-Geräte. Du brauchst in Home Assistant die MQTT-Integration und einen Broker. Das ist der Server, der die Nachrichten verteilt, etwa das Mosquitto-Add-on.
 
 ## Verbinden {#home-assistant}
 
@@ -20,14 +20,14 @@ BombVault erscheint in Home Assistant als Gerät mit Sensoren und Knöpfen. Du b
 | Laufender Auftrag | Was gerade läuft, oder `idle` |
 | Offene Anomalien | Wie viele offen sind |
 | Nächste geplante Sicherung | Wann sie startet |
-| *Bereich* letzte Sicherung, letztes Ergebnis, freier Platz im Repository | Ein Satz je Bereich |
+| *Bereich* letzte Sicherung, letztes Ergebnis, freier Platz im Repository | Diese drei gibt es für jeden Bereich, etwa Container oder VMs |
 | *Bereich* sichern | Ein Knopf |
 
-Für die Knöpfe gelten dieselben [Limits](mcp-tools.md#starting-backups) wie für die API.
+Über die Knöpfe startet ein Eintrag höchstens alle 15 Minuten und viermal in 24 Stunden.
 
 ## Beispiel: eine Karte und ein Alarm {#home-assistant-example}
 
-Schau zuerst unter **Developer Tools > States** nach den Namen deiner Entitäten. Eine Karte:
+Schau zuerst in Home Assistant unter **Settings > Tools > States** nach den Namen deiner Entitäten. In älteren Versionen heißt das **Developer Tools > States**. Für eine Karte bearbeite dein Dashboard, klicke auf **Add card**, wähle **Manual** und füge das ein:
 
 ```yaml
 type: entities
@@ -39,7 +39,7 @@ entities:
   - sensor.bombvault_next_scheduled_backup
 ```
 
-Eine Nachricht aufs Handy, wenn etwas nicht stimmt:
+Für eine Nachricht aufs Handy öffne **Settings > Automations & scenes** und klicke auf **Create automation > Create new automation**. Wähle im Menü oben rechts **Edit in YAML** und füge das ein:
 
 ```yaml
 alias: BombVault needs you
@@ -54,3 +54,5 @@ action:
     data:
       message: "BombVault status: {{ trigger.to_state.state }}. Open the overview."
 ```
+
+Ersetze `mobile_app_my_phone` durch den Namen deines Handys. Du findest ihn unter **Developer tools > Actions**, wenn du dort `notify.mobile_app` eintippst.

@@ -13,11 +13,11 @@ The desktop app backs up folders on a Windows, Linux or macOS computer. On Windo
 | macOS 11 or newer, Apple silicon | [Disk image](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-arm64.dmg) |
 | macOS 11 or newer, Intel | [Disk image](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-x86_64.dmg) |
 
-You can check a download against [SHA256SUMS](https://github.com/junkerderprovinz/bombvault/releases/latest/download/SHA256SUMS).
+A checksum shows whether a download arrived intact. Print it in a terminal and compare it with the line in [SHA256SUMS](https://github.com/junkerderprovinz/bombvault/releases/latest/download/SHA256SUMS): on Windows with `certutil -hashfile <file> SHA256`, on Linux with `sha256sum <file>`, on macOS with `shasum -a 256 <file>`.
 
 === "Windows"
 
-    Run the installer and confirm the administrator prompt. Tick **Start BombVault in the tray when I sign in**. For a silent install, use `/S`.
+    Run the installer and confirm the administrator prompt. Tick **Start BombVault in the tray when I sign in**. To install without a window, run `bombvault-windows-installer.exe /S` in the Command Prompt.
 
     It also installs [WinFsp](https://github.com/winfsp/winfsp) (GPLv3), which opens disk images as drives. You can untick it.
 
@@ -30,7 +30,7 @@ You can check a download against [SHA256SUMS](https://github.com/junkerderprovin
     ./bombvault-linux-x86_64.AppImage
     ```
 
-    Run it once with `install-unit` to start it when you sign in. Repeat that if you move the file.
+    To start it when you sign in, run `./bombvault-linux-x86_64.AppImage install-unit` once. Repeat that if you move the file.
 
 === "Flatpak"
 
@@ -66,13 +66,13 @@ Closing the window keeps BombVault in the tray, where **Back up now** and **Quit
 
 Open **Restore**, click the folder, then pick the backup and the files. They land in `BombVault/Restored` in your home folder, so nothing is overwritten.
 
-**The computer is lost?** Install BombVault on the new one, open **Restore** and follow **Computer lost or set up again?** You need the recovery kit, so download it early.
+**The computer is lost?** Install BombVault on the new one, open **Restore** and follow **Computer lost or set up again?** For that you need the recovery kit. Download it right after setup under **Settings > Restore** and keep it somewhere other than this computer. No password is needed for it.
 
 ## Connect it to your server {#join}
 
-1. On the server, open **Instances > Add > Computer** and click **Show phrase**.
+1. On the server, open **Settings > Instances > Open**. Pick **Add > Computer** and click **Show phrase**. The first time, the button is called **Generate phrase**.
 2. In the desktop app, choose **Connect to my server**, or **Settings > Pairing > Enter phrase** later. Enter the twelve words.
-3. On the server, click **Next** and decide whether it plans the computer's backups. See [Nodes](nodes.md#add).
+3. On the server, click **Next**. Leave **Let this server plan it** on if the server should decide what the computer backs up, when and where to. See [Nodes](nodes.md#add).
 
 **Disconnect** in the app ends it.
 
@@ -97,9 +97,9 @@ Without a key store, the key is in `app.key`: in the data folder on Windows, in 
 | System | How |
 |---|---|
 | Windows | **Settings > Apps** |
-| AppImage | Run it with `uninstall-unit`, and with `uninstall-imager` if you took disk images. Quit it and delete the file. |
+| AppImage | `./bombvault-linux-x86_64.AppImage uninstall-unit`. If you took disk images, then also `./bombvault-linux-x86_64.AppImage uninstall-imager`. Quit BombVault and delete the file. |
 | Flatpak | `flatpak run io.github.junkerderprovinz.bombvault uninstall-unit`, then `flatpak uninstall io.github.junkerderprovinz.bombvault` |
-| macOS | Run the app's binary with `uninstall-unit`, quit it and drag it to the Bin. |
+| macOS | `/Applications/BombVault.app/Contents/MacOS/BombVault uninstall-unit` in Terminal. Quit the app and drag it to the Bin. |
 
 Your backups and the key stay, so a new install picks up where you left off.
 

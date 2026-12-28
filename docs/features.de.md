@@ -11,13 +11,13 @@ Was BombVault kann, mit einem Link zu jeder Seite.
 | [Flash-Stick](entry.md#settings-tab) | Der ganze Boot-Stick, auch als ZIP |
 | [Ordner](backups.md#add) | Jeder Ordner auf dem Server |
 | [ZFS-Datasets](zfs-datasets.md) | Ein ganzer Baum aus einem Snapshot, wenn du magst mit [Replik](zfs-replica.md) |
-| [Handy](android.md) und [Computer](desktop.md) | Apps, Ordner und Disk-Images |
+| [Handy](android.md) und [Computer](desktop.md) | Apps, Ordner und Festplattenabbilder |
 
 ## Planen {#storage-scheduling}
 
 - [Pläne](schedules.md) für alles, einen Bereich oder einen Eintrag
 - [Warten](app-busy.md), während jemand einen Film schaut
-- [Kurze Stopps](stop-containers.md), Abhängigkeiten und ganze Stacks
+- [Kurze Stopps](stop-containers.md) für einzelne Container und für ganze Stacks, also Container, die zusammengehören
 - [Updates](stop-containers.md#updates) nach einer guten Sicherung
 
 ## Speichern {#storage}

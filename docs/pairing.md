@@ -11,7 +11,7 @@ Set a login password on both servers first. Without one, anyone who opens the in
 
 1. On the first server, open **Settings > Pairing** and click **Generate phrase**. Copy the twelve words. Do this on one server only.
 2. On the second server, open the same page, click **Enter phrase** and type or paste the words.
-3. Back on the first server, compare the key under **Waiting for approval** with the one the second server shows, then click **Approve**.
+3. Go back to the first server. **Waiting for approval** lists the second one with a key. On the second server, **Settings > Pairing** shows **This instance's key**. If both are the same, click **Approve** on the first.
 4. Do the same on the second server, if the first one waits there.
 
 Next, give out [roles](roles.md).
@@ -20,7 +20,7 @@ Treat the words like a password. **Show phrase** shows them again, and **Leave g
 
 ## Servers in different places {#relay}
 
-On one network, servers find each other. Otherwise they use a relay. Pick one in the **Relay** card:
+On one network, servers find each other. Otherwise they use a relay, a server that passes messages between them. Pick one under **Settings > Pairing** in the **Relay** card:
 
 | Relay | When |
 |---|---|
@@ -28,9 +28,12 @@ On one network, servers find each other. Otherwise they use a relay. Pick one in
 | **Self-hosted** | You run the [ParleyPort](https://github.com/junkerderprovinz/parleyport) container. Enter its address on every server. |
 | **This instance** | This BombVault is reachable from outside. Check **Address of this instance from outside**. |
 
-For **This instance**, your reverse proxy has to pass `/relay/connect`, `/relay/bridge` and `/relay/ygg` with WebSockets. For direct links, also forward UDP to the container's port `3443/udp`.
+Only **This instance** needs more setup:
 
-Backups never go through a relay. They go straight to the storage location, so the servers must reach that some other way.
+- **In the reverse proxy**, the service that passes requests from the internet on to BombVault: let `/relay/connect`, `/relay/bridge` and `/relay/ygg` through and switch on WebSockets for them.
+- **In the router:** forward the port of your outside address for UDP to the container's port 3443 (UDP). For `https://backup.example.com` the outside port is 443, for `https://backup.example.com:8443` it is 8443. The servers can then also connect directly.
+
+Backups never go through a relay. Each server has to reach the storage location itself, for example over a VPN.
 
 ## What the relay sees {#relay-privacy}
 

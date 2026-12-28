@@ -7,9 +7,9 @@ Klicke unter **Sicherungen** auf eine Zeile, um den Eintrag zu öffnen. Der Kopf
 ![Der Tab Sicherungen eines Containers: ein Balken pro Tag und die Speicherorte, die jeden Snapshot enthalten.](assets/screenshots/backups/entry-backups-dark.png#only-dark)
 ![Der Tab Sicherungen eines Containers: ein Balken pro Tag und die Speicherorte, die jeden Snapshot enthalten.](assets/screenshots/backups/entry-backups-light.png#only-light)
 
-- **Klick auf einen Snapshot**, um ihn wiederherzustellen. Ein Klick auf einen Speicherort im Snapshot stellt genau von dort wieder her.
-- **Über das Menü eines Snapshots** vergibst du einen Tag, vergleichst ihn mit einem anderen Snapshot, exportierst ihn oder löschst ihn an einem Ort.
-- **Speicherorte** zeigt, wie viele Sicherungen jeder Ort enthält. Klicke auf **Prüfen**, um Orte außer Haus einzulesen, denn das kann dauern.
+- **Klick auf einen Snapshot**, also eine einzelne Sicherung, um ihn wiederherzustellen. Ein Klick auf einen Speicherort im Snapshot stellt genau von dort wieder her.
+- **Über das Menü eines Snapshots** gibst du ihm mit **Tag hinzufügen** ein Schlagwort, vergleichst ihn mit einem anderen Snapshot, exportierst ihn oder löschst ihn an einem Ort.
+- **Speicherorte** zeigt, wie viele Sicherungen jeder Ort enthält. Orte außer Haus liest BombVault erst ein, wenn du auf **Prüfen** klickst. Das kann eine Weile dauern.
 - **Nur frühere Sicherungen** kennzeichnet einen Ort, an den der Eintrag nicht mehr sichert. Wiederherstellen kannst du von dort trotzdem.
 - **Datenbank-Dumps** haben eine eigene Liste. Siehe [Datenbank-Dumps](database-dumps.md).
 
@@ -27,7 +27,7 @@ Die erste Karte ist bei jedem Eintrag gleich:
 | **Im Zeitplan** | Nimmt den Eintrag in geplante Läufe auf oder heraus. |
 | **Eigener Plan** | Gibt diesem Eintrag eigene Zeiten. Siehe [Zeitpläne](schedules.md#own-plan). |
 | **Speicherorte** | Legt fest, wohin seine Sicherungen gehen. Siehe [Wohin ein Eintrag geht](placement.md). |
-| **Gespeichert auf** | Zeigt das Repository des Eintrags. |
+| **Gespeichert auf** | Zeigt, wohin die Sicherungen des Eintrags zuerst geschrieben werden. Ab der ersten Sicherung kannst du diesen Ort für den einzelnen Eintrag nicht mehr ändern. Stellst du den [ganzen Bereich](placement.md#placement-defaults) um, zieht der Eintrag mit, solange er der Vorgabe folgt. |
 
 Die anderen Karten hängen von der Art ab:
 
@@ -56,8 +56,10 @@ Die anderen Karten hängen von der Art ab:
 
 ## Selten gebrauchte Aktionen {#entry-page}
 
+Diese Knöpfe stehen oben neben dem Namen des Eintrags. Welche es gibt, hängt von seiner Art ab.
+
 - **Container exportieren** und **VM exportieren:** schreiben normale Dateien. Siehe [Exporte](exports.md).
-- **Mit früherem Eintrag verknüpfen:** übernimmt die Sicherungen eines Containers oder einer VM, die du umbenannt hast.
+- **Mit früherem Eintrag verknüpfen:** übernimmt die Sicherungen eines Containers oder einer VM, die du umbenannt hast. Der Knopf erscheint nur, solange der neue Name noch keine Sicherung hat.
 - **Sicherungen überall löschen:** siehe unten.
 
 ### Sicherungen überall löschen {#delete-everywhere}

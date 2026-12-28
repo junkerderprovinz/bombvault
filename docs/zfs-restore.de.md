@@ -29,10 +29,18 @@ Beim Zurückschreiben in das Dataset bleiben die Datasets darunter unberührt. S
 
 Bevor BombVault in ein Dataset schreibt, erstellt es den Snapshot `bombvault-prerestore-<time>`. **Vorher einen ZFS-Snapshot vom jetzigen Stand behalten** ist von Haus aus an.
 
-Zum Rückgängigmachen kopierst du Dateien aus `.zfs/snapshot/bombvault-prerestore-<time>` oder führst `zfs rollback <dataset>@bombvault-prerestore-<time>` aus. Ein Rollback geht nur, solange es der neueste Snapshot ist.
+So machst du die Wiederherstellung rückgängig. Den genauen Namen des Snapshots findest du auf der Seite des Eintrags im Tab **Einstellungen** in der Karte der Sicherheits-Snapshots. Die Befehle gibst du im Terminal des Servers ein.
+
+- **Einzelne Dateien:** Kopiere sie aus dem versteckten Ordner `.zfs/snapshot` im Dataset zurück:
+
+    ```sh
+    cp /mnt/cache/appdata/.zfs/snapshot/bombvault-prerestore-<time>/plex/Preferences.xml /mnt/cache/appdata/plex/
+    ```
+
+- **Das ganze Dataset:** Stoppe alle Container und VMs, die das Dataset nutzen, führe `zfs rollback <dataset>@bombvault-prerestore-<time>` aus und starte sie danach wieder. Auch alles, was sich seitdem geändert hat, ist dann weg. Das geht nur, solange es keinen neueren Snapshot gibt.
 
 !!! warning "`zfs rollback -r` löscht neuere Snapshots"
-    Das trifft auch deine automatischen.
+    Gibt es schon neuere, klappt das Zurücksetzen nur mit `-r`. Danach sind sie alle weg, auch deine automatischen.
 
 Sicherheits-Snapshots bleiben, bis du sie auf der Seite des Eintrags löschst. Sie belegen Platz, und nach 30 Tagen warnt dich BombVault.
 
@@ -40,6 +48,6 @@ Sicherheits-Snapshots bleiben, bis du sie auf der Seite des Eintrags löschst. S
 
 Ein neues Dataset bekommt die gespeicherten Eigenschaften, etwa Kompression und Quota. Mountpoint, `canmount`, `readonly` und Verschlüsselung werden nicht übernommen. Unter einem verschlüsselten Dataset ist auch das neue verschlüsselt.
 
-Bei einem vorhandenen Dataset schaltest du **Diese Eigenschaften auch setzen** ein.
+Ein vorhandenes Dataset behält seine Eigenschaften. Willst du dort auch die gespeicherten zurück, schalte **Diese Eigenschaften auch setzen** ein.
 
 Für den Umzug auf einen neuen Pool legst du ihn an und stellst jedes Dataset mit **In ein neues Dataset** wieder her.

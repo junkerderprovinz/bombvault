@@ -7,13 +7,33 @@ You can write a [disk image](desktop-images.md) back with `restic`, `tar` and `d
 
 ## Restore on Linux {#linux}
 
-Start a Linux live system or the rescue stick's shell. You need `restic` and `tar`, and a target disk at least as big as the original.
+Start the computer with a Linux live system, a Linux that runs straight from a USB stick. Open a terminal there as root. On Ubuntu and Debian, install the programs you need with `apt update && apt install -y restic jq gdisk parted cifs-utils`. The target disk must be at least as big as the original.
 
-1. Set the repository and its password. The [recovery kit](recovery-kit.md) has the password and your storage locations:
+1. Create a file with the restic password from the [recovery kit](recovery-kit.md):
 
     ```sh
-    export RESTIC_REPOSITORY=/mnt/backup/images
+    echo '<password>' > /root/restic-password
     export RESTIC_PASSWORD_FILE=/root/restic-password
+    ```
+
+    The kit also names the place of your images and the sign-in for it. Run only the lines that fit that place, with your own values:
+
+    ```sh
+    # Folder on a connected disk
+    export RESTIC_REPOSITORY=/mnt/backup/images
+
+    # Network share
+    mkdir -p /mnt/backup
+    mount -t cifs //192.168.1.10/backups /mnt/backup -o username=<user>
+    export RESTIC_REPOSITORY=/mnt/backup/images
+
+    # rest-server
+    export RESTIC_REST_USERNAME=<user> RESTIC_REST_PASSWORD=<password>
+    export RESTIC_REPOSITORY=rest:http://192.168.1.10:8000/bombvault/images
+
+    # S3
+    export AWS_ACCESS_KEY_ID=<key> AWS_SECRET_ACCESS_KEY=<secret>
+    export RESTIC_REPOSITORY=s3:https://s3.example.com/bucket/images
     ```
 
 2. Find the snapshot. Take the newest one with a tag that starts with `disk:`, not `disk-partial:`:
@@ -23,9 +43,9 @@ Start a Linux live system or the rescue stick's shell. You need `restic` and `ta
     restic ls <snapshot> /
     ```
 
-    `restic ls` shows a folder per disk, for example `/SNA`. Repeat the next steps for each disk.
+    Put the ID from the first column in place of `<snapshot>`. `restic ls` shows a folder per disk, for example `/SNA`. Repeat the next steps for each disk.
 
-3. Check that the target is not smaller. Put your disk in place of `/dev/sdX`:
+3. Check that the target is big enough. `lsblk` on its own lists all disks. Put yours in place of `/dev/sdX`. The number under `SIZE` must not be smaller than the number from the first line:
 
     ```sh
     restic dump <snapshot> /SNA/bombvault-disk.json | jq .size
@@ -56,9 +76,9 @@ restic dump <snapshot> /SNA/seg | tar -xO | dd of=disk.img bs=4M conv=notrunc,sp
 
 ## Restore on Windows {#windows}
 
-The Linux way above, from a live stick, works best for Windows disks too.
+The Linux way above is the best choice for a Windows disk too.
 
-On Windows, you need `restic.exe` from [restic.net](https://restic.net) and a second computer or Windows PE. Windows refuses to write to a disk it uses.
+To do it on Windows, you need `restic.exe` from [restic.net](https://restic.net). You cannot write to the disk that Windows is running from. So connect the target disk to a second computer, or start from a USB stick with Windows PE, a small Windows for repairs.
 
 1. Save this as `write-disk.ps1`. It writes the image to the disk:
 
@@ -85,7 +105,7 @@ On Windows, you need `restic.exe` from [restic.net](https://restic.net) and a se
     [Console]::Error.WriteLine("wrote $total bytes to $Target")
     ```
 
-2. Open a Command Prompt as administrator. PowerShell would damage the data on the way. Find the snapshot:
+2. Open the Command Prompt as administrator and use `cd /d <folder>` to go to the folder with `restic.exe` and `write-disk.ps1`. Do not use PowerShell, it would damage the data on the way. Put in your storage location and password file and find the snapshot as on Linux:
 
     ```bat
     set RESTIC_REPOSITORY=D:\backup\images
@@ -94,23 +114,28 @@ On Windows, you need `restic.exe` from [restic.net](https://restic.net) and a se
     restic ls <snapshot> /
     ```
 
-3. Find the number of the target disk and empty it. Check the number against the size in the list:
+3. List the disks and find your target disk by its size:
 
     ```bat
     diskpart
     list disk
+    ```
+
+4. Empty the target disk. Put its number in place of `2`, because `clean` erases the selected disk at once and without asking:
+
+    ```bat
     select disk 2
     clean
     exit
     ```
 
-4. Write the image:
+5. Write the image. Put the number of your disk in `PhysicalDrive2` as well:
 
     ```bat
     restic dump <snapshot> /SNA/seg | tar -xOf - | powershell -NoProfile -ExecutionPolicy Bypass -File write-disk.ps1 -Target \\.\PhysicalDrive2
     ```
 
-5. Open `diskpart` again and run `rescan`.
+6. Open `diskpart` again and run `rescan`.
 
 ## Bigger or second disk {#bigger-disk}
 

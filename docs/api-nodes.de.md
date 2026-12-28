@@ -12,18 +12,32 @@ Diese Routen kümmern sich um [Knoten](nodes.md). Ist ein Anmeldepasswort gesetz
 | `PUT /api/nodes/{id}/schedule` | Setzt Pläne: `{"containers":"daily 03:00","files":"off"}` |
 | `PUT /api/nodes/{id}/copy-onward` | `{"on":true}` kopiert seine Sicherungen mit denen der Heiminstanz off-site |
 | `POST /api/nodes/{id}/replace` | Ein anderes Mitglied ersetzt einen verlorenen Knoten: `{"memberId":"<id>"}` |
-| `POST /api/nodes/{id}/compose` | Die Werte eines Knotens aus einer Compose-Datei. Andere antworten mit `409` und `node-paired-by-phrase`. |
+| `POST /api/nodes/{id}/compose` | Liefert `APP_KEY`, `NODE_HOME` und die übrigen Werte für die Compose-Datei des Knotens. Kam der Knoten über die zwölf Wörter dazu, gibt es keine, und die Antwort ist `409` mit `node-paired-by-phrase`. |
 | `DELETE /api/nodes/{id}` | Gibt ihn frei |
 | `GET /api/nodes/routes` | Die Routen eines Knotens, die die Heiminstanz aufrufen darf |
 | `GET`, `POST`, `PATCH /api/nodes/{id}/api/{path}` | Ruft eine davon auf dem Knoten auf |
 | `PUT /api/receiver/node-address` | Setzt die **Adresse für Knoten**: `{"url":"https://…","caPem":""}` |
 
-Die Ziele:
+An `/placement` schickst du eines dieser [Ziele](node-placement.md): den Empfangsserver der Heiminstanz, einen Speicherort oder den Knoten selbst.
 
 ```json
 {"kind": "receiver"}
 {"kind": "location", "location": "<storage location id>", "signIn": "<sign-in id>"}
 {"kind": "node", "address": "https://203.0.113.7:8443"}
+```
+
+Die IDs der Speicherorte liefert `GET /api/offsite/destinations`, die der Anmeldedaten `GET /api/cloud/creds-sets`.
+
+## Eine Route ausprobieren {#try}
+
+Melde dich im Browser an BombVault an. Eine `GET`-Route öffnest du im selben Browser als Adresse, etwa `https://tower:3443/api/nodes`. Sie zeigt auch die `id` jedes Knotens, die du für `<id>` einsetzt. Für die anderen Routen öffnest du auf der BombVault-Seite mit F12 die Konsole:
+
+```js
+await (await fetch("/api/nodes/<id>/schedule", {
+  method: "PUT",
+  headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({containers: "daily 03:00"}),
+})).json()
 ```
 
 ## Einen Knoten aufrufen {#pass-through}

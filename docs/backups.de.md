@@ -11,19 +11,19 @@
 - **Ein Eintrag:** Klicke ihn an und dann auf **Jetzt sichern**.
 - **Ein paar:** Markiere sie und klicke auf **Auswahl sichern**. Siehe [Mehrere Einträge markieren](#select).
 
-Ein Lauf geht weiter, wenn du den Browser schließt. Du kannst ihn gefahrlos abbrechen, weil eine unfertige Sicherung keinen Snapshot hinterlässt.
+Ein Lauf geht weiter, wenn du den Browser schließt. Du kannst ihn gefahrlos abbrechen, weil dabei keine halbe Sicherung zurückbleibt.
 
 ## Eine Zeile lesen {#list}
 
-Jede Zeile zeigt die letzten zehn Läufe als kleine Quadrate und einen Status wie **Geschützt**, **Nicht geschützt** oder **Zurückgestellt**. Zeig auf die Zeile, um Einzelheiten zu sehen. Ein Zeichen neben dem Namen eines Containers heißt, dass er seit seiner letzten Sicherung mit anderen Einstellungen neu erstellt wurde.
+Jede Zeile zeigt die letzten zehn Läufe als kleine Quadrate und einen Status wie **Geschützt**, **Nicht geschützt** oder **Zurückgestellt**. Zeig auf die Zeile, um Einzelheiten zu sehen. Steht neben dem Namen eines Containers **Seit der Sicherung geändert**, wurde er seit seiner letzten Sicherung mit anderen Einstellungen neu erstellt.
 
 **Filter**, **Sortieren** und **Suchen** grenzen die Liste ein. Einträge, die vom Server verschwunden sind, aber noch Sicherungen haben, stehen unter **Nicht installiert (nur Sicherungen)**. Du kannst sie wiederherstellen oder ihre Sicherungen löschen.
 
 Unter **Mehr** unten rechts findest du:
 
 - **Sicherungen entdecken:** findet Einträge anhand der Sicherungen in deinen Speicherorten, etwa nach einer Neuinstallation.
-- **ZFS-Verbindung zu diesem Server:** testet die SSH-Verbindung für ZFS-Datasets.
-- **Alle jetzt replizieren:** schickt die Replik jedes ZFS-Eintrags. Erscheint, solange die ZFS-Kachel gewählt ist.
+- **ZFS-Verbindung zu diesem Server:** prüft, ob BombVault den Server erreicht. Das brauchst du nur für [ZFS-Datasets](zfs-datasets.md).
+- **Alle jetzt replizieren:** schickt von jedem ZFS-Eintrag den neuesten Stand an seinen [zweiten ZFS-Server](zfs-replica.md). Erscheint, solange die ZFS-Kachel gewählt ist.
 
 ## Mehrere Einträge markieren {#select}
 
@@ -40,7 +40,7 @@ Container, VMs und der Flash-Stick erscheinen von selbst. Ordner und Datasets w�
 
 1. Klicke auf **Hinzufügen**.
 2. Wähle **Einen Ordner** oder **Ein ZFS-Dataset**.
-3. Für einen Ordner wählst du eine Freigabe oder einen beliebigen Ordner unter Host Data und gibst dem Set einen Namen, etwa `Documents`. Nach der ersten Sicherung lässt sich der Name nicht mehr ändern.
+3. Für einen Ordner wählst du eine Freigabe oder einen beliebigen Ordner unter Host Data, auf Unraid also unter `/mnt`. Gib dem Eintrag einen Namen, etwa `Documents`. Nach der ersten Sicherung lässt sich der Name nicht mehr ändern.
 
 Zu Datasets siehe [ZFS-Datasets](zfs-datasets.md#items-and-children).
 
@@ -49,13 +49,13 @@ Zu Datasets siehe [ZFS-Datasets](zfs-datasets.md#items-and-children).
 | Wahl | Was passiert |
 |---|---|
 | **Zeitplan pausieren** | Keine geplanten Sicherungen. Der Eintrag zählt als nicht geschützt. **Jetzt sichern** geht weiterhin. |
-| **Nicht sichern** | Der Eintrag zählt nicht mehr als fehlend. **Nicht mehr ausnehmen** holt ihn zurück. |
+| **Nicht sichern** | Der Eintrag zählt nicht mehr als fehlend. Du findest es auf seiner Seite unter **Mehr**, solange ihn kein Zeitplan sichert. **Nicht mehr ausnehmen** an derselben Stelle holt ihn zurück. |
 
 ## Was gesichert wird {#what-is-saved}
 
 | Bereich | Einzelheiten |
 |---|---|
-| **Container** | Appdata und die Definition. Die Ordner wählst du auf der Seite des Eintrags. Daten außerhalb von Host Data werden nicht gesichert, und der Lauf nennt diese Ordner. |
+| **Container** | Die Daten der App (Appdata) und die Einstellungen, mit denen der Container erstellt wurde. Die Ordner wählst du auf der Seite des Eintrags. Docker-Volumes werden mitgesichert. Andere Ordner außerhalb von Host Data werden nicht gesichert, und der Lauf nennt sie. |
 | **VMs** | Disks, Definition und NVRAM. Siehe [VM-Sicherungen](vm-backup-ssh-setup.md). |
 | **Flash** | Das ganze `/boot`. Nur Unraid. |
 | **Selbstsicherung** | BombVaults `/config`: Einstellungen, Anmeldedaten, SSH-Schlüssel und Zertifikate. |

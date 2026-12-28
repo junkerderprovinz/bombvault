@@ -1,6 +1,6 @@
 # Home Assistant
 
-BombVault shows up in Home Assistant as a device with sensors and buttons. You need the MQTT integration and a broker, such as the Mosquitto add-on.
+BombVault shows up in Home Assistant as a device with sensors and buttons. They talk over MQTT, a message service for smart home devices. In Home Assistant you need the MQTT integration and a broker. That is the server that passes the messages on, such as the Mosquitto add-on.
 
 ## Connect it {#home-assistant}
 
@@ -20,14 +20,14 @@ BombVault shows up in Home Assistant as a device with sensors and buttons. You n
 | Running job | What runs now, or `idle` |
 | Open anomalies | How many are open |
 | Next scheduled backup | When it starts |
-| *Section* last backup, last result, repository free space | One set per section |
+| *Section* last backup, last result, repository free space | These three exist for every section, such as containers or VMs |
 | Back up *section* | A button |
 
-Buttons follow the same [limits](mcp-tools.md#starting-backups) as the API.
+The buttons start an entry at most every 15 minutes and four times in 24 hours.
 
 ## Example: a card and an alert {#home-assistant-example}
 
-Look up your entity names under **Developer Tools > States** first. A card:
+First look up your entity names in Home Assistant under **Settings > Tools > States**. Older versions call it **Developer Tools > States**. For a card, edit your dashboard, click **Add card**, pick **Manual** and paste this:
 
 ```yaml
 type: entities
@@ -39,7 +39,7 @@ entities:
   - sensor.bombvault_next_scheduled_backup
 ```
 
-A message to your phone when something is wrong:
+For a message to your phone, open **Settings > Automations & scenes** and click **Create automation > Create new automation**. Pick **Edit in YAML** in the menu at the top right and paste this:
 
 ```yaml
 alias: BombVault needs you
@@ -54,3 +54,5 @@ action:
     data:
       message: "BombVault status: {{ trigger.to_state.state }}. Open the overview."
 ```
+
+Replace `mobile_app_my_phone` with the name of your phone. Under **Developer tools > Actions**, type `notify.mobile_app` to find it.

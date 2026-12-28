@@ -1,5 +1,7 @@
 # MCP tools and limits
 
+MCP is how an AI assistant talks to BombVault. How to connect one is under [MCP server](mcp.md).
+
 ## Tools {#tools}
 
 | Tool | What it does |
@@ -31,7 +33,7 @@
 | Open restore requests per key | 5 |
 | Active keys | 10 |
 
-**Retention guard:** if you keep only a fixed number of backups, an assistant cannot push out the last one you or the schedule made. It has to wait for the next scheduled backup. With only one backup kept, it cannot back up at all.
+**Retention guard:** if you keep only a fixed number of backups, each new one deletes the oldest. An assistant can never start so many that the last backup made by you or the schedule goes. At that point it has to wait for the next scheduled backup. With only one backup kept, it cannot back up at all.
 
 The [API](api.md) and [Home Assistant](home-assistant.md) count towards the limits per entry too.
 
@@ -46,12 +48,12 @@ The [API](api.md) and [Home Assistant](home-assistant.md) count towards the limi
 
 | You see | What to do |
 |---|---|
-| `404` | Create a key, or check the address. It ends in `/mcp`. |
-| `401` | Check the key. If the proxy drops `Authorization`, use `X-API-Key`. After a changed `APP_KEY`, use **Replace key**. With OAuth, sign in again. |
-| `403` | A web page on another address sent the request. Use a desktop client. |
+| `404` | Create a key under **Settings > Integrations > Connected clients**. If you have one, check the address in the assistant. It ends in `/mcp`. |
+| `401` | Check the key. Behind a [reverse proxy](configuration.md#network) it can get lost on the way. Then enter it in the assistant as `X-API-Key` instead of `Authorization`, see [Any other client](mcp-clients.md#other-clients). After a changed `APP_KEY`, use **Replace key**. With OAuth, sign in again. |
+| `403` | The assistant runs as a web page in your browser. BombVault refuses such requests. Use an assistant you install on your computer. |
 | `405` on GET | Normal. Only `POST` works. |
-| `400` with `Accept` | Update the client. |
-| `400` with `batch` | The client must send one message per request. |
+| `400` with `Accept` | Update the assistant. |
+| `400` with `batch` | Update the assistant. It sends several messages at once, and BombVault takes only one per request. If the error stays, use another one. |
 | `429` | Wait a minute. Check whether the assistant is stuck in a loop. |
 | Certificate errors | See [Certificates](mcp-clients.md#tls). |
 | `busy` | Another backup runs. Try later. |
@@ -63,7 +65,7 @@ The [API](api.md) and [Home Assistant](home-assistant.md) count towards the limi
 | `too_many` | Answer the open restore requests. |
 | `domain_off` | Switch the section on under **Settings > General**. |
 | `not_found` | Add the entry in BombVault first. |
-| No authorization server found | Switch on OAuth, set a password and let `/.well-known/` through the proxy. |
+| No authorization server found | Switch on **Sign-in through OAuth** under **Settings > Integrations > MCP server**. Assistants in the cloud then sign in with your password, so set one. Your proxy has to let `/.well-known/` through. See [Assistants in the cloud](mcp-cloud.md#oauth). |
 | Return address not registered | Remove the connector in the client and add it again. |
 
 Do not set the variable `MCPGODEBUG`. A wrong value keeps BombVault from starting.
