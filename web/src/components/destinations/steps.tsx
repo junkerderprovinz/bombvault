@@ -71,7 +71,7 @@ export interface DestinationWords {
 }
 
 export const DESTINATION_WORDS: DestinationWords = {
-  folderTip: "dest.folder.tip",
+  folderTip: "storage.add.folderTip",
   lockNone: "dest.lock.none",
   recovery: "dest.recovery",
 };

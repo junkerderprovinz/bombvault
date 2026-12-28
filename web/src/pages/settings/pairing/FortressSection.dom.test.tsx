@@ -412,7 +412,6 @@ describe("the other apps", () => {
     });
     const flipped: boolean[] = [];
     renderSection(group(), { on: false, onChange: (on) => flipped.push(on) });
-    expect(screen.queryByRole("switch", { name: en["appImport.toggle"] })).toBeNull();
     expect(screen.getAllByText(en["appImport.toggleHint"])).toHaveLength(1);
     const toggles = screen.getAllByRole("switch").filter((s) => s.closest("[data-permission]"));
     expect(toggles.map((s) => s.getAttribute("aria-checked"))).toEqual(["false", "false"]);

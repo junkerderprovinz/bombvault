@@ -11,13 +11,13 @@ require (
 )
 
 require (
-	github.com/coder/websocket v1.8.16 // indirect
+	github.com/coder/websocket v1.8.17 // indirect
 	github.com/ebitengine/purego v0.11.1 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
-	github.com/junkerderprovinz/parleyport v1.6.4 // indirect
-	github.com/ncruces/go-sqlite3 v0.38.0 // indirect
-	github.com/ncruces/go-sqlite3-wasm/v6 v6.7.35401 // indirect
+	github.com/junkerderprovinz/parleyport v1.6.5 // indirect
+	github.com/ncruces/go-sqlite3 v0.39.1 // indirect
+	github.com/ncruces/go-sqlite3-wasm/v6 v6.9.35500 // indirect
 	github.com/ncruces/julianday v1.0.0 // indirect
 	github.com/wailsapp/wails/v3 v3.1.0 // indirect
 	golang.org/x/crypto v0.62.0 // indirect

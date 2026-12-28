@@ -45,7 +45,7 @@ import { formatTs } from "./reltime";
 const t = ((key: string) => en[key as keyof typeof en] ?? key) as never;
 const LRI = "⁦";
 const PDI = "⁩";
-const DOMAIN_PATH = `Unraid · domain repository · ${LRI}backups/containers${PDI}`;
+const DOMAIN_PATH = `Unraid · section repository · ${LRI}backups/containers${PDI}`;
 
 const opts = placementOptions();
 const two = placementOptions({ targets: [targetOption(), targetOption({ id: "t-hz", name: "Hetzner", primary: false })] });
@@ -73,7 +73,7 @@ describe("labels", () => {
   it("names the domain path with the host and keeps its path left to right", () => {
     expect(homeOptionLabel(t, "Unraid", homeOption())).toBe(DOMAIN_PATH);
     expect(homeOptionLabel(t, "Unraid", homeOption({ kind: "domain-remote", scheme: "s3", location: "s3:https://s3.example.com/c" }))).toBe(
-      "Domain repository · remote · s3"
+      "Section repository · remote · s3"
     );
     expect(homeOptionLabel(t, "Unraid", homeOption({ id: "repo-nas", name: "NAS Keller", kind: "local" }))).toBe("NAS Keller · mounted");
   });
