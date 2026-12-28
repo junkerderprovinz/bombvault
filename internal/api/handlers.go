@@ -6899,13 +6899,8 @@ func (h *Handler) handleForeignClose(w http.ResponseWriter, r *http.Request) {
 // POST /api/foreign/restore  body {session, domain, item, snapshot, confirm, target, paths, zvolPool}
 // A non-empty paths[] (files domain only) restores just those subfolders/files
 // from the set into target; empty restores the whole set (issue #123). zvolPool
-// is VMS-DOMAIN-ONLY and OPTIONAL: a destination ZFS pool name for a VM whose
-// disks include a TrueNAS zvol (block-device) disk — required for such a VM's
-// zvol disk(s) to actually restore on a cross-instance (target set) restore;
-// see StartForeignRestore's doc comment. There is no UI for this field yet —
-// it is reachable via a direct API call only; the request fails with a clear,
-// actionable error instead of a deep zfs-receive failure when it's needed but
-// missing. wholeTree, for the zfs domain, restores every dataset of the
+// names the ZFS pool the zvol disks of a VM go into when this host lacks
+// theirs. wholeTree, for the zfs domain, restores every dataset of the
 // snapshot's run into its own subfolder of target. network names the network
 // a container goes onto when this host lacks its own.
 func (h *Handler) handleForeignRestore(w http.ResponseWriter, r *http.Request) {

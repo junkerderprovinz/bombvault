@@ -515,14 +515,8 @@ func foreignItems(m map[string][]restic.Snapshot) []ForeignItem {
 // batchActive with backups and the other restores; returns (false, nil) when
 // one is already running.
 //
-// zvolPool is a VMS-DOMAIN-ONLY, OPTIONAL destination ZFS pool name for a VM
-// whose domain XML carries TrueNAS zvol-backed (block-device) disks —
-// destBase (derived from targetSubPath, see foreignVMDestBase) is a
-// filesystem path and carries no ZFS pool information, so a zvol disk's `zfs
-// receive` target cannot be rebased from it the way a file-backed disk's path
-// is. See prepareRestoreVMForTarget's destZvolPool doc comment for the full
-// rebase/refusal behavior. Ignored for every other domain and for a VM with
-// no zvol disks.
+// zvolPool is the ZFS pool the zvol disks of a VM go into when this host lacks
+// theirs; see zvolPlaces.
 //
 // network is the network a container goes onto when this host lacks its
 // primary one; see placeOnNetwork.
@@ -679,12 +673,7 @@ func (s *Service) prepareForeignRestore(ctx context.Context, sessionID, domain, 
 		// there would fill the host's RAM and brick it, #122). targetSubPath (the
 		// request Target) chooses the destination; empty falls back to the local VM
 		// domains path. prepareRestoreVMForTarget remaps disks + XML and guards the
-		// destination before any restic write. zvolPool is the SEPARATE destination
-		// ZFS pool a TrueNAS zvol-backed disk needs (destBase carries no ZFS pool
-		// information — see prepareRestoreVMForTarget's destZvolPool doc comment);
-		// prepareRestoreVMForTarget refuses cleanly if the VM has zvol disks and
-		// zvolPool was left empty, rather than writing the zvols to the source
-		// box's pool name on this host.
+		// destination before any restic write.
 		destBase, err := s.foreignVMDestBase(targetSubPath)
 		if err != nil {
 			return "", nil, nil, err

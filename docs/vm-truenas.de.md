@@ -25,7 +25,7 @@ TrueNAS speichert die Disks von VMs meist als zvol, ein Volume direkt in ZFS sta
 Bevor beim Wiederherstellen ein zvol überschrieben wird, erstellt BombVault den Snapshot `<dataset>@bombvault-before-restore-<time>`. Entferne ihn mit `zfs destroy`, sobald die VM läuft.
 
 - **VM exportieren** lässt zvols aus.
-- **Auf einem anderen Server** braucht das Wiederherstellen den Namen des ZFS-Pools, in den die Disks sollen. Im Fenster gibt es dafür kein Feld. Stelle die VM deshalb auf dem Server wieder her, von dem sie stammt. Nur wer selbst programmiert, kann den Pool angeben, als `zvolPool` bei `POST /api/foreign/restore`. API-Tokens gelten dort nicht.
+- **Auf einem anderen Server** gibt es den ZFS-Pool der Disks vielleicht nicht. Holst du die VM [aus einem alten Sicherungsordner](restore-other-server.md#old-backup-folder) zurück, stehen in ihrer Zeile dann die Pools dieses Servers. Wähle den, in den die Disks sollen. Ihr Pfad im Pool bleibt gleich. Hat der Server nur einen Pool, ist er schon ausgewählt.
 
 ## TPM {#truenas-vtpm}
 

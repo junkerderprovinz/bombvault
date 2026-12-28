@@ -360,6 +360,7 @@ var pairedRefused = []string{
 	"DELETE /api/receiver/server",
 	"DELETE /api/receiver/server/logins/{id}",
 	"DELETE /api/shared-repo/members/{id}",
+	"POST /api/foreign/vm-pools",
 	"GET /api/shared-repo",
 	"GET /api/shared-repo/others",
 	"POST /api/shared-repo",

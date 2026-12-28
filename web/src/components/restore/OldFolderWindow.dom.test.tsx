@@ -10,7 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
-import type { ForeignInventory, Snapshot } from "../../lib/api";
+import type { ForeignInventory, Snapshot, ZFSReplicaPool } from "../../lib/api";
 import { I18nProvider, countText, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
 import { openSelect, pickOption, settle } from "../selectField.testsupport";
@@ -38,6 +38,8 @@ window.matchMedia = ((query: string) => ({
 const EMPTY: ForeignInventory = { containers: [], vms: [], fileSets: [], zfs: [], dbDumps: [] };
 let inventory: ForeignInventory = EMPTY;
 let missingNetwork = "";
+let missingPool = "";
+let pools: ZFSReplicaPool[] = [];
 let localContainers: string[] = [];
 const session = { phone: false };
 
@@ -86,6 +88,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
     foreignClose: (session: string) => foreignClose(session),
     foreignContainerWarnings: () =>
       Promise.resolve({ ok: true, warnings: [], missingNetwork, networks: missingNetwork ? ["bridge", "proxy"] : [] }),
+    foreignVMPools: () => Promise.resolve({ ok: true, missingPool, pools: missingPool ? pools : [] }),
     foreignRestore: (req: unknown) => foreignRestore(req),
     listForeignFiles: (...a: unknown[]) => listForeignFiles(...a),
     checkRestore: (req: unknown) => checkRestore(req),
@@ -167,6 +170,8 @@ const lastRestore = () => foreignRestore.mock.calls.at(-1)![0] as Record<string,
 beforeEach(() => {
   inventory = EMPTY;
   missingNetwork = "";
+  missingPool = "";
+  pools = [];
   localContainers = [];
 });
 
@@ -350,6 +355,88 @@ describe("a container", () => {
     await press(button(en["common.back"]));
     await press(button(en["recovery.foreignRestore"]));
     expect(lastRestore()).toMatchObject({ overwrite: true });
+  });
+});
+
+describe("a VM whose disks sit in a ZFS pool", () => {
+  const TB = 1024 ** 4;
+  const pool = (name: string): ZFSReplicaPool => ({ name, sizeBytes: 4 * TB, freeBytes: 2 * TB });
+  const poolField = () => screen.queryByRole("combobox", { name: en["zfs.receive.pool"] });
+
+  beforeEach(() => {
+    inventory = { ...EMPTY, vms: [{ name: "win11", snapshots: [] }] };
+  });
+
+  it("asks nothing about a pool this server has", async () => {
+    await connect();
+    expect(poolField()).toBeNull();
+    await press(button(en["recovery.foreignRestore"]));
+    expect(lastRestore()).toMatchObject({ domain: "vms", item: "win11" });
+    expect(lastRestore().zvolPool).toBeUndefined();
+  });
+
+  it("goes into the only pool of this server by itself", async () => {
+    missingPool = "tank";
+    pools = [pool("flash")];
+    await connect();
+    expect(screen.getByText("tank")).toBeTruthy();
+    expect(poolField()!.textContent).toContain("flash");
+    await press(button(en["recovery.foreignRestore"]));
+    expect(checkRestore.mock.calls[0][0]).toMatchObject({ kind: "foreign", name: "win11", zvolPool: "flash" });
+    expect(lastRestore()).toMatchObject({ zvolPool: "flash" });
+  });
+
+  it("waits for a choice between several pools", async () => {
+    missingPool = "tank";
+    pools = [pool("flash"), pool("bulk")];
+    await connect();
+    expect(button(en["recovery.foreignRestore"]).disabled).toBe(true);
+    await pickOption(poolField()!, /bulk/);
+    expect(button(en["recovery.foreignRestore"]).disabled).toBe(false);
+    await press(button(en["recovery.foreignRestore"]));
+    expect(lastRestore()).toMatchObject({ zvolPool: "bulk" });
+  });
+
+  it("says so when this server has no pool at all", async () => {
+    missingPool = "tank";
+    await connect();
+    expect(poolField()).toBeNull();
+    expect(document.body.textContent).toContain(en["restoreCheck.reason.poolMissing"].replace("{name}", "tank"));
+    expect(button(en["recovery.foreignRestore"]).disabled).toBe(true);
+  });
+
+  it("asks before it overwrites a disk that is already there", async () => {
+    missingPool = "tank";
+    pools = [pool("flash")];
+    const disk = { dataset: "flash/vms/win11", size: 1, change: "changed", free: 5, safety: "flash/vms/win11@before" };
+    checkRestore.mockResolvedValueOnce({
+      ok: true,
+      ready: true,
+      checks: [],
+      plan: {
+        inPlace: false,
+        added: 0,
+        changed: 0,
+        unchanged: 0,
+        extra: 0,
+        files: [],
+        listCapped: false,
+        partial: false,
+        missing: false,
+        definition: [],
+        shared: [],
+        zvols: [disk],
+      },
+    } as never);
+    await connect();
+    await press(button(en["recovery.foreignRestore"]));
+    expect(foreignRestore).not.toHaveBeenCalled();
+    const ask = screen.getAllByRole("dialog").at(-1)!;
+    const question = splitLead(en["recovery.foreignExistsConfirm"].replace("{name}", "flash/vms/win11")).question;
+    expect(within(ask).getByRole("heading", { name: question })).toBeTruthy();
+    await press(within(ask).getByRole("button", { name: en["common.confirm"] }));
+    await press(within(ask).getByRole("button", { name: en["confirmButton.overwrite"] }));
+    expect(foreignRestore).toHaveBeenCalledTimes(1);
   });
 });
 

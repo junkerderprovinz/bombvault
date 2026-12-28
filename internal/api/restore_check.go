@@ -235,6 +235,11 @@ func (s *Service) CheckRestore(ctx context.Context, req RestoreCheckRequest) (Re
 			CheckLine{ID: lineSnapshot, Status: lineOK},
 			CheckLine{ID: lineNetwork, Status: lineFail, Reason: reasonNoNetwork, Detail: missingNetworkName(err)})
 		return out, nil
+	case missingPoolName(err) != "":
+		out.Checks = append(out.Checks,
+			CheckLine{ID: lineSnapshot, Status: lineOK},
+			CheckLine{ID: lineSpace, Status: lineFail, Reason: reasonNoPool, Detail: missingPoolName(err)})
+		return out, nil
 	case errors.As(err, &gone):
 		out.Checks = append(out.Checks,
 			CheckLine{ID: lineSnapshot, Status: lineOK},
