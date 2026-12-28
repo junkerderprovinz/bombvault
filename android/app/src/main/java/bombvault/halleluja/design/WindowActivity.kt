@@ -11,6 +11,8 @@ import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
@@ -117,6 +119,8 @@ class WindowActivity : ComponentActivity() {
         server = found
 
         web = WebView(this).apply {
+            // Without it a web view counts as tall as its content, and vh and dvh are 0 in the page.
+            layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = false

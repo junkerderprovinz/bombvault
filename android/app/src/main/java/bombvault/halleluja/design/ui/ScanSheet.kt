@@ -2,6 +2,8 @@ package bombvault.halleluja.design.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -81,6 +83,8 @@ fun ScanSheet(c: AppController, host: HostState, close: () -> Unit) {
 /** The page that reads codes, the one page here that may use the camera. */
 @SuppressLint("SetJavaScriptEnabled")
 private fun scanner(context: Context, onCode: (String) -> Unit, onFail: () -> Unit) = WebView(context).apply {
+    // Without it vh is 0 in the page, as in WindowActivity.
+    layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
     val assets = WebViewAssetLoader.AssetsPathHandler(context)
     val loader = WebViewAssetLoader.Builder().addPathHandler("/") { assets.handle("scanner/$it") }.build()
     settings.javaScriptEnabled = true
