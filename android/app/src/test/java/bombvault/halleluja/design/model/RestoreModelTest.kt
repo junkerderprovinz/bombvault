@@ -157,6 +157,51 @@ class RestoreModelTest {
         assertEquals(listOf(3L, 6L), engine.posts.single().second.ids())
     }
 
+    /** Installs that Android still asks about for [asks] looks, of which [cancelled] come to nothing. */
+    private class Installs(var asks: Int, val cancelled: Set<String> = emptySet()) : AppInstalls {
+        var onLook = {}
+
+        override suspend fun waiting(packages: Set<String>): Boolean {
+            onLook()
+            return asks-- > 0
+        }
+
+        override fun failed(packages: Set<String>) = cancelled intersect packages
+    }
+
+    private suspend fun restoredWithoutRoot(installs: Installs, look: (RestoreModel) -> Unit = {}): RestoreModel {
+        val m = RestoreModel(EngineApi(Engine().apply { root = false }), PhoneStore(MemoryValues()), here, installs)
+        m.refresh()
+        m.open(Scope.Apps)
+        installs.onLook = { look(m) }
+        m.restore(notInstalled = "Failed")
+        return m
+    }
+
+    @Test
+    fun appsAreBackOnceEveryInstallIsAnswered() = runBlocking {
+        val seen = mutableListOf<Sheet.Phase?>()
+        val m = restoredWithoutRoot(Installs(asks = 1)) { seen += it.state.value.sheet?.phase }
+        assertEquals(listOf<Sheet.Phase?>(Sheet.Phase.Running, Sheet.Phase.Running), seen)
+        assertEquals(Sheet.Phase.Done, m.state.value.sheet!!.phase)
+    }
+
+    @Test
+    fun anInstallThatWasCancelledIsNotBack() = runBlocking {
+        val sheet = restoredWithoutRoot(Installs(asks = 0, cancelled = setOf("b"))).state.value.sheet!!
+        assertEquals(Sheet.Phase.Error, sheet.phase)
+        assertEquals("Beta: Failed", sheet.problem)
+    }
+
+    @Test
+    fun closingTheWindowEndsTheWaitForAnInstall() = runBlocking {
+        val m = restoredWithoutRoot(Installs(asks = Int.MAX_VALUE, cancelled = setOf("b"))) {
+            it.close()
+            it.open(Scope.Folders)
+        }
+        assertEquals(Sheet.Phase.Choose, m.state.value.sheet!!.phase)
+    }
+
     @Test
     fun anAppThatDoesNotComeBackIsTold() = runBlocking {
         val (m, _) = loaded(Engine().apply { appErrors = listOf("Alpha: no room") })

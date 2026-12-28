@@ -1,8 +1,10 @@
 package bombvault.halleluja.design
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -85,6 +87,52 @@ class InstallsTest {
     @Test
     fun fileNamesThatAreNoApkAreRefused() {
         assertNull(readInstallRequest(request("org.example.notes", listOf("base.sh"))))
+    }
+
+    private fun waiting(vararg packages: String): List<InstallRequest> {
+        packages.forEach { request(it, listOf("base.apk")) }
+        return pendingInstalls(root.root)
+    }
+
+    @Test
+    fun theSecondInstallIsAskedForOnceTheFirstIsAnswered() {
+        val questions = InstallQuestions()
+        val both = waiting("org.example.a", "org.example.b")
+        assertEquals("org.example.a", questions.next(both, now = 0)?.packageName)
+        assertNull(questions.next(both, now = 3000))
+        questions.settled("org.example.a", installed = false)
+        assertEquals("org.example.b", questions.next(both.drop(1), now = 6000)?.packageName)
+    }
+
+    @Test
+    fun aQuestionThatDoesNotCoverTheAppIsAskedAgain() {
+        val questions = InstallQuestions()
+        assertFalse(questions.lost(now = 90_000))
+        questions.next(waiting("org.example.a"), now = 0)
+        assertFalse(questions.lost(now = 19_000))
+        assertTrue(questions.lost(now = 20_000))
+        assertFalse(questions.lost(now = 23_000))
+    }
+
+    @Test
+    fun aQuestionThatWasOpenForLongIsNotLostWhenTheAppComesBack() {
+        val questions = InstallQuestions()
+        questions.next(waiting("org.example.a"), now = 0)
+        questions.cameBack(now = 90_000)
+        assertFalse(questions.lost(now = 90_000))
+        assertTrue(questions.lost(now = 110_000))
+    }
+
+    @Test
+    fun aCancelledInstallCountsUntilTheAppIsInstalled() {
+        val questions = InstallQuestions()
+        val asked = setOf("org.example.a", "org.example.b")
+        questions.settled("org.example.a", installed = false)
+        questions.settled("org.example.b", installed = true)
+        questions.settled("org.example.c", installed = false)
+        assertEquals(setOf("org.example.a"), questions.failed(asked))
+        questions.settled("org.example.a", installed = true)
+        assertEquals(emptySet<String>(), questions.failed(asked))
     }
 
     @Test
