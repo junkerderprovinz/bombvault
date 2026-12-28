@@ -86,7 +86,8 @@ Wähle unter **Wiederherstellen** eine Sicherung und was zurückkommen soll, an 
 
 ## Einstellungen der App {#settings}
 
-- **Aussehen** ändert Farben und Darstellung auf diesem Handy. Dort schaltest du auch einzelne Benachrichtigungen aus.
+- **Aussehen** ändert Farben und Darstellung auf diesem Handy.
+- **Benachrichtigungen** legt fest, welche Meldungen die App dir schickt.
 - **App-Sperre** fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre.
 - Die **Kachel „Jetzt sichern“** legt einen Knopf in die Schnelleinstellungen.
 - **Einstellungssicherung** speichert die Einstellungen der App in eine Datei.
