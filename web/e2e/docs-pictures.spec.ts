@@ -584,9 +584,9 @@ picture("offsite/receiver", TALL, async (page) => {
 picture("offsite/shared-repository", TALL, async (page) => {
   await stageSharedRepo(page);
   await page.goto("/instances");
-  const shared = card(page, "shared.title");
-  await expect(shared.getByText("office").first()).toBeVisible();
-  return shared;
+  await instance(page, "shared:own").getByRole("button", { name: t("fleet.details"), exact: true }).click();
+  await expect(dialog(page).getByText("office").first()).toBeVisible();
+  return dialog(page);
 });
 
 picture("offsite/emergency-restore", TALL, async (page) => {

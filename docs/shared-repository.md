@@ -22,15 +22,17 @@ You need a [group](pairing.md), a running receiving server, and **Encrypt backup
 2. Pick a **Folder for the shared repository** with plenty of room. Keep port 8001 unless it is taken.
 3. Click **Set up and start**. BombVault starts the container `rest-server-shared` and tests it.
 
-If the holder should back up there too, click **Copy in as well** in the **Shared repository** card afterwards, then switch on the sections under **Storage locations**. This does not replace a copy outside the house, because the repository lies on the holder's own disks.
+The repository then has a card of its own under **Shared repositories**. Its **Details** button opens everything else.
+
+If the holder should back up there too, click **Copy in as well** in **Details**, then switch on the sections under **Storage locations**. This does not replace a copy outside the house, because the repository lies on the holder's own disks.
 
 ## Join as a member {#shared-join}
 
 1. On the other server, open **Storage locations > From your group** and pick **Shared repository on** the holder.
-2. On the holder, click **Allow** on the **Shared repository** card. If joining is not finished within a day, ask again.
+2. The card on the holder now shows a request. Open **Details** there and click **Allow**. If joining is not finished within a day, ask again.
 
-    ![The Shared repository card on the holder, with a request to join and two members.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
-    ![The Shared repository card on the holder, with a request to join and two members.](assets/screenshots/offsite/shared-repository-light.png#only-light)
+    ![The Shared repository window on the holder, with a request to join and two members.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
+    ![The Shared repository window on the holder, with a request to join and two members.](assets/screenshots/offsite/shared-repository-light.png#only-light)
 
 3. On the member, open the new location **Shared with** the holder and switch on the sections to copy.
 
@@ -52,7 +54,7 @@ Members wait with their copies until the window closes. **Tidy up now** starts i
 
 ## See your place in it {#shared-members}
 
-On a member, the **Shared repositories** card shows who else is in, when the last copy ran, when the next clean-up runs and how much space it saves.
+On a member, the repository is on the **Instances** page under **Shared repositories**, with the holder's name. The card shows how many servers are in and when the last copy ran. **Details** names the other servers and says when the next clean-up runs and how much space it saves.
 
 ## Restore {#shared-restore}
 
@@ -60,11 +62,11 @@ Your own backups are on the **Backups** tab of each entry. For those of the othe
 
 ## Leave {#shared-leave}
 
-Click **Leave** on the member, or **Remove** on the holder. The backups stay and age. **Forget backups** under **Servers that left** deletes them all.
+On the member, click **Leave** in **Details**. Or on the holder, click **Remove** next to the server in **Details**. The backups stay and age. **Forget backups** under **Servers that left** deletes them all.
 
 ## Give it up {#shared-give-up}
 
-On the holder, click **Give up** at the bottom of the **Shared repository** card, and click again to confirm. BombVault removes the container of the shared repository and the copies that went there. The backups stay in the folder. Delete it yourself once you no longer need them.
+On the holder, open **Details** on the repository's card. Click **Give up** at the bottom, and click again to confirm. BombVault removes the container of the shared repository and the copies that went there. The backups stay in the folder. Delete it yourself once you no longer need them.
 
 The members are told and stop copying there. If one is offline, it hears about it as soon as it is back. While a backup is still being copied, or BombVault is tidying up, you cannot give up the repository. Try again once that is done.
 
@@ -75,4 +77,4 @@ Afterwards you can set up a new shared repository, also in another folder. The m
 - **A member:** run the [Emergency wizard](emergency.md) on the new server. It finds the repository and its own backups in it.
 - **The holder:** run the wizard with the holder's kit. Then pair the new server again, set up its receiving server and set the clean-up rules again. The members check that the new server really has the repository, then copy there by themselves.
 
-With the holder's kit, another server takes over the repository. If that was a mistake and the old holder still runs, click **Take it back** in its **Shared repository** card.
+With the holder's kit, another server takes over the repository. If that was a mistake and the old holder still runs, click **Take it back** in **Details** there.

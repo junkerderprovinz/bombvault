@@ -1215,7 +1215,7 @@ const tr: Partial<Translations> = {
   "whatsNew.giveBack": "Bir uygulama kendisi için aldığı yedeği, konteynerinin yedek listesinden geri alabilir.",
   "whatsNew.fortressAsks": "FireSquire, ShipLog ve TowerTorch, son yedeğin ne zaman başarılı olduğunu BombVault'a sorabilir ve bir şeyi değiştirmeden önce yeni bir yedek isteyebilir.",
   "whatsNew.pairingCard": "Tek bir kartta örnek adı, ifade ve çıkış var, diğer uygulamalar da Örnekler sekmesindeki gibi kartlarla devam ediyor.",
-  "whatsNew.fortressRemove": "Eşleştirme sayfasında diğer her uygulamanın kartında Kaldır var ve hemen ardından BombVault yeni bir ifade öneriyor, çünkü eskisi uygulamayı yeniden içeri alırdı.",
+  "whatsNew.fortressRemove": "Örnekler sayfasında diğer her uygulamanın kartında Kaldır var ve hemen ardından BombVault yeni bir ifade öneriyor, çünkü eskisi uygulamayı yeniden içeri alırdı.",
   "whatsNew.fortressOpen": "Başka bir uygulamanın kartındaki Aç, o uygulamanın kendi sayfalarını evde de yolda da kendi girişinin arkasında gösterir. Bir eklenti bunun yerine durumunu ve günlüğünün son satırlarını gösterir.",
   "whatsNew.oled": "Tema altındaki OLED, koyu tema her göründüğünde, cihazı izlediğinde de, OLED ve AMOLED ekranlara gerçek siyah verir. Her cihaz kendi seçimini saklar.",
 

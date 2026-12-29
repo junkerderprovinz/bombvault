@@ -22,15 +22,17 @@ Du brauchst eine [Gruppe](pairing.md), einen laufenden Empfangsserver und auf je
 2. Wähle einen **Ordner für das gemeinsame Repository** mit viel Platz. Lass Port 8001, außer er ist belegt.
 3. Klicke auf **Einrichten und starten**. BombVault startet den Container `rest-server-shared` und testet ihn.
 
-Soll auch der Halter dort sichern, klicke danach in der Karte **Gemeinsames Repository** auf **Auch hineinkopieren** und schalte dann unter **Speicherorte** die Bereiche ein. Eine Kopie außer Haus ersetzt das nicht, denn das Repository liegt auf seinen eigenen Platten.
+Danach steht das Repository als eigene Karte unter **Gemeinsame Repositories**. Alles Weitere öffnet dort der Knopf **Details**.
+
+Soll auch der Halter dort sichern, klicke in **Details** auf **Auch hineinkopieren** und schalte dann unter **Speicherorte** die Bereiche ein. Eine Kopie außer Haus ersetzt das nicht, denn das Repository liegt auf seinen eigenen Platten.
 
 ## Als Mitglied beitreten {#shared-join}
 
 1. Öffne auf dem anderen Server **Speicherorte > Aus deiner Gruppe** und wähle **Gemeinsames Repository auf** mit dem Namen des Halters.
-2. Klicke beim Halter in der Karte **Gemeinsames Repository** auf **Erlauben**. Ist der Beitritt nicht innerhalb eines Tages abgeschlossen, frage erneut.
+2. Die Karte beim Halter zeigt jetzt eine Anfrage. Öffne dort **Details** und klicke auf **Erlauben**. Ist der Beitritt nicht innerhalb eines Tages abgeschlossen, frage erneut.
 
-    ![Die Karte Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und zwei Mitgliedern.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
-    ![Die Karte Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und zwei Mitgliedern.](assets/screenshots/offsite/shared-repository-light.png#only-light)
+    ![Das Fenster Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und zwei Mitgliedern.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
+    ![Das Fenster Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und zwei Mitgliedern.](assets/screenshots/offsite/shared-repository-light.png#only-light)
 
 3. Öffne beim Mitglied den neuen Speicherort **Shared with** mit dem Namen des Halters und schalte die Bereiche ein, die kopiert werden sollen.
 
@@ -52,7 +54,7 @@ Die Mitglieder warten mit ihren Kopien, bis das Fenster zu ist. **Jetzt aufräum
 
 ## Dein Platz darin {#shared-members}
 
-Beim Mitglied zeigt die Karte **Gemeinsame Repositories**, wer sonst noch dabei ist, wann die letzte Kopie lief, wann als Nächstes aufgeräumt wird und wie viel Platz es spart.
+Beim Mitglied steht das Repository auf der Seite **Instanzen** unter **Gemeinsame Repositories**, mit dem Namen des Halters. Die Karte zeigt, wie viele Server dabei sind und wann die letzte Kopie lief. **Details** nennt die anderen Server und sagt, wann als Nächstes aufgeräumt wird und wie viel Platz es spart.
 
 ## Wiederherstellen {#shared-restore}
 
@@ -60,11 +62,11 @@ Deine eigenen Sicherungen findest du im Reiter **Sicherungen** jedes Eintrags. F
 
 ## Austreten {#shared-leave}
 
-Klicke beim Mitglied auf **Austreten** oder beim Halter auf **Entfernen**. Die Sicherungen bleiben und altern. **Sicherungen vergessen** unter **Ausgetretene Server** löscht sie alle.
+Klicke beim Mitglied in **Details** auf **Austreten** oder beim Halter in **Details** neben dem Server auf **Entfernen**. Die Sicherungen bleiben und altern. **Sicherungen vergessen** unter **Ausgetretene Server** löscht sie alle.
 
 ## Aufgeben {#shared-give-up}
 
-Klicke beim Halter unten auf der Karte **Gemeinsames Repository** auf **Aufgeben** und zur Bestätigung ein zweites Mal. BombVault entfernt den Container des gemeinsamen Repositorys und die Kopien, die dorthin gingen. Die Sicherungen bleiben im Ordner liegen. Lösch ihn selbst, wenn du sie nicht mehr brauchst.
+Öffne beim Halter **Details** auf der Karte des Repositorys. Klicke ganz unten auf **Aufgeben** und zur Bestätigung ein zweites Mal. BombVault entfernt den Container des gemeinsamen Repositorys und die Kopien, die dorthin gingen. Die Sicherungen bleiben im Ordner liegen. Lösch ihn selbst, wenn du sie nicht mehr brauchst.
 
 Die Mitglieder erfahren davon und kopieren nicht mehr dorthin. Ist eines offline, hört es davon, sobald es wieder da ist. Solange noch eine Sicherung dorthin kopiert wird oder BombVault gerade aufräumt, kannst du das Repository nicht aufgeben. Versuch es danach noch einmal.
 
@@ -75,4 +77,4 @@ Danach kannst du ein neues gemeinsames Repository einrichten, auch in einem ande
 - **Ein Mitglied:** Starte den [Notfall-Assistenten](emergency.md) auf dem neuen Server. Er findet das Repository und die eigenen Sicherungen darin.
 - **Der Halter:** Starte den Assistenten mit dem Kit des Halters. Kopple dann den neuen Server neu, richte seinen Empfangsserver ein und lege die Aufräumregeln wieder fest. Die Mitglieder prüfen, ob der neue Server das Repository wirklich hat, und kopieren danach von selbst dorthin.
 
-Mit dem Kit des Halters übernimmt ein anderer Server das Repository. War das ein Versehen und der alte Halter läuft noch, klicke bei ihm in der Karte **Gemeinsames Repository** auf **Zurückholen**.
+Mit dem Kit des Halters übernimmt ein anderer Server das Repository. War das ein Versehen und der alte Halter läuft noch, klicke bei ihm in **Details** auf **Zurückholen**.

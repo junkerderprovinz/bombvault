@@ -1,11 +1,13 @@
 // The rows and the section the Pairing page builds on the fortress. One phrase
 // opens the group and the fortress alike, so the page speaks of the group only.
 import { useMemo, useRef, useSyncExternalStore, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   createFortressFlow,
   fill,
   fortressText,
   joinRefusalText,
+  listOf,
   openRefusalText,
   phraseReady,
   type ChangeAnswer,
@@ -22,8 +24,10 @@ import { FieldRow } from "@glimstone/react/FieldRow";
 import { FortressStatusWindow } from "@glimstone/react/FortressStatusWindow";
 import { glyphFor } from "@glimstone/react/glyphs";
 import { Window } from "@glimstone/react/Window";
-import { Fortress, FortressPhraseRow, FortressSwitchRow } from "@glimstone/react/Fortress";
+import { Fortress, FortressPhraseRow } from "@glimstone/react/Fortress";
+import { FortressPermissions } from "@glimstone/react/FortressPermissions";
 import { ConfirmButton } from "../../../components/ConfirmButton";
+import { IconFleet } from "../../../components/navGlyphs";
 import {
   changeFortressPhrase,
   failureOf,
@@ -170,6 +174,16 @@ export function useOpenMember(view: FortressState, text: FortressText): [(app: F
   ];
 }
 
+/** useChangePhrase asks for a new phrase and reads the page again once there is one. */
+function useChangePhrase(onChanged: () => void): () => Promise<ChangeAnswer> {
+  const text = useFortressText();
+  return () =>
+    changePhrase(text).then((answer) => {
+      if (answer.words) onChanged();
+      return answer;
+    });
+}
+
 /** usePhraseHandlers is what showing and changing the phrase need, for the card that holds the phrase row. */
 function usePhraseHandlers(view: FortressState, group: GroupState, onChanged: () => void) {
   const text = useFortressText();
@@ -181,11 +195,7 @@ function usePhraseHandlers(view: FortressState, group: GroupState, onChanged: ()
     if (r.ok && r.phrase) return { words: r.phrase.split(" ") };
     return { error: r.error ?? text.failed };
   };
-  const onChangePhrase = (): Promise<ChangeAnswer> =>
-    changePhrase(text).then((answer) => {
-      if (answer.words) onChanged();
-      return answer;
-    });
+  const onChangePhrase = useChangePhrase(onChanged);
   return { onShowPhrase, onChangePhrase, phraseQr };
 }
 
@@ -244,13 +254,25 @@ export function RejoinRow({ onChanged }: { onChanged: () => void }) {
   );
 }
 
-export function OtherAppsRow({ apps, on, onChange }: { apps: FortressApp[]; on: boolean; onChange: (on: boolean) => void }) {
-  const { lang } = useT();
+/** OtherAppsRow names the other apps of the group, whose cards stand on the Instances page, and leads there. */
+export function OtherAppsRow({ apps }: { apps: FortressApp[] }) {
+  const { t, lang } = useT();
   const text = useFortressText();
+  const navigate = useNavigate();
   return (
-    <div data-search-row={text.showOthers}>
-      <FortressSwitchRow text={text} lang={lang} apps={apps} on={on} onChange={onChange} />
-    </div>
+    <FieldRow
+      data-search-row={text.showOthers}
+      label={text.showOthers}
+      hint={text.about}
+      drawn={
+        <span className="glim-fortress-switch-text">
+          <span className="glim-fortress-switch-name">{text.showOthers}</span>
+          <span className="glim-fortress-sub">{listOf(lang, apps.map((app) => app.name))}</span>
+        </span>
+      }
+    >
+      <Button label={t("instances.title")} labelKey="instances.title" glyph={<IconFleet />} onClick={() => navigate("/instances")} />
+    </FieldRow>
   );
 }
 
@@ -270,32 +292,22 @@ function useJoin(onChanged: () => void): (words: string[]) => Promise<FortressAn
   };
 }
 
-/**
- * The other apps of the group and what they may do, below BombVault's own
- * cards. After the last other app was removed the section stays for the line
- * that no new app can join until the phrase changes.
- */
-export function FortressSection({
+/** OtherApps draws the cards of the other apps, which get what asks before one
+ *  of them goes, and names the apps that were removed since the phrase last
+ *  changed. With neither it stays mounted out of sight, since its window still
+ *  shows the new phrase after the last removed app is off the list. */
+export function OtherApps({
   view,
-  apps,
-  group,
-  showOthers,
-  hueStart,
   onChanged,
+  children,
 }: {
   view: FortressState;
-  apps: FortressApp[];
-  group: GroupState;
-  showOthers: boolean;
-  hueStart: number;
   onChanged: () => void;
+  children?: (remove: (id: string, name: string) => void) => ReactNode;
 }) {
-  const { t, lang } = useT();
-  const { push } = useToast();
+  const { lang } = useT();
   const text = useFortressText();
-  const [onOpen, statusWindow] = useOpenMember(view, text);
-  const phrase = usePhraseHandlers(view, group, onChanged);
-  const onJoin = useJoin(onChanged);
+  const onChangePhrase = useChangePhrase(onChanged);
 
   const onRemove = async (id: string): Promise<FortressAnswer> => {
     const r = await removeFortressMember(id);
@@ -303,6 +315,49 @@ export function FortressSection({
     onChanged();
     return { ok: true };
   };
+
+  return (
+    <div className={children || view.removed.length > 0 ? undefined : "hidden"}>
+      <Fortress
+        text={text}
+        lang={lang}
+        app={APP}
+        joined
+        hideSwitch
+        showOthers={false}
+        apps={[]}
+        permissions={[]}
+        onPermission={() => Promise.resolve({})}
+        onJoin={() => Promise.resolve({})}
+        onRemove={onRemove}
+        onChangePhrase={view.phrase ? onChangePhrase : undefined}
+        removed={view.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
+        pairedWith={view.pairedWith}
+        labelKeys={LABEL_KEYS}
+      >
+        {children}
+      </Fortress>
+    </div>
+  );
+}
+
+/** FortressSection is what the other apps of the group may do, and the line
+ *  that no new app can join after one was removed. */
+export function FortressSection({
+  view,
+  apps,
+  hueIndex,
+  onChanged,
+}: {
+  view: FortressState;
+  apps: FortressApp[];
+  hueIndex: number;
+  onChanged: () => void;
+}) {
+  const { t } = useT();
+  const { push } = useToast();
+  const text = useFortressText();
+
   const onPermission = async (id: string, on: boolean): Promise<FortressAnswer> => {
     const r = await setFortressPermission(permissionOf(id, on));
     if (!r.ok) return { error: r.error ?? text.failed };
@@ -311,29 +366,20 @@ export function FortressSection({
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <Fortress
-        text={text}
-        lang={lang}
-        app={APP}
-        joined
-        hideSwitch
-        showOthers={showOthers}
-        apps={apps}
-        permissions={fortressPermissions(view.permissions, view.members, t)}
-        onPermission={onPermission}
-        notify={(message, severity) => push(message, severity)}
-        onJoin={onJoin}
-        onRemove={onRemove}
-        onChangePhrase={view.phrase ? phrase.onChangePhrase : undefined}
-        removed={view.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
-        onOpen={onOpen}
-        pairedWith={view.pairedWith}
-        labelKeys={LABEL_KEYS}
-        hueStart={hueStart}
-      />
-      {statusWindow}
-    </div>
+    <>
+      <OtherApps view={view} onChanged={onChanged} />
+      {apps.length > 0 && (
+        <FortressPermissions
+          text={text}
+          app={APP}
+          apps={[APP, ...apps]}
+          permissions={fortressPermissions(view.permissions, view.members, t)}
+          onPermission={onPermission}
+          notify={(message, severity) => push(message, severity)}
+          hueIndex={hueIndex}
+        />
+      )}
+    </>
   );
 }
 

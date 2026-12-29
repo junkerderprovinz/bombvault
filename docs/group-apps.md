@@ -6,9 +6,9 @@ Your BombVault servers and phones form a [group](pairing.md). You join with twel
 
 1. In BombVault, open **Settings > Pairing** and click **Show phrase**, or **Generate phrase** the first time. Enter the words in the other app, or scan the QR code.
 2. If the other app has a group already and BombVault has none, click **Enter phrase** in BombVault instead.
-3. On the same page, switch on **Other apps in the group**.
+3. The app is now on the **Instances** page under **Other apps in the group**. You can open or remove it there.
 
-Below it, **Permissions** has a switch for everything an app may do. All start on except [giving backups back](#app-backup), which only the other app can switch on.
+Under **Settings > Pairing**, **Permissions** has a switch for everything an app may do. All start on except [giving backups back](#app-backup), which only the other app can switch on.
 
 | App | What it does with BombVault |
 |---|---|
