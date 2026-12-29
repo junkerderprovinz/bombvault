@@ -234,7 +234,6 @@ export function BackupList({
 }: {
   /** The container an app's own backup is downloaded from. */
   name: string;
-  /** Whether an app's own backup may go back to the app. */
   timeline: TimelineState;
   runs: Run[];
   /** Whether an open finding was raised on the backup. */
