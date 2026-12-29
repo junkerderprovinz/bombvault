@@ -9,6 +9,11 @@ import (
 	"strings"
 )
 
+// ChecksSchedule is when a new installation checks its local backups. At noon
+// a computer is on, the nightly backups are done, and the delete protection
+// test runs on another day.
+const ChecksSchedule = "weekly Wed 12:00"
+
 // Settings mirrors the single-row settings table.
 type Settings struct {
 	EncryptionEnabled bool
@@ -164,15 +169,15 @@ type Settings struct {
 	// InstanceName is this instance's display name, the name the other
 	// members of its pairing group show it under.
 	InstanceName string
-	// DrillsEnabled turns on scheduled restore-verification drills. Off by
-	// default, because a drill reads back real pack data and costs I/O.
+	// DrillsEnabled turns on scheduled restore-verification drills. On in a new
+	// installation; an older one is asked once (see ChecksDecided).
 	DrillsEnabled bool
 	// OffsiteDrillsEnabled gates the scheduled off-site DR drill. When off, the
 	// scheduled local integrity check still runs and the off-site check can be
-	// started by hand. Default on.
+	// started by hand. Off in a new installation.
 	OffsiteDrillsEnabled bool
 	// DrillsSchedule is the cadence for scheduled drills, in the backup-schedule
-	// grammar. Default 'off'.
+	// grammar. ChecksSchedule in a new installation.
 	DrillsSchedule string
 	// DrillsSubsetPct is the percentage of pack data each drill reads back and
 	// re-verifies (`restic check --read-data-subset`). Clamped 1..100; defaults to 5.
@@ -181,6 +186,10 @@ type Settings struct {
 	// encryption-key recovery kit. Until then the dashboard shows a reminder
 	// while encryption is on.
 	RecoveryKitAck bool
+	// ChecksDecided records that somebody turned the automatic checks on, left
+	// them off or changed their plan. Until then the overview asks while they
+	// are off.
+	ChecksDecided bool
 	// Per-domain flag that the off-site repo is append-only. The far side (for
 	// example rest-server --append-only) enforces it; with the flag set BombVault
 	// skips its own off-site retention prune and refuses off-site deletes.
@@ -343,7 +352,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		       rclone_conf, notify_conf, cloud_conf, registry_auths,
 		       metrics_enabled, metrics_token, widget_token,
 		       drills_enabled, drills_schedule, drills_subset_pct, offsite_drills_enabled,
-		       recovery_kit_ack,
+		       recovery_kit_ack, checks_decided,
 		       containers_offsite_immutable, vms_offsite_immutable, flash_offsite_immutable, config_offsite_immutable, files_offsite_immutable, zfs_offsite_immutable,
 		       offsite_growth_budget_gb, tamper_test_schedule, dr_drill_target, dr_drill_target_vm,
 		       flash_zip_export_enabled, flash_zip_export_path, flash_zip_export_keep,
@@ -390,7 +399,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		&s.RcloneConf, &s.NotifyConf, &s.CloudConf, &s.RegistryAuths,
 		&metricsEnabled, &s.MetricsToken, &s.WidgetToken,
 		&drillsEnabled, &s.DrillsSchedule, &s.DrillsSubsetPct, &offsiteDrillsEnabled,
-		&recoveryKitAck,
+		&recoveryKitAck, &s.ChecksDecided,
 		&contImmutable, &vmsImmutable, &flashImmutable, &configImmutable, &filesImmutable, &zfsImmutable,
 		&s.OffsiteGrowthBudgetGB, &s.TamperTestSchedule, &s.DRDrillTarget, &s.DRDrillTargetVM,
 		&flashZipExportEnabled, &s.FlashZipExportPath, &s.FlashZipExportKeep,
@@ -581,6 +590,7 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		  drills_subset_pct      = ?,
 		  offsite_drills_enabled = ?,
 		  recovery_kit_ack       = ?,
+		  checks_decided         = ?,
 		  containers_offsite_immutable = ?,
 		  vms_offsite_immutable        = ?,
 		  flash_offsite_immutable      = ?,
@@ -663,7 +673,7 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		s.RcloneConf, s.NotifyConf, s.CloudConf, s.RegistryAuths,
 		boolInt(s.MetricsEnabled), s.MetricsToken, s.WidgetToken,
 		boolInt(s.DrillsEnabled), s.DrillsSchedule, s.DrillsSubsetPct, boolInt(s.OffsiteDrillsEnabled),
-		boolInt(s.RecoveryKitAck),
+		boolInt(s.RecoveryKitAck), boolInt(s.ChecksDecided),
 		boolInt(s.ContainersOffsiteImmutable), boolInt(s.VMsOffsiteImmutable), boolInt(s.FlashOffsiteImmutable), boolInt(s.ConfigOffsiteImmutable), boolInt(s.FilesOffsiteImmutable), boolInt(s.ZFSOffsiteImmutable),
 		s.OffsiteGrowthBudgetGB, s.TamperTestSchedule, s.DRDrillTarget, s.DRDrillTargetVM,
 		boolInt(s.FlashZipExportEnabled), s.FlashZipExportPath, s.FlashZipExportKeep,
@@ -711,6 +721,16 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		return fmt.Errorf("UpdateSettings: %w", err)
 	}
 	return nil
+}
+
+// PlanChecks turns on the check a new installation starts with: 5% of the local
+// backups once a week, without the off-site trial restore and the start test.
+func (s *Settings) PlanChecks() {
+	s.DrillsEnabled = true
+	s.DrillsSchedule = ChecksSchedule
+	s.DrillsSubsetPct = 5
+	s.OffsiteDrillsEnabled = false
+	s.StartTestEnabled = false
 }
 
 func boolInt(b bool) int {

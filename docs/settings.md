@@ -38,6 +38,8 @@ Under **Verify > Check backups**, each section shows its last check. **More** ha
 
 **Verify > Automatic checks** sets the plan for restore checks, the off-site trial restore, the delete protection test and **Start test**, which starts one container as an isolated copy.
 
+A new installation reads 5% of your local backups once a week. If a repository is in the cloud, the weekly check only looks whether everything is still there and downloads no backups. The off-site trial restore and **Start test** are off until you switch them on. Once the off-site trial restore is on, the weekly check reads its 5% from the cloud too.
+
 ## Performance {#performance}
 
 Under **System > Performance**:

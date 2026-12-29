@@ -424,6 +424,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/verify/{domain}", h.handleRunDrill)
 	mux.HandleFunc("GET /api/verify", h.handleDrills)
 	mux.HandleFunc("GET /api/checks/items", h.handleItemChecks)
+	mux.HandleFunc("POST /api/checks/decision", h.handleDecideChecks)
 	mux.HandleFunc("POST /api/checks/probe/{id}", h.handleProbeItem)
 	mux.HandleFunc("POST /api/checks/starttest/{id}", h.handleStartTest)
 	mux.HandleFunc("POST /api/unlock/{domain}", h.handleUnlock)

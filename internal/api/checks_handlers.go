@@ -70,6 +70,47 @@ func (h *Handler) handleItemChecks(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"items": items}))
 }
 
+// drillPlan is what the settings say about the scheduled checks.
+type drillPlan struct {
+	on       bool
+	schedule string
+	percent  int
+	offsite  bool
+	start    bool
+}
+
+func drillPlanOf(s store.Settings) drillPlan {
+	return drillPlan{s.DrillsEnabled, s.DrillsSchedule, s.DrillsSubsetPct, s.OffsiteDrillsEnabled, s.StartTestEnabled}
+}
+
+// handleDecideChecks answers POST /api/checks/decision, the question an
+// installation from before the weekly check is asked once. Checks that were
+// switched on since the page asked keep their plan.
+func (h *Handler) handleDecideChecks(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		On bool `json:"on"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	s, err := h.store.MutateSettings(func(cur *store.Settings) error {
+		cur.ChecksDecided = true
+		if body.On && !cur.DrillsEnabled {
+			cur.PlanChecks()
+		}
+		return nil
+	})
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	if err := h.scheduler.ReloadWithGates(s, h.dueGates()); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(nil))
+}
+
 // handleProbeItem answers POST /api/checks/probe/{id}: a restore probe of the
 // item's newest backup, run now.
 func (h *Handler) handleProbeItem(w http.ResponseWriter, r *http.Request) {

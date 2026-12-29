@@ -18,6 +18,7 @@ import {
   ackFailedCopies,
   ackRecoveryKit,
   ackRuns,
+  decideChecks,
   downloadRecoveryKit,
   openedAsPairedPhone,
   replicateOffsite,
@@ -515,12 +516,60 @@ function RecoveryKitRow({ t }: { t: T }) {
   );
 }
 
+function ChecksOffRow({ t }: { t: T }) {
+  const { push } = useToast();
+  const [busy, setBusy] = useState(false);
+
+  function decide(on: boolean) {
+    setBusy(true);
+    decideChecks(on)
+      .then((res) => {
+        if (res.ok) window.dispatchEvent(new Event("bv:settings-changed"));
+        else push(res.error ?? t("common.saveFailed"), "fail");
+      })
+      .catch((err) => push(err instanceof Error ? err.message : t("common.saveFailed"), "fail"))
+      .finally(() => setBusy(false));
+  }
+
+  return (
+    <Row
+      testid="need-checks-off"
+      tone="warn"
+      title={t("overview.needs.checksTitle")}
+      actions={
+        <>
+          <Button
+            className={TOUCH}
+            label={t("signin.tile.twoFactor.turnOn")}
+            labelKey="signin.tile.twoFactor.turnOn"
+            glyph={<IconConfirm />}
+            tone="accent"
+            onClick={() => decide(true)}
+            disabled={busy}
+          />
+          <Button
+            className={TOUCH}
+            label={t("overview.needs.checksLeaveOff")}
+            labelKey="overview.needs.checksLeaveOff"
+            glyph={<IconClearSelection />}
+            tone="neutral"
+            onClick={() => decide(false)}
+            disabled={busy}
+          />
+        </>
+      }
+    >
+      <p className={WHOLE}>{t("overview.needs.checksBody")}</p>
+    </Row>
+  );
+}
+
 /**
  * NeedsCard lists what waits for the person, each with the action that
  * settles it: a backup key that does not open, a failed run, an entry
  * nothing backs up, a section whose off-site copies wait until backups found
  * from before this database are taken as this server's own, a failed off-site
- * copy, an anomaly, the recovery kit.
+ * copy, an anomaly, the recovery kit, a weekly check nobody decided about.
  * An entry nothing backs up can also be left that way, which takes it off
  * the list. A backup that waits for its app stands there too, in amber,
  * with its next try, until it goes through or its wait ends.
@@ -573,6 +622,8 @@ export function NeedsCard({
                 return <AnomalyRow key={`finding:${need.finding.id}`} finding={need.finding} t={t} lang={lang} />;
               case "recoveryKit":
                 return <RecoveryKitRow key="kit" t={t} />;
+              case "checksOff":
+                return <ChecksOffRow key="checks" t={t} />;
             }
           })}
         </ul>

@@ -203,8 +203,14 @@ describe("needsOf", () => {
       locations: [box([copy()])],
       anomalies: [finding("a", "warning")],
       kitDue: true,
+      checksUndecided: true,
     });
-    expect(needs.map((n) => n.is)).toEqual(["failedRun", "unprotected", "failedCopy", "anomaly", "recoveryKit"]);
+    expect(needs.map((n) => n.is)).toEqual(["failedRun", "unprotected", "failedCopy", "anomaly", "recoveryKit", "checksOff"]);
+  });
+
+  it("asks about the weekly check once there is a backup to check", () => {
+    expect(needsOf({ ...nothing, items: [item({})], checksUndecided: true })).toEqual([{ is: "checksOff" }]);
+    expect(needsOf({ ...nothing, items: [item({ lastBackup: 0, lastRunStatus: "" })], checksUndecided: true })).toEqual([]);
   });
 
   it("asks once per section whose copies wait for the decision, whatever the number of locations", () => {

@@ -1705,6 +1705,9 @@ func mergeImportedSettings(existing store.Settings, v settingsView, root string)
 	out.DrillsSubsetPct = max(1, min(100, v.DrillsSubsetPct))
 	out.OffsiteDrillsEnabled = v.OffsiteDrillsEnabled
 	out.StartTestEnabled = v.StartTestEnabled
+	if v.ChecksDecided != nil && *v.ChecksDecided {
+		out.ChecksDecided = true
+	}
 	out.ContainersOffsiteImmutable = v.ContainersOffsiteImmutable
 	out.VMsOffsiteImmutable = v.VMsOffsiteImmutable
 	out.FlashOffsiteImmutable = v.FlashOffsiteImmutable

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/platform"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 func TestAPhoneReportsTheFolderSectionOnly(t *testing.T) {
@@ -54,5 +55,33 @@ func TestAPhoneReportsItsPlatform(t *testing.T) {
 	h, _, _ := desktopRouter(t, platform.Android{})
 	if _, m := doJSON(t, h, http.MethodGet, "/api/settings", ""); m["platform"] != "android" {
 		t.Errorf("platform = %v", m["platform"])
+	}
+}
+
+func TestAPhoneTakesNoWeeklyCheckFromAServer(t *testing.T) {
+	_, st, svc := desktopRouter(t, platform.Android{})
+	if err := svc.FitSections(); err != nil {
+		t.Fatal(err)
+	}
+	s, err := st.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.DrillsEnabled || !s.ChecksDecided {
+		t.Fatalf("checks on %v, decided %v, want them off without a question", s.DrillsEnabled, s.ChecksDecided)
+	}
+}
+
+func TestAComputerKeepsTheWeeklyCheck(t *testing.T) {
+	_, st, svc := desktopRouter(t, platform.Desktop{})
+	if err := svc.FitSections(); err != nil {
+		t.Fatal(err)
+	}
+	s, err := st.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s.DrillsEnabled || s.DrillsSchedule != store.ChecksSchedule {
+		t.Fatalf("checks on %v at %q, want them on at %q", s.DrillsEnabled, s.DrillsSchedule, store.ChecksSchedule)
 	}
 }

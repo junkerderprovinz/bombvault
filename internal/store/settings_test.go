@@ -38,8 +38,8 @@ func TestSettingsRoundtrip(t *testing.T) {
 	if s.DRDrillTarget != "" {
 		t.Fatalf("default dr_drill_target must be empty, got %q", s.DRDrillTarget)
 	}
-	if !s.OffsiteDrillsEnabled {
-		t.Fatal("default offsite_drills_enabled should be true")
+	if s.OffsiteDrillsEnabled || s.ChecksDecided {
+		t.Fatal("default offsite_drills_enabled and checks_decided must be false")
 	}
 
 	s.ContainersPath = "custom/path"
@@ -50,7 +50,8 @@ func TestSettingsRoundtrip(t *testing.T) {
 	s.OffsiteGrowthBudgetGB = 500
 	s.TamperTestSchedule = "daily 05:15"
 	s.DRDrillTarget = "plex"
-	s.OffsiteDrillsEnabled = false
+	s.OffsiteDrillsEnabled = true
+	s.ChecksDecided = true
 	if err := r.UpdateSettings(s); err != nil {
 		t.Fatalf("UpdateSettings: %v", err)
 	}
@@ -77,8 +78,8 @@ func TestSettingsRoundtrip(t *testing.T) {
 	if s2.DRDrillTarget != "plex" {
 		t.Fatalf("dr_drill_target not persisted: %q", s2.DRDrillTarget)
 	}
-	if s2.OffsiteDrillsEnabled {
-		t.Fatalf("offsite_drills_enabled not persisted as false: %+v", s2)
+	if !s2.OffsiteDrillsEnabled || !s2.ChecksDecided {
+		t.Fatalf("offsite_drills_enabled and checks_decided not persisted: %+v", s2)
 	}
 }
 

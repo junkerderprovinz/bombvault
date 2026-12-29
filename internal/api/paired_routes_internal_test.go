@@ -328,6 +328,7 @@ var pairedRefused = []string{
 	"POST /api/group/deposit/renew",
 	"POST /api/group/deposits/releases/{id}",
 	"POST /api/recovery-kit/ack",
+	"POST /api/checks/decision",
 	"POST /api/recovery-kit/read",
 	// The server's own snapshots: reading them reaches the host, and every
 	// action changes it.

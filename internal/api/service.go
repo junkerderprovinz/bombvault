@@ -18454,7 +18454,14 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 		// drill does not fail with "repository is already locked", as in
 		// CheckDomain.
 		s.unlockStale(ctx, r.Loc, rMode)
-		if checkErr = s.engine.CheckData(ctx, r.Loc, pct, rMode); checkErr != nil {
+		// Reading a remote repository downloads it, which a metered cloud charges
+		// for. The plan does that only where the off-site trial restore may too.
+		if wait && !settings.OffsiteDrillsEnabled && restic.IsRemoteRepo(r.Loc) {
+			checkErr = s.engine.Check(ctx, r.Loc, rMode)
+		} else {
+			checkErr = s.engine.CheckData(ctx, r.Loc, pct, rMode)
+		}
+		if checkErr != nil {
 			checkErr = fmt.Errorf("reading back %s: %w", s.refName(r), checkErr)
 			break
 		}

@@ -399,4 +399,25 @@ describe("NeedsCard", () => {
     const row = within(screen.getByTestId("need-recovery-kit"));
     expect(row.getAllByRole("button").map((b) => b.textContent)).toEqual([en["dbdump.download"], en["recovery.stored"]]);
   });
+
+  it.each([
+    ["signin.tile.twoFactor.turnOn", true],
+    ["overview.needs.checksLeaveOff", false],
+  ] as const)("settles the weekly check with %s", async (label, on) => {
+    const settingsChanged = vi.fn();
+    window.addEventListener("bv:settings-changed", settingsChanged);
+    renderCard([{ is: "checksOff" }]);
+
+    press(within(screen.getByTestId("need-checks-off")), en[label]);
+    await act(async () => {});
+    expect(called("decideChecks")).toEqual([[on]]);
+    expect(settingsChanged).toHaveBeenCalledOnce();
+    window.removeEventListener("bv:settings-changed", settingsChanged);
+  });
+
+  it("says in full what the weekly check would do, on a phone too", () => {
+    renderCard([{ is: "checksOff" }]);
+    expect(screen.getByText(en["overview.needs.checksTitle"])).toBeTruthy();
+    expect(screen.getByText(en["overview.needs.checksBody"]).className).not.toContain("truncate");
+  });
 });

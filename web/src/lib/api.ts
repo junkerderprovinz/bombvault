@@ -377,13 +377,15 @@ export interface Settings {
   widgetToken: string;
   widgetTokenSet: boolean;
   drillsEnabled: boolean;
-  /** Scheduled off-site DR drill; default on. When off, only the manual
-   *  off-site DR button runs (the free local integrity check still runs). */
+  /** The off-site trial restore that runs with the weekly check. When off, it
+   *  runs by hand and the check of the local backups still runs. */
   offsiteDrillsEnabled: boolean;
   /** Adds a container start test to every scheduled restore check. */
   startTestEnabled: boolean;
   drillsSchedule: string;
   drillsSubsetPct: number;
+  /** Somebody has turned the weekly check on or chosen to leave it off. */
+  checksDecided: boolean;
   /** True once the user has downloaded + safely stored the encryption recovery
    *  kit, which dismisses the dashboard nag. */
   recoveryKitAck: boolean;
@@ -2849,6 +2851,18 @@ export async function downloadRecoveryKit(): Promise<string | null> {
  */
 export function ackRecoveryKit(): Promise<OkEnvelope> {
   return fetchJSON("/api/recovery-kit/ack", { method: "POST" });
+}
+
+/**
+ * POST /api/checks/decision: answers whether the backups are checked once a
+ * week. Either answer settles the question for good.
+ */
+export function decideChecks(on: boolean): Promise<OkEnvelope> {
+  return fetchJSON("/api/checks/decision", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ on }),
+  });
 }
 
 /** POST /api/check/{domain} — verify a domain's restic repo integrity. */

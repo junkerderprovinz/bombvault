@@ -26,7 +26,9 @@ export type Need =
    *  copies wait until the person takes them as this server's own. */
   | { is: "copyDecision"; domain: PlacementDomain }
   | { is: "anomaly"; finding: AnomalyView }
-  | { is: "recoveryKit" };
+  | { is: "recoveryKit" }
+  /** Nothing reads the backups back on a schedule, and nobody chose that. */
+  | { is: "checksOff" };
 
 export interface NeedsInput {
   /** The rows of GET /api/items. */
@@ -39,6 +41,8 @@ export interface NeedsInput {
   anomalies: AnomalyView[];
   /** Encryption is on and nobody has confirmed the recovery kit is stored. */
   kitDue: boolean;
+  /** The weekly check is off and nobody has decided about it. */
+  checksUndecided?: boolean;
   /** GET /api/emergency names the backup key "locked". */
   keyLocked?: boolean;
 }
@@ -65,9 +69,18 @@ function failedCopies(locations: StorageLocation[]): Need[] {
  * An entry the person said not to back up waits for nobody, a failed run of
  * it included.
  * Before the first backup the entries without a schedule and the recovery kit
- * are the first steps, not something that went wrong.
+ * are the first steps, not something that went wrong, and there is nothing to
+ * check yet.
  */
-export function needsOf({ items, runs, locations, anomalies, kitDue, keyLocked = false }: NeedsInput): Need[] {
+export function needsOf({
+  items,
+  runs,
+  locations,
+  anomalies,
+  kitDue,
+  checksUndecided = false,
+  keyLocked = false,
+}: NeedsInput): Need[] {
   const failed = failedRunsNeedingAttention(runs)
     .map((run): Need & { is: "failedRun" } => ({
       is: "failedRun",
@@ -98,5 +111,6 @@ export function needsOf({ items, runs, locations, anomalies, kitDue, keyLocked =
     ...failedCopies(locations),
     ...loud,
     ...(kitDue && !fresh ? [{ is: "recoveryKit" } as const] : []),
+    ...(checksUndecided && !fresh ? [{ is: "checksOff" } as const] : []),
   ];
 }
