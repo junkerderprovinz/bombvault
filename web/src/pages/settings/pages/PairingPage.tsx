@@ -33,7 +33,7 @@ function DesktopPairing() {
 
 function ServerPairing() {
   const { t } = useT();
-  const { settings, setSettings, save, toggleDomainEnabled } = useSettings();
+  const { settings, setSettings, save } = useSettings();
 
   // The emergency window sends a new install here to join the group that
   // keeps its key.
@@ -60,10 +60,6 @@ function ServerPairing() {
         t={t}
         nextHue={nextHue}
         nameRow={(defaultName) => <NameRow t={t} settings={settings} setSettings={setSettings} save={save} defaultName={defaultName} />}
-        giveBack={{
-          on: settings.appImportEnabled,
-          onChange: (on) => void toggleDomainEnabled("appImportEnabled", on),
-        }}
       />
     </div>
   );

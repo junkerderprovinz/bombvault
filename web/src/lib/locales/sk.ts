@@ -4106,7 +4106,6 @@ const sk: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} si túto zálohu urobil sám tesne pred zálohou kontajnera. Ak ju chceš vrátiť, stiahni ju a obnov ju v {app}.",
   "entry.list.download": "Stiahnuť",
   "entry.list.downloadRefused": "Sťahovanie bolo odmietnuté",
-  "appImport.toggleHint": "Umožní ti vrátiť aplikácii v skupine zálohu, ktorú si sama vytvorila. Tým sa nahradí, čo aplikácia teraz má, preto zostáva vypnuté, kým to nezapneš.",
   "appImport.action": "Vrátiť do {app}",
   "appImport.title": "Vrátiť túto zálohu do {app}?",
   "appImport.body": "{app} vymení všetko, čo teraz má, za túto zálohu z {when}. Čo sa v {app} odvtedy zmenilo, bude preč. Ak to ešte môžeš potrebovať, najprv zazálohuj {name}.",

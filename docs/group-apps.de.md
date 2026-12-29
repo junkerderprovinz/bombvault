@@ -8,7 +8,7 @@ Deine BombVault-Server und Handys bilden eine [Gruppe](pairing.md). Hinein kommt
 2. Hat die andere App schon eine Gruppe und BombVault noch keine, klicke stattdessen in BombVault auf **Phrase eingeben**.
 3. Schalte auf derselben Seite **Weitere Apps der Gruppe** ein.
 
-Darunter hat **Berechtigungen** einen Schalter für alles, was eine App darf. Anfangs sind alle an, außer dem zum [Zurückgeben](#app-backup).
+Darunter hat **Berechtigungen** einen Schalter für alles, was eine App darf. Anfangs sind alle an, außer dem zum [Zurückgeben](#app-backup), den nur die andere App einschalten kann.
 
 | App | Was sie mit BombVault macht |
 |---|---|
@@ -23,8 +23,8 @@ Bevor BombVault den Container so einer App sichert, holt es auch die Sicherung, 
 
 So gibst du sie zurück, etwa an ShipLog:
 
-1. Schalte unter **Berechtigungen** den Punkt **ShipLog die eigene Sicherung aus BombVault zurückgeben** ein.
-2. Öffne den Container unter **Sicherungen** und klicke im Menü der Sicherung auf **An ShipLog zurückgeben**. Das ersetzt, was die App gerade hat.
+1. Schalte in ShipLog die Berechtigung ein, mit der BombVault der App ihre Sicherungen zurückgeben darf. In BombVault kannst du sie nur wieder ausschalten.
+2. Öffne in BombVault den Container unter **Sicherungen** und klicke im Menü der Sicherung auf **An ShipLog zurückgeben**. Das ersetzt, was die App gerade hat.
 
 ## Die Phrase ändern {#change}
 

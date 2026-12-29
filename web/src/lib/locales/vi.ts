@@ -4088,7 +4088,6 @@ const vi: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} tự tạo bản sao lưu này ngay trước khi container được sao lưu. Để lấy lại, hãy tải xuống rồi khôi phục trong {app}.",
   "entry.list.download": "Tải xuống",
   "entry.list.downloadRefused": "Việc tải xuống bị từ chối",
-  "appImport.toggleHint": "Cho phép bạn trả cho một ứng dụng trong nhóm bản sao lưu mà nó tự tạo. Việc này thay thế những gì ứng dụng đang có, nên tính năng tắt cho đến khi bạn bật lên.",
   "appImport.action": "Trả về cho {app}",
   "appImport.title": "Trả bản sao lưu này về cho {app}?",
   "appImport.body": "{app} sẽ thay mọi thứ nó đang có bằng bản sao lưu này từ {when}. Những gì đã thay đổi trong {app} kể từ đó sẽ mất. Nếu có thể bạn vẫn cần, hãy sao lưu {name} trước.",

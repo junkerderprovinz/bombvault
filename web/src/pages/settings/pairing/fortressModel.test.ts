@@ -121,6 +121,19 @@ describe("fortressPermissions", () => {
     expect(perms.map((p) => p.title)).toEqual(["Open BombVault in KnightLoader", "Ask ShipLog in BombVault which containers it updates itself"]);
   });
 
+  it("leaves it to the app that takes its backup back to allow that, on or off", () => {
+    const perms = fortressPermissions(
+      [
+        { from: "bombvault", to: "firesquire", action: "backup.import", on: false },
+        { from: "bombvault", to: "towertorch", action: "backup.import", on: true },
+        { from: "bombvault", to: "firesquire", action: "backup.export", on: false },
+      ],
+      members,
+      t,
+    );
+    expect(perms.map((p) => p.onlyAtReceiver)).toEqual([true, true, undefined]);
+  });
+
   it("shows an action it has no words for by its name", () => {
     const [p] = fortressPermissions([{ from: "bombvault", to: "shiplog", action: "update.run", on: true }], members, t);
     expect(p).toMatchObject({ title: "update.run", detail: "BombVault at shiplog" });

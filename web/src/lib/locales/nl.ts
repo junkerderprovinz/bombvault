@@ -4098,7 +4098,6 @@ const nl: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} heeft deze back-up van zichzelf gemaakt vlak voor de back-up van de container. Wil je hem terug, download hem dan en herstel hem in {app}.",
   "entry.list.download": "Downloaden",
   "entry.list.downloadRefused": "De download werd geweigerd",
-  "appImport.toggleHint": "Hiermee geef je een app in de groep de back-up terug die hij van zichzelf heeft gemaakt. Dat vervangt wat de app nu heeft, dus het staat uit tot je het aanzet.",
   "appImport.action": "Teruggeven aan {app}",
   "appImport.title": "Deze back-up teruggeven aan {app}?",
   "appImport.body": "{app} ruilt alles wat hij nu heeft in voor deze back-up van {when}. Wat sindsdien in {app} is veranderd, is daarna weg. Als je het misschien nog nodig hebt, maak dan eerst een back-up van {name}.",

@@ -3909,8 +3909,8 @@ INSERT OR IGNORE INTO fortress_membership (id) VALUES (1);`,
 ALTER TABLE fortress_membership ADD COLUMN removed_here INTEGER NOT NULL DEFAULT 0;`,
 	},
 	{
-		// Giving an app its own backup back replaces what the app holds, so a
-		// person switches it on first.
+		// Each app allows this itself in the fortress, so nothing reads the
+		// column.
 		version:          appImportMigration,
 		name:             "settings_app_import_enabled",
 		alreadySatisfied: columnPresent("settings", "app_import_enabled"),

@@ -4106,7 +4106,6 @@ const hr: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} je sam napravio ovu kopiju neposredno prije sigurnosne kopije kontejnera. Da biste je vratili, preuzmite je i vratite u aplikaciji {app}.",
   "entry.list.download": "Preuzmi",
   "entry.list.downloadRefused": "Preuzimanje je odbijeno",
-  "appImport.toggleHint": "Omogućuje vam da aplikaciji u skupini vratite sigurnosnu kopiju koju je napravila sama. To zamjenjuje ono što aplikacija sada ima, pa ostaje isključeno dok to ne uključite.",
   "appImport.action": "Vrati aplikaciji {app}",
   "appImport.title": "Vratiti ovu kopiju aplikaciji {app}?",
   "appImport.body": "{app} zamjenjuje sve što sada ima ovom kopijom od {when}. Sve što se u aplikaciji {app} od tada promijenilo nestaje. Ako vam to možda još treba, najprije napravite kopiju za {name}.",

@@ -4097,7 +4097,6 @@ const sv: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} tog den här säkerhetskopian av sig själv strax innan containern säkerhetskopierades. Hämta den och återställ den i {app} för att få tillbaka den.",
   "entry.list.download": "Hämta",
   "entry.list.downloadRefused": "Hämtningen nekades",
-  "appImport.toggleHint": "Låter dig ge en app i gruppen tillbaka den säkerhetskopia den gjorde av sig själv. Det ersätter det appen har nu, så det är avstängt tills du slår på det.",
   "appImport.action": "Ge tillbaka till {app}",
   "appImport.title": "Ge den här säkerhetskopian tillbaka till {app}?",
   "appImport.body": "{app} byter allt den har nu mot den här säkerhetskopian från {when}. Allt som har ändrats i {app} sedan dess försvinner. Om du kanske fortfarande behöver det, säkerhetskopiera {name} först.",

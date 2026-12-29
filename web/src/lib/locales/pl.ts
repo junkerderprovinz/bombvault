@@ -4096,7 +4096,6 @@ const pl: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} zrobił tę kopię samego siebie tuż przed kopią kontenera. Aby ją przywrócić, pobierz ją i przywróć w {app}.",
   "entry.list.download": "Pobierz",
   "entry.list.downloadRefused": "Pobieranie zostało odrzucone",
-  "appImport.toggleHint": "Pozwala oddać aplikacji w grupie kopię, którą sama zrobiła. To zastępuje to, co aplikacja ma teraz, więc pozostaje wyłączone, dopóki tego nie włączysz.",
   "appImport.action": "Oddaj do {app}",
   "appImport.title": "Oddać tę kopię do {app}?",
   "appImport.body": "{app} zamienia wszystko, co ma teraz, na tę kopię z {when}. Wszystko, co od tego czasu zmieniło się w {app}, zniknie. Jeśli może ci się jeszcze przydać, najpierw zrób kopię {name}.",

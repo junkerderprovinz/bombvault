@@ -4095,7 +4095,6 @@ const es: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} hizo esta copia de sí mismo justo antes de la copia del contenedor. Para recuperarla, descárgala y restáurala en {app}.",
   "entry.list.download": "Descargar",
   "entry.list.downloadRefused": "Se rechazó la descarga",
-  "appImport.toggleHint": "Te permite devolver a una app del grupo la copia que hizo de sí misma. Eso reemplaza lo que la app tiene ahora, así que queda desactivado hasta que lo actives.",
   "appImport.action": "Devolver a {app}",
   "appImport.title": "¿Devolver esta copia a {app}?",
   "appImport.body": "{app} cambia todo lo que tiene ahora por esta copia de {when}. Lo que haya cambiado en {app} desde entonces se pierde. Si aún podrías necesitarlo, haz primero una copia de {name}.",

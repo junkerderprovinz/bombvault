@@ -4106,7 +4106,6 @@ const id: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} membuat cadangan dirinya sendiri ini tepat sebelum container dicadangkan. Untuk memulihkannya, unduh lalu pulihkan di {app}.",
   "entry.list.download": "Unduh",
   "entry.list.downloadRefused": "Unduhan ditolak",
-  "appImport.toggleHint": "Memungkinkan kamu mengembalikan ke aplikasi di grup cadangan yang dibuatnya sendiri. Itu menggantikan isi aplikasi saat ini, jadi fitur ini mati sampai kamu menyalakannya.",
   "appImport.action": "Kembalikan ke {app}",
   "appImport.title": "Kembalikan cadangan ini ke {app}?",
   "appImport.body": "{app} menukar semua yang dimilikinya sekarang dengan cadangan ini dari {when}. Apa pun yang berubah di {app} sejak itu akan hilang. Jika mungkin masih kamu perlukan, cadangkan {name} dulu.",

@@ -4093,7 +4093,6 @@ const sl: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} je to kopijo samega sebe naredil tik pred varnostno kopijo vsebnika. Če jo želiš vrniti, jo prenesi in obnovi v {app}.",
   "entry.list.download": "Prenesi",
   "entry.list.downloadRefused": "Prenos je bil zavrnjen",
-  "appImport.toggleHint": "Omogoča, da aplikaciji v skupini vrneš varnostno kopijo, ki jo je naredila sama. To nadomesti, kar ima aplikacija zdaj, zato ostane izklopljeno, dokler tega ne vklopiš.",
   "appImport.action": "Vrni aplikaciji {app}",
   "appImport.title": "Vrnem to kopijo aplikaciji {app}?",
   "appImport.body": "{app} vse, kar ima zdaj, zamenja s to kopijo iz {when}. Kar se je v {app} od takrat spremenilo, izgine. Če bi to morda še potreboval, najprej naredi kopijo {name}.",

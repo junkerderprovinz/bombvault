@@ -11,13 +11,17 @@ const SELF = "bombvault";
 // named after their device.
 const UNHEARD = "member:";
 
+// An app takes a backup back only once that is switched on there, since the
+// backup replaces what it holds.
+const IMPORT = "backup.import";
+
 /** The actions BombVault has words for: its own and the ones it calls. */
 const ACTION_TITLES: Record<string, TranslationKey> = {
   "backup.last": "fortress.action.backupLast",
   "backup.request": "fortress.action.backupRequest",
   "snapshots.browse": "fortress.action.snapshotsBrowse",
   "backup.export": "fortress.action.backupExport",
-  "backup.import": "fortress.action.backupImport",
+  [IMPORT]: "fortress.action.backupImport",
   "ui.open": "fortress.action.uiOpen",
   "updates.managed": "fortress.action.updatesManaged",
 };
@@ -80,6 +84,7 @@ export function fortressPermissions(
         from: p.from,
         to: [p.to],
         on: p.on,
+        onlyAtReceiver: p.action === IMPORT || undefined,
         ...(words ? { title: fill(t(words), names) } : { title: p.action, detail: fill(t("fortress.permissionPair"), names) }),
       };
     });

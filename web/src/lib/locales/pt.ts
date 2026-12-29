@@ -4097,7 +4097,6 @@ const pt: Partial<Translations> = {
   "entry.list.appBackupHint": "O {app} fez este backup de si próprio mesmo antes do backup do container. Para o recuperar, transfere-o e restaura-o no {app}.",
   "entry.list.download": "Transferir",
   "entry.list.downloadRefused": "A transferência foi recusada",
-  "appImport.toggleHint": "Permite-te devolver a uma app do grupo o backup que ela fez de si própria. Isso substitui o que a app tem agora, por isso fica desligado até o ligares.",
   "appImport.action": "Devolver ao {app}",
   "appImport.title": "Devolver este backup ao {app}?",
   "appImport.body": "O {app} troca tudo o que tem agora por este backup de {when}. O que mudou no {app} desde então perde-se. Se ainda puderes precisar disso, faz primeiro um backup de {name}.",

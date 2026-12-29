@@ -4106,7 +4106,6 @@ const ca: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} va fer aquesta còpia de si mateix just abans de la còpia del contenidor. Per recuperar-la, baixa-la i restaura-la a {app}.",
   "entry.list.download": "Baixa",
   "entry.list.downloadRefused": "S'ha rebutjat la baixada",
-  "appImport.toggleHint": "Et permet tornar a una app del grup la còpia que va fer d'ella mateixa. Això substitueix el que l'app té ara, per això queda desactivat fins que l'activis.",
   "appImport.action": "Torna a {app}",
   "appImport.title": "Vols tornar aquesta còpia a {app}?",
   "appImport.body": "{app} canvia tot el que té ara per aquesta còpia de {when}. El que hagi canviat a {app} des d'aleshores es perdrà. Si encara ho pots necessitar, fes primer una còpia de {name}.",

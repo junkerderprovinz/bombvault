@@ -4096,7 +4096,6 @@ const ro: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} a făcut această copie de rezervă a sa chiar înainte de copia containerului. Ca s-o recuperezi, descarc-o și restaureaz-o în {app}.",
   "entry.list.download": "Descarcă",
   "entry.list.downloadRefused": "Descărcarea a fost refuzată",
-  "appImport.toggleHint": "Îți permite să dai înapoi unei aplicații din grup copia pe care și-a făcut-o singură. Asta înlocuiește ce are acum aplicația, așa că rămâne oprit până îl pornești.",
   "appImport.action": "Dă înapoi lui {app}",
   "appImport.title": "Dai această copie înapoi lui {app}?",
   "appImport.body": "{app} schimbă tot ce are acum cu această copie din {when}. Tot ce s-a schimbat în {app} de atunci se pierde. Dacă s-ar putea să mai ai nevoie de asta, fă întâi o copie pentru {name}.",

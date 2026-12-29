@@ -4106,7 +4106,6 @@ const eu: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} aplikazioak bere buruaren babeskopia hau egin zuen edukiontziaren babeskopia baino lehentxeago. Berreskuratzeko, deskargatu eta berrezarri {app} aplikazioan.",
   "entry.list.download": "Deskargatu",
   "entry.list.downloadRefused": "Deskarga ukatu da",
-  "appImport.toggleHint": "Taldeko aplikazio bati berak bere buruaz egindako babeskopia itzultzeko aukera ematen dizu. Horrek aplikazioak orain duena ordezkatzen du, beraz desaktibatuta dago aktibatzen duzun arte.",
   "appImport.action": "Itzuli {app} aplikazioari",
   "appImport.title": "Babeskopia hau {app} aplikazioari itzuli?",
   "appImport.body": "{app} aplikazioak orain duen guztia {when} babeskopia honekin ordezkatuko du. Ordutik {app} aplikazioan aldatu dena galduko da. Oraindik behar baduzu, egin lehenik {name} edukiontziaren babeskopia.",

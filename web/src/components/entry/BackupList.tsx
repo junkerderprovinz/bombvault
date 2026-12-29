@@ -37,12 +37,10 @@ export function rowElementId(key: string): string {
 function RowMenu({
   row,
   timeline,
-  giveBack,
   onAct,
 }: {
   row: TimelineRow;
   timeline: TimelineState;
-  giveBack: boolean;
   onAct: (action: RowAction) => void;
 }) {
   const { t, lang } = useT();
@@ -52,9 +50,9 @@ function RowMenu({
 
   const actions: MenuAction[] = [];
   // An app's own backup is a file for the app, with nothing to compare, tag
-  // or export. It goes back to the app once the settings let it.
+  // or export. It goes back to the app once the app allows that.
   if (row.appExport) {
-    if (giveBack) {
+    if (row.appExport.giveBack) {
       const label = t("appImport.action").replace("{app}", () => row.appExport?.name ?? "");
       actions.push({ id: "giveBack", label, glyph: <IconRestore />, onSelect: () => onAct("giveBack") });
     }
@@ -84,7 +82,6 @@ function Row({
   name,
   row,
   timeline,
-  giveBack,
   run,
   flagged,
   marked,
@@ -94,7 +91,6 @@ function Row({
   name: string;
   row: TimelineRow;
   timeline: TimelineState;
-  giveBack: boolean;
   run: Run | undefined;
   flagged: boolean;
   /** The row a bar of the history or a restore link points at. */
@@ -192,7 +188,7 @@ function Row({
         className="flex items-center gap-1.5 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100 pointer-fine:has-[[aria-expanded=true]]:opacity-100"
         onClick={(e) => e.stopPropagation()}
       >
-        <RowMenu row={row} timeline={timeline} giveBack={giveBack} onAct={(action) => onAct(row, action)} />
+        <RowMenu row={row} timeline={timeline} onAct={(action) => onAct(row, action)} />
         {app ? (
           <AppBackupDownload name={name} row={row} places={places} />
         ) : (
@@ -228,7 +224,6 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
  */
 export function BackupList({
   name,
-  giveBack,
   timeline,
   runs,
   isFlagged,
@@ -239,8 +234,6 @@ export function BackupList({
 }: {
   /** The container an app's own backup is downloaded from. */
   name: string;
-  /** Whether an app's own backup may go back to the app. */
-  giveBack: boolean;
   timeline: TimelineState;
   runs: Run[];
   /** Whether an open finding was raised on the backup. */
@@ -271,7 +264,6 @@ export function BackupList({
       <Row
         key={row.key}
         name={name}
-        giveBack={giveBack}
         row={row}
         timeline={timeline}
         run={run}

@@ -244,9 +244,6 @@ export interface Settings {
   /** Dumping recognised database containers before their backup, for every
    *  container at once. A container can still be switched off on its card. */
   dbDumpsEnabled: boolean;
-  /** Giving an app in the fortress its own backup back, which replaces what
-   *  the app holds. */
-  appImportEnabled: boolean;
   /** Every backup stays on the premises on purpose. It counts only while no
    *  section copies off-site. */
   noOffsiteByChoice: boolean;
@@ -4131,8 +4128,9 @@ export interface TimelineRow {
   size?: number;
   places: TimelineMark[];
   /** The app whose own backup the row is. It goes back to the app as a file
-   *  rather than through a restore of the container. */
-  appExport?: { app: string; name: string };
+   *  rather than through a restore of the container, once the app allows
+   *  that, which giveBack says. */
+  appExport?: { app: string; name: string; giveBack?: boolean };
 }
 
 export interface PlaceDelete {

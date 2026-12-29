@@ -4106,7 +4106,6 @@ const lv: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} pati izveidoja šo savu rezerves kopiju tieši pirms konteinera kopijas. Lai to atgūtu, lejupielādējiet to un atjaunojiet lietotnē {app}.",
   "entry.list.download": "Lejupielādēt",
   "entry.list.downloadRefused": "Lejupielāde tika atteikta",
-  "appImport.toggleHint": "Ļauj atdot grupas lietotnei rezerves kopiju, ko tā izveidoja pati. Tas aizstāj to, kas lietotnei ir tagad, tāpēc tas paliek izslēgts, līdz to ieslēdzat.",
   "appImport.action": "Atdot lietotnei {app}",
   "appImport.title": "Vai atdot šo kopiju lietotnei {app}?",
   "appImport.body": "{app} visu, kas tai ir tagad, aizstāj ar šo kopiju no {when}. Viss, kas lietotnē {app} kopš tā laika mainījies, pazudīs. Ja tas vēl var noderēt, vispirms izveidojiet {name} rezerves kopiju.",

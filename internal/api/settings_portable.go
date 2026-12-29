@@ -1745,9 +1745,6 @@ func mergeImportedSettings(existing store.Settings, v settingsView, root string)
 	if v.DBDumpsEnabled != nil {
 		out.DBDumpsEnabled = *v.DBDumpsEnabled
 	}
-	if v.AppImportEnabled != nil {
-		out.AppImportEnabled = *v.AppImportEnabled
-	}
 	if v.NoOffsiteByChoice != nil {
 		out.NoOffsiteByChoice = *v.NoOffsiteByChoice
 	}

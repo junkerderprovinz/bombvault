@@ -234,14 +234,14 @@ describe("the own backup of the app in a container", () => {
   const APP_BACKUP = "e1e1e1e1aa00bb11";
 
   // The app hands its backup over just before the container's newest backup.
-  function withAppBackup() {
+  function withAppBackup(giveBack?: boolean) {
     const tl = timelineOf(RUNS);
     const newest = Date.parse(tl.rows[0].time);
     tl.rows.splice(1, 0, {
       key: APP_BACKUP,
       time: new Date(newest - 60_000).toISOString(),
       places: [{ place: "local", snapshotIds: [APP_BACKUP], tags: ["appexport:immich", "app:knightloader"] }],
-      appExport: { app: "knightloader", name: "KnightLoader" },
+      appExport: { app: "knightloader", name: "KnightLoader", giveBack },
     });
     getTimeline.mockResolvedValue(tl);
   }
@@ -288,7 +288,7 @@ describe("the own backup of the app in a container", () => {
     return screen.getByRole("dialog", { name: en["appImport.title"].replace("{app}", "KnightLoader") });
   }
 
-  it("offers no way back to the app while the switch is off", async () => {
+  it("offers no way back to an app that does not allow it", async () => {
     withAppBackup();
     await renderPage("/backups/container/immich");
     expect(within(appRow()).queryByRole("button", { name: giveBackLabel })).toBeNull();
@@ -296,8 +296,7 @@ describe("the own backup of the app in a container", () => {
   });
 
   it("gives the app its backup back once asked and confirmed", async () => {
-    serveEntries(mocks, { runs: RUNS, settings: { appImportEnabled: true } });
-    withAppBackup();
+    withAppBackup(true);
     importAppExport.mockResolvedValue({ ok: true });
     await renderPage("/backups/container/immich");
     const window = await openGiveBack();
@@ -309,8 +308,7 @@ describe("the own backup of the app in a container", () => {
   });
 
   it("says in plain words why the app did not take it", async () => {
-    serveEntries(mocks, { runs: RUNS, settings: { appImportEnabled: true } });
-    withAppBackup();
+    withAppBackup(true);
     importAppExport.mockResolvedValue({ ok: false, code: "busy", error: "knightloader refused the backup: busy" });
     await renderPage("/backups/container/immich");
     const window = await openGiveBack();

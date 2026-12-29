@@ -4097,7 +4097,6 @@ const tr: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} bu yedeği konteyner yedeklenmeden hemen önce kendisi aldı. Geri almak için indir ve {app} içinde geri yükle.",
   "entry.list.download": "İndir",
   "entry.list.downloadRefused": "İndirme reddedildi",
-  "appImport.toggleHint": "Gruptaki bir uygulamaya kendisi için aldığı yedeği geri vermeni sağlar. Bu, uygulamada şu an olanın yerine geçer, bu yüzden sen açana kadar kapalı kalır.",
   "appImport.action": "{app} uygulamasına geri ver",
   "appImport.title": "Bu yedek {app} uygulamasına geri verilsin mi?",
   "appImport.body": "{app}, şu an elinde olan her şeyi {when} tarihli bu yedekle değiştirir. O zamandan beri {app} içinde değişen her şey kaybolur. Hâlâ gerekebilirse önce {name} için yedek al.",
