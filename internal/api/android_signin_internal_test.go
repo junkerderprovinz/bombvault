@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/junkerderprovinz/bombvault/internal/remotes"
 )
 
 func signInPhone(t *testing.T, svc *Service, provider, answer string, settings map[string]string) string {
@@ -131,5 +133,21 @@ func TestTheAccountNameComesFromTheService(t *testing.T) {
 	}
 	if name, err := askAccount(context.Background(), srv.Client(), call, `{"access_token":"old"}`); err == nil || name != "" {
 		t.Fatalf("a refused token gave %q", name)
+	}
+}
+
+func TestTheNameOfAPCloudAccountIsAskedOnlyAtPCloud(t *testing.T) {
+	for host, want := range map[string]string{
+		"":                  "https://api.pcloud.com/userinfo",
+		"api.pcloud.com":    "https://api.pcloud.com/userinfo",
+		"eapi.pcloud.com":   "https://eapi.pcloud.com/userinfo",
+		"example.org":       "https://api.pcloud.com/userinfo",
+		"example.org/?x=":   "https://api.pcloud.com/userinfo",
+		"a@eapi.pcloud.com": "https://api.pcloud.com/userinfo",
+	} {
+		call, ok := accountCallOf(remotes.Draft{Backend: "pcloud", Settings: map[string]string{"hostname": host}})
+		if !ok || call.url != want {
+			t.Errorf("with the host %q the name is asked at %q, want %q", host, call.url, want)
+		}
 	}
 }

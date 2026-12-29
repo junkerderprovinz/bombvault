@@ -138,18 +138,25 @@ var accountCalls = map[string]accountCall{
 // accountName asks a service whose account a draft signs into. It is empty when
 // the service does not say, since the connection works without the name.
 func accountName(ctx context.Context, d remotes.Draft) string {
-	call, ok := accountCalls[d.Backend]
+	call, ok := accountCallOf(d)
 	if !ok {
 		return ""
-	}
-	if host := d.Settings["hostname"]; d.Backend == "pcloud" && host != "" {
-		call.url = strings.Replace(call.url, "api.pcloud.com", host, 1)
 	}
 	name, err := askAccount(ctx, http.DefaultClient, call, d.Settings["token"])
 	if err != nil {
 		return ""
 	}
 	return name
+}
+
+// accountCallOf is the call for the account of d. pCloud keeps accounts of the
+// EU on a host of their own, and no other host may see the token.
+func accountCallOf(d remotes.Draft) (accountCall, bool) {
+	call, ok := accountCalls[d.Backend]
+	if d.Backend == "pcloud" && d.Settings["hostname"] == "eapi.pcloud.com" {
+		call.url = "https://eapi.pcloud.com/userinfo"
+	}
+	return call, ok
 }
 
 // askWithToken reads the answer of a service into answer.
