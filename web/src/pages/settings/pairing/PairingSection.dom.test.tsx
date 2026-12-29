@@ -16,7 +16,7 @@ import type { FortressState, GroupState, MemberRoles, RelayMode, ZFSReplicaServe
 import { server } from "../../../components/zfs/replica/replica.testsupport";
 import { memberRoles, roleRequest, roleSide } from "../../instances/instances.testsupport";
 import { checkPhrase, splitPhrase } from "../../../lib/phraseWords";
-import { fill, fortressText, storeShowOthers } from "@glimstone/core";
+import { fill, fortressText } from "@glimstone/core";
 import { relayCardText } from "@glimstone/core/relayCardTexts";
 import { ToastProvider } from "../../../lib/toast";
 import { DESKTOP_QUERY } from "../../../lib/useMediaQuery";
@@ -1029,43 +1029,39 @@ describe("a group that moved to the one phrase", () => {
 describe("one phrase for everything", () => {
   const knight = { id: "k1", app: "knightloader", name: "KnightLoader", version: "2.1.0", device: "Bottich", deployment: "container", kind: "instance", online: true, relay: false };
 
-  it("shows the phrase in one place once other apps are in the group, and draws them under the members", async () => {
-    storeShowOthers(true);
-    fortress = fortressOf({ members: [knight] });
+  it("shows the phrase in one place once other apps are in the group, and what they may do", async () => {
+    fortress = fortressOf({ members: [knight], permissions: [{ from: "bombvault", to: "knightloader", action: "backup.export", on: true }] });
     await renderTab();
     expect(screen.getAllByRole("button", { name: "Show phrase" })).toHaveLength(1);
-    expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeTruthy();
-    expect(screen.getByTestId("members").compareDocumentPosition(document.querySelector('[data-fortress-app="knightloader"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector('[data-permission="bombvault knightloader backup.export"]')).toBeTruthy();
   });
 
-  it("keeps the switch for the other apps on the members' card, and only while there are any", async () => {
-    storeShowOthers(false);
+  it("names the other apps on the members' card and leads to their cards on the Instances page", async () => {
     await renderTab();
-    expect(screen.queryByRole("switch", { name: en["instances.fortressApps"] })).toBeNull();
+    expect(screen.queryByText(en["instances.fortressApps"])).toBeNull();
     cleanup();
     fortress = fortressOf({ members: [knight] });
     await renderTab();
-    const others = screen.getByRole("switch", { name: en["instances.fortressApps"] });
-    expect(others.closest(".glim-notch-card")).toBe(screen.getByTestId("members").closest(".glim-notch-card"));
+    const row = screen.getByText(en["instances.fortressApps"]).closest<HTMLElement>(".glim-field-row")!;
+    expect(row.closest(".glim-notch-card")).toBe(screen.getByTestId("members").closest(".glim-notch-card"));
+    expect(row.textContent).toContain("KnightLoader");
     expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeNull();
-    await act(async () => fireEvent.click(others));
-    expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeTruthy();
+    fireEvent.click(within(row).getByRole("button", { name: en["instances.title"] }));
+    expect(router.state.location.pathname).toBe("/instances");
   });
 
   it("offers the way back to the other apps only to an instance that stepped away", async () => {
     await renderTab();
     expect(document.querySelector('[data-fortress="rejoin"]')).toBeNull();
     cleanup();
-    storeShowOthers(true);
     fortress = fortressOf({ steppedOut: true, members: [knight] });
     await renderTab();
     expect(instanceCard().querySelector('[data-fortress="rejoin"]')).toBeTruthy();
     expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeNull();
-    expect(screen.queryByRole("switch", { name: en["instances.fortressApps"] })).toBeNull();
+    expect(screen.queryByText(en["instances.fortressApps"], { selector: ".glim-fortress-switch-name" })).toBeNull();
   });
 
   it("knows only the group, whatever state the other apps are in", async () => {
-    storeShowOthers(true);
     const removed = [{ app: "firesquire", name: "FireSquire", device: "Tower" }];
     const permissions = [{ from: "bombvault", to: "knightloader", action: "backup.export", on: true }];
     const states = [

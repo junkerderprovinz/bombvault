@@ -23,7 +23,7 @@ import {
 import type { useT } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { Badge } from "../../components/Badge";
+import { Badge, type BadgeSize } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { CopyBlock } from "../../components/CopyBlock";
@@ -48,16 +48,16 @@ interface Fresh {
 }
 
 /** What the last append-only check of a rest-server this box runs found. */
-export function checkBadge(server: Pick<ReceiverServer, "check">, t: T) {
+export function checkBadge(server: Pick<ReceiverServer, "check">, t: T, size?: BadgeSize) {
   switch (server.check) {
     case "protected":
-      return <Badge tone="ok">{t("receiver.server.protected")}</Badge>;
+      return <Badge tone="ok" size={size}>{t("receiver.server.protected")}</Badge>;
     case "unprotected":
-      return <Badge tone="fail">{t("receiver.server.unprotected")}</Badge>;
+      return <Badge tone="fail" size={size}>{t("receiver.server.unprotected")}</Badge>;
     case "inconclusive":
-      return <Badge tone="warn">{t("receiver.server.inconclusive")}</Badge>;
+      return <Badge tone="warn" size={size}>{t("receiver.server.inconclusive")}</Badge>;
     default:
-      return <Badge tone="neutral">{t("receiver.server.unchecked")}</Badge>;
+      return <Badge tone="neutral" size={size}>{t("receiver.server.unchecked")}</Badge>;
   }
 }
 

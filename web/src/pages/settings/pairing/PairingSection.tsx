@@ -2,7 +2,6 @@
 // the other apps of the family come together under twelve words.
 // ZFS servers and nodes join no group, so they are added on the Instances page.
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { storedShowOthers, storeShowOthers } from "@glimstone/core";
 import { getFortress, getGroup, openedAsPairedPhone, type FortressState, type GroupState } from "../../../lib/api";
 import type { useT } from "../../../lib/i18n";
 import { relativeTime } from "../../../lib/reltime";
@@ -19,14 +18,6 @@ type T = ReturnType<typeof useT>["t"];
 // How often the page asks again who is reachable. Members come and go with the
 // relay connection and the local network, which nothing pushes here.
 const REFRESH_MS = 10_000;
-
-/** take reserves n rainbow positions in a row, for the other apps' cards and
- *  their permissions, and returns the first. */
-function take(nextHue: () => number, n: number): number {
-  const first = nextHue();
-  for (let i = 1; i < n; i++) nextHue();
-  return first;
-}
 
 function Cards({
   group,
@@ -48,11 +39,6 @@ function Cards({
   const joinedAgo = useJoinedAgo(group);
   const apps = view.joined ? fortressApps(view.members, (unix) => relativeTime(t, unix), !openedAsPairedPhone()) : [];
   const appsInReach = view.joined && !view.steppedOut;
-  const [showOthers, setOthers] = useState(storedShowOthers);
-  const setShowOthers = (on: boolean) => {
-    storeShowOthers(on);
-    setOthers(on);
-  };
   // With other apps in the group nobody waits for a first member, so the
   // card has nothing to suggest and no line counts the seconds.
   const found = pairStage(group, joinedAgo);
@@ -73,22 +59,13 @@ function Cards({
         group={group}
         stage={stage}
         joinedAgo={joinedAgo}
-        otherApps={appsInReach && apps.length > 0 && <OtherAppsRow apps={apps} on={showOthers} onChange={setShowOthers} />}
+        otherApps={appsInReach && apps.length > 0 && <OtherAppsRow apps={apps} />}
         onGroup={onGroup}
         onRefresh={onRefresh}
         hueIndex={nextHue()}
       />
       <RelayCard group={group} onGroup={onGroup} onRefresh={onRefresh} hueIndex={nextHue()} />
-      {appsInReach && (apps.length > 0 || view.removed.length > 0) && (
-        <FortressSection
-          view={view}
-          apps={apps}
-          group={group}
-          showOthers={showOthers && apps.length > 0}
-          hueStart={take(nextHue, apps.length + 1)}
-          onChanged={onRefresh}
-        />
-      )}
+      {appsInReach && <FortressSection view={view} apps={apps} hueIndex={nextHue()} onChanged={onRefresh} />}
     </>
   );
 }

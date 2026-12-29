@@ -130,6 +130,10 @@ vi.mock("../lib/api", async (importOriginal) => {
     memberAbout: (id: string) => answer(`memberAbout:${id}`, about ? { ok: true, ...about } : { ok: false, error: "no answer" }),
     getFortress: () =>
       Promise.resolve({ ok: true, joined: false, phrase: false, defaultDevice: "Tower", passwordSet: true, members: [], permissions: [], pairedWith: [], removed: [], removedHere: false, ...fortress }),
+    removeFortressMember: (id: string) => {
+      fortress = { ...fortress, members: [], removed: [{ app: "knightloader", name: "KnightLoader", device: "Bottich" }] };
+      return answer(`removeFortressMember:${id}`, { ok: true });
+    },
     getStatus: () => Promise.resolve({ ok: true, domains: [] }),
     listFleetPeers: () => answer("listFleetPeers", peersOk ? { ok: true, peers } : { ok: false, error: "the list is locked" }),
     pollFleetPeer: (id: string) => {
@@ -526,8 +530,7 @@ describe("the other apps of the fortress", () => {
   it("stand below the instances in a group of their own, with their state and Open", async () => {
     fortress = { joined: true, members: [knight] };
     await renderPage();
-    const heading = await screen.findByRole("heading", { name: en["instances.fortressApps"] });
-    const group = heading.closest<HTMLElement>(".glim-instance-room")!;
+    const group = await screen.findByRole("region", { name: en["instances.fortressApps"] });
     const card = within(group).getByText("KnightLoader").closest<HTMLElement>(".glim-instance")!;
     expect(card.textContent).toContain("Connected");
     expect(within(card).getByRole("button", { name: "Open" })).toBeTruthy();
@@ -538,6 +541,38 @@ describe("the other apps of the fortress", () => {
   it("leave the page as it was while BombVault is in no fortress", async () => {
     await renderPage();
     expect(screen.queryByRole("heading", { name: en["instances.fortressApps"] })).toBeNull();
+  });
+
+  it("give the instances a heading too, which they go without while they stand alone", async () => {
+    await renderPage();
+    const own = () => screen.getByRole("heading", { level: 2, name: en["instances.title"] });
+    expect(own().className).toContain("sr-only");
+    cleanup();
+    fortress = { joined: true, members: [knight] };
+    await renderPage();
+    expect(own().className).not.toContain("sr-only");
+  });
+
+  it("take the place of the empty picture while no other instance is paired", async () => {
+    peers = [];
+    members = [];
+    roles = [];
+    fortress = { joined: true, members: [knight] };
+    await renderPage();
+    expect(screen.getByText("KnightLoader")).toBeTruthy();
+    expect(screen.queryByText(en["instances.emptyTitle"])).toBeNull();
+  });
+
+  it("are taken out from their card, which leaves the way to a new phrase", async () => {
+    fortress = { joined: true, phrase: true, members: [knight] };
+    await renderPage();
+    const card = screen.getByText("KnightLoader").closest<HTMLElement>(".glim-instance")!;
+    await click(within(card).getByRole("button", { name: "Remove" }));
+    const ask = screen.getByRole("dialog");
+    expect(calls).not.toContain("removeFortressMember:k1");
+    await click(within(ask).getByRole("button", { name: "Remove" }));
+    expect(calls).toContain("removeFortressMember:k1");
+    expect(screen.getByRole("dialog", { name: "Change the phrase now?" })).toBeTruthy();
   });
 });
 
@@ -630,22 +665,23 @@ describe("this server's own card", () => {
 
   it("offers a shared repository under the grid only while this server runs a receiving server", async () => {
     await renderPage();
-    expect(screen.queryByText(en["shared.title"])).toBeNull();
+    expect(screen.queryByRole("region", { name: en["shared.member.title"] })).toBeNull();
     cleanup();
     serverRuns = true;
     await renderPage();
-    expect(screen.getByText(en["shared.title"])).toBeTruthy();
-    expect(screen.getByRole("button", { name: en["shared.setUp"] })).toBeTruthy();
+    const group = screen.getByRole("region", { name: en["shared.member.title"] });
+    expect(within(group).getByRole("button", { name: en["shared.setUp"] })).toBeTruthy();
   });
 
   it("lists the shared repositories this server copies into", async () => {
     await renderPage();
-    expect(screen.queryByText(en["shared.member.title"])).toBeNull();
+    expect(screen.queryByRole("region", { name: en["shared.member.title"] })).toBeNull();
     cleanup();
     memberships = [{ ownerId: "m1", ownerName: "DXP480T", state: "asked", askedAt: 1, together: [] }];
     await renderPage();
-    expect(screen.getByText(en["shared.member.title"])).toBeTruthy();
-    expect(screen.getByText(en["shared.member.asked"])).toBeTruthy();
+    const group = screen.getByRole("region", { name: en["shared.member.title"] });
+    expect(within(group).getByRole("heading", { level: 3, name: "DXP480T" })).toBeTruthy();
+    expect(within(group).getByText(en["shared.member.asked"])).toBeTruthy();
   });
 });
 

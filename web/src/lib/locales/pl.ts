@@ -1203,7 +1203,7 @@ const pl: Partial<Translations> = {
   "whatsNew.giveBack": "Aplikacja może odzyskać kopię zapasową, którą zrobiła sama sobie, z listy kopii zapasowych swojego kontenera.",
   "whatsNew.fortressAsks": "FireSquire, ShipLog i TowerTorch mogą zapytać BombVault, kiedy ostatnia kopia zapasowa się udała, i poprosić o nową, zanim coś zmienią.",
   "whatsNew.pairingCard": "Jedna karta mieści nazwę instancji, frazę i wyjście, a pozostałe aplikacje są niżej w kartach jak w zakładce Instancje.",
-  "whatsNew.fortressRemove": "Karta każdej innej aplikacji na stronie Parowanie ma Usuń, a zaraz potem BombVault proponuje nową frazę, bo stara wpuściłaby aplikację z powrotem.",
+  "whatsNew.fortressRemove": "Karta każdej innej aplikacji na stronie Instancje ma Usuń, a zaraz potem BombVault proponuje nową frazę, bo stara wpuściłaby aplikację z powrotem.",
   "whatsNew.fortressOpen": "Otwórz na karcie innej aplikacji pokazuje jej własne strony, w domu i w drodze, za jej własnym logowaniem. Wtyczka pokazuje zamiast tego swój stan i ostatnie wiersze dziennika.",
   "whatsNew.oled": "OLED pod Motywem daje ekranom OLED i AMOLED prawdziwą czerń zawsze, gdy widać ciemny motyw, także gdy podąża on za urządzeniem. Każde urządzenie zapamiętuje własny wybór.",
 

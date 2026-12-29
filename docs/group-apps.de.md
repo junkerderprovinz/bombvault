@@ -6,9 +6,9 @@ Deine BombVault-Server und Handys bilden eine [Gruppe](pairing.md). Hinein kommt
 
 1. Öffne in BombVault **Einstellungen > Kopplung** und klicke auf **Phrase zeigen**, beim ersten Mal auf **Phrase generieren**. Gib die Wörter in der anderen App ein oder scanne den QR-Code.
 2. Hat die andere App schon eine Gruppe und BombVault noch keine, klicke stattdessen in BombVault auf **Phrase eingeben**.
-3. Schalte auf derselben Seite **Weitere Apps der Gruppe** ein.
+3. Die App steht jetzt auf der Seite **Instanzen** unter **Weitere Apps der Gruppe**. Dort kannst du sie öffnen oder entfernen.
 
-Darunter hat **Berechtigungen** einen Schalter für alles, was eine App darf. Anfangs sind alle an, außer dem zum [Zurückgeben](#app-backup), den nur die andere App einschalten kann.
+Unter **Einstellungen > Kopplung** hat **Berechtigungen** einen Schalter für alles, was eine App darf. Anfangs sind alle an, außer dem zum [Zurückgeben](#app-backup), den nur die andere App einschalten kann.
 
 | App | Was sie mit BombVault macht |
 |---|---|
