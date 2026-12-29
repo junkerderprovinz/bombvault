@@ -202,7 +202,7 @@ test("a dot leads from the navigation over the settings tile to the change, and 
   const answer = page.waitForResponse((res) => res.url().includes("/api/release-notes/versions"));
   await openList(page);
   const { versions } = (await (await answer).json()) as { versions: string[] };
-  await expect(list(page).locator("[data-release]")).toHaveCount(versions.length);
+  for (const v of versions) await expect(list(page).locator(`[data-release="${v}"]`)).toHaveCount(1);
   const total = await page.locator("[data-change]").count();
   const all = await unseen(page);
   await expect(markAll(page, all)).toBeVisible();
