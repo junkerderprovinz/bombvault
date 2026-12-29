@@ -138,8 +138,7 @@ export function useSettingsStore() {
     | "receiverEnabled"
     | "pullEnabled"
     | "fleetEnabled"
-    | "dbDumpsEnabled"
-    | "appImportEnabled";
+    | "dbDumpsEnabled";
   const [domainToggleBusy, setDomainToggleBusy] = useState<Partial<Record<DomainToggleKey, boolean>>>({});
   const [domainToggleShake, setDomainToggleShake] = useState<Partial<Record<DomainToggleKey, number>>>({});
 

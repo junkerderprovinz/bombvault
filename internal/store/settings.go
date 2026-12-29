@@ -306,9 +306,6 @@ type Settings struct {
 	// StartTestEnabled adds a start test of one container to every scheduled
 	// restore check: restored into an isolated copy, started and checked.
 	StartTestEnabled bool
-	// AppImportEnabled lets a person give the own backup of an app back to the
-	// app in the fortress, which replaces what the app holds. Off by default.
-	AppImportEnabled bool
 	// NoOffsiteByChoice says every backup stays on the premises on purpose,
 	// so the overview stops counting the missing off-site copy against a
 	// section. It counts only while no section copies off-site.
@@ -367,7 +364,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		       repo_compression, start_test_enabled, retention_overrides,
 		       offsite_retention_overrides,
 		       restore_folder_per_section, restore_folder_overrides,
-		       app_import_enabled, no_offsite_by_choice, export_credentials,
+		       no_offsite_by_choice, export_credentials,
 		       copies_on, copies_every_days, copies_at, copies_keep, copies_folder,
 		       stacks_together, include_new_containers
 		FROM settings WHERE id = 1`)
@@ -379,7 +376,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 	var catchUpMissed, watchdogEnabled, exportEncryptEnabled, receiverEnabled int
 	var restartHealthWait, reconcileUnraidUpdateStatus, updateContainersAfterBackup, containerSnapshots int
 	var fleetEnabled, pullEnabled, dbDumpsEnabled, totpEnabled int
-	var anomalyEnabled, anomalyRetentionHold, startTestEnabled, restorePerSection, appImportEnabled, noOffsiteByChoice, exportCredentials int
+	var anomalyEnabled, anomalyRetentionHold, startTestEnabled, restorePerSection, noOffsiteByChoice, exportCredentials int
 	err := row.Scan(
 		&encEnabled, &contEnabled, &vmsEnabled, &flashEnabled, &configEnabled, &filesEnabled, &zfsEnabled,
 		&s.ContainersPath, &s.VMsPath, &s.FlashPath, &s.ConfigPath, &s.FilesPath, &s.ZFSPath, &s.RestoreFolder,
@@ -416,7 +413,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		&s.RetentionOverrides,
 		&s.OffsiteRetentionOverrides,
 		&restorePerSection, &s.RestoreFolderOverrides,
-		&appImportEnabled, &noOffsiteByChoice, &exportCredentials,
+		&noOffsiteByChoice, &exportCredentials,
 		&s.Copies.On, &s.Copies.EveryDays, &s.Copies.At, &s.Copies.Keep, &s.Copies.Folder,
 		&s.StacksTogether, &s.IncludeNewContainers,
 	)
@@ -462,7 +459,6 @@ func getSettings(q settingsQuerier) (Settings, error) {
 	s.AnomalyEnabled = anomalyEnabled != 0
 	s.AnomalyRetentionHold = anomalyRetentionHold != 0
 	s.StartTestEnabled = startTestEnabled != 0
-	s.AppImportEnabled = appImportEnabled != 0
 	s.NoOffsiteByChoice = noOffsiteByChoice != 0
 	s.ExportCredentials = exportCredentials != 0
 	return s, nil
@@ -639,7 +635,6 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		  offsite_retention_overrides  = ?,
 		  restore_folder_per_section   = ?,
 		  restore_folder_overrides     = ?,
-		  app_import_enabled           = ?,
 		  no_offsite_by_choice         = ?,
 		  export_credentials           = ?,
 		  copies_on                    = ?,
@@ -707,7 +702,6 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		s.OffsiteRetentionOverrides,
 		boolInt(s.RestoreFolderPerSection),
 		s.RestoreFolderOverrides,
-		boolInt(s.AppImportEnabled),
 		boolInt(s.NoOffsiteByChoice),
 		boolInt(s.ExportCredentials),
 		boolInt(s.Copies.On), s.Copies.EveryDays, s.Copies.At, s.Copies.Keep, s.Copies.Folder,

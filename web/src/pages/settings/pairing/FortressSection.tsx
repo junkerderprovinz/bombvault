@@ -13,7 +13,6 @@ import {
   type FortressApp,
   type FortressInstance,
   type FortressLogLine,
-  type FortressPermission,
   type FortressStatusReport,
   type FortressText,
   type PhraseAnswer,
@@ -59,13 +58,6 @@ const LABEL_KEYS = {
   remove: "fortress.remove",
   later: "fortress.dismiss",
 };
-
-/** GiveBack is the setting that lets the apps in the fortress take their own
- *  backups back at all. */
-export interface GiveBack {
-  on: boolean;
-  onChange: (on: boolean) => void;
-}
 
 /** useFortressText is GlimStone's words with BombVault's own where they would
  *  name the fortress or where this page says more. */
@@ -280,16 +272,13 @@ function useJoin(onChanged: () => void): (words: string[]) => Promise<FortressAn
 
 /**
  * The other apps of the group and what they may do, below BombVault's own
- * cards. Giving an app its own backup back needs the permission and the
- * setting that lets backups go back at all, so that permission's one switch
- * turns both. After the last other app was removed the section stays for the
- * line that no new app can join until the phrase changes.
+ * cards. After the last other app was removed the section stays for the line
+ * that no new app can join until the phrase changes.
  */
 export function FortressSection({
   view,
   apps,
   group,
-  giveBack,
   showOthers,
   hueStart,
   onChanged,
@@ -297,7 +286,6 @@ export function FortressSection({
   view: FortressState;
   apps: FortressApp[];
   group: GroupState;
-  giveBack?: GiveBack;
   showOthers: boolean;
   hueStart: number;
   onChanged: () => void;
@@ -306,10 +294,6 @@ export function FortressSection({
   const { push } = useToast();
   const text = useFortressText();
   const [onOpen, statusWindow] = useOpenMember(view, text);
-  const all = fortressPermissions(view.permissions, view.members, t);
-  const givesBack = (p: FortressPermission | undefined) => !!giveBack && !!p && p.from === APP.id && p.id.endsWith(" backup.import");
-  const permissions = all.map((p) => (givesBack(p) ? { ...p, on: p.on && !!giveBack?.on } : p));
-  const giveBackAt = all.find(givesBack)?.id;
   const phrase = usePhraseHandlers(view, group, onChanged);
   const onJoin = useJoin(onChanged);
 
@@ -320,17 +304,8 @@ export function FortressSection({
     return { ok: true };
   };
   const onPermission = async (id: string, on: boolean): Promise<FortressAnswer> => {
-    const p = all.find((q) => q.id === id);
-    // A give-back switch shown off over a permission that is on lacks only the setting.
-    if (!givesBack(p) || p?.on !== on) {
-      const r = await setFortressPermission(permissionOf(id, on));
-      if (!r.ok) return { error: r.error ?? text.failed };
-    }
-    if (giveBack && givesBack(p)) {
-      // The setting stays on while another app may still take its backup back.
-      const othersOn = all.some((q) => q.id !== id && givesBack(q) && q.on);
-      if (on ? !giveBack.on : giveBack.on && !othersOn) giveBack.onChange(on);
-    }
+    const r = await setFortressPermission(permissionOf(id, on));
+    if (!r.ok) return { error: r.error ?? text.failed };
     onChanged();
     return { ok: true };
   };
@@ -345,7 +320,7 @@ export function FortressSection({
         hideSwitch
         showOthers={showOthers}
         apps={apps}
-        permissions={permissions}
+        permissions={fortressPermissions(view.permissions, view.members, t)}
         onPermission={onPermission}
         notify={(message, severity) => push(message, severity)}
         onJoin={onJoin}
@@ -354,9 +329,6 @@ export function FortressSection({
         removed={view.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
         onOpen={onOpen}
         pairedWith={view.pairedWith}
-        permissionExtra={(p: FortressPermission) =>
-          p.id === giveBackAt && <p className="text-xs text-stone-textMuted">{t("appImport.toggleHint")}</p>
-        }
         labelKeys={LABEL_KEYS}
         hueStart={hueStart}
       />

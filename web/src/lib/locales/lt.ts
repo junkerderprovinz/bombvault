@@ -4106,7 +4106,6 @@ const lt: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} pats padarė šią savo atsarginę kopiją prieš pat konteinerio kopiją. Kad ją atkurtum, atsisiųsk ją ir atkurk programoje {app}.",
   "entry.list.download": "Atsisiųsti",
   "entry.list.downloadRefused": "Atsisiuntimas atmestas",
-  "appImport.toggleHint": "Leidžia grupės programai grąžinti atsarginę kopiją, kurią ji padarė pati. Tai pakeičia tai, ką programa dabar turi, todėl išjungta, kol pats neįjungsi.",
   "appImport.action": "Grąžinti į {app}",
   "appImport.title": "Grąžinti šią kopiją į {app}?",
   "appImport.body": "{app} viską, ką dabar turi, pakeičia šia kopija iš {when}. Kas nuo tada pasikeitė {app}, dings. Jei to dar gali prireikti, pirmiausia padaryk {name} atsarginę kopiją.",

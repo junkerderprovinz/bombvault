@@ -2711,9 +2711,8 @@ type settingsView struct {
 	// predates the switch would otherwise turn a safety feature off without a
 	// word.
 	DBDumpsEnabled *bool `json:"dbDumpsEnabled"`
-	// AppImportEnabled lets a person give an app its own backup back. A pointer
-	// like DBDumpsEnabled: a body or a file without it keeps the stored value.
-	AppImportEnabled *bool `json:"appImportEnabled"`
+	// AppImportEnabled is accepted and ignored, like PerItemSchedules.
+	AppImportEnabled *bool `json:"appImportEnabled,omitempty"`
 	// NoOffsiteByChoice says every backup stays on the premises on purpose. A
 	// pointer like DBDumpsEnabled, for the same reason.
 	NoOffsiteByChoice *bool `json:"noOffsiteByChoice"`
@@ -2879,7 +2878,6 @@ func toView(s store.Settings) settingsView {
 		FleetEnabled:                s.FleetEnabled,
 		PullEnabled:                 s.PullEnabled,
 		DBDumpsEnabled:              &s.DBDumpsEnabled,
-		AppImportEnabled:            &s.AppImportEnabled,
 		NoOffsiteByChoice:           &s.NoOffsiteByChoice,
 		ExportCredentials:           &s.ExportCredentials,
 		CopiesOn:                    &s.Copies.On,
@@ -3591,9 +3589,6 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		// on a save of an unrelated card.
 		if v.DBDumpsEnabled != nil {
 			cur.DBDumpsEnabled = *v.DBDumpsEnabled
-		}
-		if v.AppImportEnabled != nil {
-			cur.AppImportEnabled = *v.AppImportEnabled
 		}
 		if v.NoOffsiteByChoice != nil {
 			cur.NoOffsiteByChoice = *v.NoOffsiteByChoice

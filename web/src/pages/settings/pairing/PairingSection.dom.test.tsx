@@ -166,7 +166,6 @@ function Tab() {
       t={t}
       nextHue={() => hue++}
       nameRow={(name) => <div data-testid="name-row">{name}</div>}
-      giveBack={{ on: false, onChange: () => {} }}
     />
   );
 }

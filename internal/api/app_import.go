@@ -19,7 +19,6 @@ import (
 // The reasons a backup does not go back to its app, as ids the page turns
 // into sentences.
 const (
-	appImportOff            = "off"
 	appImportNoFortress     = "noFortress"
 	appImportNotAnAppBackup = "notAnAppBackup"
 	appImportNotRunning     = "notRunning"
@@ -71,9 +70,6 @@ func (s *Service) importAppExportTo(ctx context.Context, im appImporter, name, s
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return fmt.Errorf("read settings: %w", err)
-	}
-	if !settings.AppImportEnabled {
-		return refuseAppImport(appImportOff, "giving backups back to apps is switched off in the settings")
 	}
 	ae, err := s.appExportFor(ctx, settings, name, source, snapshotID)
 	if errors.Is(err, errNotAnAppExport) || errors.Is(err, backup.ErrInvalidSnapshotID) {
@@ -154,7 +150,7 @@ func appImportFailure(app string, err error) error {
 	var no *fortress.Refusal
 	switch {
 	case errors.Is(err, fortress.ErrPermissionOff):
-		return refuseAppImport(appImportPermissionOff, "%s does not let BombVault give it a backup back", app)
+		return refuseAppImport(appImportPermissionOff, "%s takes no backup back from BombVault until that is switched on in %s", app, app)
 	case errors.Is(err, fortress.ErrNoSuchAction):
 		return refuseAppImport(appImportNoApp, "%s takes no backup back", app)
 	case errors.Is(err, group.ErrNotDirect):

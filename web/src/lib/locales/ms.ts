@@ -4106,7 +4106,6 @@ const ms: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} membuat sandaran dirinya sendiri ini sejurus sebelum bekas disandarkan. Untuk mendapatkannya semula, muat turun dan pulihkannya dalam {app}.",
   "entry.list.download": "Muat turun",
   "entry.list.downloadRefused": "Muat turun ditolak",
-  "appImport.toggleHint": "Membolehkan anda memulangkan kepada apl dalam kumpulan sandaran yang dibuatnya sendiri. Ini menggantikan apa yang ada pada apl sekarang, jadi ia kekal mati sehingga anda menghidupkannya.",
   "appImport.action": "Kembalikan kepada {app}",
   "appImport.title": "Kembalikan sandaran ini kepada {app}?",
   "appImport.body": "{app} menukar semua yang ada padanya sekarang dengan sandaran ini dari {when}. Apa-apa yang berubah dalam {app} sejak itu akan hilang. Jika anda mungkin masih memerlukannya, sandarkan {name} dahulu.",

@@ -7,7 +7,7 @@ import { getFortress, getGroup, openedAsPairedPhone, type FortressState, type Gr
 import type { useT } from "../../../lib/i18n";
 import { relativeTime } from "../../../lib/reltime";
 import { fortressApps } from "./fortressModel";
-import { FortressSection, OtherAppsRow, type GiveBack } from "./FortressSection";
+import { FortressSection, OtherAppsRow } from "./FortressSection";
 import { GroupCard } from "./GroupCard";
 import { PairingSteps } from "./PairingSteps";
 import { RelayCard } from "./RelayCard";
@@ -34,7 +34,6 @@ function Cards({
   onGroup,
   onRefresh,
   nameRow,
-  giveBack,
   t,
   nextHue,
 }: {
@@ -43,7 +42,6 @@ function Cards({
   onGroup: (g: GroupState) => void;
   onRefresh: () => void;
   nameRow: (defaultName: string) => ReactNode;
-  giveBack?: GiveBack;
   t: T;
   nextHue: () => number;
 }) {
@@ -86,7 +84,6 @@ function Cards({
           view={view}
           apps={apps}
           group={group}
-          giveBack={giveBack}
           showOthers={showOthers && apps.length > 0}
           hueStart={take(nextHue, apps.length + 1)}
           onChanged={onRefresh}
@@ -100,13 +97,11 @@ export function PairingSection({
   t,
   nextHue,
   nameRow,
-  giveBack,
 }: {
   t: T;
   nextHue: () => number;
   /** Draws the row that names this instance, with the name it goes by without one. */
   nameRow: (defaultName: string) => ReactNode;
-  giveBack?: GiveBack;
 }) {
   const [group, setGroup] = useState<GroupState | null>(null);
   const [view, setView] = useState<FortressState | null>(null);
@@ -145,7 +140,6 @@ export function PairingSection({
           onGroup={setGroup}
           onRefresh={load}
           nameRow={nameRow}
-          giveBack={giveBack}
           t={t}
           nextHue={nextHue}
         />

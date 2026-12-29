@@ -2,8 +2,7 @@
 // The other apps of the group on the Pairing page: the rows for the card of
 // this instance show and change the one phrase, bring an instance back that
 // stepped away from the other apps, and leave the group, and the section below
-// draws the other apps with their logos and what they may do, and puts giving
-// backups back under the permission it goes with.
+// draws the other apps with their logos and what they may do.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { fortressText, listOf } from "@glimstone/core";
@@ -11,7 +10,7 @@ import jsQR from "jsqr";
 import { I18nProvider, en } from "../../../lib/i18n";
 import type { FortressMember, FortressState, GroupState } from "../../../lib/api";
 import { fortressApps } from "./fortressModel";
-import { FortressSection, LeaveRow, NewWords, PhraseRow, RejoinRow, type GiveBack } from "./FortressSection";
+import { FortressSection, LeaveRow, NewWords, PhraseRow, RejoinRow } from "./FortressSection";
 
 const PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const NEW_PHRASE = "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong";
@@ -120,12 +119,12 @@ vi.mock("../../../lib/api", async (importOriginal) => {
 
 vi.mock("../../../lib/toast", () => ({ useToast: () => ({ push: (message: string) => toasts.push(message) }) }));
 
-function renderSection(g: GroupState = group(), giveBack?: GiveBack) {
+function renderSection(g: GroupState = group()) {
   return render(
     <I18nProvider>
       <PhraseRow view={view} group={g} onChanged={() => changed++} />
       <LeaveRow onChanged={() => changed++} />
-      <FortressSection view={view} apps={fortressApps(view.members, String)} group={g} giveBack={giveBack} showOthers hueStart={3} onChanged={() => changed++} />
+      <FortressSection view={view} apps={fortressApps(view.members, String)} group={g} showOthers hueStart={3} onChanged={() => changed++} />
     </I18nProvider>,
   );
 }
@@ -402,7 +401,7 @@ describe("the other apps", () => {
     expect(calls).toEqual(["open k1"]);
   });
 
-  it("give an app its own backup back with one switch, which also lets backups go back at all", async () => {
+  it("name the app that has to allow taking its backup back, and turn it off from here once it does", async () => {
     view = state({
       members: [member({}), member({ id: "s1", app: "shiplog", name: "ShipLog" })],
       permissions: [
@@ -410,33 +409,14 @@ describe("the other apps", () => {
         { from: "bombvault", to: "shiplog", action: "backup.import", on: false },
       ],
     });
-    const flipped: boolean[] = [];
-    renderSection(group(), { on: false, onChange: (on) => flipped.push(on) });
-    expect(screen.getAllByText(en["appImport.toggleHint"])).toHaveLength(1);
-    const toggles = screen.getAllByRole("switch").filter((s) => s.closest("[data-permission]"));
-    expect(toggles.map((s) => s.getAttribute("aria-checked"))).toEqual(["false", "false"]);
-    await act(async () => fireEvent.click(toggles[0]));
-    expect(calls).toEqual([]);
-    expect(flipped).toEqual([true]);
-    await act(async () => fireEvent.click(toggles[1]));
-    expect(calls).toEqual(["permission backup.import true"]);
-    expect(flipped).toEqual([true, true]);
-  });
-
-  it("keep backups going back while another app still may take its own", async () => {
-    view = state({
-      members: [member({}), member({ id: "s1", app: "shiplog", name: "ShipLog" })],
-      permissions: [
-        { from: "bombvault", to: "knightloader", action: "backup.import", on: true },
-        { from: "bombvault", to: "shiplog", action: "backup.import", on: true },
-      ],
-    });
-    const flipped: boolean[] = [];
-    renderSection(group(), { on: true, onChange: (on) => flipped.push(on) });
-    const toggles = screen.getAllByRole("switch").filter((s) => s.closest("[data-permission]"));
-    await act(async () => fireEvent.click(toggles[0]));
+    renderSection();
+    const row = (to: string) => within(document.querySelector<HTMLElement>(`[data-permission="bombvault ${to} backup.import"]`)!);
+    expect(row("shiplog").getByText("You can only switch this on in ShipLog.")).toBeTruthy();
+    expect(row("shiplog").queryByRole("switch")).toBeNull();
+    const allowed = row("knightloader").getByRole("switch");
+    expect(allowed.getAttribute("aria-checked")).toBe("true");
+    await act(async () => fireEvent.click(allowed));
     expect(calls).toEqual(["permission backup.import false"]);
-    expect(flipped).toEqual([]);
   });
 });
 

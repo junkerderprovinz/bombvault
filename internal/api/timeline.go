@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/parleyport/kit/fortress"
+
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -62,10 +64,12 @@ type timelineRow struct {
 	AppExport *timelineAppExport `json:"appExport,omitempty"`
 }
 
-// timelineAppExport is the app that handed over a row's backup.
+// timelineAppExport is the app that handed over a row's backup. GiveBack says
+// that the app lets BombVault give the backup back.
 type timelineAppExport struct {
-	App  string `json:"app"`
-	Name string `json:"name"`
+	App      string `json:"app"`
+	Name     string `json:"name"`
+	GiveBack bool   `json:"giveBack,omitempty"`
 }
 
 type timeline struct {
@@ -625,6 +629,7 @@ func (s *Service) Timeline(ctx context.Context, domain, key string) (timeline, e
 		return timeline{}, err
 	}
 	withMeasuredSizes(out.Rows, measured)
+	s.markGiveBack(out.Rows)
 	return out, nil
 }
 
@@ -648,6 +653,25 @@ func withMeasuredSizes(rows []timelineRow, measured map[string]int64) {
 	for i, row := range rows {
 		if size, ok := measured[row.Key]; ok {
 			rows[i].Size = &size
+		}
+	}
+}
+
+// markGiveBack marks the own backups of the apps that let BombVault give them
+// back, a permission each app switches on for itself.
+func (s *Service) markGiveBack(rows []timelineRow) {
+	f := s.fortressNow()
+	if f == nil {
+		return
+	}
+	for _, p := range f.Permissions() {
+		if p.From != "bombvault" || p.Action != fortress.ImportAction || !p.On {
+			continue
+		}
+		for _, row := range rows {
+			if row.AppExport != nil && row.AppExport.App == p.To {
+				row.AppExport.GiveBack = true
+			}
 		}
 	}
 }
@@ -687,6 +711,7 @@ func (s *Service) TimelinePlace(ctx context.Context, domain, key, place string) 
 		return timelinePlace{}, nil, err
 	}
 	withMeasuredSizes(rows, measured)
+	s.markGiveBack(rows)
 	return tp, rows, nil
 }
 

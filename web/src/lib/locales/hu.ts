@@ -4096,7 +4096,6 @@ const hu: Partial<Translations> = {
   "entry.list.appBackupHint": "A(z) {app} közvetlenül a konténer mentése előtt maga készítette ezt a mentést. Ha vissza akarod hozni, töltsd le, és állítsd vissza a(z) {app} alkalmazásban.",
   "entry.list.download": "Letöltés",
   "entry.list.downloadRefused": "A letöltést elutasította",
-  "appImport.toggleHint": "Lehetővé teszi, hogy a csoport egy alkalmazásának visszaadd azt a mentést, amelyet saját magáról készített. Ez lecseréli, ami most az alkalmazásban van, ezért kikapcsolva marad, amíg be nem kapcsolod.",
   "appImport.action": "Visszaadás ennek: {app}",
   "appImport.title": "Visszaadod ezt a mentést ennek: {app}?",
   "appImport.body": "A(z) {app} mindent, ami most benne van, lecserél erre a mentésre ({when}). Ami azóta a(z) {app} alkalmazásban változott, elvész. Ha még szükséged lehet rá, előbb mentsd el ezt: {name}.",

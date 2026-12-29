@@ -20,6 +20,7 @@ import (
 
 	"github.com/junkerderprovinz/parleyport/kit/fortress"
 	kitgroup "github.com/junkerderprovinz/parleyport/kit/group"
+	kitkeys "github.com/junkerderprovinz/parleyport/kit/keys"
 	"github.com/junkerderprovinz/parleyport/kit/lan"
 	kitmember "github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/phrase"
@@ -259,7 +260,7 @@ func TestAMemberStillOnTheOldPhraseReachesTheInstanceDirectly(t *testing.T) {
 	t.Cleanup(func() { _ = b.Close() })
 	aID := kitmember.ID(kitmember.KindInstance, a.memberKey(t))
 	probe := func() bool {
-		nearby.Observe(announcedUnder(old, lan.Peer{ID: aID, Name: "cellar", URL: srv.URL, Deployment: "container"}))
+		nearby.Observe(announcedUnder(group.Domain, old, lan.Peer{ID: aID, Name: "cellar", URL: srv.URL, Deployment: "container"}))
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		status, _, err := b.Call(ctx, aID, http.MethodGet, group.ProbePath, nil)
@@ -308,17 +309,17 @@ func TestThePairingStaysOnTheNetworkOnceTheOldGroupEnds(t *testing.T) {
 		}
 	}
 	other := kitmember.ID(kitmember.KindInstance, bytes.Repeat([]byte{7}, 32))
-	nearby.Observe(announcedUnder(sec, lan.Peer{ID: other, Name: "attic", URL: "http://192.168.1.3:3000", Deployment: "container"}))
+	nearby.Observe(announcedUnder(group.Domain, sec, lan.Peer{ID: other, Name: "attic", URL: "http://192.168.1.3:3000", Deployment: "container"}))
 	if m := nearby.Members(); len(m) != 1 || m[0].ID != other {
 		t.Fatalf("the pairing does not take a member's announce on the network: %+v", m)
 	}
 }
 
-// announcedUnder tags p the way a member of the group on sec announces
-// itself on the network.
-func announcedUnder(sec []byte, p lan.Peer) lan.Peer {
+// announcedUnder tags p the way a member of domain on sec announces itself on
+// the network.
+func announcedUnder(domain kitkeys.Domain, sec []byte, p lan.Peer) lan.Peer {
 	p.Sent = time.Now().Unix()
-	mac := hmac.New(sha256.New, group.Domain.Keys(sec).PeerAuth)
+	mac := hmac.New(sha256.New, domain.Keys(sec).PeerAuth)
 	mac.Write([]byte("announce\x00" + p.ID + "\x00" + p.URL + "\x00" + p.Name + "\x00" + p.Deployment + "\x00" + p.Address + "\x00" + strconv.FormatInt(p.Sent, 10)))
 	p.Tag = hex.EncodeToString(mac.Sum(nil))
 	return p

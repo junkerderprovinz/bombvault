@@ -4097,7 +4097,6 @@ const fr: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} a fait cette sauvegarde de lui-même juste avant la sauvegarde du conteneur. Pour la récupérer, téléchargez-la et restaurez-la dans {app}.",
   "entry.list.download": "Télécharger",
   "entry.list.downloadRefused": "Le téléchargement a été refusé",
-  "appImport.toggleHint": "Vous permet de rendre à une application du groupe la sauvegarde qu'elle a faite d'elle-même. Cela remplace ce que l'application contient, c'est pourquoi c'est désactivé tant que vous ne l'activez pas.",
   "appImport.action": "Rendre à {app}",
   "appImport.title": "Rendre cette sauvegarde à {app} ?",
   "appImport.body": "{app} remplace tout ce qu'il contient par cette sauvegarde de {when}. Tout ce qui a changé dans {app} depuis sera perdu. Si vous pourriez encore en avoir besoin, sauvegardez d'abord {name}.",

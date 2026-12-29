@@ -4088,7 +4088,6 @@ const zh: Partial<Translations> = {
   "entry.list.appBackupHint": "这是 {app} 在容器备份前自己做的备份。要恢复它，请下载后在 {app} 里还原。",
   "entry.list.download": "下载",
   "entry.list.downloadRefused": "下载被拒绝",
-  "appImport.toggleHint": "让你把组中某个应用为自己做的备份还给它。这会替换应用现在的内容，所以在你打开之前一直保持关闭。",
   "appImport.action": "还给 {app}",
   "appImport.title": "把这份备份还给 {app}？",
   "appImport.body": "{app} 会用 {when} 的这份备份替换它现在的全部内容。此后 {app} 中的改动都会丢失。如果之后可能还需要，请先备份 {name}。",

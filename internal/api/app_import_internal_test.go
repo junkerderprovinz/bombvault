@@ -7,16 +7,19 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/parleyport/kit/fortress"
 	"github.com/junkerderprovinz/parleyport/kit/group"
+	"github.com/junkerderprovinz/parleyport/kit/lan"
+	kitmember "github.com/junkerderprovinz/parleyport/kit/member"
 	"github.com/junkerderprovinz/parleyport/kit/status"
 
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
-	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 // fakeImporter is a fortress with KnightLoader in knightLoaderContainer, which
@@ -68,8 +71,8 @@ func (d *appContainerDocker) Inspect(context.Context, string) (model.Inspect, er
 	return model.Inspect{ID: d.id, Running: d.running}, nil
 }
 
-// appImportFixture is appExportFixture with the switch on, the container
-// running and restic telling the size of the app backup.
+// appImportFixture is appExportFixture with the container running and restic
+// telling the size of the app backup.
 func appImportFixture(t *testing.T) (*placementFixture, *appExportEngine, *fakeImporter) {
 	t.Helper()
 	f, eng := appExportFixture(t)
@@ -78,9 +81,6 @@ func appImportFixture(t *testing.T) (*placementFixture, *appExportEngine, *fakeI
 		{Path: "/appexport", Type: "dir"},
 		{Path: "/appexport/knightloader/knightloader", Type: "file", Size: int64(len(zipBackup))},
 	}}
-	if _, err := f.st.MutateSettings(func(s *store.Settings) error { s.AppImportEnabled = true; return nil }); err != nil {
-		t.Fatal(err)
-	}
 	return f, eng, newFakeImporter()
 }
 
@@ -106,14 +106,108 @@ func TestTheOwnBackupGoesBackToTheAppInTheContainer(t *testing.T) {
 	}
 }
 
-func TestNothingGoesBackWhileTheSwitchIsOff(t *testing.T) {
-	f, _, im := appImportFixture(t)
-	if _, err := f.st.MutateSettings(func(s *store.Settings) error { s.AppImportEnabled = false; return nil }); err != nil {
+// containerSource is the status of an app that says which container it is in.
+type containerSource struct{ iconSource }
+
+func (containerSource) Report(context.Context, string) (status.Report, error) {
+	return status.Report{
+		Contract: status.Contract, App: status.App{ID: "knightloader", Name: "KnightLoader", Version: "2.1.0"},
+		Instance: status.Instance{Container: knightLoaderContainer[:12]},
+	}, nil
+}
+
+// fortressWithKnightLoader opens a fortress of BombVault and a KnightLoader
+// that hands take the backup it gets, both on one network, and returns
+// KnightLoader's end of it.
+func fortressWithKnightLoader(t *testing.T, f *placementFixture, take func([]byte)) *fortress.Fortress {
+	t.Helper()
+	sec := bytes.Repeat([]byte{7}, 16)
+	open := func(cfg fortress.Config) (*fortress.Fortress, *lan.Service, lan.Peer) {
+		ident, err := kitmember.NewIdentity(kitmember.KindInstance)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mux := http.NewServeMux()
+		srv := httptest.NewServer(mux)
+		t.Cleanup(srv.Close)
+		nearby := lan.New(lan.Config{})
+		t.Cleanup(func() { _ = nearby.Close() })
+		cfg.Secret, cfg.Identity, cfg.Relay, cfg.Store, cfg.LAN = sec, ident, group.RelayOff, &heldState{}, nearby
+		cfg.Self = group.Self{Name: cfg.App.ID, Deployment: "container", DirectURL: srv.URL}
+		fo, err := fortress.Open(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = fo.Close() })
+		mux.Handle(group.DirectPath, fo.DirectHandler())
+		return fo, nearby, announcedUnder(fortress.Domain, sec, lan.Peer{ID: ident.ID(), Name: cfg.App.ID, URL: srv.URL, Deployment: "container"})
+	}
+	bv, bvNearby, bvPeer := open(f.svc.fortressConfig(fortress.Config{}, nil))
+	kl, klNearby, klPeer := open(fortress.Config{
+		App:    fortress.App{ID: "knightloader", Name: "KnightLoader", Version: "2.1.0"},
+		Status: containerSource{},
+		Import: func(_ context.Context, _ fortress.Caller, backup io.Reader, _ int64) error {
+			b, err := io.ReadAll(backup)
+			take(b)
+			return err
+		},
+	})
+	bvNearby.Observe(klPeer)
+	klNearby.Observe(bvPeer)
+	f.svc.house.mu.Lock()
+	f.svc.house.f = bv
+	f.svc.house.mu.Unlock()
+	waitLong(t, "BombVault and KnightLoader to know what the other does", func() bool {
+		known := func(p fortress.Permission) bool {
+			return p.From == "bombvault" && p.To == "knightloader" && p.Action == fortress.ImportAction
+		}
+		return slices.ContainsFunc(bv.Permissions(), known) && slices.ContainsFunc(kl.Permissions(), known)
+	})
+	return kl
+}
+
+func TestABackupGoesBackOnlyOnceTheAppAllowsItThere(t *testing.T) {
+	f, _, _ := appImportFixture(t)
+	taken := make(chan []byte, 1)
+	kl := fortressWithKnightLoader(t, f, func(b []byte) { taken <- b })
+	offered := func() bool {
+		tl, err := f.svc.Timeline(context.Background(), "containers", "knightloader")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tl.Rows[1].AppExport.GiveBack
+	}
+	giveBack := func() map[string]any {
+		return f.do(http.MethodPost, "/api/containers/knightloader/appexports/e1e1e1e1/import", map[string]any{})
+	}
+
+	if offered() {
+		t.Fatal("the backup is offered back before KnightLoader allows it")
+	}
+	out := giveBack()
+	if msg, _ := out["error"].(string); out["code"] != appImportPermissionOff || !strings.Contains(msg, "switched on in knightloader") {
+		t.Fatalf("answered %v, want a refusal that sends to KnightLoader", out)
+	}
+	if len(taken) != 0 {
+		t.Fatal("KnightLoader took a backup it does not allow")
+	}
+
+	if err := kl.SetPermission("bombvault", "knightloader", fortress.ImportAction, true); err != nil {
 		t.Fatal(err)
 	}
-	err := f.svc.importAppExportTo(context.Background(), im, "knightloader", "local", "e1e1e1e1")
-	if importCode(err) != appImportOff || len(im.to) != 0 {
-		t.Fatalf("got %v and handed %v, want the switch to stop it", err, im.to)
+	waitLong(t, "the backup to be offered back", offered)
+	_, rows, err := f.svc.TimelinePlace(context.Background(), "containers", "knightloader", "local")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rows[1].AppExport.GiveBack {
+		t.Fatal("reading its place alone does not offer the backup back")
+	}
+	if out := giveBack(); out["ok"] != true {
+		t.Fatalf("answered %v once KnightLoader allows it", out)
+	}
+	if got := <-taken; !bytes.Equal(got, zipBackup) {
+		t.Fatalf("KnightLoader took %q", got)
 	}
 }
 
@@ -192,81 +286,41 @@ func TestBombVaultAsksForThePermissionToGiveBackupsBack(t *testing.T) {
 	}
 }
 
-func appImportOn(t *testing.T, f *placementFixture) bool {
-	t.Helper()
-	s, err := f.st.GetSettings()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return s.AppImportEnabled
-}
-
-func TestTheSwitchForGivingBackupsBackIsSavedAndKept(t *testing.T) {
+func TestASaveThatNamesARetiredSettingIsTaken(t *testing.T) {
 	f := newPlacementFixture(t)
-	settings, err := f.st.GetSettings()
-	if err != nil {
-		t.Fatal(err)
+	settings := f.do(http.MethodGet, "/api/settings", nil)["settings"].(map[string]any)
+	if _, there := settings["appImportEnabled"]; there {
+		t.Fatal("the settings carry the retired setting")
 	}
-	v := toView(settings)
-	if v.AppImportEnabled == nil || *v.AppImportEnabled {
-		t.Fatalf("the settings say %v, want the switch there and off", v.AppImportEnabled)
-	}
-
-	on := true
-	v.AppImportEnabled = &on
-	if res := f.do("PUT", "/api/settings", v); res["ok"] != true {
+	settings["appImportEnabled"] = true
+	settings["instanceName"] = "cellar"
+	if res := f.do(http.MethodPut, "/api/settings", settings); res["ok"] != true {
 		t.Fatalf("PUT: %v", res["error"])
 	}
-	if !appImportOn(t, f) {
-		t.Fatal("the switch did not go on")
-	}
-
-	b, err := json.Marshal(v)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var older map[string]any
-	if err := json.Unmarshal(b, &older); err != nil {
-		t.Fatal(err)
-	}
-	delete(older, "appImportEnabled")
-	if res := f.do("PUT", "/api/settings", older); res["ok"] != true {
-		t.Fatalf("PUT without the switch: %v", res["error"])
-	}
-	if !appImportOn(t, f) {
-		t.Fatal("a body without the switch turned it off")
+	if s, err := f.st.GetSettings(); err != nil || s.InstanceName != "cellar" {
+		t.Fatalf("name = %q with %v, want the save to have gone through", s.InstanceName, err)
 	}
 }
 
-func TestSettingsExportImportCarriesTheSwitchForGivingBackupsBack(t *testing.T) {
+func TestASettingsFileWithARetiredSettingImports(t *testing.T) {
 	src, srcStore := newPortableHandler(t, appKeyA)
 	seedSource(t, src, srcStore)
-	if _, err := srcStore.MutateSettings(func(s *store.Settings) error { s.AppImportEnabled = true; return nil }); err != nil {
-		t.Fatal(err)
-	}
 	body, _ := doExport(t, src, "")
-
-	dst, dstStore := newPortableHandler(t, appKeyB)
-	if env := doImport(t, dst, body, "?apply=true"); env["ok"] != true {
-		t.Fatalf("apply failed: %v", env)
-	}
-	if got, err := dstStore.GetSettings(); err != nil || !got.AppImportEnabled {
-		t.Fatalf("switch = %v with %v, want it carried over", got.AppImportEnabled, err)
-	}
-
-	var raw map[string]any
-	if err := json.Unmarshal(body, &raw); err != nil {
+	var file map[string]any
+	if err := json.Unmarshal(body, &file); err != nil {
 		t.Fatal(err)
 	}
-	delete(raw["settings"].(map[string]any), "appImportEnabled")
-	older, err := json.Marshal(raw)
+	settings := file["settings"].(map[string]any)
+	if _, there := settings["appImportEnabled"]; there {
+		t.Fatal("the export carries the retired setting")
+	}
+	settings["appImportEnabled"] = true
+	older, err := json.Marshal(file)
 	if err != nil {
 		t.Fatal(err)
 	}
+	dst, _ := newPortableHandler(t, appKeyB)
 	if env := doImport(t, dst, older, "?apply=true"); env["ok"] != true {
-		t.Fatalf("apply of a file without the switch failed: %v", env)
-	}
-	if got, err := dstStore.GetSettings(); err != nil || !got.AppImportEnabled {
-		t.Fatalf("switch = %v with %v, want a file without it to keep it", got.AppImportEnabled, err)
+		t.Fatalf("apply failed: %v", env)
 	}
 }

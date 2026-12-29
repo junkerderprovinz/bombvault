@@ -184,7 +184,6 @@ export function BackupsTab({
           )}
           <BackupList
             name={container?.name ?? name}
-            giveBack={container !== null && settings.appImportEnabled === true}
             timeline={timeline}
             runs={runs}
             isFlagged={(row, run) => snapshotIds(row).some((id) => flagged.has(id)) || (run !== undefined && isFlagged(run))}

@@ -4097,7 +4097,6 @@ const fi: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} teki tämän varmuuskopion itsestään juuri ennen kontin varmuuskopiointia. Saat sen takaisin lataamalla sen ja palauttamalla sen sovelluksessa {app}.",
   "entry.list.download": "Lataa",
   "entry.list.downloadRefused": "Lataus hylättiin",
-  "appImport.toggleHint": "Voit antaa ryhmän sovellukselle takaisin varmuuskopion, jonka se teki itsestään. Se korvaa sen, mitä sovelluksella nyt on, joten se pysyy pois päältä, kunnes kytket sen päälle.",
   "appImport.action": "Palauta sovellukselle {app}",
   "appImport.title": "Annetaanko tämä varmuuskopio sovellukselle {app}?",
   "appImport.body": "{app} vaihtaa kaiken, mitä sillä nyt on, tähän varmuuskopioon ajalta {when}. Kaikki, mikä sovelluksessa {app} on sen jälkeen muuttunut, katoaa. Jos saatat vielä tarvita sitä, varmuuskopioi ensin {name}.",

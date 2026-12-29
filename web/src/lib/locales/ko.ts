@@ -4088,7 +4088,6 @@ const ko: Partial<Translations> = {
   "entry.list.appBackupHint": "{app}이(가) 컨테이너를 백업하기 직전에 스스로 만든 백업입니다. 되돌리려면 내려받은 뒤 {app}에서 복원하세요.",
   "entry.list.download": "내려받기",
   "entry.list.downloadRefused": "내려받기가 거부되었습니다",
-  "appImport.toggleHint": "그룹에 있는 앱이 스스로 만든 백업을 그 앱에 되돌려줄 수 있습니다. 앱이 지금 가진 내용을 대체하므로, 켜기 전까지는 꺼져 있습니다.",
   "appImport.action": "{app}에 되돌려주기",
   "appImport.title": "이 백업을 {app}에 되돌려줄까요?",
   "appImport.body": "{app}은(는) 지금 가진 내용을 {when}의 이 백업으로 바꿉니다. 그 뒤로 {app}에서 바뀐 내용은 사라집니다. 아직 필요할 수 있다면 먼저 {name}을(를) 백업하세요.",

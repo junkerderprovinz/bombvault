@@ -8,7 +8,7 @@ Your BombVault servers and phones form a [group](pairing.md). You join with twel
 2. If the other app has a group already and BombVault has none, click **Enter phrase** in BombVault instead.
 3. On the same page, switch on **Other apps in the group**.
 
-Below it, **Permissions** has a switch for everything an app may do. All start on except [giving backups back](#app-backup).
+Below it, **Permissions** has a switch for everything an app may do. All start on except [giving backups back](#app-backup), which only the other app can switch on.
 
 | App | What it does with BombVault |
 |---|---|
@@ -23,8 +23,8 @@ Before BombVault backs up such an app's container, it also fetches the app's own
 
 To give it back, for example to ShipLog:
 
-1. Under **Permissions**, switch on **Give ShipLog its own backup back from BombVault**.
-2. Open the container under **Backups** and click **Give back to ShipLog** in the backup's menu. It replaces what the app holds.
+1. In ShipLog, switch on the permission that lets BombVault give it backups back. BombVault can only switch it off again.
+2. In BombVault, open the container under **Backups** and click **Give back to ShipLog** in the backup's menu. It replaces what the app holds.
 
 ## Change the phrase {#change}
 

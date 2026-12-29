@@ -4106,7 +4106,6 @@ const is: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} tók þetta afrit af sjálfu sér rétt áður en afrit var tekið af gámnum. Til að fá það aftur skaltu sækja það og endurheimta það í {app}.",
   "entry.list.download": "Sækja",
   "entry.list.downloadRefused": "Niðurhalinu var hafnað",
-  "appImport.toggleHint": "Leyfir þér að skila forriti í hópnum afritinu sem það gerði af sjálfu sér. Það kemur í stað þess sem forritið geymir núna, svo þetta er slökkt þar til þú kveikir á því.",
   "appImport.action": "Skila til {app}",
   "appImport.title": "Skila þessu afriti til {app}?",
   "appImport.body": "{app} skiptir öllu sem það geymir núna út fyrir þetta afrit frá {when}. Allt sem hefur breyst í {app} síðan hverfur. Ef þú gætir enn þurft á því að halda skaltu fyrst taka afrit af {name}.",

@@ -4088,7 +4088,6 @@ const ja: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} がコンテナのバックアップの直前に自分で作ったバックアップです。元に戻すには、ダウンロードして {app} で復元してください。",
   "entry.list.download": "ダウンロード",
   "entry.list.downloadRefused": "ダウンロードは拒否されました",
-  "appImport.toggleHint": "グループ内のアプリに、そのアプリが自分で作ったバックアップを戻せるようにします。アプリが今持っている内容が置き換わるため、オンにするまではオフのままです。",
   "appImport.action": "{app} に戻す",
   "appImport.title": "このバックアップを {app} に戻しますか？",
   "appImport.body": "{app} は今持っている内容を {when} のこのバックアップと入れ替えます。それ以降に {app} で変わった内容は失われます。まだ必要になりそうなら、先に {name} をバックアップしてください。",

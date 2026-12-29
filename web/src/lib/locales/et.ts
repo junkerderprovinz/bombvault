@@ -4106,7 +4106,6 @@ const et: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} tegi selle varunduse endast vahetult enne konteineri varundamist. Selle tagasi saamiseks laadi see alla ja taasta see rakenduses {app}.",
   "entry.list.download": "Laadi alla",
   "entry.list.downloadRefused": "Allalaadimine lükati tagasi",
-  "appImport.toggleHint": "Võimaldab anda grupi rakendusele tagasi varunduse, mille see endast tegi. See asendab rakenduse praeguse sisu, seega jääb see välja, kuni selle sisse lülitad.",
   "appImport.action": "Anna tagasi rakendusele {app}",
   "appImport.title": "Kas anda see varundus rakendusele {app} tagasi?",
   "appImport.body": "{app} vahetab kõik, mis tal praegu on, selle varunduse vastu ajast {when}. Kõik, mis {app} rakenduses vahepeal muutus, kaob. Kui sul võib seda veel vaja minna, varunda esmalt {name}.",

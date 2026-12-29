@@ -4097,7 +4097,6 @@ const da: Partial<Translations> = {
   "entry.list.appBackupHint": "{app} tog selv denne sikkerhedskopi lige før containeren blev sikkerhedskopieret. Hent den, og gendan den i {app} for at få den tilbage.",
   "entry.list.download": "Hent",
   "entry.list.downloadRefused": "Overførslen blev afvist",
-  "appImport.toggleHint": "Lader dig give en app i gruppen den sikkerhedskopi, den selv har lavet. Det erstatter det, appen har nu, så det er slået fra, indtil du slår det til.",
   "appImport.action": "Giv tilbage til {app}",
   "appImport.title": "Giv {app} denne sikkerhedskopi?",
   "appImport.body": "{app} bytter alt, hvad den har nu, ud med denne sikkerhedskopi fra {when}. Alt, hvad der er ændret i {app} siden da, forsvinder. Hvis du måske stadig får brug for det, så tag først en sikkerhedskopi af {name}.",
