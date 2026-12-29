@@ -63,8 +63,8 @@ const plex: BackupItem = {
   effectiveSchedule: { kind: "domain", spec: "daily 03:00" },
 };
 
-const kitDue = { encryptionEnabled: true, recoveryKitAck: false } as Settings;
-const calm = { encryptionEnabled: true, recoveryKitAck: true } as Settings;
+const calm = { encryptionEnabled: true, recoveryKitAck: true, drillsEnabled: true } as Settings;
+const kitDue = { ...calm, recoveryKitAck: false };
 
 function renderRail(settings: Settings, path = "/") {
   return render(

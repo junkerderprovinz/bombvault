@@ -1,5 +1,5 @@
 import { createElement, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { getStatus, listRuns, type AnomalyView, type Run, type Settings } from "./api";
+import { getStatus, listRuns, openedAsPairedPhone, type AnomalyView, type Run, type Settings } from "./api";
 import { ATTENTION_CHANGED_EVENT, AttentionContext, AttentionCountContext, FreshInstallContext, LocationsContext } from "./attention";
 import { forgetFirstSteps } from "./firstSteps";
 import { isFreshInstall, rememberInUse } from "./freshInstall";
@@ -21,6 +21,14 @@ type KitSettings = Pick<Settings, "encryptionEnabled" | "recoveryKitAck">;
  *  confirmed storing. */
 export function recoveryKitDue(settings: KitSettings | null): boolean {
   return !!settings && settings.encryptionEnabled && !settings.recoveryKitAck;
+}
+
+type ChecksSettings = Pick<Settings, "drillsEnabled" | "checksDecided">;
+
+/** checksUndecided reports a weekly check that is off without anybody having
+ *  chosen that. A paired phone is not asked, since it may not answer. */
+export function checksUndecided(settings: ChecksSettings | null): boolean {
+  return !!settings && !settings.drillsEnabled && !settings.checksDecided && !openedAsPairedPhone();
 }
 
 /**
@@ -117,10 +125,20 @@ export function AttentionProvider({ settings, children }: { settings: Settings |
   }, [reloadItems, refreshRuns, reloadLocations]);
 
   const kitDue = recoveryKitDue(settings);
+  const checksOpen = checksUndecided(settings);
   const anomalies = detection ? open : NO_FINDINGS;
   const needs = useMemo(
-    () => needsOf({ items: items.items, runs, locations: locations.locations, anomalies, kitDue, keyLocked }),
-    [items.items, runs, locations.locations, anomalies, kitDue, keyLocked]
+    () =>
+      needsOf({
+        items: items.items,
+        runs,
+        locations: locations.locations,
+        anomalies,
+        kitDue,
+        checksUndecided: checksOpen,
+        keyLocked,
+      }),
+    [items.items, runs, locations.locations, anomalies, kitDue, checksOpen, keyLocked]
   );
   const fresh = items.loaded && isFreshInstall(items.items);
   useEffect(() => {

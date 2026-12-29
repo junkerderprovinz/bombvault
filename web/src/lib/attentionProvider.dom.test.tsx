@@ -13,6 +13,7 @@ vi.mock("./api", async () => {
     listStorageLocations: vi.fn(),
     getAnomalySummary: vi.fn(),
     getAnomalies: vi.fn(),
+    openedAsPairedPhone: vi.fn(() => false),
   };
 });
 
@@ -24,7 +25,7 @@ const getAnomalySummary = vi.mocked(api.getAnomalySummary);
 const getAnomalies = vi.mocked(api.getAnomalies);
 
 const { ATTENTION_CHANGED_EVENT, useAttention, useAttentionCount, useFreshInstall } = await import("./attention");
-const { AttentionProvider, recoveryKitDue } = await import("./attentionProvider");
+const { AttentionProvider, checksUndecided, recoveryKitDue } = await import("./attentionProvider");
 const { AnomalyProvider } = await import("./useAnomalies");
 const { storageLocationsChanged } = await import("./useStorageLocations");
 
@@ -127,8 +128,9 @@ function summary(open: AnomalySummary["open"], enabled = true): AnomalySummary {
 const finding = (id: string, severity: string) => ({ id, severity }) as AnomalyView;
 const findings = (list: AnomalyView[]) => ({ ok: true, anomalies: list, nextCursor: "" });
 
-const kitStored = { encryptionEnabled: true, recoveryKitAck: true } as Settings;
-const kitDue = { encryptionEnabled: true, recoveryKitAck: false } as Settings;
+const kitStored = { encryptionEnabled: true, recoveryKitAck: true, drillsEnabled: true } as Settings;
+const kitDue = { ...kitStored, recoveryKitAck: false };
+const checksOff = { ...kitStored, drillsEnabled: false, checksDecided: false };
 
 describe("recoveryKitDue", () => {
   it("holds only for encrypted backups without a confirmed kit", () => {
@@ -136,6 +138,20 @@ describe("recoveryKitDue", () => {
     expect(recoveryKitDue(kitStored)).toBe(false);
     expect(recoveryKitDue({ encryptionEnabled: false, recoveryKitAck: false })).toBe(false);
     expect(recoveryKitDue(null)).toBe(false);
+  });
+});
+
+describe("checksUndecided", () => {
+  it("holds only while the check is off and nobody chose that", () => {
+    expect(checksUndecided(checksOff)).toBe(true);
+    expect(checksUndecided({ drillsEnabled: false, checksDecided: true })).toBe(false);
+    expect(checksUndecided({ drillsEnabled: true, checksDecided: false })).toBe(false);
+    expect(checksUndecided(null)).toBe(false);
+  });
+
+  it("does not ask a paired phone, which may not answer", () => {
+    vi.mocked(api.openedAsPairedPhone).mockReturnValueOnce(true);
+    expect(checksUndecided(checksOff)).toBe(false);
   });
 });
 
@@ -291,6 +307,12 @@ describe("AttentionProvider", () => {
       </AttentionProvider>
     );
     expect(shown()).toBe("0");
+  });
+
+  it("lists a weekly check nobody decided about", async () => {
+    draw(checksOff, true);
+    await waitFor(() => expect(shown()).toBe("1"));
+    expect(listed()).toBe("checksOff");
   });
 
   it("reads the entries again when the settings change", async () => {

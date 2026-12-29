@@ -196,7 +196,9 @@ export const server = {
   keyLocked: false,
   /** The page runs on a paired phone's session. */
   phone: false,
-  /** What the settings hold beyond the recovery kit. */
+  /** The weekly check is off and nobody has decided about it. */
+  checksOpen: false,
+  /** What the settings hold beyond the recovery kit and the weekly check. */
   settings: {} as Partial<Settings>,
   platform: "unraid",
   /** Why the server refuses to save the settings, "" while it saves them. */
@@ -217,6 +219,7 @@ export function resetServer(): void {
     nodes: [],
     detection: false,
     kitDue: false,
+    checksOpen: false,
     keyLocked: false,
     phone: false,
     settings: {},
@@ -289,7 +292,13 @@ export function stagedApi<M extends object>(actual: M): M {
     getSettings: () =>
       Promise.resolve({
         ok: true,
-        settings: { encryptionEnabled: server.kitDue, recoveryKitAck: false, ...server.settings },
+        settings: {
+          encryptionEnabled: server.kitDue,
+          recoveryKitAck: false,
+          drillsEnabled: !server.checksOpen,
+          checksDecided: false,
+          ...server.settings,
+        },
         platform: server.platform,
       }),
     putSettings: (settings: Settings) => {
@@ -320,6 +329,10 @@ export function stagedApi<M extends object>(actual: M): M {
     ackRecoveryKit: (...args: unknown[]) => {
       server.kitDue = false;
       return record("ackRecoveryKit")(...args);
+    },
+    decideChecks: (on: boolean) => {
+      server.checksOpen = false;
+      return record("decideChecks")(on);
     },
     downloadRecoveryKit: record("downloadRecoveryKit", null),
     replicateOffsite: record("replicateOffsite"),

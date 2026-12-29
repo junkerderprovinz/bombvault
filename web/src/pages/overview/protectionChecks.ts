@@ -106,7 +106,7 @@ function drillCheck(d: DomainStatus, drilling: boolean): Verdict {
     if (d.drillState === "overdue") return ["warn", "overview.check.drillOverdue", d.lastDrDrillAt];
     return ["ok", "overview.check.drillPassed", d.lastDrDrillAt];
   }
-  return ["warn", d.offsiteDrillScheduled ? "overview.check.drillNever" : "overview.check.drillManual"];
+  return d.offsiteDrillScheduled ? ["warn", "overview.check.drillNever"] : ["neutral", "overview.check.drillManual"];
 }
 
 export function domainChecks(

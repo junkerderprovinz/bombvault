@@ -187,8 +187,13 @@ describe("the trial restore check", () => {
 
   it("tells a restore that never ran from one that only runs by hand", () => {
     const never = { lastDrDrillAt: 0, lastDrDrillOK: false };
-    expect(drill({ ...never, offsiteDrillScheduled: true }).say).toBe("overview.check.drillNever");
-    expect(drill({ ...never, offsiteDrillScheduled: false }).say).toBe("overview.check.drillManual");
+    expect(drill({ ...never, offsiteDrillScheduled: true })).toEqual({ tone: "warn", say: "overview.check.drillNever" });
+    expect(drill({ ...never, offsiteDrillScheduled: false })).toEqual({ tone: "neutral", say: "overview.check.drillManual" });
+  });
+
+  it("leaves a section protected whose off-site trial restore is switched off", () => {
+    const off = domain({ lastDrDrillAt: 0, lastDrDrillOK: false, offsiteDrillScheduled: false });
+    expect(worstTone(domainChecks(off, one, { copying: false, drilling: false }))).toBe("ok");
   });
 
   it("shows a restore that is running", () => {
