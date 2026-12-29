@@ -556,8 +556,14 @@ func (s *Service) sharedHostTaken(repo, memberID, host string) (bool, error) {
 		return false, err
 	}
 	return slices.ContainsFunc(joins, func(j store.SharedJoin) bool {
-		return j.Host == host && j.MemberID != memberID && j.State != store.SharedJoinRefused && j.State != store.SharedJoinExpired
+		return j.Host == host && j.MemberID != memberID && !sharedJoinOver(j.State)
 	}), nil
+}
+
+// sharedJoinOver reports whether a join in state came to nothing or ended, so
+// that its server may ask again.
+func sharedJoinOver(state string) bool {
+	return state == store.SharedJoinRefused || state == store.SharedJoinExpired || state == store.SharedJoinRemoved
 }
 
 // AllowSharedJoin lets a member in: a one-time key under the member's host
@@ -974,7 +980,7 @@ func (s *Service) sharedOfferFor(ctx context.Context, asker string, in peerShare
 	if err != nil {
 		return ans, err
 	}
-	if in.Join && (!found || j.State == store.SharedJoinRefused || j.State == store.SharedJoinExpired) {
+	if in.Join && (!found || sharedJoinOver(j.State)) {
 		host := strings.TrimSpace(in.Host)
 		if !sharedHostRe.MatchString(host) {
 			return ans, errSharedHostForm

@@ -14836,10 +14836,9 @@ func (s *Service) prepareRestoreVMIn(ctx context.Context, ref repoRef, name, sna
 // wherever the snapshot holds it.
 //
 // destZvolPool is where the zvol disks go on a cross-instance restore, since
-// destBase is a folder and names no pool. Each zvol keeps its path below the
-// pool and the domain XML is pointed at it. Such a restore without a pool is
-// refused here, before anything is touched. A same-instance restore writes
-// each zvol back onto itself and ignores it.
+// destBase is a folder and names no pool. The domain XML is pointed at the
+// place zvolPlaces gives each of them. A same-instance restore writes each
+// zvol back onto itself and ignores it.
 func (s *Service) prepareRestoreVMForTarget(ctx context.Context, ref repoRef, name, snapshotID string, tg store.VMTarget, id entryIdentity, destBase, destZvolPool string) (vmRestorePlan, error) {
 	explicitID := snapshotID != "latest" && snapshotID != ""
 
@@ -15066,23 +15065,21 @@ func (s *Service) prepareRestoreVMForTarget(ctx context.Context, ref repoRef, na
 		return vmRestorePlan{}, fmt.Errorf("restore vm: %q has block-device (zvol) disks but no SSH host connection is configured, and zvol restore requires SSH", name)
 	}
 
-	// destBase carries no ZFS pool, so a restore onto another instance needs
-	// the destination pool named. The zvols are written there and the domain
-	// is pointed at them.
+	// destBase is a folder and names no ZFS pool, so the zvols of a restore
+	// onto another server get their place on their own.
 	if destBase != "" && len(vmRestoreBlockDisks) > 0 {
-		if strings.TrimSpace(destZvolPool) == "" {
-			// The web UI has no field for it yet, so the message names the API
-			// call; docs/vm-backup-ssh-setup.md's TrueNAS section says the same.
-			return vmRestorePlan{}, fmt.Errorf("restore vm: %q has %d TrueNAS zvol-backed disk(s) and this is a cross-instance restore, but no destination ZFS pool was specified, and the destination pool cannot be inferred from the chosen destination folder. There is no web UI field for this yet: call POST /api/foreign/restore directly with its zvolPool parameter set to the destination pool name (see docs/vm-backup-ssh-setup.md's TrueNAS section), or restore this VM on the instance it was backed up from", name, len(vmRestoreBlockDisks))
-		}
-		devRemap := make(map[string]string, len(vmRestoreBlockDisks))
+		datasets := make([]string, len(vmRestoreBlockDisks))
 		for i, bd := range vmRestoreBlockDisks {
-			rebased, ok := virshcli.RebaseZvolDatasetPool(bd.Dataset, destZvolPool)
-			if !ok {
-				return vmRestorePlan{}, &zvolRebaseErr{msg: fmt.Sprintf("restore vm: %q: cannot rebase zvol dataset %q onto destination pool %q", name, bd.Dataset, destZvolPool)}
-			}
-			devRemap[virshcli.ZvolDevPath(bd.Dataset)] = virshcli.ZvolDevPath(rebased)
-			vmRestoreBlockDisks[i].Dataset = rebased
+			datasets[i] = bd.Dataset
+		}
+		places, err := s.zvolPlaces(ctx, name, datasets, destZvolPool)
+		if err != nil {
+			return vmRestorePlan{}, err
+		}
+		devRemap := make(map[string]string, len(places))
+		for i, place := range places {
+			devRemap[virshcli.ZvolDevPath(datasets[i])] = virshcli.ZvolDevPath(place)
+			vmRestoreBlockDisks[i].Dataset = place
 		}
 		domainXML = virshcli.RewriteBlockSources(domainXML, devRemap)
 	}

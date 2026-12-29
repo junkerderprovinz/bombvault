@@ -10,6 +10,7 @@ import {
   foreignOpen,
   foreignOpenWithKit,
   foreignRestore,
+  foreignVMPools,
   listContainers,
   listForeignFiles,
   listVMs,
@@ -20,6 +21,7 @@ import {
   type ForeignItem,
   type Settings,
   type Snapshot,
+  type ZFSReplicaPool,
 } from "../../lib/api";
 import type { EntryKind } from "../../lib/backupEntry";
 import { fireAndWaitRun } from "../../lib/backupWatch";
@@ -40,12 +42,13 @@ import { FolderBrowser } from "../FolderBrowser";
 import { IconBack, IconConfirm, IconImport, IconKey, IconLink } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import { Rows, SettingRow } from "../storage/rows";
-import { IconClose, IconGear, IconRestore } from "../navGlyphs";
+import { IconClose, IconGear, IconRestore, IconZFS } from "../navGlyphs";
 import { RevealInput } from "../RevealInput";
 import { Selector } from "../Selector";
 import { SelectField } from "../SelectField";
 import { SnapshotFileTree } from "../SnapshotFileTree";
 import { Toggle } from "../Toggle";
+import { poolLabel } from "../zfs/replica/replicaModel";
 import { KitIdentityField, KitPicker, takeIdentity } from "./KitPicker";
 import { RestoreCheckPanel } from "./RestoreCheckPanel";
 import { NO_SIGN_IN, SignInFields, typedSignIn } from "./SignInFields";
@@ -172,6 +175,13 @@ function ForeignItemRow({
   const [network, setNetwork] = useState("");
   const chosenNetwork = missingNetwork !== "" ? network : undefined;
 
+  // VMs: the ZFS pool the disks sat in when this host lacks it, and the one
+  // picked in its place.
+  const [missingPool, setMissingPool] = useState("");
+  const [pools, setPools] = useState<ZFSReplicaPool[]>([]);
+  const [pool, setPool] = useState("");
+  const needsPool = missingPool !== "" && pool === "";
+
   // The parent hands down a new function with every progress tick. As a
   // dependency it would wipe the selection mid-pick, so the effects read it
   // through a ref.
@@ -217,6 +227,26 @@ function ForeignItemRow({
   }, [domain, recreatable, session, item.name]);
 
   useEffect(() => {
+    if (domain !== "vms" || !recreatable) return;
+    let cancelled = false;
+    foreignVMPools(session, item.name)
+      .then((res) => {
+        if (cancelled) return;
+        if (res.ok) {
+          const here = res.pools ?? [];
+          setMissingPool(res.missingPool ?? "");
+          setPools(here);
+          setPool(here.length === 1 ? here[0].name : "");
+        } else if (isSessionGone(res.error)) sessionGone.current();
+      })
+      // The check before the restore names a missing pool as well.
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [domain, recreatable, session, item.name]);
+
+  useEffect(() => {
     if (!picking) return;
     let cancelled = false;
     setFilesLoading(true);
@@ -252,7 +282,7 @@ function ForeignItemRow({
     });
   }
 
-  const incomplete = (needsTarget && target.trim() === "") || (picking && selected.size === 0);
+  const incomplete = needsPool || (needsTarget && target.trim() === "") || (picking && selected.size === 0);
 
   async function handleRestore() {
     if (busy || blocked || incomplete) return;
@@ -263,6 +293,7 @@ function ForeignItemRow({
       overwrite: domain === "containers" && recreatable ? overwrite : undefined,
       wholeTree: domain === "zfs" ? zfsDataset === "" : undefined,
       network: chosenNetwork,
+      zvolPool: pool || undefined,
       toFolder: extract || undefined,
     };
     setBusy(true);
@@ -275,11 +306,14 @@ function ForeignItemRow({
     });
     setBusy(false);
     const refusal = restoreBlockReason(check, t);
+    // A VM that is new here can still meet a volume of its name in the pool.
+    const plan = check.state.phase === "done" ? check.state.result.plan : undefined;
+    const replacedZvol = plan?.zvols?.find((z) => z.change === "changed")?.dataset;
     // Files restored into a folder replace nothing here.
     const collision =
       existsLocally && recreatable
         ? t(collisionKnown ? "recovery.foreignExistsConfirm" : "recovery.foreignUnverifiedConfirm").replace("{name}", item.name)
-        : undefined;
+        : replacedZvol && t("recovery.foreignExistsConfirm").replace("{name}", replacedZvol);
     const question = collision ?? refusal;
     if (question !== undefined) {
       const extra = <RestoreCheckPanel check={check} t={t} />;
@@ -356,6 +390,7 @@ function ForeignItemRow({
       onClick={() => void handleRestore()}
       disabled={busy || blocked || incomplete}
       busy={busy}
+      title={needsPool && pools.length > 0 ? t("recovery.foreignPoolPick") : undefined}
     />
   );
 
@@ -396,6 +431,30 @@ function ForeignItemRow({
         <p className="text-xs text-stone-textMuted">
           {withLtrFragments(t("recovery.foreignNoDefinition").replaceAll("{name}", item.name), [item.name])}
         </p>
+      )}
+      {missingPool !== "" && pools.length === 0 && (
+        <p className="text-xs text-stone-textMuted">
+          {withLtrFragments(t("restoreCheck.reason.poolMissing").replace("{name}", missingPool), [missingPool])}
+        </p>
+      )}
+      {missingPool !== "" && pools.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="text-stone-textSub">
+            {withLtrFragments(t("recovery.foreignPoolMissing").replace("{name}", missingPool), [missingPool])}
+          </span>
+          <SelectField
+            value={pool}
+            onChange={setPool}
+            label={t("zfs.receive.pool")}
+            disabled={busy}
+            options={[
+              ...(needsPool ? [{ value: "", label: t("recovery.foreignPoolPick"), disabled: true }] : []),
+              ...pools.map((p) => ({ value: p.name, label: poolLabel(t, p), glyph: <IconZFS /> })),
+            ]}
+            className={SELECT}
+          />
+          <InfoBubble tip={t("recovery.foreignPoolHint")} />
+        </div>
       )}
 
       {open && extract && targetField}

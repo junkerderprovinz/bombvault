@@ -6501,6 +6501,9 @@ export async function foreignRestore(req: {
   /** containers domain: the network to create the container on when this
    *  host lacks its own. The backend refuses without it in that case. */
   network?: string;
+  /** vms domain: the pool the VM's zvols go into when this host lacks their
+   *  own. The backend refuses a pool that is not on this host. */
+  zvolPool?: string;
   /** containers and vms: restore the item's files into `target` instead of
    *  recreating it, for an item the session has no definition of. */
   toFolder?: boolean;
@@ -6559,6 +6562,18 @@ export function foreignContainerWarnings(
   }
 > {
   return fetchJSON("/api/foreign/container-warnings", {
+    method: "POST",
+    body: JSON.stringify({ session, item }),
+  });
+}
+
+/** POST /api/foreign/vm-pools: the ZFS pool a foreign VM's disks sat in when
+ *  this host lacks it, else "", and the pools they can go into instead. */
+export function foreignVMPools(
+  session: string,
+  item: string
+): Promise<OkEnvelope & { missingPool?: string; pools?: ZFSReplicaPool[] }> {
+  return fetchJSON("/api/foreign/vm-pools", {
     method: "POST",
     body: JSON.stringify({ session, item }),
   });
@@ -7186,6 +7201,12 @@ export function takeBackSharedRepo(id: string): Promise<OkEnvelope> {
 
 export function setUpSharedRepo(input: { folder: string; port: number }): Promise<OkEnvelope & { server?: SharedServer }> {
   return fetchJSON("/api/shared-repo", { method: "POST", body: JSON.stringify(input) });
+}
+
+/** Ends the shared repository this server holds and leaves its files; `untold`
+ *  names the servers that could not be told yet. */
+export function giveUpSharedRepo(): Promise<OkEnvelope & { untold?: string[] }> {
+  return fetchJSON("/api/shared-repo", { method: "DELETE" });
 }
 
 export function checkSharedRepo(): Promise<OkEnvelope & { server?: SharedServer }> {

@@ -210,3 +210,78 @@ func TestASharedRepositoryHandedOverInPlaceTakesItsJoinAlong(t *testing.T) {
 		t.Error("the join is still with nas")
 	}
 }
+
+func TestGivingUpASharedRepositoryTakesItsServerTargetsAndJoinsAlong(t *testing.T) {
+	r := sharedRepoStore(t)
+	sr, err := r.PutSharedRepo(store.SharedRepo{Repo: "shared/shared", Owner: "nas-id", Members: []store.SharedMember{{Host: "bv-0123456789ab", Instance: "tower-id", Name: "Tower"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SaveSharedRepoServer(store.SharedRepoServer{ContainerName: "rest-server-shared", Folder: "shared", Repo: sr.Repo}); err != nil {
+		t.Fatal(err)
+	}
+	primary := store.SeedFieldTarget(t, r, "vms", sr.Repo)
+	beside := store.SeedOffsiteTarget(t, r, "containers", sr.Repo)
+	b2 := store.SeedOffsiteTarget(t, r, "containers", "b2:bucket")
+	store.SeedCopyRule(t, r, "containers", "container:nginx", beside.ID, b2.ID)
+	for _, j := range []store.SharedJoin{
+		{Direction: store.SharedJoinIn, MemberID: "tower-id", State: store.SharedJoinJoined, User: "tower"},
+		{Direction: store.SharedJoinIn, MemberID: "attic-id", State: store.SharedJoinRefused},
+		{Direction: store.SharedJoinOut, MemberID: "cube-id", State: store.SharedJoinJoined},
+	} {
+		if err := r.SaveSharedJoin(j); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	var cleared []string
+	at := func(t store.OffsiteTarget) bool { return t.Repo == sr.Repo }
+	toTell := []store.SharedJoin{{Direction: store.SharedJoinIn, MemberID: "tower-id", State: store.SharedJoinRemoved}}
+	if err := r.GiveUpSharedRepo(sr.ID, at, toTell, func(_ *store.Settings, primaries []string) { cleared = primaries }); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, ok, err := r.GetSharedRepoServer(); err != nil || ok {
+		t.Errorf("the server is still noted down: %v, %v", ok, err)
+	}
+	if all, err := r.ListSharedRepos(); err != nil || len(all) != 0 {
+		t.Errorf("shared repositories %+v, %v; want none", all, err)
+	}
+	targets, err := r.ListOffsiteTargets()
+	if err != nil || len(targets) != 1 || targets[0].ID != b2.ID {
+		t.Errorf("targets %+v, %v; want B2 alone", targets, err)
+	}
+	if len(cleared) != 1 || cleared[0] != primary.Domain {
+		t.Errorf("cleared the off-site field of %v, want vms", cleared)
+	}
+	if skip, _ := store.RuleSkip(t, r, "containers", "container:nginx"); len(skip) != 1 || skip[0] != b2.ID {
+		t.Errorf("nginx skips %v, want B2 alone", skip)
+	}
+	in, err := r.ListSharedJoins(store.SharedJoinIn)
+	if err != nil || len(in) != 1 || in[0].MemberID != "tower-id" || in[0].State != store.SharedJoinRemoved || in[0].User != "" {
+		t.Errorf("joins %+v, %v; want tower alone, without a login", in, err)
+	}
+	if out, err := r.ListSharedJoins(store.SharedJoinOut); err != nil || len(out) != 1 {
+		t.Errorf("own joins %+v, %v; want the one with cube untouched", out, err)
+	}
+}
+
+func TestGivingUpLeavesADirectRepositoryAnEntryBacksUpTo(t *testing.T) {
+	r := sharedRepoStore(t)
+	sr, err := r.PutSharedRepo(store.SharedRepo{Repo: "shared/shared", Owner: "nas-id"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tg := store.SeedOffsiteTarget(t, r, "containers", sr.Repo)
+	direct := store.SeedCompanion(t, r, tg)
+	store.SeedDefault(t, r, "containers", direct.ID)
+
+	at := func(t store.OffsiteTarget) bool { return t.Repo == sr.Repo }
+	if err := r.GiveUpSharedRepo(sr.ID, at, nil, func(*store.Settings, []string) {}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.GetNamedRepo(direct.ID)
+	if err != nil || got.CompanionOf != "" {
+		t.Fatalf("direct repository %+v, %v; want it kept as a named one", got, err)
+	}
+}

@@ -143,7 +143,7 @@ func (g groupSharedMembers) quiet(ctx context.Context, m store.SharedMember, unt
 
 func (g groupSharedMembers) release(ctx context.Context, m store.SharedMember) {
 	if _, err := g.ask(ctx, m, peerSharedUpkeep{Kind: sharedRelease}); err != nil {
-		log.Printf("api: shared repository: %s did not hear that the prune is over, and goes on copying once its time is up: %v", m.Name, err) //nolint:gosec // G706: the name is the member's own
+		log.Printf("api: shared repository: %s did not hear that it may copy again, and goes on once its time is up: %v", m.Name, err) //nolint:gosec // G706: the name is the member's own
 	}
 }
 

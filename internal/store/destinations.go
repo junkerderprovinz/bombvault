@@ -665,17 +665,9 @@ func (r *Repo) RemoveDestination(id string, behind func(t OffsiteTarget, s Setti
 				derived = append(derived, t)
 			}
 		}
-		var primaries []string
-		for _, t := range derived {
-			if t.SortOrder == 0 {
-				primaries = append(primaries, t.Domain)
-			}
-			if err := dropUnusedDirectTx(tx, t.ID); err != nil {
-				return err
-			}
-			if err := deleteTargetKeepingDirectTx(tx, t.ID); err != nil {
-				return err
-			}
+		primaries, err := removeTargetsTx(tx, derived)
+		if err != nil {
+			return err
 		}
 		if _, err := tx.Exec(`DELETE FROM offsite_targets WHERE id = ? AND role = ?`, id, RoleDestination); err != nil {
 			return err
@@ -694,6 +686,23 @@ func (r *Repo) RemoveDestination(id string, behind func(t OffsiteTarget, s Setti
 		return fmt.Errorf("RemoveDestination: %w", err)
 	}
 	return nil
+}
+
+// removeTargetsTx deletes off-site targets and the direct repositories nothing
+// uses, and returns the domains whose primary target was among them.
+func removeTargetsTx(tx *sql.Tx, targets []OffsiteTarget) (primaries []string, err error) {
+	for _, t := range targets {
+		if t.SortOrder == 0 {
+			primaries = append(primaries, t.Domain)
+		}
+		if err := dropUnusedDirectTx(tx, t.ID); err != nil {
+			return nil, err
+		}
+		if err := deleteTargetKeepingDirectTx(tx, t.ID); err != nil {
+			return nil, err
+		}
+	}
+	return primaries, nil
 }
 
 // RemoveOffsiteTarget deletes an off-site target that follows no destination,

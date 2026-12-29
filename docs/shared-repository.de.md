@@ -62,6 +62,14 @@ Deine eigenen Sicherungen findest du im Reiter **Sicherungen** jedes Eintrags. F
 
 Klicke beim Mitglied auf **Austreten** oder beim Halter auf **Entfernen**. Die Sicherungen bleiben und altern. **Sicherungen vergessen** unter **Ausgetretene Server** löscht sie alle.
 
+## Aufgeben {#shared-give-up}
+
+Klicke beim Halter unten auf der Karte **Gemeinsames Repository** auf **Aufgeben** und zur Bestätigung ein zweites Mal. BombVault entfernt den Container des gemeinsamen Repositorys und die Kopien, die dorthin gingen. Die Sicherungen bleiben im Ordner liegen. Lösch ihn selbst, wenn du sie nicht mehr brauchst.
+
+Die Mitglieder erfahren davon und kopieren nicht mehr dorthin. Ist eines offline, hört es davon, sobald es wieder da ist. Solange noch eine Sicherung dorthin kopiert wird oder BombVault gerade aufräumt, kannst du das Repository nicht aufgeben. Versuch es danach noch einmal.
+
+Danach kannst du ein neues gemeinsames Repository einrichten, auch in einem anderen Ordner. Die Mitglieder [treten ihm dann neu bei](#shared-join).
+
 ## Wenn ein Server verloren geht {#shared-emergency}
 
 - **Ein Mitglied:** Starte den [Notfall-Assistenten](emergency.md) auf dem neuen Server. Er findet das Repository und die eigenen Sicherungen darin.

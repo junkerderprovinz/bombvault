@@ -49,6 +49,8 @@ const decided: [string, string][] = [];
 const removed: string[] = [];
 let checks = 0;
 let copiedIn = 0;
+let givenUp = 0;
+let giveUpAnswer: { ok: boolean; error?: string; untold?: string[] } = { ok: true, untold: [] };
 const forgotten: [string, string, string][] = [];
 
 vi.mock("../../lib/api", async (importOriginal) => {
@@ -78,6 +80,11 @@ vi.mock("../../lib/api", async (importOriginal) => {
     forgetSharedFormer: (id: string, host: string, name: string) => {
       forgotten.push([id, host, name]);
       return Promise.resolve({ ok: true });
+    },
+    giveUpSharedRepo: () => {
+      givenUp++;
+      if (giveUpAnswer.ok) initial = null;
+      return Promise.resolve(giveUpAnswer);
     },
     copyIntoOwnSharedRepo: () => {
       copiedIn++;
@@ -127,6 +134,8 @@ afterEach(() => {
   checks = 0;
   copiedIn = 0;
   forgotten.length = 0;
+  givenUp = 0;
+  giveUpAnswer = { ok: true, untold: [] };
 });
 
 describe("SharedRepoCard", () => {
@@ -241,6 +250,54 @@ describe("SharedRepoCard", () => {
     expect(screen.getByRole("button", { name: en["shared.member.openStorage"] })).toBeTruthy();
     expect(screen.getByText(en["shared.own.self"])).toBeTruthy();
     expect(screen.queryByRole("button", { name: en["shared.remove"] })).toBeNull();
+  });
+
+  const pressGiveUp = async () => {
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: en["shared.giveUp"] }));
+    });
+  };
+  const confirmGiveUp = async () => {
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: en["shared.giveUpAsk"] }));
+    });
+  };
+
+  it("gives the shared repository up on the second press and then offers to set up another", async () => {
+    initial = withMembers;
+    await renderCard();
+    expect(screen.getByText(en["shared.giveUpNote"])).toBeTruthy();
+
+    await pressGiveUp();
+    expect(givenUp).toBe(0);
+    expect(screen.getByText(en["shared.giveUpWarn"])).toBeTruthy();
+
+    await confirmGiveUp();
+    expect(givenUp).toBe(1);
+    expect(screen.getByText(en["shared.givenUp"])).toBeTruthy();
+    expect(screen.getByText(en["shared.none"])).toBeTruthy();
+    expect(screen.getByRole("button", { name: en["shared.setUp"] })).toBeTruthy();
+    expect(screen.queryByText("attic")).toBeNull();
+  });
+
+  it("names the members it could not tell that the repository is given up", async () => {
+    initial = withMembers;
+    giveUpAnswer = { ok: true, untold: ["attic", "barn"] };
+    await renderCard();
+    await pressGiveUp();
+    await confirmGiveUp();
+    expect(screen.getByText(en["shared.giveUpUntold"].replace("{names}", "attic, barn"))).toBeTruthy();
+  });
+
+  it("keeps the shared repository and says why when it cannot be given up yet", async () => {
+    initial = withMembers;
+    giveUpAnswer = { ok: false, error: "still copying into the shared repository: attic" };
+    await renderCard();
+    await pressGiveUp();
+    await confirmGiveUp();
+    expect(screen.getByText("still copying into the shared repository: attic")).toBeTruthy();
+    expect(screen.getByText("attic")).toBeTruthy();
+    expect(screen.getByRole("button", { name: en["shared.giveUp"] })).toBeTruthy();
   });
 
   it("forgets what a server that left still has there on the second click", async () => {

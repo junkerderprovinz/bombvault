@@ -333,26 +333,28 @@ func (s *Service) pruneShared(ctx context.Context, sr store.SharedRepo, u store.
 	return report
 }
 
+// askQuiet asks every member once to hold back its copies until until and
+// returns the ones that agreed and the ones that are still copying.
+func askQuiet(ctx context.Context, all []store.SharedMember, members sharedMembers, until time.Time) (quiet, busy []store.SharedMember) {
+	for _, m := range all {
+		b, err := members.quiet(ctx, m, until)
+		switch {
+		case err != nil:
+			log.Printf("api: shared repository: %s did not hear that it should hold back its copies: %v", m.Name, err) //nolint:gosec // G706: the name is the member's own
+		case b:
+			busy = append(busy, m)
+		default:
+			quiet = append(quiet, m)
+		}
+	}
+	return quiet, busy
+}
+
 // quietMembers asks every member to hold back its copies until until, and
 // asks the busy ones again until they are done or sharedBusyWait is over. It
 // returns the members that agreed and the ones still busy.
 func quietMembers(ctx context.Context, all []store.SharedMember, members sharedMembers, until time.Time) (quiet, busy []store.SharedMember) {
-	ask := func(list []store.SharedMember) []store.SharedMember {
-		var still []store.SharedMember
-		for _, m := range list {
-			b, err := members.quiet(ctx, m, until)
-			switch {
-			case err != nil:
-				log.Printf("api: shared repository: %s did not hear about the prune: %v", m.Name, err) //nolint:gosec // G706: the name is the member's own
-			case b:
-				still = append(still, m)
-			default:
-				quiet = append(quiet, m)
-			}
-		}
-		return still
-	}
-	busy = ask(all)
+	quiet, busy = askQuiet(ctx, all, members, until)
 	if len(busy) == 0 {
 		return quiet, nil
 	}
@@ -367,7 +369,9 @@ func quietMembers(ctx context.Context, all []store.SharedMember, members sharedM
 		case <-deadline.C:
 			return quiet, busy
 		case <-poll.C:
-			busy = ask(busy)
+			var more []store.SharedMember
+			more, busy = askQuiet(ctx, busy, members, until)
+			quiet = append(quiet, more...)
 		}
 	}
 	return quiet, nil

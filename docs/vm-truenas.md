@@ -25,7 +25,7 @@ TrueNAS usually stores the disks of VMs as zvols, volumes directly in ZFS instea
 Before a restore overwrites a zvol, BombVault takes a snapshot `<dataset>@bombvault-before-restore-<time>`. Remove it with `zfs destroy` once the VM works.
 
 - **Export VM** leaves zvols out.
-- **On another server**, a restore needs the name of the ZFS pool the disks should go to. The window has no field for it, so restore the VM on the server it came from. Only a program of your own can name the pool, as `zvolPool` in `POST /api/foreign/restore`. API tokens do not work there.
+- **On another server**, the ZFS pool of the disks may not exist. When you restore the VM [from an old backup folder](restore-other-server.md#old-backup-folder), its row then lists the pools of this server. Pick the one the disks should go into. Their path inside the pool stays the same. If the server has only one pool, it is already selected.
 
 ## TPM {#truenas-vtpm}
 

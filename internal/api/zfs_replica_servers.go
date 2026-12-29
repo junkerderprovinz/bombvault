@@ -348,7 +348,7 @@ func (s *Service) probeZFSReplicaServer(ctx context.Context, srv store.ZFSReplic
 }
 
 // ZFSLocalPools lists the pools of this instance's own host, for a replica a
-// paired instance sends here.
+// paired instance sends here and for the zvols of a VM from another server.
 func (s *Service) ZFSLocalPools(ctx context.Context) ([]zfs.Pool, error) {
 	end, err := s.zfsReplicaHostEnd()
 	if err != nil {
