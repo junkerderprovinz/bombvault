@@ -301,6 +301,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("PATCH /api/android/backup", h.handleAndroidBackupPatch)
 	mux.HandleFunc("GET /api/android/check", h.handleAndroidCheck)
 	mux.HandleFunc("POST /api/android/check", h.handleStartAndroidCheck)
+	mux.HandleFunc("PUT /api/android/check", h.handleSetAndroidCheck)
 	mux.HandleFunc("GET /api/android/signin", h.handleSignIn)
 	mux.HandleFunc("POST /api/android/signin", h.handleStartSignIn)
 	mux.HandleFunc("DELETE /api/android/signin", h.handleCancelSignIn)

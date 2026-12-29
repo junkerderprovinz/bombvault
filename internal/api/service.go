@@ -4765,7 +4765,7 @@ func (s *Service) sampleLater(ctx context.Context, domain, source string) {
 	})
 }
 
-// WaitForSamples returns once every sample and every change of the login
+// WaitForSamples returns once every sample, every check of a phone and every change of the login
 // password's keys started in the background has ended. They write to the store
 // when they end, so the store has to stay open until then. BeginShutdown ends
 // them early.

@@ -507,7 +507,12 @@ func (s *Service) runAndroid(ctx context.Context, run androidRun) {
 	defer func() { s.planAndroidRestart(restored) }()
 	defer s.setAndroidJob(func(j *androidJob) { j.Running, j.Current, j.EndedAt = false, "", time.Now().Unix() })
 	rec := s.noteAndroidRun(run)
-	defer func() { s.finishAndroidRun(rec) }()
+	defer func() {
+		s.finishAndroidRun(rec)
+		if run.kind == "backup" && rec.Failed == 0 && rec.Status != androidRunCancelled {
+			s.samples.Go(func() { s.checkAfterBackup(s.placesOf(run)) })
+		}
+	}()
 	if len(run.items) > 0 {
 		restored = s.runAndroidItems(ctx, run, &rec)
 	}
@@ -1284,8 +1289,8 @@ func (s *Service) saveAndroidTemplate(t androidapps.Template) error {
 	return err
 }
 
-// runningJobs counts the backups, restores, app runs, clean-ups and moves going
-// now, which the phone's app reads to hold a wake lock.
+// runningJobs counts the backups, restores, app runs, clean-ups, moves and
+// checks going now, which the phone's app reads to hold a wake lock.
 func (s *Service) runningJobs() int {
 	s.cancelMu.Lock()
 	n := len(s.backupCancels) + len(s.runCancels)
@@ -1297,6 +1302,9 @@ func (s *Service) runningJobs() int {
 		n++
 	}
 	if s.androidMoveNow().Running {
+		n++
+	}
+	if s.androidCheckNow().Running {
 		n++
 	}
 	// A job holds batchActive before it can be cancelled and between its items.

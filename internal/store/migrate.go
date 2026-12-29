@@ -4481,6 +4481,22 @@ ALTER TABLE deferred_backups ADD COLUMN leader TEXT NOT NULL DEFAULT '';`,
   UNIQUE (domain, source, kind)
 );`,
 	},
+	{
+		version:          androidChecksMigration,
+		name:             "android_checks",
+		alreadySatisfied: tablePresent("android_settings"),
+		sql: `CREATE TABLE IF NOT EXISTS android_checks (
+  repo      TEXT    PRIMARY KEY,
+  at        INTEGER NOT NULL,
+  damaged   INTEGER NOT NULL,
+  automatic INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS android_settings (
+  id         INTEGER PRIMARY KEY CHECK (id = 1),
+  auto_check INTEGER NOT NULL DEFAULT 1
+);
+INSERT OR IGNORE INTO android_settings (id) VALUES (1);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -5511,3 +5527,6 @@ const trafficKiBMigration = androidMigrationBase + 10
 
 // passwordKeysMigration is where the login password starts to open the backups.
 const passwordKeysMigration = androidMigrationBase + 12
+
+// androidChecksMigration remembers how the last check of each place ended.
+const androidChecksMigration = passwordKeysMigration + 3

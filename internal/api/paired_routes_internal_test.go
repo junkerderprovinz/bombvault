@@ -259,6 +259,7 @@ var pairedRefused = []string{
 	"PATCH /api/android/backup",
 	"GET /api/android/check",
 	"POST /api/android/check",
+	"PUT /api/android/check",
 	"POST /api/android/templates/preview",
 	"POST /api/android/versions/{id}/restore",
 	"PUT /api/android/apps/{pkg}/labels",

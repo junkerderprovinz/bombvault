@@ -2433,7 +2433,36 @@ func stderrError(args []string, stderr string) error {
 	if m := snapshotDamagedRe.FindStringSubmatch(stderr); m != nil {
 		return &SnapshotDamagedError{ID: m[1], msg: msg}
 	}
+	if sub == "check" && checkFoundDamage(stderr) {
+		return &repoDamagedErr{msg: msg}
+	}
 	return errors.New(msg)
+}
+
+// ErrRepoDamaged marks a check that read the repository and found damage in it.
+var ErrRepoDamaged = errors.New("the repository is damaged")
+
+type repoDamagedErr struct{ msg string }
+
+func (e *repoDamagedErr) Error() string        { return e.msg }
+func (e *repoDamagedErr) Is(target error) bool { return target == ErrRepoDamaged }
+
+var damageMarkers = []string{"repository contains errors", "config or key"}
+
+// notReadMarkers are the traces of a file that did not arrive whole, which
+// restic counts among the errors of the repository.
+var notReadMarkers = []string{
+	"download error", "check successful on second attempt", "dial tcp", "connection refused", "connection reset",
+	"broken pipe", "unexpected eof", "i/o timeout", "no such host", "no route to host", "network is unreachable",
+	"name resolution", "context deadline exceeded", "context canceled", "permission denied", "forbidden", "unauthorized",
+}
+
+// checkFoundDamage reports whether a failed check says that the repository is
+// damaged. A file it could not fetch leaves that open.
+func checkFoundDamage(stderr string) bool {
+	lower := strings.ToLower(stderr)
+	has := func(marker string) bool { return strings.Contains(lower, marker) }
+	return slices.ContainsFunc(damageMarkers, has) && !slices.ContainsFunc(notReadMarkers, has)
 }
 
 // snapshotDamagedRe finds the snapshot restic names when it cannot load one,
