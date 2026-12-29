@@ -30,8 +30,6 @@ const hi: Partial<Translations> = {
   "about.donateAppeal": "अपने शूरवीर की ओर एक सिक्का उछाल दीजिए। इससे सच में मदद मिलती है और भट्ठी की आग जलती रहती है। मेरा बनाया सब कुछ मुफ़्त है और इसमें कोई विज्ञापन नहीं है।",
   "about.cryptoNetworks": "नेटवर्क",
   "about.cryptoNoTag": "destination tag या memo की ज़रूरत नहीं है।",
-  "about.coffeeIntro": "भुगतान Buy Me a Coffee के ज़रिए होता है। आपको खाते की ज़रूरत नहीं है।",
-  "about.paypalIntro": "भुगतान PayPal के ज़रिए होता है, आपके PayPal खाते से या बिना खाते के कार्ड से।",
   "about.paypalFrequency": "कितनी बार",
   "about.paypalOnce": "एक बार",
   "about.paypalMonthly": "मासिक",

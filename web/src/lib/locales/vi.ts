@@ -28,8 +28,6 @@ const vi: Partial<Translations> = {
   "about.donateAppeal": "Hãy tung một đồng xu cho hiệp sĩ của bạn. Điều đó thật sự giúp ích và giữ cho lửa trong lò rèn luôn cháy. Mọi thứ tôi làm đều miễn phí và không có quảng cáo.",
   "about.cryptoNetworks": "Mạng",
   "about.cryptoNoTag": "Không cần destination tag hay memo.",
-  "about.coffeeIntro": "Thanh toán diễn ra qua Buy Me a Coffee. Bạn không cần tài khoản.",
-  "about.paypalIntro": "Thanh toán diễn ra qua PayPal, bằng tài khoản PayPal của bạn hoặc bằng thẻ mà không cần tài khoản.",
   "about.paypalFrequency": "Tần suất",
   "about.paypalOnce": "Một lần",
   "about.paypalMonthly": "Hằng tháng",

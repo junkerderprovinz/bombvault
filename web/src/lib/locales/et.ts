@@ -30,8 +30,6 @@ const et: Partial<Translations> = {
   "about.donateAppeal": "Viska oma rüütlile münt. See aitab päriselt ja hoiab sepikoja tule põlemas. Kõik, mida ma teen, on tasuta ja reklaamideta.",
   "about.cryptoNetworks": "Võrgud",
   "about.cryptoNoTag": "Destination tag'i ega memo pole vaja.",
-  "about.coffeeIntro": "Makse toimub Buy Me a Coffee kaudu. Kontot pole vaja.",
-  "about.paypalIntro": "Makse toimub PayPali kaudu, sinu PayPali kontoga või kaardiga ilma kontota.",
   "about.paypalFrequency": "Kui tihti",
   "about.paypalOnce": "Ühekordselt",
   "about.paypalMonthly": "Igal kuul",

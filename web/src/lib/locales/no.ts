@@ -28,8 +28,6 @@ const no: Partial<Translations> = {
   "about.donateAppeal": "Kast en mynt til ridderen din. Det hjelper virkelig og holder ilden i smia brennende. Alt jeg lager, er gratis og uten reklame.",
   "about.cryptoNetworks": "Nettverk",
   "about.cryptoNoTag": "Verken destination tag eller memo trengs.",
-  "about.coffeeIntro": "Betalingen går gjennom Buy Me a Coffee. Du trenger ingen konto.",
-  "about.paypalIntro": "Betalingen går gjennom PayPal, med PayPal-kontoen din eller med kort uten konto.",
   "about.paypalFrequency": "Hvor ofte",
   "about.paypalOnce": "Én gang",
   "about.paypalMonthly": "Månedlig",

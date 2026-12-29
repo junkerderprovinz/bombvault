@@ -28,8 +28,6 @@ const ru: Partial<Translations> = {
   "about.donateAppeal": "Бросьте монету своему рыцарю. Это правда помогает и поддерживает огонь в кузнице. Всё, что я делаю, бесплатно и без рекламы.",
   "about.cryptoNetworks": "Сети",
   "about.cryptoNoTag": "Ни destination tag, ни memo не нужны.",
-  "about.coffeeIntro": "Оплата проходит через Buy Me a Coffee. Аккаунт не нужен.",
-  "about.paypalIntro": "Оплата проходит через PayPal: с вашим аккаунтом PayPal или картой без аккаунта.",
   "about.paypalFrequency": "Как часто",
   "about.paypalOnce": "Один раз",
   "about.paypalMonthly": "Ежемесячно",

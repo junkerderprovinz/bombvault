@@ -28,8 +28,6 @@ const it: Partial<Translations> = {
   "about.donateAppeal": "Lancia una moneta al tuo cavaliere. Aiuta davvero e tiene acceso il fuoco della forgia. Tutto ciò che creo è gratuito e senza pubblicità.",
   "about.cryptoNetworks": "Reti",
   "about.cryptoNoTag": "Non servono destination tag né memo.",
-  "about.coffeeIntro": "Il pagamento avviene tramite Buy Me a Coffee. Non serve un account.",
-  "about.paypalIntro": "Il pagamento avviene tramite PayPal, con il tuo account PayPal o con carta senza account.",
   "about.paypalFrequency": "Frequenza",
   "about.paypalOnce": "Una volta",
   "about.paypalMonthly": "Mensile",

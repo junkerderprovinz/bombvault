@@ -113,6 +113,23 @@ test("a selector beside its caption hugs its segments", async ({ page }) => {
   expect(scheduleWidths.track, JSON.stringify(scheduleWidths)).toBeLessThan(scheduleWidths.box - 20);
 });
 
+test("picking the free PayPal amount leaves the amounts where they are", async ({ page }) => {
+  await stage(page);
+  await page.route("https://www.paypal.com/**", (route) => route.abort());
+  await page.goto("/settings/info");
+  await page.getByRole("button", { name: "PayPal" }).click();
+  const free = page.getByRole("dialog").getByRole("tab", { name: "Other amount" });
+  await expect(free).toBeVisible();
+  const before = (await free.boundingBox())!;
+
+  await free.click();
+  const field = page.getByRole("textbox", { name: "Other amount" });
+  await expect(field).toBeFocused();
+  const after = (await page.locator(".glim-give-free").boundingBox())!;
+  expect(Math.abs(after.x - before.x), JSON.stringify({ before, after })).toBeLessThanOrEqual(1);
+  expect(Math.abs(after.width - before.width), JSON.stringify({ before, after })).toBeLessThanOrEqual(1);
+});
+
 test("a VM's method strip keeps its size through a save", async ({ page }, testInfo) => {
   test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "the phone renders the same component");
   await stageEntries(page, EVERY_KIND);

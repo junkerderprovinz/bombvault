@@ -30,8 +30,6 @@ const gl: Partial<Translations> = {
   "about.donateAppeal": "Bótalle unha moeda ao teu cabaleiro. Axuda de verdade e mantén aceso o lume da forxa. Todo o que fago é gratuíto e sen anuncios.",
   "about.cryptoNetworks": "Redes",
   "about.cryptoNoTag": "Non fan falta destination tag nin memo.",
-  "about.coffeeIntro": "O pagamento faise a través de Buy Me a Coffee. Non precisas ningunha conta.",
-  "about.paypalIntro": "O pagamento faise a través de PayPal, coa túa conta de PayPal ou con tarxeta sen conta.",
   "about.paypalFrequency": "Frecuencia",
   "about.paypalOnce": "Unha vez",
   "about.paypalMonthly": "Mensual",

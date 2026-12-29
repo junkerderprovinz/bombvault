@@ -28,8 +28,6 @@ const es: Partial<Translations> = {
   "about.donateAppeal": "Échale una moneda a tu caballero. Ayuda de verdad y mantiene vivo el fuego de la fragua. Todo lo que hago es gratis y sin anuncios.",
   "about.cryptoNetworks": "Redes",
   "about.cryptoNoTag": "No hacen falta destination tag ni memo.",
-  "about.coffeeIntro": "El pago se hace a través de Buy Me a Coffee. No necesitas una cuenta.",
-  "about.paypalIntro": "El pago se hace a través de PayPal, con tu cuenta de PayPal o con tarjeta sin cuenta.",
   "about.paypalFrequency": "Frecuencia",
   "about.paypalOnce": "Una vez",
   "about.paypalMonthly": "Mensual",

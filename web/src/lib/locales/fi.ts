@@ -28,8 +28,6 @@ const fi: Partial<Translations> = {
   "about.donateAppeal": "Heitä ritarillesi kolikko. Se auttaa oikeasti ja pitää ahjon tulen palamassa. Kaikki, mitä teen, on ilmaista ja mainoksetonta.",
   "about.cryptoNetworks": "Verkot",
   "about.cryptoNoTag": "Destination tagia tai memoa ei tarvita.",
-  "about.coffeeIntro": "Maksu hoidetaan Buy Me a Coffeen kautta. Et tarvitse tiliä.",
-  "about.paypalIntro": "Maksu hoidetaan PayPalin kautta, PayPal-tililläsi tai kortilla ilman tiliä.",
   "about.paypalFrequency": "Kuinka usein",
   "about.paypalOnce": "Kerran",
   "about.paypalMonthly": "Kuukausittain",

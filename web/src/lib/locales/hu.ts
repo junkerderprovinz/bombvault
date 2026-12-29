@@ -28,8 +28,6 @@ const hu: Partial<Translations> = {
   "about.donateAppeal": "Dobj egy érmét a lovagodnak. Tényleg sokat segít, és ég tőle a tűz a kovácsműhelyben. Minden, amit készítek, ingyenes és reklámmentes.",
   "about.cryptoNetworks": "Hálózatok",
   "about.cryptoNoTag": "Nem kell sem destination tag, sem memo.",
-  "about.coffeeIntro": "A fizetés a Buy Me a Coffee-n keresztül történik. Nem kell hozzá fiók.",
-  "about.paypalIntro": "A fizetés a PayPalon keresztül történik, a PayPal-fiókoddal vagy fiók nélkül, kártyával.",
   "about.paypalFrequency": "Milyen gyakran",
   "about.paypalOnce": "Egyszer",
   "about.paypalMonthly": "Havonta",

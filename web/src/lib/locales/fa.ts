@@ -30,8 +30,6 @@ const fa: Partial<Translations> = {
   "about.donateAppeal": "سکه‌ای برای شوالیه‌ات بینداز. واقعاً کمک می‌کند و آتش کوره را روشن نگه می‌دارد. هر چه می‌سازم رایگان است و تبلیغ ندارد.",
   "about.cryptoNetworks": "شبکه‌ها",
   "about.cryptoNoTag": "به Destination Tag یا Memo نیازی نیست.",
-  "about.coffeeIntro": "پرداخت از طریق Buy Me a Coffee انجام می‌شود. به حساب کاربری نیاز نداری.",
-  "about.paypalIntro": "پرداخت از طریق PayPal انجام می‌شود، با حساب PayPal خودت یا با کارت و بدون حساب.",
   "about.paypalFrequency": "هر چند وقت",
   "about.paypalOnce": "یک بار",
   "about.paypalMonthly": "ماهانه",

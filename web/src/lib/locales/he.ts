@@ -28,8 +28,6 @@ const he: Partial<Translations> = {
   "about.donateAppeal": "מטבע לאביר באמת עוזר ושומר על האש בנפחייה בוערת. כל מה שאני בונה חינמי ובלי פרסומות.",
   "about.cryptoNetworks": "רשתות",
   "about.cryptoNoTag": "אין צורך ב-destination tag ולא ב-memo.",
-  "about.coffeeIntro": "התשלום מתבצע דרך Buy Me a Coffee. לא צריך חשבון.",
-  "about.paypalIntro": "התשלום מתבצע דרך PayPal, עם חשבון PayPal או בכרטיס בלי חשבון.",
   "about.paypalFrequency": "באיזו תדירות",
   "about.paypalOnce": "פעם אחת",
   "about.paypalMonthly": "חודשי",

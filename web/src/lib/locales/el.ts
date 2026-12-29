@@ -28,8 +28,6 @@ const el: Partial<Translations> = {
   "about.donateAppeal": "Ρίξτε ένα νόμισμα στον ιππότη σας. Βοηθά πραγματικά και κρατά τη φωτιά στο σιδηρουργείο αναμμένη. Ό,τι φτιάχνω είναι δωρεάν και χωρίς διαφημίσεις.",
   "about.cryptoNetworks": "Δίκτυα",
   "about.cryptoNoTag": "Δεν χρειάζεται destination tag ούτε memo.",
-  "about.coffeeIntro": "Η πληρωμή γίνεται μέσω Buy Me a Coffee. Δεν χρειάζεστε λογαριασμό.",
-  "about.paypalIntro": "Η πληρωμή γίνεται μέσω PayPal, με τον λογαριασμό σας στο PayPal ή με κάρτα χωρίς λογαριασμό.",
   "about.paypalFrequency": "Πόσο συχνά",
   "about.paypalOnce": "Μία φορά",
   "about.paypalMonthly": "Μηνιαία",

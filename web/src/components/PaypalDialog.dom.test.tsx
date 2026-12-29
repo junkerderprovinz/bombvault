@@ -6,6 +6,7 @@
 // or subscription a donor would really be sent to approve.
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { PAYPAL_AMOUNTS } from "../lib/donate";
 
 type Handler = (data: unknown, actions: unknown) => unknown;
 
@@ -97,6 +98,12 @@ function segments(name: string) {
   return within(screen.getByRole("tablist", { name })).getAllByRole("tab");
 }
 
+/** Picks the free amount and returns the field it opens. */
+function pickFreeAmount(name: string) {
+  fireEvent.click(screen.getByRole("tab", { name }));
+  return screen.getByRole("textbox", { name });
+}
+
 it("loads one SDK, for a one-off gift, in the browser's language", async () => {
   await open();
   const [script] = sdkScripts();
@@ -138,31 +145,30 @@ it("creates a one-off order for 25 EUR, marked as a donation", async () => {
   ]);
 });
 
-it("lets a typed amount take the selection from the presets, and gives it back when cleared", async () => {
+it("turns the last segment into the field for a free amount", async () => {
   const en = await open();
   await loadSdk();
-  const field = screen.getByRole("textbox", { name: en["about.paypalOtherAmount"] });
   const selected = () => segments(en["about.paypalAmount"]).map((s) => s.getAttribute("aria-selected"));
+  const name = en["about.paypalOtherAmount"];
 
-  expect(selected()).toEqual(["false", "true", "false"]);
+  expect(selected()).toEqual(["false", "true", "false", "false"]);
+  expect(screen.queryByRole("textbox", { name })).toBeNull();
 
+  const field = pickFreeAmount(name);
+  expect(selected()).toEqual(["false", "false", "false", "true"]);
+  expect(document.activeElement).toBe(field);
   fireEvent.change(field, { target: { value: "12,50" } });
-  expect(selected()).toEqual(["false", "false", "false"]);
-  expect(field.className.split(" ")).toEqual(expect.arrayContaining(["bg-accent", "text-accentContrast"]));
-  expect(field.className).not.toMatch(/\bborder-/);
   expect(order().purchase_units[0]!.amount.value).toBe("12.50");
 
-  fireEvent.change(field, { target: { value: "" } });
-  expect(selected()).toEqual(["false", "true", "false"]);
-  expect(field.className.split(" ")).not.toContain("bg-accent");
+  fireEvent.click(segments(en["about.paypalAmount"])[0]!);
+  expect(screen.queryByRole("textbox", { name })).toBeNull();
+  expect(order().purchase_units[0]!.amount.value).toBe(PAYPAL_AMOUNTS[0]);
 });
 
-it("keeps PayPal shut while the typed amount does not parse", async () => {
+it.each(["", "0,5"])("keeps PayPal shut while the free amount reads '%s'", async (value) => {
   const en = await open();
   await loadSdk();
-  fireEvent.change(screen.getByRole("textbox", { name: en["about.paypalOtherAmount"] }), {
-    target: { value: "0,5" },
-  });
+  fireEvent.change(pickFreeAmount(en["about.paypalOtherAmount"]), { target: { value } });
   const resolve = vi.fn();
   const reject = vi.fn();
   handler("onClick")(null, { resolve, reject });
@@ -182,9 +188,7 @@ it("switches Monthly to a subscription on the month plan, with a whole quantity"
   expect(params.get("vault")).toBe("true");
   expect(once.closed).toBe(true);
 
-  fireEvent.change(screen.getByRole("textbox", { name: en["about.paypalOtherAmount"] }), {
-    target: { value: "12,50" },
-  });
+  fireEvent.change(pickFreeAmount(en["about.paypalOtherAmount"]), { target: { value: "12,50" } });
   const create = vi.fn(() => Promise.resolve("I-1"));
   handler("createSubscription")(null, { subscription: { create } });
   expect(create).toHaveBeenCalledWith({ plan_id: "P-2ND5083133959702RNK2375A", quantity: "13" });
@@ -217,11 +221,11 @@ it("says so when the SDK does not load", async () => {
   expect(screen.getByText(en["about.paypalFailed"])).toBeTruthy();
 });
 
-it("leads with PayPal's own logo and puts the intro in its (i)", async () => {
+it("goes from PayPal's own logo straight to the amounts", async () => {
   const en = await open();
   const dialog = screen.getByRole("dialog", { name: "PayPal" });
   expect(dialog.querySelector(".glim-window-picture > .glim-tile-paypal-own svg")).toBeTruthy();
-  expect(within(dialog).getByRole("img", { name: en["about.paypalIntro"] })).toBeTruthy();
+  expect(within(dialog).queryByText(en["about.donateAppeal"])).toBeNull();
 });
 
 it("gives no element the id paypal, which would shadow the SDK's global", async () => {

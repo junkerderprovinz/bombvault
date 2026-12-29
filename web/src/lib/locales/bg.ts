@@ -30,8 +30,6 @@ const bg: Partial<Translations> = {
   "about.donateAppeal": "Хвърли монета на своя рицар. Това наистина помага и поддържа огъня в ковачницата. Всичко, което правя, е безплатно и без реклами.",
   "about.cryptoNetworks": "Мрежи",
   "about.cryptoNoTag": "Не са нужни destination tag или memo.",
-  "about.coffeeIntro": "Плащането минава през Buy Me a Coffee. Не ти трябва акаунт.",
-  "about.paypalIntro": "Плащането минава през PayPal, с твоя PayPal акаунт или с карта без акаунт.",
   "about.paypalFrequency": "Колко често",
   "about.paypalOnce": "Еднократно",
   "about.paypalMonthly": "Месечно",

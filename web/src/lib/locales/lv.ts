@@ -30,8 +30,6 @@ const lv: Partial<Translations> = {
   "about.donateAppeal": "Iemet monētu savam bruņiniekam. Tas tiešām palīdz un uztur uguni kalvē. Viss, ko veidoju, ir bez maksas un bez reklāmām.",
   "about.cryptoNetworks": "Tīkli",
   "about.cryptoNoTag": "Destination tag un memo nav vajadzīgi.",
-  "about.coffeeIntro": "Maksājums notiek caur Buy Me a Coffee. Konts nav vajadzīgs.",
-  "about.paypalIntro": "Maksājums notiek caur PayPal, ar jūsu PayPal kontu vai ar karti bez konta.",
   "about.paypalFrequency": "Cik bieži",
   "about.paypalOnce": "Vienreiz",
   "about.paypalMonthly": "Katru mēnesi",

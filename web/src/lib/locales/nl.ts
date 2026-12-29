@@ -28,8 +28,6 @@ const nl: Partial<Translations> = {
   "about.donateAppeal": "Gooi je ridder een munt toe. Het helpt echt en houdt het vuur in de smidse brandend. Alles wat ik maak, is gratis en zonder advertenties.",
   "about.cryptoNetworks": "Netwerken",
   "about.cryptoNoTag": "Een destination tag of memo is niet nodig.",
-  "about.coffeeIntro": "De betaling loopt via Buy Me a Coffee. Je hebt geen account nodig.",
-  "about.paypalIntro": "De betaling loopt via PayPal, met je PayPal-account of met een kaart zonder account.",
   "about.paypalFrequency": "Hoe vaak",
   "about.paypalOnce": "Eenmalig",
   "about.paypalMonthly": "Maandelijks",

@@ -28,8 +28,6 @@ const zh: Partial<Translations> = {
   "about.donateAppeal": "给你的骑士丢一枚硬币吧。这真的很有帮助，能让锻炉的火一直烧着。我做的东西全部免费，也没有广告。",
   "about.cryptoNetworks": "网络",
   "about.cryptoNoTag": "无需 destination tag，也无需 memo。",
-  "about.coffeeIntro": "付款通过 Buy Me a Coffee 完成，无需账户。",
-  "about.paypalIntro": "付款通过 PayPal 完成，可以用你的 PayPal 账户，也可以不用账户直接刷卡。",
   "about.paypalFrequency": "频率",
   "about.paypalOnce": "一次",
   "about.paypalMonthly": "每月",

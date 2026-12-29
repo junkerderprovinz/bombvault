@@ -28,8 +28,6 @@ const uk: Partial<Translations> = {
   "about.donateAppeal": "Киньте монету своєму лицарю. Це справді допомагає й підтримує вогонь у кузні. Усе, що я роблю, безкоштовне й без реклами.",
   "about.cryptoNetworks": "Мережі",
   "about.cryptoNoTag": "Ані destination tag, ані memo не потрібні.",
-  "about.coffeeIntro": "Оплата проходить через Buy Me a Coffee. Обліковий запис не потрібен.",
-  "about.paypalIntro": "Оплата проходить через PayPal: з вашим обліковим записом PayPal або карткою без нього.",
   "about.paypalFrequency": "Як часто",
   "about.paypalOnce": "Одноразово",
   "about.paypalMonthly": "Щомісяця",

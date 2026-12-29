@@ -28,8 +28,6 @@ const ar: Partial<Translations> = {
   "about.donateAppeal": "قطعة نقدية للفارس تساعد حقًا وتُبقي نار الكور مشتعلة. كل ما أصنعه مجاني ولا يعرض إعلانات.",
   "about.cryptoNetworks": "الشبكات",
   "about.cryptoNoTag": "لا حاجة إلى Destination Tag ولا إلى Memo.",
-  "about.coffeeIntro": "يتم الدفع عبر Buy Me a Coffee. لا يلزم أي حساب.",
-  "about.paypalIntro": "يتم الدفع عبر PayPal، بحساب PayPal أو ببطاقة دون حساب.",
   "about.paypalFrequency": "كم مرة",
   "about.paypalOnce": "مرة واحدة",
   "about.paypalMonthly": "شهريًا",

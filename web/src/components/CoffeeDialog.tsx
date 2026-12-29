@@ -55,8 +55,6 @@ export function CoffeeDialog({ onClose }: { onClose: () => void }) {
             </span>
           }
           title={title}
-          sub={t("about.donateAppeal")}
-          hint={t("about.coffeeIntro")}
         />
 
         <div className="glim-give-body">

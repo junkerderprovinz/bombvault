@@ -30,8 +30,6 @@ const sk: Partial<Translations> = {
   "about.donateAppeal": "Hoď svojmu rytierovi mincu. Naozaj to pomáha a udržiava oheň vo vyhni. Všetko, čo robím, je zadarmo a bez reklám.",
   "about.cryptoNetworks": "Siete",
   "about.cryptoNoTag": "Destination tag ani memo nie sú potrebné.",
-  "about.coffeeIntro": "Platba prebieha cez Buy Me a Coffee. Účet nepotrebuješ.",
-  "about.paypalIntro": "Platba prebieha cez PayPal, s tvojím účtom PayPal alebo kartou bez účtu.",
   "about.paypalFrequency": "Ako často",
   "about.paypalOnce": "Jednorazovo",
   "about.paypalMonthly": "Mesačne",

@@ -28,8 +28,6 @@ const ja: Partial<Translations> = {
   "about.donateAppeal": "騎士にコインを一枚投げてください。本当に助かりますし、鍛冶場の火を絶やさずにいられます。私が作るものはすべて無料で、広告もありません。",
   "about.cryptoNetworks": "ネットワーク",
   "about.cryptoNoTag": "destination tag も memo も不要です。",
-  "about.coffeeIntro": "支払いは Buy Me a Coffee で行われます。アカウントは不要です。",
-  "about.paypalIntro": "支払いは PayPal で行われます。PayPal アカウントでも、アカウントなしでカードでも支払えます。",
   "about.paypalFrequency": "頻度",
   "about.paypalOnce": "1回",
   "about.paypalMonthly": "毎月",

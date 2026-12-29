@@ -40,10 +40,14 @@ export function sharedWidth(rows: Pick<Read, "space" | "want" | "need" | "shares
 
 const widthOf = (el: Element) => Math.ceil(parseFloat(getComputedStyle(el).width) || 0);
 
-/** The fields a row's control holds, a value of several inputs counted once. */
+/**
+ * The fields a row's control holds, a value of several inputs counted once.
+ * What a selector opens, its dropdown or the PayPal window's free amount,
+ * belongs to the selector.
+ */
 function fieldsOf(control: HTMLElement): HTMLElement[] {
   const own = [...control.querySelectorAll<HTMLElement>(FIELD)].filter(
-    (f) => f.closest(CONTROL) === control && !f.closest("[data-strip-room]"),
+    (f) => f.closest(CONTROL) === control && !f.closest("[data-strip-room], .glim-give-free"),
   );
   return [...new Set(own.map((f) => f.closest<HTMLElement>(JOINED) ?? f))];
 }

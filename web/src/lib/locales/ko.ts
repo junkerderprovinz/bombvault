@@ -28,8 +28,6 @@ const ko: Partial<Translations> = {
   "about.donateAppeal": "기사에게 동전 한 닢 던져 주세요. 정말 큰 도움이 되고 대장간의 불을 계속 지필 수 있습니다. 제가 만드는 것은 모두 무료이고 광고도 없습니다.",
   "about.cryptoNetworks": "네트워크",
   "about.cryptoNoTag": "destination tag와 memo는 필요 없습니다.",
-  "about.coffeeIntro": "결제는 Buy Me a Coffee에서 진행됩니다. 계정이 없어도 됩니다.",
-  "about.paypalIntro": "결제는 PayPal에서 진행됩니다. PayPal 계정으로 하거나 계정 없이 카드로 할 수 있습니다.",
   "about.paypalFrequency": "주기",
   "about.paypalOnce": "한 번",
   "about.paypalMonthly": "매월",

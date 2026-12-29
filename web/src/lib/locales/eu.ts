@@ -30,8 +30,6 @@ const eu: Partial<Translations> = {
   "about.donateAppeal": "Bota txanpon bat zure zaldunari. Benetan laguntzen du eta sutegiko sua piztuta mantentzen du. Egiten dudan guztia doakoa da eta ez du iragarkirik.",
   "about.cryptoNetworks": "Sareak",
   "about.cryptoNoTag": "Ez da destination tag-ik ez memorik behar.",
-  "about.coffeeIntro": "Ordainketa Buy Me a Coffee bidez egiten da. Ez duzu konturik behar.",
-  "about.paypalIntro": "Ordainketa PayPal bidez egiten da, zure PayPal kontuarekin edo txartelarekin konturik gabe.",
   "about.paypalFrequency": "Maiztasuna",
   "about.paypalOnce": "Behin",
   "about.paypalMonthly": "Hilero",

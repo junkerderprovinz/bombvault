@@ -25,10 +25,10 @@ it("frames the maker's BMAC widget, with payments allowed", () => {
   expect(frame.getAttribute("allow")).toBe("payment");
 });
 
-it("says the payment runs through BMAC, under the brand name as title", () => {
+it("goes from the logo straight to the widget, under the brand name as title", () => {
   open();
   const dialog = screen.getByRole("dialog", { name: "Buy Me a Coffee" });
-  expect(within(dialog).getByRole("img", { name: en["about.coffeeIntro"] })).toBeTruthy();
+  expect(within(dialog).queryByText(en["about.donateAppeal"])).toBeNull();
 });
 
 it("leads with the maker's logo on the brand's own colour", () => {

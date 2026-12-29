@@ -28,8 +28,6 @@ const th: Partial<Translations> = {
   "about.donateAppeal": "โยนเหรียญให้อัศวินของคุณสักเหรียญ ช่วยได้จริง ๆ และทำให้ไฟในโรงตีเหล็กยังลุกโชน ทุกอย่างที่ฉันสร้างใช้ได้ฟรีและไม่มีโฆษณา",
   "about.cryptoNetworks": "เครือข่าย",
   "about.cryptoNoTag": "ไม่ต้องใช้ destination tag และไม่ต้องใช้ memo",
-  "about.coffeeIntro": "การชำระเงินทำผ่าน Buy Me a Coffee ไม่ต้องมีบัญชี",
-  "about.paypalIntro": "การชำระเงินทำผ่าน PayPal ใช้บัญชี PayPal ของคุณ หรือใช้บัตรโดยไม่ต้องมีบัญชี",
   "about.paypalFrequency": "บ่อยแค่ไหน",
   "about.paypalOnce": "ครั้งเดียว",
   "about.paypalMonthly": "รายเดือน",

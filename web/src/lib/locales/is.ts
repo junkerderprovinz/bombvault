@@ -30,8 +30,6 @@ const is: Partial<Translations> = {
   "about.donateAppeal": "Kastaðu mynt til riddarans þíns. Það hjálpar virkilega og heldur eldinum í smiðjunni logandi. Allt sem ég bý til er ókeypis og án auglýsinga.",
   "about.cryptoNetworks": "Netkerfi",
   "about.cryptoNoTag": "Hvorki destination tag né memo er nauðsynlegt.",
-  "about.coffeeIntro": "Greiðslan fer í gegnum Buy Me a Coffee. Þú þarft engan aðgang.",
-  "about.paypalIntro": "Greiðslan fer í gegnum PayPal, með PayPal-aðganginum þínum eða með korti án aðgangs.",
   "about.paypalFrequency": "Hversu oft",
   "about.paypalOnce": "Einu sinni",
   "about.paypalMonthly": "Mánaðarlega",

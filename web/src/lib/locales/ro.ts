@@ -28,8 +28,6 @@ const ro: Partial<Translations> = {
   "about.donateAppeal": "Aruncă-i o monedă cavalerului tău. Chiar ajută și ține aprins focul din forjă. Tot ce fac este gratuit și fără reclame.",
   "about.cryptoNetworks": "Rețele",
   "about.cryptoNoTag": "Nu sunt necesare destination tag sau memo.",
-  "about.coffeeIntro": "Plata se face prin Buy Me a Coffee. Nu ai nevoie de cont.",
-  "about.paypalIntro": "Plata se face prin PayPal, cu contul tău PayPal sau cu cardul, fără cont.",
   "about.paypalFrequency": "Cât de des",
   "about.paypalOnce": "O dată",
   "about.paypalMonthly": "Lunar",

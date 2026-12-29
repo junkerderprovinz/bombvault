@@ -30,8 +30,6 @@ const ms: Partial<Translations> = {
   "about.donateAppeal": "Lemparkan syiling kepada kesatria Anda. Ia sangat membantu dan memastikan api di relau tempa terus menyala. Semua yang saya bina percuma dan tanpa iklan.",
   "about.cryptoNetworks": "Rangkaian",
   "about.cryptoNoTag": "Destination tag dan memo tidak diperlukan.",
-  "about.coffeeIntro": "Pembayaran dibuat melalui Buy Me a Coffee. Anda tidak memerlukan akaun.",
-  "about.paypalIntro": "Pembayaran dibuat melalui PayPal, dengan akaun PayPal anda atau dengan kad tanpa akaun.",
   "about.paypalFrequency": "Kekerapan",
   "about.paypalOnce": "Sekali",
   "about.paypalMonthly": "Bulanan",

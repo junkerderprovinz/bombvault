@@ -4,8 +4,7 @@ import { InfoBubble } from "./InfoBubble";
 /** WindowLead is the head of a window that asks, as GlimStone draws it: the
  *  picture on its band, the question under it with its (i), and one quieter
  *  line. The window and the phone sheet share it. A picture that stands for
- *  the title (`named`) leaves the heading to screen readers and the (i) to the
- *  line. */
+ *  the title (`named`) leaves the heading to screen readers. */
 export function WindowLead({
   id,
   subId,
@@ -33,16 +32,11 @@ export function WindowLead({
           <h2 id={id} className={`glim-window-question${named ? " glim-window-question--drawn" : ""}`}>
             {title}
           </h2>
-          {hint && !named && <InfoBubble tip={hint} />}
+          {hint && <InfoBubble tip={hint} />}
         </div>
         {sub && (
           <p id={subId} className="glim-window-sub">
             {sub}
-            {hint && named && (
-              <span className="glim-window-sub-hint">
-                <InfoBubble tip={hint} />
-              </span>
-            )}
           </p>
         )}
       </div>

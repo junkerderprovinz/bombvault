@@ -30,8 +30,6 @@ const hr: Partial<Translations> = {
   "about.donateAppeal": "Bacite novčić svom vitezu. To stvarno pomaže i održava vatru u kovačnici. Sve što radim besplatno je i bez reklama.",
   "about.cryptoNetworks": "Mreže",
   "about.cryptoNoTag": "Destination tag ni memo nisu potrebni.",
-  "about.coffeeIntro": "Plaćanje ide preko Buy Me a Coffee. Račun vam ne treba.",
-  "about.paypalIntro": "Plaćanje ide preko PayPala, vašim PayPal računom ili karticom bez računa.",
   "about.paypalFrequency": "Koliko često",
   "about.paypalOnce": "Jednom",
   "about.paypalMonthly": "Mjesečno",

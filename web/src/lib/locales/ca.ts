@@ -30,8 +30,6 @@ const ca: Partial<Translations> = {
   "about.donateAppeal": "Llança una moneda al teu cavaller. Ajuda de debò i manté encès el foc de la forja. Tot el que faig és gratuït i sense anuncis.",
   "about.cryptoNetworks": "Xarxes",
   "about.cryptoNoTag": "No calen destination tag ni memo.",
-  "about.coffeeIntro": "El pagament es fa a través de Buy Me a Coffee. No et cal cap compte.",
-  "about.paypalIntro": "El pagament es fa a través de PayPal, amb el teu compte de PayPal o amb targeta sense compte.",
   "about.paypalFrequency": "Freqüència",
   "about.paypalOnce": "Un cop",
   "about.paypalMonthly": "Mensual",

@@ -30,8 +30,6 @@ const lt: Partial<Translations> = {
   "about.donateAppeal": "Mesk savo riteriui monetą. Tai tikrai padeda ir palaiko ugnį kalvėje. Viskas, ką kuriu, yra nemokama ir be reklamų.",
   "about.cryptoNetworks": "Tinklai",
   "about.cryptoNoTag": "Destination tag ir memo nereikia.",
-  "about.coffeeIntro": "Mokėjimas vyksta per Buy Me a Coffee. Paskyros nereikia.",
-  "about.paypalIntro": "Mokėjimas vyksta per PayPal: su tavo PayPal paskyra arba kortele be paskyros.",
   "about.paypalFrequency": "Kaip dažnai",
   "about.paypalOnce": "Vieną kartą",
   "about.paypalMonthly": "Kas mėnesį",

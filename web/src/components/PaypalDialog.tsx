@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { FREE_AMOUNT, watchFreeAmount } from "@glimstone/core";
 import { PAYPAL_LOGO_SVG } from "@glimstone/core/appMarks";
 import { BrandMark } from "@glimstone/react/ReadmeButton";
 import { Button } from "./Button";
@@ -27,14 +28,14 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
   const { t } = useT();
   const cardRef = useRef<HTMLDivElement>(null);
   const [frequency, setFrequency] = useState<GiveFrequency>("once");
-  const [preset, setPreset] = useState(PAYPAL_DEFAULT_AMOUNT);
+  // Null while the free amount is picked.
+  const [preset, setPreset] = useState<string | null>(PAYPAL_DEFAULT_AMOUNT);
   const [typed, setTyped] = useState("");
   const [status, setStatus] = useState<"idle" | "done" | "failed">("idle");
 
-  // A valid typed amount wins over the presets, so the window never shows two
-  // amounts at once. A half-typed one charges nothing until it parses.
+  // A half-typed amount charges nothing until it parses.
   const typedAmount = parseAmount(typed);
-  const amount = typed === "" ? preset : typedAmount;
+  const amount = preset ?? typedAmount;
 
   const buttonsRef = usePaypalButtons({
     config: PAYPAL,
@@ -84,8 +85,6 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
             </span>
           }
           title="PayPal"
-          sub={t("about.donateAppeal")}
-          hint={t("about.paypalIntro")}
         />
 
         <div className="glim-give-body glim-give-body--scroll">
@@ -103,41 +102,40 @@ export function PaypalDialog({ onClose }: { onClose: () => void }) {
             />
           </SettingRow>
 
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold uppercase tracking-widest text-stone-textSub">
-              {t("about.paypalAmount")}
-            </span>
-            {/* The presets keep the window's width, and the free amount stands
-                at the end of the row under them. */}
-            <div className="flex flex-col items-end gap-2">
+          <SettingRow label={t("about.paypalAmount")}>
+            <div className="glim-give-amounts">
               <Selector
-                items={PAYPAL_AMOUNTS.map((a) => ({ id: a, label: `${a} €` }))}
+                items={[
+                  ...PAYPAL_AMOUNTS.map((a) => ({ id: a, label: `${a} €` })),
+                  { id: FREE_AMOUNT, label: t("about.paypalOtherAmount") },
+                ]}
                 label={t("about.paypalAmount")}
                 // After the three frequencies, so the two strips do not repeat
                 // each other's colours straight down.
                 hueOffset={FREQUENCIES.length}
                 select="one"
-                active={typedAmount ? null : preset}
-                onChange={(id) => {
-                  setPreset(id);
-                  setTyped("");
-                }}
+                active={preset ?? FREE_AMOUNT}
+                onChange={(id) => setPreset(id === FREE_AMOUNT ? null : id)}
                 buttonHeight
               />
-              <input
-                type="text"
-                inputMode="decimal"
-                value={typed}
-                placeholder={t("about.paypalOtherAmount")}
-                aria-label={t("about.paypalOtherAmount")}
-                aria-invalid={typed !== "" && !typedAmount}
-                onChange={(e) => setTyped(e.target.value)}
-                className={`h-9 w-36 rounded-control px-3 text-sm glim-field-focus ${
-                  typedAmount ? "bg-accent text-accentContrast" : "bg-stone-surface2 text-stone-text"
-                }`}
-              />
+              {preset === null && (
+                <label ref={watchFreeAmount} className="glim-give-free">
+                  <span className="glim-give-free-value" data-typed={typed || "0"}>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={typed}
+                      placeholder="0"
+                      aria-label={t("about.paypalOtherAmount")}
+                      aria-invalid={typed !== "" && !typedAmount}
+                      onChange={(e) => setTyped(e.target.value)}
+                    />
+                  </span>
+                  <span aria-hidden="true">€</span>
+                </label>
+              )}
             </div>
-          </div>
+          </SettingRow>
 
           {/* PayPal's buttons are cross-origin frames drawn light. On the dark
               theme the browser would paint them an opaque white strip, so

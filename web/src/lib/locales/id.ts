@@ -30,8 +30,6 @@ const id: Partial<Translations> = {
   "about.donateAppeal": "Lemparkan koin untuk kesatria Anda. Itu sangat membantu dan menjaga api di tungku tempa tetap menyala. Semua yang saya buat gratis dan tanpa iklan.",
   "about.cryptoNetworks": "Jaringan",
   "about.cryptoNoTag": "Tidak perlu destination tag maupun memo.",
-  "about.coffeeIntro": "Pembayaran dilakukan melalui Buy Me a Coffee. Anda tidak memerlukan akun.",
-  "about.paypalIntro": "Pembayaran dilakukan melalui PayPal, dengan akun PayPal Anda atau dengan kartu tanpa akun.",
   "about.paypalFrequency": "Seberapa sering",
   "about.paypalOnce": "Sekali",
   "about.paypalMonthly": "Bulanan",
