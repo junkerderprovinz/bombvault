@@ -29,6 +29,7 @@ Diese Karte listet auf, was du dir ansehen solltest, das Neueste zuerst. Jede Ze
 | Eine Sicherung hat aufgegeben, weil ihre App beschäftigt war | **Erneut versuchen**, siehe [Wenn die App beschäftigt ist](app-busy.md) |
 | Sicherungen aus der Zeit vor dieser Datenbank, also von vor einer Neuinstallation | **Erst die Regeln prüfen**, dann **Als eigene dieses Servers übernehmen**, siehe [Nach einem Neuaufbau](offsite-copies.md#after-a-rebuild) |
 | Sichere dein Recovery-Kit | Herunterladen, ablegen und auf **Sicher aufbewahrt** klicken |
+| Deine Sicherungen werden nicht automatisch geprüft | **Einschalten**, dann werden einmal pro Woche 5 % deiner lokalen Sicherungen gelesen, oder **Aus lassen** |
 
 ## Schutzstatus {#protection-status}
 

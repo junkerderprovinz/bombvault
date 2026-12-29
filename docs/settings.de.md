@@ -36,7 +36,7 @@ Unter **Prüfung > Sicherungen prüfen** zeigt jeder Bereich seine letzte Prüfu
 - **Entsperren** brauchst du, wenn Läufe `repository is already locked` melden. Während einer Sicherung ist der Speicherort gesperrt, und nach einem Absturz kann die Sperre liegen bleiben. **Entsperren** entfernt sie. Eine Sperre, die gerade genutzt wird, bleibt.
 - **Aufräumen** wendet die Aufbewahrungsregeln sofort an.
 
-**Prüfung > Automatische Prüfungen** legt den Plan für Wiederherstellungsprüfungen, die Off-site-Probe-Wiederherstellung und den Test des Löschschutzes fest und hat den **Start-Test**, der einen Container als isolierte Kopie startet.
+**Prüfung > Automatische Prüfungen** legt den Plan für Wiederherstellungsprüfungen, die Off-site-Probe-Wiederherstellung und den Test des Löschschutzes fest und hat den **Start-Test**, der einen Container als isolierte Kopie startet. Eine neue Installation liest einmal pro Woche 5 % deiner lokalen Sicherungen. Die Off-site-Probe-Wiederherstellung und der **Start-Test** bleiben aus, bis du sie einschaltest.
 
 ## Leistung {#performance}
 

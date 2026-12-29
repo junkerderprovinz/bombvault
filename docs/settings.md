@@ -36,7 +36,7 @@ Under **Verify > Check backups**, each section shows its last check. **More** ha
 - **Unlock** is for runs that report `repository is already locked`. The storage location is locked during a backup, and after a crash the lock can stay behind. **Unlock** removes it. A lock in use stays.
 - **Prune** applies the keep rules at once.
 
-**Verify > Automatic checks** sets the plan for restore checks, the off-site trial restore, the delete protection test and **Start test**, which starts one container as an isolated copy.
+**Verify > Automatic checks** sets the plan for restore checks, the off-site trial restore, the delete protection test and **Start test**, which starts one container as an isolated copy. A new installation reads 5% of your local backups once a week. The off-site trial restore and **Start test** stay off until you switch them on.
 
 ## Performance {#performance}
 

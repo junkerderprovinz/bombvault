@@ -29,6 +29,7 @@ This card lists what to look at, newest first. Each row has its own way out:
 | A backup gave up because its app was busy | **Try again**, see [When the app is busy](app-busy.md) |
 | Backups from before this database, so from before a new install | **Check the rules first**, then **Take them as this server's own**, see [After a rebuild](offsite-copies.md#after-a-rebuild) |
 | Save your recovery kit | Download it, store it, click **I've stored it safely** |
+| Your backups are not checked automatically | **Turn on** to have 5% of your local backups read once a week, or **Leave off** |
 
 ## Protection status {#protection-status}
 
