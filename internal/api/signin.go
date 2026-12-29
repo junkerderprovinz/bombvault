@@ -115,6 +115,16 @@ func (h *Handler) passwordGone(ctx context.Context, account string) error {
 	return h.cfg.Box.RemovePassword(account)
 }
 
+// recoveryCodes are the ones that open the server's key, so one set does for
+// the sign-in as well. Where the system keeps the key there are none, and the
+// sign-in has its own.
+func (h *Handler) recoveryCodes() signin.RecoveryCodes {
+	if !h.cfg.Box.Movable() {
+		return nil
+	}
+	return h.cfg.Box
+}
+
 func (h *Handler) signInConfig(docs signin.Store, seal signin.Sealer) signin.Config {
 	return signin.Config{
 		Domain:      "bombvault",
@@ -127,6 +137,7 @@ func (h *Handler) signInConfig(docs signin.Store, seal signin.Sealer) signin.Con
 		Proxies:     trustedPrefixes(h.cfg.TrustedProxies),
 		MinPassword: secret.RecommendedPasswordLen,
 		NewID:       h.newAccountID,
+		Codes:       h.recoveryCodes(),
 		Import:      h.importLogin,
 		Legacy: signin.Legacy{
 			Password: func(_ context.Context, hash, pw string) (bool, error) {

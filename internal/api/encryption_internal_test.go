@@ -1,6 +1,10 @@
 package api
 
 import (
+	"crypto/hmac"
+	"crypto/sha1" //nolint:gosec // what authenticator apps use
+	"encoding/base32"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -10,10 +14,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
+	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
 
 // The locks of a test cost next to nothing.
@@ -30,9 +37,135 @@ func boxInstance(t *testing.T, appKey string) *instance {
 		t.Fatal(err)
 	}
 	t.Cleanup(box.Wait)
-	in.h.cfg.Box, in.svc.cfg.Box = box, box
+	in.useBox(box)
 	in.session = signInWith(t, in.router, testPassword)
 	return in
+}
+
+// useBox starts the instance again with its key in box.
+func (in *instance) useBox(box *lockbox.Box) {
+	cfg := in.h.cfg
+	cfg.Box, in.svc.cfg.Box = box, box
+	in.h = NewHandler(cfg, in.st, nil, in.svc, nil, nil)
+	in.router = in.h.Router()
+}
+
+// authenticatorCode is what an authenticator app shows for a secret of the
+// sign-in.
+func authenticatorCode(t *testing.T, secret string, at time.Time) string {
+	t.Helper()
+	key, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(secret)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mac := hmac.New(sha1.New, key)
+	_ = binary.Write(mac, binary.BigEndian, at.Unix()/30)
+	sum := mac.Sum(nil)
+	from := sum[len(sum)-1] & 0xf
+	return fmt.Sprintf("%06d", binary.BigEndian.Uint32(sum[from:from+4])&0x7fffffff%1_000_000)
+}
+
+// turnOnTwoFactor asks the owner for the code of an authenticator app from now
+// on and returns the recovery codes that came with it.
+func (in *instance) turnOnTwoFactor(t *testing.T) []string {
+	t.Helper()
+	var made struct{ Secret string }
+	if err := json.Unmarshal(kitRequest(t, in.router, http.MethodPost, "me/totp", in.session, map[string]any{}).Body.Bytes(), &made); err != nil {
+		t.Fatal(err)
+	}
+	w := kitRequest(t, in.router, http.MethodPost, "me/totp/confirm", in.session, map[string]any{"code": authenticatorCode(t, made.Secret, time.Now())})
+	var out struct{ Codes []string }
+	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil || w.Code != http.StatusOK {
+		t.Fatalf("%d %s, %v", w.Code, w.Body, err)
+	}
+	in.session = sessionFrom(t, w)
+	return out.Codes
+}
+
+// signInWithRecovery signs in with the password and code, and returns the
+// status of the second step.
+func (in *instance) signInWithRecovery(t *testing.T, code string) int {
+	t.Helper()
+	step := kitRequest(t, in.router, http.MethodPost, "login", "", map[string]any{"password": testPassword}).Result().Cookies()
+	r := httptest.NewRequest(http.MethodPost, signin.APIPrefix+"login/totp", strings.NewReader(`{"code":"`+code+`"}`))
+	r.Host = "localhost"
+	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("Sec-Fetch-Site", "same-origin")
+	for _, c := range step {
+		r.AddCookie(c)
+	}
+	w := httptest.NewRecorder()
+	in.router.ServeHTTP(w, r)
+	return w.Code
+}
+
+func TestOneRecoveryCodeSignsInAndOpensTheKeyElsewhereOnlyOnce(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d1", 32))
+	codes := in.turnOnTwoFactor(t)
+	if len(codes) != 5 || in.h.cfg.Box.State().Codes != 5 {
+		t.Fatalf("two-factor gave %d codes, the key has %d", len(codes), in.h.cfg.Box.State().Codes)
+	}
+	if got := in.signInWithRecovery(t, codes[0]); got != http.StatusOK {
+		t.Fatalf("the first sign-in with a code: %d", got)
+	}
+	if got := in.signInWithRecovery(t, codes[0]); got != http.StatusUnauthorized {
+		t.Fatalf("the same code once more: %d", got)
+	}
+	if err := moved(t, in).Unlock(codes[0]); !errors.Is(err, sealedkey.ErrWrong) {
+		t.Fatalf("a used code opens the key: %v", err)
+	}
+	if err := moved(t, in).Unlock(codes[1]); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTwoFactorKeepsTheRecoveryCodesThereAre(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d2", 32))
+	_, out := in.do(t, http.MethodPost, "/api/encryption/codes", map[string]any{})
+	made, _ := out["codes"].([]any)
+	if codes := in.turnOnTwoFactor(t); len(codes) != 0 {
+		t.Fatalf("two-factor made %d more", len(codes))
+	}
+	if got := in.signInWithRecovery(t, made[0].(string)); got != http.StatusOK {
+		t.Fatalf("a code from before two-factor: %d", got)
+	}
+}
+
+func TestNewRecoveryCodesEndTheOldOnesOfTwoFactor(t *testing.T) {
+	appKey := strings.Repeat("d3", 32)
+	in := newInstance(t, "attic", appKey)
+	old := in.turnOnTwoFactor(t)
+	box, err := lockbox.Open(in.h.cfg.DataDir, lockbox.Options{EnvKey: appKey, Machine: func() []string { return []string{"board"} }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(box.Wait)
+	in.useBox(box)
+	if got := in.signInWithRecovery(t, old[0]); got != http.StatusOK {
+		t.Fatalf("an old code before there are new ones: %d", got)
+	}
+	if code, out := in.do(t, http.MethodPost, "/api/encryption/codes", map[string]any{}); code != http.StatusOK {
+		t.Fatalf("%d %v", code, out)
+	}
+	if got := in.signInWithRecovery(t, old[1]); got != http.StatusUnauthorized {
+		t.Fatalf("an old code after there are new ones: %d", got)
+	}
+}
+
+func TestWhereTheSystemKeepsTheKeyTwoFactorHasCodesOfItsOwn(t *testing.T) {
+	in := newInstance(t, "desk", strings.Repeat("d4", 32))
+	box, err := lockbox.Open(in.h.cfg.DataDir, lockbox.Options{EnvKey: in.appKey, EnvOnly: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(box.Wait)
+	in.useBox(box)
+	if codes := in.turnOnTwoFactor(t); len(codes) != 10 {
+		t.Fatalf("two-factor gave %d codes", len(codes))
+	}
+	if code, out := in.do(t, http.MethodPost, "/api/encryption/codes", map[string]any{}); code != http.StatusConflict {
+		t.Fatalf("%d %v", code, out)
+	}
 }
 
 // moved opens the data folder of in on another machine.

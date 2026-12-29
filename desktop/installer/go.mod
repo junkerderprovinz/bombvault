@@ -15,7 +15,7 @@ require (
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.4 // indirect
-	github.com/junkerderprovinz/parleyport v1.6.6 // indirect
+	github.com/junkerderprovinz/parleyport v1.6.7 // indirect
 	github.com/ncruces/go-sqlite3 v0.39.1 // indirect
 	github.com/ncruces/go-sqlite3-wasm/v6 v6.9.35500 // indirect
 	github.com/ncruces/julianday v1.0.0 // indirect

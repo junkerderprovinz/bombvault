@@ -166,6 +166,16 @@ func (b *Box) NewCodes() ([]string, error) {
 	return b.key.newCodes()
 }
 
+// UseCode uses up a recovery code that stands in for something other than the
+// key, such as the authenticator app. Anything but a code is sealedkey.ErrWrong.
+func (b *Box) UseCode(code string) error { return b.key.useCode(code) }
+
+// DropCodes ends every recovery code.
+func (b *Box) DropCodes() error { return b.key.dropCodes() }
+
+// CodesLeft is how many recovery codes are unused.
+func (b *Box) CodesLeft() int { return b.State().Codes }
+
 // SetPassword lets the password of account open the key. It is called with
 // every password somebody sets or signs in with.
 func (b *Box) SetPassword(account, password string) error {
