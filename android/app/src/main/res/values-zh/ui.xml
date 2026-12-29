@@ -423,6 +423,7 @@
     <string name="ui_file_import">导入</string>
     <string name="ui_give_coffee">请我喝杯咖啡</string>
     <string name="ui_give_crypto">加密货币</string>
+    <string name="ui_give_fail">无法加载页面。请检查网络连接。</string>
     <string name="ui_glyph_filled">填充</string>
     <string name="ui_glyph_line">线条</string>
     <string name="ui_key_paper">把密钥写在纸上</string>

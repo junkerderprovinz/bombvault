@@ -104,8 +104,8 @@ private fun About(c: AppController) {
         GlimText(stringResource(R.string.ui_about_text), color = colors.stoneTextSub)
         GlimText(stringResource(R.string.ui_about_give), color = colors.stoneTextSub)
         GlimReadmeButtons {
-            GlimReadmeButton(stringResource(R.string.ui_give_coffee), GlimCoffeeMark, { c.host.link("https://buymeacoffee.com/junkerderprovinz") })
-            GlimReadmeButton("PayPal", GlimGlyphs.payPal, colors.brandPaypal, Color(0xFF003087), Color.White, { c.host.link("https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS") })
+            GlimReadmeButton(stringResource(R.string.ui_give_coffee), GlimCoffeeMark, { c.window = Window.Donate(Give.Coffee) })
+            GlimReadmeButton("PayPal", GlimGlyphs.payPal, colors.brandPaypal, Color(0xFF003087), Color.White, { c.window = Window.Donate(Give.PayPal) })
             GlimReadmeButton(stringResource(R.string.ui_give_crypto), GlimGlyphs.bitcoin, colors.brandBitcoin, Color(0xFFF7931A), INK, {
                 c.host.copy(BITCOIN)
                 c.say(R.string.ui_crypto_copied)

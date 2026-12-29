@@ -423,6 +423,7 @@
     <string name="ui_file_import">Inportatu</string>
     <string name="ui_give_coffee">Erosi kafe bat</string>
     <string name="ui_give_crypto">Kripto</string>
+    <string name="ui_give_fail">Ezin izan da orria kargatu. Egiaztatu Interneteko konexioa.</string>
     <string name="ui_glyph_filled">Beteak</string>
     <string name="ui_glyph_line">Marrak</string>
     <string name="ui_key_paper">Idatzi gakoa paperean</string>

@@ -423,6 +423,7 @@
     <string name="ui_file_import">Nhập</string>
     <string name="ui_give_coffee">Mời tôi ly cà phê</string>
     <string name="ui_give_crypto">Tiền mã hoá</string>
+    <string name="ui_give_fail">Không thể tải trang. Hãy kiểm tra kết nối Internet của bạn.</string>
     <string name="ui_glyph_filled">Đặc</string>
     <string name="ui_glyph_line">Nét</string>
     <string name="ui_key_paper">Ghi khóa ra giấy</string>

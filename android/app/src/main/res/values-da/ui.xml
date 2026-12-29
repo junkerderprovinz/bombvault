@@ -423,6 +423,7 @@
     <string name="ui_file_import">Importér</string>
     <string name="ui_give_coffee">Køb mig en kaffe</string>
     <string name="ui_give_crypto">Krypto</string>
+    <string name="ui_give_fail">Siden kunne ikke indlæses. Tjek din internetforbindelse.</string>
     <string name="ui_glyph_filled">Udfyldte</string>
     <string name="ui_glyph_line">Streger</string>
     <string name="ui_key_paper">Skriv nøglen på papir</string>

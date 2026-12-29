@@ -110,6 +110,7 @@ sealed interface Window {
     data object News : Window
     data object Scan : Window
     data object Shizuku : Window
+    data class Donate(val give: Give) : Window
 
     /** Asks for three words of the recovery key. */
     data object KeyQuiz : Window

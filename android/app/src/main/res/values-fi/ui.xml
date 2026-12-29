@@ -423,6 +423,7 @@
     <string name="ui_file_import">Tuo</string>
     <string name="ui_give_coffee">Tarjoa kahvi</string>
     <string name="ui_give_crypto">Krypto</string>
+    <string name="ui_give_fail">Sivua ei voitu ladata. Tarkista internetyhteytesi.</string>
     <string name="ui_glyph_filled">Täytetyt</string>
     <string name="ui_glyph_line">Viivat</string>
     <string name="ui_key_paper">Kirjoita avain paperille</string>

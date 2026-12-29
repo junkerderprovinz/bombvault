@@ -423,6 +423,7 @@
     <string name="ui_file_import">استيراد</string>
     <string name="ui_give_coffee">شراء قهوة لي</string>
     <string name="ui_give_crypto">العملات المشفّرة</string>
+    <string name="ui_give_fail">تعذّر تحميل الصفحة. تحقق من اتصالك بالإنترنت.</string>
     <string name="ui_glyph_filled">مملوءة</string>
     <string name="ui_glyph_line">خطوط</string>
     <string name="ui_key_paper">اكتب المفتاح على ورقة</string>

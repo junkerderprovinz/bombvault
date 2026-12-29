@@ -423,6 +423,7 @@
     <string name="ui_file_import">Importar</string>
     <string name="ui_give_coffee">Convídame a un café</string>
     <string name="ui_give_crypto">Cripto</string>
+    <string name="ui_give_fail">Non se puido cargar a páxina. Comproba a túa conexión a Internet.</string>
     <string name="ui_glyph_filled">Cheas</string>
     <string name="ui_glyph_line">Liñas</string>
     <string name="ui_key_paper">Escribe a chave en papel</string>

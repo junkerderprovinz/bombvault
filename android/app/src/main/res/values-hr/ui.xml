@@ -423,6 +423,7 @@
     <string name="ui_file_import">Uvoz</string>
     <string name="ui_give_coffee">Počasti me kavom</string>
     <string name="ui_give_crypto">Kripto</string>
+    <string name="ui_give_fail">Stranica se nije mogla učitati. Provjeri internetsku vezu.</string>
     <string name="ui_glyph_filled">Ispunjene</string>
     <string name="ui_glyph_line">Linije</string>
     <string name="ui_key_paper">Zapiši ključ na papir</string>

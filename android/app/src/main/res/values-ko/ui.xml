@@ -423,6 +423,7 @@
     <string name="ui_file_import">가져오기</string>
     <string name="ui_give_coffee">커피 사주기</string>
     <string name="ui_give_crypto">암호화폐</string>
+    <string name="ui_give_fail">페이지를 불러올 수 없습니다. 인터넷 연결을 확인하세요.</string>
     <string name="ui_glyph_filled">채움</string>
     <string name="ui_glyph_line">선</string>
     <string name="ui_key_paper">키를 종이에 적어 주세요</string>

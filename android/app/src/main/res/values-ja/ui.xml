@@ -423,6 +423,7 @@
     <string name="ui_file_import">取り込み</string>
     <string name="ui_give_coffee">コーヒーをおごる</string>
     <string name="ui_give_crypto">暗号資産</string>
+    <string name="ui_give_fail">ページを読み込めませんでした。インターネット接続を確認してください。</string>
     <string name="ui_glyph_filled">塗りつぶし</string>
     <string name="ui_glyph_line">線</string>
     <string name="ui_key_paper">キーを紙に書いてください</string>

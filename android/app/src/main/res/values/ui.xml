@@ -423,6 +423,7 @@
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Buy me a coffee</string>
     <string name="ui_give_crypto">Crypto</string>
+    <string name="ui_give_fail">The page could not be loaded. Check your internet connection.</string>
     <string name="ui_glyph_filled">Filled</string>
     <string name="ui_glyph_line">Line</string>
     <string name="ui_key_paper">Write the key on paper</string>

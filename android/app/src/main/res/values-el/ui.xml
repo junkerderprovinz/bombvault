@@ -423,6 +423,7 @@
     <string name="ui_file_import">Εισαγωγή</string>
     <string name="ui_give_coffee">Κεράστε με έναν καφέ</string>
     <string name="ui_give_crypto">Κρύπτο</string>
+    <string name="ui_give_fail">Δεν ήταν δυνατή η φόρτωση της σελίδας. Έλεγξε τη σύνδεσή σου στο διαδίκτυο.</string>
     <string name="ui_glyph_filled">Γεμάτα</string>
     <string name="ui_glyph_line">Γραμμές</string>
     <string name="ui_key_paper">Γράψε το κλειδί σε χαρτί</string>

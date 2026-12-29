@@ -423,6 +423,7 @@
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Kup mi kávu</string>
     <string name="ui_give_crypto">Krypto</string>
+    <string name="ui_give_fail">Stránku se nepodařilo načíst. Zkontroluj připojení k internetu.</string>
     <string name="ui_glyph_filled">Vyplněné</string>
     <string name="ui_glyph_line">Čáry</string>
     <string name="ui_key_paper">Zapiš si klíč na papír</string>

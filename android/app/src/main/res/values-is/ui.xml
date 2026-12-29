@@ -423,6 +423,7 @@
     <string name="ui_file_import">Flytja inn</string>
     <string name="ui_give_coffee">Bjóddu mér kaffi</string>
     <string name="ui_give_crypto">Rafmynt</string>
+    <string name="ui_give_fail">Ekki tókst að hlaða síðunni. Athugaðu nettenginguna þína.</string>
     <string name="ui_glyph_filled">Fyllt</string>
     <string name="ui_glyph_line">Línur</string>
     <string name="ui_key_paper">Skrifaðu lykilinn á blað</string>

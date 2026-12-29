@@ -125,6 +125,7 @@ fun Windows(c: AppController, host: HostState, route: String) {
             Window.News -> NewsSheet(c, close)
             Window.Scan -> ScanSheet(c, host, close)
             Window.KeyQuiz -> KeyQuizSheet(c, close)
+            is Window.Donate -> GiveSheet(c, window.give, close)
             Window.Shizuku -> ShizukuSheet(c, host.access, close)
             null -> {
                 val restore by c.restore.state.collectAsState()

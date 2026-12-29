@@ -423,6 +423,7 @@
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Fă-mi cinste cu o cafea</string>
     <string name="ui_give_crypto">Cripto</string>
+    <string name="ui_give_fail">Pagina nu a putut fi încărcată. Verifică conexiunea la internet.</string>
     <string name="ui_glyph_filled">Pline</string>
     <string name="ui_glyph_line">Linii</string>
     <string name="ui_key_paper">Scrie cheia pe hârtie</string>

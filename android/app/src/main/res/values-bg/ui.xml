@@ -423,6 +423,7 @@
     <string name="ui_file_import">Импорт</string>
     <string name="ui_give_coffee">Почерпи ме с кафе</string>
     <string name="ui_give_crypto">Крипто</string>
+    <string name="ui_give_fail">Страницата не можа да се зареди. Провери интернет връзката си.</string>
     <string name="ui_glyph_filled">Запълнени</string>
     <string name="ui_glyph_line">Линии</string>
     <string name="ui_key_paper">Запиши ключа на хартия</string>

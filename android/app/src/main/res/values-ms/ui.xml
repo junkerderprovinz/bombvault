@@ -423,6 +423,7 @@
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Belanja saya kopi</string>
     <string name="ui_give_crypto">Kripto</string>
+    <string name="ui_give_fail">Halaman tidak dapat dimuatkan. Semak sambungan Internet anda.</string>
     <string name="ui_glyph_filled">Berisi</string>
     <string name="ui_glyph_line">Garisan</string>
     <string name="ui_key_paper">Tulis kunci di atas kertas</string>
