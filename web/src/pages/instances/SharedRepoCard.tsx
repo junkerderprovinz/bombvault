@@ -526,7 +526,7 @@ function SharedRepoWindow({ shared, server, onClose }: { shared: SharedRepoState
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+        <div data-new="shared-give-up" className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
           <p className="me-auto min-w-0 flex-[1_1_16rem] text-xs text-stone-textMuted">{t("shared.giveUpNote")}</p>
           <ConfirmButton
             label={t("shared.giveUp")}

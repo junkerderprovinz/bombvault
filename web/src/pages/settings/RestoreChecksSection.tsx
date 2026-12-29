@@ -54,7 +54,7 @@ export function RestoreChecksSection({
   return (
     <Card title={t("verify.autoChecks")} hueIndex={hueIndex}>
       <Rows>
-        <SettingRow label={t("verify.trialRestore")} hint={t("verify.trialRestoreHint")}>
+        <SettingRow label={t("verify.trialRestore")} hint={t("verify.trialRestoreHint")} newId="weekly-check">
           <PlanButton
             label={t("verify.trialRestore")}
             value={settings.drillsEnabled ? settings.drillsSchedule : "off"}

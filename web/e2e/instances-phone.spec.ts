@@ -586,9 +586,9 @@ async function expectDialogFits(page: Page, title: string | Locator, options?: {
 }
 
 /** The cards and the picture above them stand on the page: none has a card
- *  around it, and each is as wide as the page's own column lets it be. On a
- *  phone the instances and the other apps are gathered on a card each. */
-async function expectOnPage(page: Page, { gathered = false } = {}): Promise<void> {
+ *  around it, and each is as wide as the page's own column lets it be. A phone
+ *  gathers each group on a card of its own, which `frames` counts. */
+async function expectOnPage(page: Page, { frames = 0 } = {}): Promise<void> {
   const found = await page.evaluate(() => {
     const title = document.querySelector("#bv-main h1")!;
     const page = (title.closest(".glim-page-head") ?? title).getBoundingClientRect();
@@ -603,7 +603,7 @@ async function expectOnPage(page: Page, { gathered = false } = {}): Promise<void
       pictureInset: picture ? Math.round(picture.getBoundingClientRect().left - page.left) : 0,
     };
   });
-  expect(found, "the cards that stand around the cards or the picture").toMatchObject({ frames: gathered ? 2 : 0, pictureFramed: false });
+  expect(found, "the cards that stand around the cards or the picture").toMatchObject({ frames, pictureFramed: false });
   expect(Math.abs(found.inset), "the cards are set in from the page's edge").toBeLessThanOrEqual(1);
   expect(Math.abs(found.pictureInset), "the picture is set in from the page's edge").toBeLessThanOrEqual(1);
 }
@@ -643,7 +643,7 @@ for (const width of [320, 360]) {
 
     expect(await pageGap(page)).toBe("24px");
     await expectFits(page, "#bv-main");
-    await expectOnPage(page, { gathered: true });
+    await expectOnPage(page, { frames: 2 });
     // Beside the logo's tile a phone's card has room for one column of roles,
     // so the four stand one below the other.
     for (const key of ["self", MEMBER]) {
@@ -793,7 +793,7 @@ for (const width of [320, 360]) {
     await expect(page.getByRole("button", { name: "Kopplung", exact: true })).toHaveCount(1);
     expect(await pageGap(page)).toBe("24px");
     await expectFits(page, "#bv-main");
-    await expectOnPage(page, { gathered: true });
+    await expectOnPage(page, { frames: 1 });
     await page.getByRole("button", { name: "Kopplung", exact: true }).click();
     await expect(page).toHaveURL(/\/settings\/pairing$/);
   });

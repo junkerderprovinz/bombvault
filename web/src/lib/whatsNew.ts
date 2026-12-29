@@ -64,6 +64,38 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.10.1",
+    changes: [
+      {
+        id: "weekly-check",
+        page: "/settings/integrity",
+        where: ["nav.settings", "settings.tab.integrity"],
+        way: ["/settings", "/settings/integrity"],
+        text: "whatsNew.weeklyCheck",
+      },
+      { id: "phone-monthly-check", text: "whatsNew.phoneMonthlyCheck" },
+      { id: "phone-pictures", text: "whatsNew.phonePictures" },
+      { id: "phone-accounts", text: "whatsNew.phoneAccounts" },
+      // The list of remotes stands two steps into the window that adds a location.
+      { id: "rclone-delete", text: "whatsNew.rcloneDelete" },
+      {
+        id: "shared-give-up",
+        page: "/instances",
+        where: ["instances.title"],
+        way: [...TO_INSTANCES, "shared-repo-details"],
+        text: "whatsNew.sharedGiveUp",
+      },
+      // The pool shows only while a VM from another TrueNAS is restored.
+      { id: "foreign-pool", text: "whatsNew.foreignPool" },
+      { id: "instance-groups", page: "/instances", where: ["instances.title"], way: TO_INSTANCES, text: "whatsNew.instanceGroups" },
+      { id: "phone-notices-page", text: "whatsNew.phoneNoticesPage" },
+      { id: "phone-plan-edit", text: "whatsNew.phonePlanEdit" },
+      { id: "phone-errors", text: "whatsNew.phoneErrors" },
+      // The codes stand on GlimStone's sign-in card, which carries no marks.
+      { id: "one-code-set", text: "whatsNew.oneCodeSet" },
+    ],
+  },
+  {
     version: "10.10.0",
     changes: [
       {

@@ -492,12 +492,14 @@ export function Instances() {
         <FortressApps view={others.view} apps={others.apps} hueStart={hueAfterGrid} onChanged={others.reload} />
       )}
       {(ownsShared || inShared) && (
-        <CardGrid headed title={t("shared.member.title")} hint={t(ownsShared ? "shared.hint" : "shared.member.hint")} hueIndex={sharedHue}>
-          {ownsShared && <SharedRepoCard shared={shared} name={state.self?.name || t("instances.thisInstance")} index={sharedHue} />}
-          {shared.memberships.map((m, i) => (
-            <SharedMembershipCard key={m.ownerId} membership={m} onChanged={shared.reload} index={memberHue + i} />
-          ))}
-        </CardGrid>
+        <div data-new="instance-groups" className="min-w-0">
+          <CardGrid headed title={t("shared.member.title")} hint={t(ownsShared ? "shared.hint" : "shared.member.hint")} hueIndex={sharedHue}>
+            {ownsShared && <SharedRepoCard shared={shared} name={state.self?.name || t("instances.thisInstance")} index={sharedHue} />}
+            {shared.memberships.map((m, i) => (
+              <SharedMembershipCard key={m.ownerId} membership={m} onChanged={shared.reload} index={memberHue + i} />
+            ))}
+          </CardGrid>
+        </div>
       )}
       {below && hasUnplaced && <UnplacedCard unplaced={unplaced} state={state} hueIndex={unplacedHue} />}
 

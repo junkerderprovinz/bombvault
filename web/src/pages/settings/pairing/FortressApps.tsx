@@ -61,7 +61,7 @@ export function FortressApps({ view, apps, hueStart, onChanged }: { view: Fortre
       <OtherApps view={view} onChanged={onChanged}>
         {apps.length > 0
           ? (remove) => (
-              <div className="col-span-full">
+              <div data-new="instance-groups" className="col-span-full">
                 <CardGrid headed title={text.showOthers} hint={text.about} hueIndex={hueStart}>
                   {apps.map((app, i) => (
                     <FortressAppCard
