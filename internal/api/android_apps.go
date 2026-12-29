@@ -73,6 +73,8 @@ type androidJob struct {
 	Current  string   `json:"current,omitempty"`
 	Fresh    int      `json:"fresh"`
 	Errors   []string `json:"errors"`
+	// Failures are Errors with their codes, for the phone app to word.
+	Failures []androidFailure `json:"failures,omitempty"`
 	// Notes are what a run left out without failing, such as a permission the
 	// installed app does not declare.
 	Notes []string `json:"notes"`
@@ -149,6 +151,7 @@ func (s *Service) androidJobNow() androidJob {
 	if j.Errors == nil {
 		j.Errors = []string{}
 	}
+	j.Failures = slices.Clone(j.Failures)
 	j.Notes = slices.Clone(j.Notes)
 	if j.Notes == nil {
 		j.Notes = []string{}
@@ -446,7 +449,7 @@ func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
 	s.android.mu.Lock()
 	if s.android.job.Running {
 		s.android.mu.Unlock()
-		return nil, errors.New("another app run is going")
+		return nil, errRunGoing
 	}
 	s.android.job = androidJob{Running: true, Kind: run.kind, Template: run.template, Total: len(run.items) + len(run.folders), Fresh: run.fresh, Errors: []string{}, Notes: []string{}}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -544,7 +547,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 			place = &androidPlace{}
 			places[it.repoID] = place
 			if place.eng, place.repo, place.err = s.androidEngine(ctx, it.repoID); place.err != nil {
-				s.failAndroidItem(rec, "", place.err)
+				s.failAndroidItem(rec, "", "", place.err)
 			} else {
 				place.eng.RestoreSSAID = run.ssaid && s.androidRoot()
 				place.eng.Accounts = run.accounts
@@ -566,7 +569,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 			err = place.eng.RestoreApp(ctx, it.app, it.parts)
 		}
 		if err != nil {
-			s.failAndroidItem(rec, cmp.Or(it.app.Label, it.app.Package), err)
+			s.failAndroidItem(rec, androidItemName(it.app), cmp.Or(it.app.Label, it.app.Package), err)
 		} else if !androidapps.OfPhone(it.app.Package) {
 			rec.Apps++
 		}
@@ -677,7 +680,7 @@ func (s *Service) backupAndroidApp(ctx context.Context, place androidPlace, it a
 		}
 		rec.Bytes += row.Bytes
 		if p.Unread > 0 {
-			s.noteMissingAttachments(rec, it.app.Label, p.Unread)
+			s.noteMissingAttachments(rec, it.app, p.Unread)
 		}
 		if rErr := s.store.RecordAndroidAppBackup(row); rErr != nil {
 			err = errors.Join(err, rErr)

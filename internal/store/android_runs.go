@@ -30,6 +30,12 @@ type AndroidRun struct {
 	FilesChanged int64
 	FilesRemoved int64
 	Error        string
+	// ErrorCode says what Error is about, empty for a rare one. ErrorItem names
+	// the app or folder it happened to and ErrorCount how many bytes or
+	// attachments are missing.
+	ErrorCode  string
+	ErrorItem  string
+	ErrorCount int64
 	// Note is what a person wrote about the backup.
 	Note string
 }
@@ -48,9 +54,11 @@ func (r *Repo) StartAndroidRun(run AndroidRun) (AndroidRun, error) {
 // FinishAndroidRun notes how run ended.
 func (r *Repo) FinishAndroidRun(run AndroidRun) error {
 	_, err := r.db.Exec(`UPDATE android_runs SET status = ?, finished_at = ?, apps = ?, folders = ?, failed = ?,
-		bytes = ?, files_new = ?, files_changed = ?, files_removed = ?, error = ? WHERE id = ?`,
+		bytes = ?, files_new = ?, files_changed = ?, files_removed = ?,
+		error = ?, error_code = ?, error_item = ?, error_count = ? WHERE id = ?`,
 		run.Status, time.Now().Unix(), run.Apps, run.Folders, run.Failed,
-		run.Bytes, run.FilesNew, run.FilesChanged, run.FilesRemoved, run.Error, run.ID)
+		run.Bytes, run.FilesNew, run.FilesChanged, run.FilesRemoved,
+		run.Error, run.ErrorCode, run.ErrorItem, run.ErrorCount, run.ID)
 	if err != nil {
 		return fmt.Errorf("FinishAndroidRun: %w", err)
 	}
@@ -68,7 +76,7 @@ func (r *Repo) SetAndroidRunNote(id, note string) error {
 // ListAndroidRuns lists the last runs, newest first.
 func (r *Repo) ListAndroidRuns(limit int) ([]AndroidRun, error) {
 	rows, err := r.db.Query(`SELECT id, kind, plan, subject, status, started_at, finished_at, apps, folders, failed,
-		bytes, files_new, files_changed, files_removed, error, note
+		bytes, files_new, files_changed, files_removed, error, error_code, error_item, error_count, note
 		FROM android_runs ORDER BY started_at DESC, rowid DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("ListAndroidRuns: %w", err)
@@ -78,7 +86,8 @@ func (r *Repo) ListAndroidRuns(limit int) ([]AndroidRun, error) {
 	for rows.Next() {
 		var a AndroidRun
 		if err := rows.Scan(&a.ID, &a.Kind, &a.Plan, &a.Subject, &a.Status, &a.StartedAt, &a.FinishedAt, &a.Apps, &a.Folders, &a.Failed,
-			&a.Bytes, &a.FilesNew, &a.FilesChanged, &a.FilesRemoved, &a.Error, &a.Note); err != nil {
+			&a.Bytes, &a.FilesNew, &a.FilesChanged, &a.FilesRemoved,
+			&a.Error, &a.ErrorCode, &a.ErrorItem, &a.ErrorCount, &a.Note); err != nil {
 			return nil, fmt.Errorf("ListAndroidRuns: %w", err)
 		}
 		out = append(out, a)

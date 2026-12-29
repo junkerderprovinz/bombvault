@@ -4497,6 +4497,14 @@ CREATE TABLE IF NOT EXISTS android_settings (
 );
 INSERT OR IGNORE INTO android_settings (id) VALUES (1);`,
 	},
+	{
+		version:          androidChecksMigration + 1,
+		name:             "android_runs_error_code",
+		alreadySatisfied: columnPresent("android_runs", "error_code"),
+		sql: `ALTER TABLE android_runs ADD COLUMN error_code TEXT NOT NULL DEFAULT '';
+ALTER TABLE android_runs ADD COLUMN error_item TEXT NOT NULL DEFAULT '';
+ALTER TABLE android_runs ADD COLUMN error_count INTEGER NOT NULL DEFAULT 0;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

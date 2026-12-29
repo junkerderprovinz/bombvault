@@ -11,6 +11,7 @@ import (
 	"strconv"
 
 	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/errcode"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
@@ -71,17 +72,21 @@ func (s *Service) itemsOfVersions(ids []int64) ([]androidItem, error) {
 
 const androidRunCancelled = "cancelled"
 
+// androidItemName is what the history calls app. The parts of the phone itself
+// keep their key, which the phone app names in its own language.
+func androidItemName(app androidapps.App) string {
+	if androidapps.OfPhone(app.Package) {
+		return app.Package
+	}
+	return cmp.Or(app.Label, app.Package)
+}
+
 // noteAndroidRun opens the history row of a run. A row that cannot be written
 // costs the history an entry and the phone no backup.
 func (s *Service) noteAndroidRun(run androidRun) store.AndroidRun {
 	rec := store.AndroidRun{Kind: run.kind, Plan: run.plan}
 	if len(run.items) == 1 && len(run.folders) == 0 {
-		app := run.items[0].app
-		rec.Subject = cmp.Or(app.Label, app.Package)
-		if androidapps.OfPhone(app.Package) {
-			// The phone app names these in its own language.
-			rec.Subject = app.Package
-		}
+		rec.Subject = androidItemName(run.items[0].app)
 	}
 	rec, err := s.store.StartAndroidRun(rec)
 	if err != nil {
@@ -134,24 +139,82 @@ func (s *Service) finishAndroidRun(rec store.AndroidRun) {
 
 // noteMissingAttachments says in a run and its history that a backup is without
 // n attachments of messages, which the phone lists and cannot read any more.
-func (s *Service) noteMissingAttachments(rec *store.AndroidRun, name string, n int) {
-	line := fmt.Sprintf("%s: attachments the phone could not read, missing in the backup: %d", name, n)
-	rec.Error = cmp.Or(rec.Error, line)
+func (s *Service) noteMissingAttachments(rec *store.AndroidRun, app androidapps.App, n int) {
+	line := fmt.Sprintf("%s: attachments the phone could not read, missing in the backup: %d", app.Label, n)
+	if rec.Error == "" {
+		rec.Error, rec.ErrorCode, rec.ErrorItem, rec.ErrorCount = line, codeAttachmentsMissing, androidItemName(app), int64(n)
+	}
 	s.setAndroidJob(func(j *androidJob) { j.Notes = append(j.Notes, line) })
 }
 
-// failAndroidItem notes what went wrong with one app or folder of a run, which
-// goes on with the next. The history keeps the first reason.
-func (s *Service) failAndroidItem(rec *store.AndroidRun, name string, err error) {
-	line := scrubError(err)
-	if name != "" {
-		line = name + ": " + line
+const (
+	codeNoRoot             = "no-root"
+	codeRunGoing           = "run-going"
+	codeCancelled          = "cancelled"
+	codeAttachmentsMissing = "attachments-missing"
+)
+
+// errRunGoing refuses a run of a phone while another one goes.
+var errRunGoing = errors.New("another app run is going")
+
+// phoneCode is the code of an error only a phone has, empty for any other.
+func phoneCode(err error) string {
+	switch {
+	case errors.Is(err, errCardMissing):
+		return codeCardMissing
+	case errors.Is(err, androidapps.ErrNoRoot):
+		return codeNoRoot
+	case errors.Is(err, errRunGoing):
+		return codeRunGoing
 	}
+	return ""
+}
+
+// androidFailure is why an app or folder of a run failed. The phone app words
+// the code in its own language and shows Error where there is none.
+type androidFailure struct {
+	Code  string `json:"code"`
+	Item  string `json:"item"`
+	Error string `json:"error"`
+}
+
+// androidCode is the code the history keeps for err.
+func androidCode(err error) string {
+	if code := phoneCode(err); code != "" {
+		return code
+	}
+	switch {
+	case errors.Is(err, context.Canceled):
+		return codeCancelled
+	case errors.Is(err, errSetPathMissing):
+		return codeSetPathMissing
+	}
+	if code := errcode.ClassifyError(err); code != "" {
+		return code
+	}
+	if isSignedOut(err) {
+		return codeSignedOut
+	}
+	return ""
+}
+
+// failAndroidItem notes what went wrong with one app or folder of a run, which
+// goes on with the next. The history keeps the first reason. label is what the
+// sentence calls the item.
+func (s *Service) failAndroidItem(rec *store.AndroidRun, name, label string, err error) {
+	line := scrubError(err)
+	if label != "" {
+		line = label + ": " + line
+	}
+	failure := androidFailure{Code: androidCode(err), Item: name, Error: line}
 	if rec.Failed == 0 {
-		rec.Error = line
+		rec.Error, rec.ErrorCode, rec.ErrorItem, rec.ErrorCount = line, failure.Code, name, 0
 	}
 	rec.Failed++
-	s.setAndroidJob(func(j *androidJob) { j.Errors = append(j.Errors, line) })
+	s.setAndroidJob(func(j *androidJob) {
+		j.Errors = append(j.Errors, line)
+		j.Failures = append(j.Failures, failure)
+	})
 }
 
 // countFiles adds one backup to the file counts of a run. had is how many files
@@ -181,7 +244,7 @@ func (s *Service) backupAndroidFolders(ctx context.Context, ids []string, keep i
 func (s *Service) backupAndroidFolder(ctx, bctx context.Context, id string, rec *store.AndroidRun) {
 	set, err := s.store.GetFileSet(id)
 	if err != nil {
-		s.failAndroidItem(rec, "", err)
+		s.failAndroidItem(rec, "", "", err)
 		return
 	}
 	s.setAndroidJob(func(j *androidJob) { j.Current = set.Name })
@@ -195,7 +258,7 @@ func (s *Service) backupAndroidFolder(ctx, bctx context.Context, id string, rec 
 	case IsBackupCancelled(err):
 		s.cancelledAndroidRun(rec)
 	case err != nil:
-		s.failAndroidItem(rec, set.Name, err)
+		s.failAndroidItem(rec, set.Name, set.Name, err)
 	default:
 		rec.Folders++
 		rec.Bytes += sum.SourceBytes
@@ -222,6 +285,9 @@ type androidRunView struct {
 	FilesChanged int64  `json:"filesChanged"`
 	FilesRemoved int64  `json:"filesRemoved"`
 	Error        string `json:"error"`
+	ErrorCode    string `json:"errorCode"`
+	ErrorItem    string `json:"errorItem"`
+	ErrorCount   int64  `json:"errorCount"`
 	Note         string `json:"note"`
 }
 

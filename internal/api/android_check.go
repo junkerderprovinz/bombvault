@@ -28,6 +28,7 @@ type androidCheck struct {
 	Automatic bool   `json:"automatic"`
 	Damaged   bool   `json:"damaged"`
 	Error     string `json:"error"`
+	ErrorCode string `json:"errorCode"`
 	EndedAt   int64  `json:"endedAt,omitempty"`
 }
 
@@ -86,7 +87,7 @@ func (s *Service) checkAndroidPlace(ctx context.Context, c androidCheck, repo st
 	s.setAndroidCheck(c)
 	err := s.readAndroidBackups(ctx, repo, percent, mode)
 	c.Running, c.EndedAt = false, time.Now().Unix()
-	c.Damaged, c.Error = isDamage(repo, err), scrubError(err)
+	c.Damaged, c.Error, c.ErrorCode = isDamage(repo, err), scrubError(err), androidCode(err)
 	switch {
 	case err == nil || c.Damaged:
 		if err := s.store.SaveAndroidCheck(store.AndroidCheck{Repo: c.Repo, At: c.EndedAt, Damaged: c.Damaged, Automatic: c.Automatic}); err != nil {

@@ -88,6 +88,9 @@ func TestTheHistoryTellsWhichAttachmentsAreMissing(t *testing.T) {
 	if run["status"] != "success" || run["error"] != "SMS: attachments the phone could not read, missing in the backup: 2" {
 		t.Fatalf("run %v", run)
 	}
+	if run["errorCode"] != "attachments-missing" || run["errorItem"] != "sms" || run["errorCount"] != 2.0 {
+		t.Fatalf("run %v", run)
+	}
 }
 
 func TestAFailureCountsMoreThanAMissingAttachment(t *testing.T) {
