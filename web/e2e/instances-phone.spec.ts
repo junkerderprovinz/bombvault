@@ -707,8 +707,8 @@ for (const width of [320, 360]) {
     const win = await openDetails(page);
 
     await win.getByRole("button", { name: "Repository hinzufügen", exact: true }).click();
-    await expectDialogFits(page, "Empfangenes Repository hinzufügen");
-    await page.getByRole("dialog", { name: "Empfangenes Repository hinzufügen" }).getByRole("button", { name: "Abbrechen" }).click();
+    await expectDialogFits(page, "Repository hinzufügen");
+    await page.getByRole("dialog", { name: "Repository hinzufügen" }).getByRole("button", { name: "Abbrechen" }).click();
 
     await win.getByRole("button", { name: "Bearbeiten", exact: true }).first().click();
     await expectDialogFits(page, "Empfangenes Repository bearbeiten");
