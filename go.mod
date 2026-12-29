@@ -9,8 +9,8 @@ require (
 	github.com/Microsoft/go-winio v0.6.4
 	github.com/coder/websocket v1.8.17
 	github.com/containerd/errdefs v1.0.0
-	github.com/godbus/dbus/v5 v5.2.2
-	github.com/google/pprof v0.0.0-20261016150608-1facf8f91b50
+	github.com/godbus/dbus/v5 v5.2.4
+	github.com/google/pprof v0.0.0-20261228195408-5a52a5d4ca5e
 	github.com/hanwen/go-fuse/v2 v2.12.1
 	github.com/junkerderprovinz/parleyport v1.6.5
 	github.com/klauspost/compress v1.21.0
