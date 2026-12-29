@@ -130,7 +130,7 @@ func TestAKeeperHoldsADepositItCannotRead(t *testing.T) {
 	}
 
 	held, found := kept(t, attic, tower)
-	if !found || held.State != store.DepositHeld || held.OwnerName != "tower" || held.Version != keydeposit.Version || len(held.Salt) == 0 {
+	if !found || held.State != store.DepositHeld || held.OwnerName != "tower" || held.Version != keydeposit.VersionSingle || len(held.Salt) == 0 {
 		t.Fatalf("the keeper holds %+v, found %v", held, found)
 	}
 	raw, err := hex.DecodeString(tower.appKey)

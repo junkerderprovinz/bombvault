@@ -22,7 +22,6 @@ func (h *Handler) registerDepositRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/group/deposits", h.handleListDeposits)
 	mux.HandleFunc("DELETE /api/group/deposits/{owner}", h.handleDropKeptDeposit)
 	mux.HandleFunc("POST /api/group/deposits/releases/{id}", h.handleDecideRelease)
-	mux.HandleFunc("POST /api/group/deposit/code", h.handleNewDepositCode)
 	mux.HandleFunc("POST /api/group/deposit/renew", h.handleRenewDeposits)
 	mux.HandleFunc("GET /api/emergency/deposits", h.handleEmergencyDeposits)
 	mux.HandleFunc("POST /api/emergency/group", h.handleEmergencyGroup)
@@ -46,6 +45,8 @@ type sentDepositView struct {
 	State     string `json:"state"`
 	SentAt    string `json:"sentAt"`
 	ChangedAt string `json:"changedAt"`
+	// SingleCode says that only the single code from CodeSince opens it.
+	SingleCode bool `json:"singleCode"`
 }
 
 type keptDepositView struct {
@@ -80,8 +81,13 @@ type releaseView struct {
 // depositsView is both sides of the deposits: what this install gave its
 // keepers and what it keeps for others, with the requests to hand that out.
 type depositsView struct {
-	// CodeSince is when this install's recovery code was made, empty while it
-	// has none.
+	// Codes is how many of the server's recovery codes are unused.
+	Codes int `json:"codes"`
+	// CodesNeeded says that no code is left for the deposits the recovery codes
+	// open, so they cannot be renewed until there are new ones.
+	CodesNeeded bool `json:"codesNeeded"`
+	// CodeSince is when the single code was made that some deposits still open
+	// with, empty while there is none.
 	CodeSince string            `json:"codeSince"`
 	Sent      []sentDepositView `json:"sent"`
 	Kept      []keptDepositView `json:"kept"`
@@ -101,6 +107,9 @@ func releaseState(k store.KeyRelease, now time.Time) string {
 
 func (s *Service) depositsOverview() (depositsView, error) {
 	view := depositsView{Sent: []sentDepositView{}, Kept: []keptDepositView{}, Releases: []releaseView{}}
+	if s.cfg.Box.Movable() {
+		view.Codes = s.cfg.Box.CodesLeft()
+	}
 	identity, found, err := s.store.DepositIdentity()
 	if err != nil {
 		return view, err
@@ -112,23 +121,27 @@ func (s *Service) depositsOverview() (depositsView, error) {
 	if err != nil {
 		return view, err
 	}
-	// A keeper holds an older deposit from the moment the kit says something
-	// else, which is before the next renewal finds out.
-	current := ""
-	if found && len(sent) > 0 {
-		if recipient, err := s.depositRecipient(identity); err == nil {
-			if _, digest, err := s.depositContent(recipient); err == nil {
-				current = digest
-			}
-		}
+	// A keeper holds an older deposit from the moment the kit or the codes
+	// change, which is before the next renewal finds out.
+	var single, codes *depositForm
+	known := false
+	if len(sent) > 0 {
+		single, codes, err = s.depositForms()
+		known = err == nil
 	}
 	for _, d := range sent {
-		if d.State == store.DepositHeld && current != "" && d.Digest != current {
+		form := single
+		if openedByCodes(d.Digest) {
+			form = codes
+			view.CodesNeeded = view.CodesNeeded || known && codes == nil && d.State != store.DepositDeclined
+		}
+		if d.State == store.DepositHeld && known && (form == nil || d.Digest != form.digest) {
 			d.State = store.DepositStale
 		}
 		view.Sent = append(view.Sent, sentDepositView{
 			MemberID: d.MemberID, Name: d.MemberName, State: d.State,
 			SentAt: unixRFC3339(d.SentAt), ChangedAt: unixRFC3339(d.ChangedAt),
+			SingleCode: found && d.State != store.DepositChanged && holdsSingleForm(d),
 		})
 	}
 	kept, err := s.store.KeptDeposits()
@@ -151,10 +164,10 @@ func (s *Service) depositsOverview() (depositsView, error) {
 	if err != nil {
 		return view, err
 	}
-	known := map[string]int64{}
+	since := map[string]int64{}
 	for _, p := range peers {
 		if p.MemberID != "" {
-			known[p.MemberID] = p.CreatedAt
+			since[p.MemberID] = p.CreatedAt
 		}
 	}
 	now := time.Now()
@@ -170,7 +183,7 @@ func (s *Service) depositsOverview() (depositsView, error) {
 			ID: k.ID, OwnerID: k.OwnerID, OwnerName: cmp.Or(k.OwnerName, owners[k.OwnerID]),
 			RequesterID: k.RequesterID, RequesterName: k.RequesterName, State: releaseState(k, now),
 			AskedAt: unixRFC3339(k.AskedAt), DecidedAt: unixRFC3339(k.DecidedAt), ReleasedAt: unixRFC3339(k.ReleasedAt),
-			KnownSince: unixRFC3339(known[k.RequesterID]),
+			KnownSince: unixRFC3339(since[k.RequesterID]),
 			Requests:   total[k.RequesterID], RequestsLastHour: lastHour[k.RequesterID],
 		})
 	}
@@ -216,8 +229,8 @@ func (h *Handler) handleListDeposits(w http.ResponseWriter, _ *http.Request) {
 }
 
 // askKeeper serves PUT /api/group/members/{id}/roles/keeper: the member is
-// given this install's deposit. The answer carries the recovery code when
-// this made it, which is the one time it is shown.
+// given this install's deposit. The answer carries the single code when this
+// made one, which is the one time it is shown.
 func (h *Handler) askKeeper(w http.ResponseWriter, r *http.Request) {
 	if !crossOriginGuard(w, r) || !h.requirePerson(w, r, "depositing the key") {
 		return
@@ -240,29 +253,13 @@ func (h *Handler) withdrawKeeper(w http.ResponseWriter, r *http.Request) {
 	if !crossOriginGuard(w, r) || !h.requireSignIn(w, r, "taking a deposit back") {
 		return
 	}
-	told, codeGone, err := h.svc.WithdrawDeposit(r.Context(), r.PathValue("id"))
+	told, err := h.svc.WithdrawDeposit(r.Context(), r.PathValue("id"))
 	h.svc.keyEvent(r.Context(), keyEventWithdraw, err)
 	if err != nil {
 		depositFail(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"told": told, "codeGone": codeGone}))
-}
-
-// handleNewDepositCode replaces the recovery code and answers with the new
-// one, which is shown this once.
-// POST /api/group/deposit/code
-func (h *Handler) handleNewDepositCode(w http.ResponseWriter, r *http.Request) {
-	if !crossOriginGuard(w, r) || !h.requirePerson(w, r, "making a new recovery code") {
-		return
-	}
-	code, err := h.svc.NewDepositCode(r.Context())
-	h.svc.keyEvent(r.Context(), keyEventCode, err)
-	if err != nil {
-		depositFail(w, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"recoveryCode": code}))
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"told": told}))
 }
 
 // handleRenewDeposits sends the keepers a fresh deposit where the content
@@ -380,15 +377,28 @@ func (h *Handler) handleEmergencyDeposits(w http.ResponseWriter, r *http.Request
 // then be typed again without asking the keeper a second time.
 type collectedDeposit struct {
 	memberID, ownerID string
+	version           int
 	deposit, salt     []byte
 	expires           time.Time
 }
 
+func (d *collectedDeposit) open(code string) ([]byte, error) {
+	if d.version == keydeposit.VersionCodes {
+		return keydeposit.OpenWithServerCode(d.deposit, code)
+	}
+	plain, err := keydeposit.Open(d.deposit, code, d.salt)
+	if errors.Is(err, keydeposit.ErrCode) {
+		// A recovery code of a server, whose letters the single code never has.
+		return nil, keydeposit.ErrWrongCode
+	}
+	return plain, err
+}
+
 // EmergencyFromGroup asks a member for the deposit of the install this one
-// replaces and, once a person there has allowed it, opens the deposit with
-// the recovery code and starts an emergency from the kit inside. The code is
-// used here and goes nowhere. ask says a person pressed the button, which
-// opens a request; without it the call reads where the last one stands.
+// replaces and, once a person there has allowed it, opens the deposit with a
+// recovery code of that install and starts an emergency from the kit inside.
+// The code is used here and goes nowhere. ask says a person pressed the button,
+// which opens a request; without it the call reads where the last one stands.
 // release is the state of the request.
 func (s *Service) EmergencyFromGroup(ctx context.Context, memberID, ownerID, code string, ask bool) (release string, err error) {
 	// Checked before anything is asked: a code of the wrong shape would use up
@@ -400,7 +410,7 @@ func (s *Service) EmergencyFromGroup(ctx context.Context, memberID, ownerID, cod
 	if err != nil || got == nil {
 		return release, err
 	}
-	plain, err := keydeposit.Open(got.deposit, code, got.salt)
+	plain, err := got.open(code)
 	if err != nil {
 		return store.ReleaseAllowed, err
 	}
@@ -480,10 +490,10 @@ func (s *Service) collectDeposit(ctx context.Context, memberID, ownerID string, 
 		// Another call collected it in the same moment.
 		return nil, store.ReleaseDone, nil
 	}
-	if ans.Version != keydeposit.Version {
+	if ans.Version != keydeposit.VersionSingle && ans.Version != keydeposit.VersionCodes {
 		return nil, ans.State, errDepositNewer
 	}
-	got := &collectedDeposit{memberID: memberID, ownerID: ownerID, deposit: ans.Deposit, salt: ans.Salt, expires: time.Now().Add(emergencyTTL)}
+	got := &collectedDeposit{memberID: memberID, ownerID: ownerID, version: ans.Version, deposit: ans.Deposit, salt: ans.Salt, expires: time.Now().Add(emergencyTTL)}
 	s.emergencyMu.Lock()
 	s.collected = got
 	s.emergencyMu.Unlock()

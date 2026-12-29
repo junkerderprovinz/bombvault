@@ -1,11 +1,15 @@
 // Package keydeposit seals what brings an install's backups back, so that a
 // member of its pairing group can keep it without being able to read it.
 //
-// The deposit is sealed to an X25519 key pair derived from a recovery code the
-// person is shown once. The install keeps the public half and the salt, which
-// lets it seal a fresh deposit whenever its storage locations change. The
-// private half exists only while the code is being typed on the day it is
-// needed, and is derived again there.
+// A deposit of VersionCodes opens with any unused recovery code of the server it
+// came from, which internal/lockbox seals it for.
+//
+// Where the system's key store holds the key there are no such codes, and a
+// deposit of VersionSingle has a code of its own that the person is shown once.
+// It is sealed to an X25519 key pair derived from that code. The install keeps
+// the public half and the salt, which lets it seal a fresh deposit whenever its
+// storage locations change. The private half exists only while the code is being
+// typed on the day it is needed, and is derived again there.
 package keydeposit
 
 import (
@@ -16,12 +20,18 @@ import (
 	"strings"
 	"sync/atomic"
 
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 	"golang.org/x/crypto/nacl/box"
 	"golang.org/x/crypto/scrypt"
+
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 )
 
-// Version is the form of a deposit this package writes and reads.
-const Version = 1
+// The forms of a deposit. Older instances know VersionSingle alone.
+const (
+	VersionSingle = 1
+	VersionCodes  = 2
+)
 
 const (
 	// codeAlphabet is Crockford's base32: no I, L, O or U, so a code read off
@@ -95,11 +105,25 @@ func normalize(code string) (string, error) {
 	return code, nil
 }
 
-// CheckCode reports ErrCode for a code that cannot be one, without the cost of
-// stretching it.
+// CheckCode reports ErrCode for a code that can open a deposit of neither form,
+// without the cost of stretching it.
 func CheckCode(code string) error {
+	if sealedkey.NormalCode(code) != "" {
+		return nil
+	}
 	_, err := normalize(code)
 	return err
+}
+
+// stretch runs fn once no other code is being stretched, or returns ErrBusy.
+func stretch(fn func() error) error {
+	defer waiting.Add(-1)
+	if waiting.Add(1) > maxWaiting+1 {
+		return ErrBusy
+	}
+	stretching <- struct{}{}
+	defer func() { <-stretching }()
+	return fn()
 }
 
 // keyPair derives the X25519 key pair of a code. The private half is the
@@ -110,14 +134,14 @@ func keyPair(code string, salt []byte) (public, private *[32]byte, err error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	if waiting.Add(1) > maxWaiting+1 {
-		waiting.Add(-1)
-		return nil, nil, ErrBusy
+	var seed []byte
+	err = stretch(func() (err error) {
+		seed, err = scrypt.Key([]byte(code), salt, scryptN, scryptR, scryptP, 32)
+		return err
+	})
+	if errors.Is(err, ErrBusy) {
+		return nil, nil, err
 	}
-	stretching <- struct{}{}
-	seed, err := scrypt.Key([]byte(code), salt, scryptN, scryptR, scryptP, 32)
-	<-stretching
-	waiting.Add(-1)
 	if err != nil {
 		return nil, nil, fmt.Errorf("keydeposit: stretch the code: %w", err)
 	}
@@ -150,7 +174,8 @@ func Seal(plain, recipient []byte) ([]byte, error) {
 	return sealed, nil
 }
 
-// Open opens a deposit with the code and the salt kept beside it.
+// Open opens a deposit of VersionSingle with its code and the salt kept beside
+// it.
 func Open(sealed []byte, code string, salt []byte) ([]byte, error) {
 	public, private, err := keyPair(code, salt)
 	if err != nil {
@@ -161,4 +186,23 @@ func Open(sealed []byte, code string, salt []byte) ([]byte, error) {
 		return nil, ErrWrongCode
 	}
 	return plain, nil
+}
+
+// OpenWithServerCode opens a deposit of VersionCodes with a recovery code of the
+// server it came from.
+func OpenWithServerCode(sealed []byte, code string) (plain []byte, err error) {
+	if sealedkey.NormalCode(code) == "" {
+		return nil, ErrWrongCode
+	}
+	err = stretch(func() (err error) {
+		plain, err = lockbox.OpenCopy(sealed, code)
+		return err
+	})
+	switch {
+	case errors.Is(err, sealedkey.ErrWrong):
+		return nil, ErrWrongCode
+	case errors.Is(err, lockbox.ErrNotACopy):
+		return nil, ErrNotADeposit
+	}
+	return plain, err
 }

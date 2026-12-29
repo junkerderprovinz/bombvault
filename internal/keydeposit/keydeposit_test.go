@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 )
 
 func TestACodeHasFourGroupsOfFiveAndIsNeverTheSame(t *testing.T) {
@@ -121,5 +122,49 @@ func TestACodeGivesTheSameKeyInEveryVersion(t *testing.T) {
 	const want = "744bbed16c0bfb49c017cd0c4025e66c98f4dc647db9e538529a139eb735e571"
 	if got := hex.EncodeToString(recipient); got != want {
 		t.Fatalf("the key of the code is %s, want %s, so deposits made before would stay shut", got, want)
+	}
+}
+
+func TestEveryCodeOfTheServerOpensItsDepositAndNothingElseDoes(t *testing.T) {
+	const password = "a long enough password"
+	box, err := lockbox.Open(t.TempDir(), lockbox.Options{Machine: func() []string { return []string{"board"} }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(box.Wait)
+	if err := box.SetPassword("owner", password); err != nil {
+		t.Fatal(err)
+	}
+	codes, err := box.NewCodes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	seals, err := box.CodeSeals()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sealed, err := box.SealCopy(seals, []byte("the kit"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, code := range codes {
+		if err := keydeposit.CheckCode(code); err != nil {
+			t.Errorf("%s: %v", code, err)
+		}
+		if plain, err := keydeposit.OpenWithServerCode(sealed, code); err != nil || string(plain) != "the kit" {
+			t.Errorf("%s opens %q, %v", code, plain, err)
+		}
+	}
+	single, _ := keydeposit.NewCode()
+	for _, secret := range []string{password, single, "aaaaa-bbbbb-ccccc-ddddd"} {
+		if _, err := keydeposit.OpenWithServerCode(sealed, secret); !errors.Is(err, keydeposit.ErrWrongCode) {
+			t.Errorf("%q: %v", secret, err)
+		}
+	}
+	if _, err := keydeposit.OpenWithServerCode([]byte("junk"), codes[0]); !errors.Is(err, keydeposit.ErrNotADeposit) {
+		t.Errorf("junk: %v", err)
+	}
+	if err := keydeposit.CheckCode(password); !errors.Is(err, keydeposit.ErrCode) {
+		t.Errorf("a password passes for a code: %v", err)
 	}
 }

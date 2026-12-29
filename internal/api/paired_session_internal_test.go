@@ -197,7 +197,6 @@ func TestAPairedSessionOpensThePagesAndStopsAtKeysAndTheLogin(t *testing.T) {
 			{http.MethodPost, "/api/mcp/keys", map[string]any{"label": "mine"}},
 			{http.MethodPost, "/api/tokens/0123456789abcdef0123456789abcdef/rotate", map[string]any{}},
 			{http.MethodPost, "/api/mcp/keys/0123456789abcdef0123456789abcdef/rotate", map[string]any{}},
-			{http.MethodPost, "/api/group/deposit/code", map[string]any{}},
 			{http.MethodPost, "/api/emergency/adopt", map[string]any{}},
 			{http.MethodPost, "/api/emergency/sign-ins", map[string]any{}},
 			{http.MethodPost, "/api/emergency/undo", map[string]any{}},
@@ -215,7 +214,7 @@ func TestAPairedSessionOpensThePagesAndStopsAtKeysAndTheLogin(t *testing.T) {
 	if !secret.VerifyPassword(attic.appKey, testPassword, settings.AuthPasswordHash) {
 		t.Fatal("the password changed")
 	}
-	if code, out := attic.do(t, http.MethodPost, "/api/group/deposit/code", map[string]any{}); code != http.StatusOK || out["code"] == codeOwnLoginNeeded {
+	if code, out := attic.do(t, http.MethodPut, "/api/group/members/"+tower.id(t)+"/roles/keeper", map[string]any{}); code != http.StatusOK || out["code"] == codeOwnLoginNeeded {
 		t.Fatalf("a signed-in session is asked to sign in: %d %v", code, out)
 	}
 }
@@ -279,9 +278,6 @@ func TestTheKeyIsDepositedWithoutALoginPassword(t *testing.T) {
 	}
 	if _, found := kept(t, attic, tower); !found {
 		t.Fatal("the keeper holds no deposit")
-	}
-	if code, out := tower.do(t, http.MethodPost, "/api/group/deposit/code", nil); code != http.StatusOK || out["ok"] != true {
-		t.Fatalf("a new recovery code without a password: %d %v", code, out)
 	}
 }
 

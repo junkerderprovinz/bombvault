@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -16,27 +17,39 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 // A key deposit lets an install that is gone come back through its group. The
-// install seals its recovery kit for a code only the person has and gives the
-// result to a member, the keeper. The keeper cannot read it. On the day, a new
-// install joins the group, asks the keeper for the deposit, a person on the
-// keeper allows that, and the code typed on the new install opens it there.
+// install seals its recovery kit for its recovery codes, which only the person
+// has, and gives the result to a member, the keeper. The keeper cannot read
+// it. On the day, a new install joins the group, asks the keeper for the
+// deposit, a person on the keeper allows that, and a code typed on the new
+// install opens it there.
+//
+// Where the system's key store holds the key there are no recovery codes, and
+// the deposit gets a single code of its own. An install from before the
+// recovery codes opened deposits has such a code as well, which stays good
+// until every keeper holds the other form.
 
-// keyDepositCapability is what an instance that can keep deposits names in
-// its status. One that does not name it is older and is not sent any.
-const keyDepositCapability = "key-deposit"
+const (
+	// keyDepositCapability is what an instance that can keep deposits names in
+	// its status. One that does not name it is older and is not sent any.
+	keyDepositCapability = "key-deposit"
+	// codesDepositCapability is named by one that keeps
+	// keydeposit.VersionCodes too.
+	codesDepositCapability = "key-deposit-codes"
+)
 
 // peerCapabilities is what this instance names in its status.
-var peerCapabilities = []string{keyDepositCapability}
+var peerCapabilities = []string{keyDepositCapability, codesDepositCapability}
 
 // roleKeeper is the role a member takes when it keeps this install's deposit.
 const roleKeeper = "keeper"
 
-// The kinds the runs of store.KeyTargetID have for deposits. The first five
+// The kinds the runs of store.KeyTargetID have for deposits. The first four
 // are written on the install the deposit belongs to, the rest on the keeper.
 // keyEventChanged is a keeper found holding something the install did not
 // send.
@@ -44,7 +57,6 @@ const (
 	keyEventDeposit  = "keydeposit"
 	keyEventRenew    = "keyrenew"
 	keyEventWithdraw = "keywithdraw"
-	keyEventCode     = "keycode"
 	keyEventChanged  = "keychanged"
 	keyEventKeep     = "keykeep"
 	keyEventGone     = "keygone"
@@ -98,6 +110,7 @@ var (
 	errReleaseLimit = errors.New("this server asked for deposits too often. Try again in an hour")
 	errDepositNewer = errors.New("the deposit was made by a newer version of BombVault than this one")
 	errKeeperFull   = errors.New("that instance already keeps as many deposits as it can")
+	errCodesNeeded  = errors.New("make recovery codes first, they open the deposit")
 	// errDepositChanged is recorded when a keeper holds other bytes than the
 	// ones this install sent, or none.
 	// errDepositOtherOwner is a deposit that opened and says inside that
@@ -118,6 +131,7 @@ var depositCodes = []struct {
 	{errKeeperFull, "keeper-full"},
 	{errDepositChanged, "deposit-changed"},
 	{errDepositOtherOwner, "deposit-owner"},
+	{errCodesNeeded, "deposit-codes-needed"},
 	{keydeposit.ErrNotADeposit, "deposit-unreadable"},
 	{keydeposit.ErrCode, "deposit-code-shape"},
 	{keydeposit.ErrWrongCode, "deposit-code"},
@@ -145,22 +159,78 @@ func depositFail(w http.ResponseWriter, err error) {
 	writeJSON(w, http.StatusOK, env)
 }
 
-// depositContent is what a deposit holds, this install's recovery kit, and a
-// digest that changes when the kit says something else. The line with the
-// time the kit was written is left out of the digest.
-func (s *Service) depositContent(recipient []byte) (kit, digest string, err error) {
-	kit, err = s.RecoveryKit()
+// depositForm is this install's recovery kit in one of the two forms a deposit
+// is sealed in. recipient and salt belong to keydeposit.VersionSingle and seals
+// to keydeposit.VersionCodes.
+type depositForm struct {
+	version         int
+	recipient, salt []byte
+	seals           []byte
+	kit             string
+	// digest changes when the kit says something else or another code opens
+	// the deposit.
+	digest string
+}
+
+// codesDigest starts the digest of a deposit the recovery codes open. The
+// record of a sent deposit tells by it which form the keeper holds.
+const codesDigest = "codes:"
+
+func openedByCodes(digest string) bool { return strings.HasPrefix(digest, codesDigest) }
+
+// depositForms returns the forms this install can seal its kit in: single
+// while it has a single code, and codes while it has an unused recovery code.
+func (s *Service) depositForms() (single, codes *depositForm, err error) {
+	kit, err := s.RecoveryKit()
 	if err != nil {
-		return "", "", err
+		return nil, nil, err
 	}
+	identity, found, err := s.store.DepositIdentity()
+	if err != nil {
+		return nil, nil, err
+	}
+	if found {
+		recipient, err := s.depositRecipient(identity)
+		if err != nil {
+			return nil, nil, fmt.Errorf("the single code's public key does not open: %w", err)
+		}
+		single = &depositForm{
+			version: keydeposit.VersionSingle, recipient: recipient, salt: identity.Salt,
+			kit: kit, digest: kitDigest(recipient, kit),
+		}
+	}
+	if !s.cfg.Box.Movable() {
+		return single, nil, nil
+	}
+	seals, err := s.cfg.Box.CodeSeals()
+	if errors.Is(err, lockbox.ErrNoCodes) {
+		return single, nil, nil
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	codes = &depositForm{version: keydeposit.VersionCodes, seals: seals, kit: kit, digest: codesDigest + kitDigest(seals, kit)}
+	return single, codes, nil
+}
+
+// kitDigest names a kit and what opens it. The line with the time the kit was
+// written is left out.
+func kitDigest(opener []byte, kit string) string {
 	sum := sha256.New()
-	sum.Write(recipient)
+	sum.Write(opener)
 	for line := range strings.SplitSeq(kit, "\n") {
 		if !strings.HasPrefix(line, "Generated: ") {
 			sum.Write([]byte(line + "\n"))
 		}
 	}
-	return kit, hex.EncodeToString(sum.Sum(nil)), nil
+	return hex.EncodeToString(sum.Sum(nil))
+}
+
+func (s *Service) sealDeposit(form *depositForm, plain []byte) ([]byte, error) {
+	if form.version == keydeposit.VersionCodes {
+		return s.cfg.Box.SealCopy(form.seals, plain)
+	}
+	return keydeposit.Seal(plain, form.recipient)
 }
 
 // peerProof is what an install signs a call to its keeper with: the public
@@ -260,25 +330,9 @@ func heldDigest(sealed []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// sendDeposit seals this install's kit for its recovery code and gives it to
-// a member. It needs no code: the public half the install kept is enough.
-// changedAt is carried into the record of the deposit.
-func (s *Service) sendDeposit(ctx context.Context, memberID, memberName string, renew bool, changedAt int64) (string, error) {
-	identity, found, err := s.store.DepositIdentity()
-	if err != nil {
-		return "", err
-	}
-	if !found {
-		return "", errors.New("this server has no recovery code yet")
-	}
-	recipient, err := s.depositRecipient(identity)
-	if err != nil {
-		return "", err
-	}
-	kit, digest, err := s.depositContent(recipient)
-	if err != nil {
-		return "", err
-	}
+// sendDeposit seals form and gives it to a member. changedAt is carried into the
+// record of the deposit.
+func (s *Service) sendDeposit(ctx context.Context, form *depositForm, memberID, memberName string, renew bool, changedAt int64) (string, error) {
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return "", err
@@ -289,23 +343,23 @@ func (s *Service) sendDeposit(ctx context.Context, memberID, memberName string, 
 	}
 	name := instanceDisplayName(settings)
 	plain, err := keydeposit.Pack(keydeposit.Content{
-		OwnerID: signer.id, OwnerName: name, Counter: signer.counter, SealedAt: time.Now().Unix(), Kit: kit,
+		OwnerID: signer.id, OwnerName: name, Counter: signer.counter, SealedAt: time.Now().Unix(), Kit: form.kit,
 	})
 	if err != nil {
 		return "", err
 	}
-	sealed, err := keydeposit.Seal(plain, recipient)
+	sealed, err := s.sealDeposit(form, plain)
 	if err != nil {
 		return "", err
 	}
 	in := peerDeposit{
-		Name: name, Deposit: sealed, Salt: identity.Salt,
-		Version: keydeposit.Version, Renew: renew, peerProof: signer.prove(keydeposit.ProofKeep, memberID, sealed, identity.Salt),
+		Name: name, Deposit: sealed, Salt: form.salt,
+		Version: form.version, Renew: renew, peerProof: signer.prove(keydeposit.ProofKeep, memberID, sealed, form.salt),
 	}
 	// The keeper can take the deposit while its answer is lost on the way
 	// back, and a retry over the relay is refused as a replay. Noted first,
 	// those bytes are known as this install's when the keeper names them.
-	if err := s.store.NoteDepositOnItsWay(memberID, digest, heldDigest(sealed)); err != nil {
+	if err := s.store.NoteDepositOnItsWay(memberID, form.digest, heldDigest(sealed)); err != nil {
 		return "", err
 	}
 	var ans peerDepositState
@@ -315,7 +369,7 @@ func (s *Service) sendDeposit(ctx context.Context, memberID, memberName string, 
 	sent := store.SentDeposit{MemberID: memberID, MemberName: memberName, State: ans.State, SentAt: time.Now().Unix(), ChangedAt: changedAt}
 	switch ans.State {
 	case store.DepositHeld:
-		sent.Digest, sent.HeldDigest = digest, heldDigest(sealed)
+		sent.Digest, sent.HeldDigest = form.digest, heldDigest(sealed)
 	case store.DepositDeclined, store.DepositChanged:
 	case depositFull:
 		return "", errKeeperFull
@@ -328,26 +382,26 @@ func (s *Service) sendDeposit(ctx context.Context, memberID, memberName string, 
 	return ans.State, nil
 }
 
-// canKeepDeposits asks a member whether it names the capability.
-func (s *Service) canKeepDeposits(ctx context.Context, memberID string) (bool, error) {
+// memberCapabilities asks a member what it names in its status.
+func (s *Service) memberCapabilities(ctx context.Context, memberID string) ([]string, error) {
 	var status fleetStatusResponse
-	if err := s.callMember(ctx, memberID, http.MethodGet, "/api/group/peer/status", nil, &status); err != nil {
-		return false, err
-	}
-	return slices.Contains(status.Capabilities, keyDepositCapability), nil
+	err := s.callMember(ctx, memberID, http.MethodGet, "/api/group/peer/status", nil, &status)
+	return status.Capabilities, err
 }
 
 // MakeDeposit gives a member this install's deposit, as a person here wants
-// it. The first deposit makes the recovery code, which is returned this once
-// and kept nowhere.
+// it. Where there are no recovery codes to seal it for, the first deposit makes
+// a single code, which is returned this once and kept nowhere.
 func (s *Service) MakeDeposit(ctx context.Context, memberID string) (state, code string, err error) {
 	m, ok := s.reachableMember(memberID)
 	if !ok {
 		return "", "", errMemberGone
 	}
-	if can, err := s.canKeepDeposits(ctx, memberID); err != nil {
+	can, err := s.memberCapabilities(ctx, memberID)
+	if err != nil {
 		return "", "", err
-	} else if !can {
+	}
+	if !slices.Contains(can, keyDepositCapability) {
 		return "", "", errKeeperTooOld
 	}
 	if _, err := s.backupKey(); err != nil {
@@ -355,18 +409,63 @@ func (s *Service) MakeDeposit(ctx context.Context, memberID string) (state, code
 	}
 	s.depositMu.Lock()
 	defer s.depositMu.Unlock()
-	if _, found, err := s.store.DepositIdentity(); err != nil {
-		return "", "", err
-	} else if !found {
-		if code, err = s.newDepositIdentity(); err != nil {
+	if !s.cfg.Box.Movable() {
+		if code, err = s.ensureSingleCode(); err != nil {
 			return "", "", err
 		}
 	}
-	state, err = s.sendDeposit(ctx, m.ID, m.Name, true, 0)
-	return state, code, err
+	form, err := s.formAskedFor(m.ID, slices.Contains(can, codesDepositCapability))
+	if err != nil {
+		return "", "", err
+	}
+	state, err = s.sendDeposit(ctx, form, m.ID, m.Name, true, 0)
+	if err != nil && code != "" {
+		// Nobody was shown the code, so the next try makes another.
+		err = errors.Join(err, s.store.ClearDepositIdentity())
+	}
+	if err != nil {
+		return "", "", err
+	}
+	s.forgetSingleCode()
+	return state, code, nil
 }
 
-// newDepositIdentity makes a recovery code and keeps the public half of the
+// formAskedFor is the form of the deposit a person gives a member. One too old
+// for the recovery codes only goes on with the single code it has had so far.
+func (s *Service) formAskedFor(memberID string, keepsCodes bool) (*depositForm, error) {
+	single, codes, err := s.depositForms()
+	if err != nil {
+		return nil, err
+	}
+	switch {
+	case !s.cfg.Box.Movable():
+		return single, nil
+	case keepsCodes && codes == nil:
+		return nil, errCodesNeeded
+	case keepsCodes:
+		return codes, nil
+	}
+	sent, err := s.store.SentDeposits()
+	if err != nil {
+		return nil, err
+	}
+	if single == nil || !slices.ContainsFunc(sent, func(d store.SentDeposit) bool { return d.MemberID == memberID }) {
+		return nil, errKeeperTooOld
+	}
+	return single, nil
+}
+
+// ensureSingleCode makes the single code of an install that has none, and
+// returns it only then.
+func (s *Service) ensureSingleCode() (string, error) {
+	_, found, err := s.store.DepositIdentity()
+	if err != nil || found {
+		return "", err
+	}
+	return s.newDepositIdentity()
+}
+
+// newDepositIdentity makes a single code and keeps the public half of the
 // key pair it gives.
 func (s *Service) newDepositIdentity() (string, error) {
 	code, err := keydeposit.NewCode()
@@ -388,18 +487,25 @@ func (s *Service) newDepositIdentity() (string, error) {
 	return code, s.store.SetDepositIdentity(enc, salt)
 }
 
-// NewDepositCode replaces the recovery code and seals the deposit of every
-// keeper for the new one. A keeper out of reach holds a deposit for the old
-// code until the next renewal reaches it.
-func (s *Service) NewDepositCode(ctx context.Context) (string, error) {
-	s.depositMu.Lock()
-	defer s.depositMu.Unlock()
-	code, err := s.newDepositIdentity()
-	if err != nil {
-		return "", err
+// holdsSingleForm reports whether a keeper may hold a deposit that only the
+// single code opens.
+func holdsSingleForm(d store.SentDeposit) bool {
+	return d.State != store.DepositDeclined && !openedByCodes(d.Digest)
+}
+
+// forgetSingleCode drops what seals deposits for the single code once no keeper
+// holds one, where the recovery codes open them instead.
+func (s *Service) forgetSingleCode() {
+	if !s.cfg.Box.Movable() {
+		return
 	}
-	s.renewDepositsLocked(ctx)
-	return code, nil
+	sent, err := s.store.SentDeposits()
+	if err == nil && !slices.ContainsFunc(sent, holdsSingleForm) {
+		err = s.store.ClearDepositIdentity()
+	}
+	if err != nil {
+		log.Printf("api: deposits: %v", err)
+	}
 }
 
 // RenewDeposits sends every keeper a fresh deposit whose content changed
@@ -415,16 +521,7 @@ func (s *Service) renewDepositsLocked(ctx context.Context) {
 	if err != nil || len(sent) == 0 {
 		return
 	}
-	identity, found, err := s.store.DepositIdentity()
-	if err != nil || !found {
-		return
-	}
-	recipient, err := s.depositRecipient(identity)
-	if err != nil {
-		log.Printf("api: deposits: the recovery code's public key does not open: %v", err)
-		return
-	}
-	_, digest, err := s.depositContent(recipient)
+	single, codes, err := s.depositForms()
 	if err != nil {
 		log.Printf("api: deposits: %v", scrubError(err))
 		return
@@ -460,21 +557,55 @@ func (s *Service) renewDepositsLocked(ctx context.Context) {
 				log.Printf("api: deposits: %v", err)
 			}
 			s.keyEvent(ctx, keyEventChanged, errDepositChanged)
-			s.resendDeposit(ctx, d)
-		case held.Mine == store.DepositHeld && d.Digest == digest && d.State == store.DepositHeld:
+			s.resendDeposit(ctx, d, s.formToRenew(ctx, d, single, codes))
 		default:
-			s.resendDeposit(ctx, d)
+			form := s.formToRenew(ctx, d, single, codes)
+			if form != nil && (d.State != store.DepositHeld || d.Digest != form.digest) {
+				s.resendDeposit(ctx, d, form)
+			}
 		}
 	}
+	s.forgetSingleCode()
+}
+
+// formToRenew is the form a keeper gets its next deposit in, nil for none. With
+// every recovery code used, a keeper goes on holding the last deposit, since
+// nobody could open a fresh one.
+func (s *Service) formToRenew(ctx context.Context, d store.SentDeposit, single, codes *depositForm) *depositForm {
+	if codes != nil {
+		if d.Digest == codes.digest {
+			return codes
+		}
+		can, err := s.memberCapabilities(ctx, d.MemberID)
+		if err != nil {
+			return nil
+		}
+		if slices.Contains(can, codesDepositCapability) {
+			return codes
+		}
+	}
+	if openedByCodes(d.Digest) {
+		return nil
+	}
+	return single
 }
 
 // resendDeposit sends a keeper a fresh deposit outside of a person asking. A
 // keeper that still refuses it is no event: the record says so already.
-func (s *Service) resendDeposit(ctx context.Context, d store.SentDeposit) {
-	state, err := s.sendDeposit(ctx, d.MemberID, d.MemberName, false, d.ChangedAt)
+func (s *Service) resendDeposit(ctx context.Context, d store.SentDeposit, form *depositForm) {
+	if form == nil {
+		return
+	}
+	state, err := s.sendDeposit(ctx, form, d.MemberID, d.MemberName, false, d.ChangedAt)
 	if err != nil || state == store.DepositHeld {
 		s.keyEvent(ctx, keyEventRenew, err)
 	}
+}
+
+// renewDepositsSoon sends the keepers a deposit the codes just made open,
+// without keeping the person who made them waiting.
+func (s *Service) renewDepositsSoon() {
+	go s.RenewDeposits(s.StopContext())
 }
 
 // renewDepositsLoop keeps the deposits current while the server runs, and
@@ -496,26 +627,39 @@ func (s *Service) renewDepositsLoop() {
 }
 
 // WithdrawDeposit takes this install's deposit back from a member and reports
-// whether the member heard. The last keeper gone, the recovery code is
-// forgotten too, which codeGone says.
-func (s *Service) WithdrawDeposit(ctx context.Context, memberID string) (told, codeGone bool, err error) {
+// whether the member heard. The single code is forgotten with the last deposit
+// it opened.
+func (s *Service) WithdrawDeposit(ctx context.Context, memberID string) (told bool, err error) {
 	s.depositMu.Lock()
 	defer s.depositMu.Unlock()
 	if err := s.store.DeleteSentDeposit(memberID); err != nil {
-		return false, false, err
+		return false, err
 	}
 	if _, ok := s.reachableMember(memberID); ok {
 		signer, err := s.nextDepositSigner()
 		if err != nil {
-			return false, false, err
+			return false, err
 		}
 		told = s.callMember(ctx, memberID, http.MethodDelete, "/api/group/peer/deposit", signer.prove(keydeposit.ProofDrop, memberID, nil, nil), nil) == nil
 	}
 	left, err := s.store.SentDeposits()
-	if err != nil || len(left) > 0 {
-		return told, false, err
+	if err != nil {
+		return told, err
 	}
-	return told, true, s.store.ClearDepositIdentity()
+	if len(left) == 0 {
+		return told, s.store.ClearDepositIdentity()
+	}
+	s.forgetSingleCode()
+	return told, nil
+}
+
+// keepable reports whether this version keeps in, which has a salt only where a
+// single code opens it.
+func (in peerDeposit) keepable() bool {
+	if len(in.Deposit) == 0 || len(in.Deposit) > maxDepositBytes {
+		return false
+	}
+	return in.Version == keydeposit.VersionCodes || in.Version == keydeposit.VersionSingle && len(in.Salt) > 0
 }
 
 // handlePeerDepositPut takes a member's deposit to keep.
@@ -534,7 +678,7 @@ func (s *Service) handlePeerDepositPut(w http.ResponseWriter, r *http.Request) {
 		refuseUnprovenDeposit(w)
 		return
 	}
-	if len(in.Deposit) == 0 || len(in.Deposit) > maxDepositBytes || len(in.Salt) == 0 || in.Version != keydeposit.Version {
+	if !in.keepable() {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": "this is not a deposit this version keeps"})
 		return
 	}

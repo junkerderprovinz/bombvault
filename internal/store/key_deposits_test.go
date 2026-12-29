@@ -212,6 +212,17 @@ func TestAKeptDepositIsReplacedOnlyByANewerOneOfTheSameKey(t *testing.T) {
 	}
 }
 
+func TestADepositOpenedByRecoveryCodesIsKeptWithoutASalt(t *testing.T) {
+	r := depositRepo(t)
+	d := store.KeptDeposit{OwnerID: "tower", OwnerName: "tower", Deposit: []byte("sealed"), Version: 2, OwnerKey: []byte("towers key"), Counter: 10}
+	if _, _, err := r.KeepDeposit(d, true, 8); err != nil {
+		t.Fatal(err)
+	}
+	if got, _, _ := r.KeptDeposit("tower"); string(got.Deposit) != "sealed" || got.Version != 2 || len(got.Salt) != 0 {
+		t.Fatalf("the keeper holds %+v", got)
+	}
+}
+
 func TestAKeeperTakesAFirstDepositFromOnlySoManyInstalls(t *testing.T) {
 	r := depositRepo(t)
 	for i, owner := range []string{"tower", "barn"} {

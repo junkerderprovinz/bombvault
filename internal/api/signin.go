@@ -19,6 +19,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 	"github.com/junkerderprovinz/parleyport/kit/signin/sqlstore"
 
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -122,7 +123,22 @@ func (h *Handler) recoveryCodes() signin.RecoveryCodes {
 	if !h.cfg.Box.Movable() {
 		return nil
 	}
-	return h.cfg.Box
+	return serverCodes{Box: h.cfg.Box, made: h.svc.renewDepositsSoon}
+}
+
+// serverCodes are the box's codes, which the key deposits are sealed for as
+// well, so made runs after new ones.
+type serverCodes struct {
+	*lockbox.Box
+	made func()
+}
+
+func (c serverCodes) NewCodes() ([]string, error) {
+	codes, err := c.Box.NewCodes()
+	if err == nil {
+		c.made()
+	}
+	return codes, err
 }
 
 func (h *Handler) signInConfig(docs signin.Store, seal signin.Sealer) signin.Config {

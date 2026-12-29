@@ -28,9 +28,11 @@ func init() { exportLockWork = 4 }
 
 // boxInstance is an instance that holds its key in a box of its own, on a
 // machine called "board".
-func boxInstance(t *testing.T, appKey string) *instance {
+func boxInstance(t *testing.T, appKey string) *instance { return boxInstanceNamed(t, "attic", appKey) }
+
+func boxInstanceNamed(t *testing.T, name, appKey string) *instance {
 	t.Helper()
-	in := newInstance(t, "attic", appKey)
+	in := newInstance(t, name, appKey)
 	dir := in.h.cfg.DataDir
 	box, err := lockbox.Open(dir, lockbox.Options{EnvKey: appKey, Machine: func() []string { return []string{"board"} }})
 	if err != nil {
@@ -467,7 +469,6 @@ var keyRoutes = []string{
 	"POST /api/items/config/config/export",
 	"POST /api/items/config/config/export/preview",
 	"PUT /api/group/members/m1/roles/keeper",
-	"POST /api/group/deposit/code",
 	"POST /api/group/deposits/releases/r1",
 	"POST /api/group/phrase/show",
 	"POST /api/fortress/phrase/show",
@@ -607,7 +608,6 @@ func TestWithoutAPasswordTheKeysStayInReach(t *testing.T) {
 		"GET /api/recovery-kit",
 		"GET /api/backup-key",
 		"GET /api/settings/export",
-		"POST /api/group/deposit/code",
 		"POST /api/group/phrase/show",
 		"POST /api/nodes/none/compose",
 	} {
