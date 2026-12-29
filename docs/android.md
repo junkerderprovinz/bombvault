@@ -39,6 +39,8 @@ After that, the app backs up by itself. By default it does so daily at 02:00, wh
 
 When the place is full, **Make room** lists backups you can delete. Protected backups and the newest one stay.
 
+Once a month, the phone reads back part of your backups and checks that everything is whole. It does so after a backup, while it charges and is on Wi-Fi without a data limit. You only hear about it when something is damaged. To turn this off, use **Check once a month** under **Settings > Storage place**.
+
 ## What is backed up {#plans}
 
 - **Apps you installed.** With root also their data and permissions. Root is full access to the phone. If you never unlocked it yourself, you do not have it. Apps that came with the phone are not backed up.
