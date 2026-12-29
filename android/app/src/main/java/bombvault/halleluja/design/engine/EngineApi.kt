@@ -15,6 +15,12 @@ interface Transport {
 /** The engine said no, or could not be asked. [message] is its own wording. */
 class EngineRefused(message: String, val code: String = "") : Exception(message)
 
+/**
+ * Why something failed. [sentence] is the engine's own wording and [code] says what it is about, empty for a rare reason. [item] is the app,
+ * the folder or the part of the phone it happened to, and [count] how much of something is missing.
+ */
+data class Failure(val sentence: String, val code: String = "", val item: String = "", val count: Long = 0)
+
 /** The run the engine shows progress of. */
 data class Run(
     val running: Boolean = false,
@@ -22,7 +28,7 @@ data class Run(
     val total: Int = 0,
     val done: Int = 0,
     val current: String = "",
-    val errors: List<String> = emptyList(),
+    val failures: List<Failure> = emptyList(),
     val installs: Int = 0,
     val cancelled: Boolean = false,
 )
@@ -86,7 +92,7 @@ data class EngineRun(
     val startedAt: Long,
     val finishedAt: Long,
     val bytes: Long,
-    val error: String,
+    val failure: Failure?,
 ) {
     val running: Boolean get() = status == "running"
     val ok: Boolean get() = status == "success"
@@ -112,7 +118,8 @@ data class PhoneRun(
     val filesNew: Long = 0,
     val filesChanged: Long = 0,
     val filesRemoved: Long = 0,
-    val error: String = "",
+    /** Why it failed, or what a backup that worked could not read. */
+    val failure: Failure? = null,
     /** What a person wrote about the backup. */
     val note: String = "",
 ) {
@@ -214,10 +221,10 @@ data class CleanupJob(
     val endedAt: Long = 0,
 )
 
-/** The check of a place that runs or ran last. [error] is empty when everything it read was whole. */
-data class CheckJob(val running: Boolean = false, val repo: String = "", val damaged: Boolean = false, val error: String = "", val endedAt: Long = 0) {
+/** The check of a place that runs or ran last. [failure] is null when everything it read was whole. */
+data class CheckJob(val running: Boolean = false, val repo: String = "", val damaged: Boolean = false, val failure: Failure? = null, val endedAt: Long = 0) {
     /** Whether the check stopped before it could tell how the backups are. */
-    val unfinished: Boolean get() = error.isNotEmpty() && !damaged
+    val unfinished: Boolean get() = failure != null && !damaged
 }
 
 /** The last check of a place that came to a result. */
@@ -324,7 +331,7 @@ class EngineApi(private val transport: Transport) {
             filesNew = r.optLong("filesNew"),
             filesChanged = r.optLong("filesChanged"),
             filesRemoved = r.optLong("filesRemoved"),
-            error = r.optString("error"),
+            failure = failure(r),
             note = r.optString("note"),
         )
     }
@@ -422,7 +429,7 @@ class EngineApi(private val transport: Transport) {
             startedAt = r.optLong("startedAt"),
             finishedAt = r.optLong("finishedAt"),
             bytes = r.optLong("bytes"),
-            error = r.optString("error"),
+            failure = failure(r),
         )
     }
 
@@ -607,7 +614,7 @@ class EngineApi(private val transport: Transport) {
         val o = get("/api/android/check?repo=$repo")
         val job = o.getJSONObject("check")
         return PlaceCheck(
-            job = CheckJob(job.optBoolean("running"), job.optString("repo"), job.optBoolean("damaged"), job.optString("error"), job.optLong("endedAt")),
+            job = CheckJob(job.optBoolean("running"), job.optString("repo"), job.optBoolean("damaged"), failure(job), job.optLong("endedAt")),
             last = o.optJSONObject("last")?.let { LastCheck(it.getLong("at"), it.optBoolean("damaged")) },
             auto = o.optBoolean("auto"),
         )
@@ -689,10 +696,20 @@ class EngineApi(private val transport: Transport) {
         total = o.optInt("total"),
         done = o.optInt("done"),
         current = o.optString("current"),
-        errors = strings(o.optJSONArray("errors")),
+        failures = failures(o),
         installs = o.optInt("installs"),
         cancelled = o.optBoolean("cancelled"),
     )
+
+    /** The errors of a run, with the codes the engine has for them. */
+    private fun failures(run: JSONObject): List<Failure> {
+        val coded = list(run.optJSONArray("failures")) { Failure(it.optString("error"), it.optString("code"), shownName(it.optString("item")), it.optLong("count")) }
+        return strings(run.optJSONArray("errors")).map { line -> coded.firstOrNull { it.sentence == line } ?: Failure(line) }
+    }
+
+    /** Why [o] failed, or null where it did not. */
+    private fun failure(o: JSONObject): Failure? =
+        o.optString("error").ifEmpty { null }?.let { Failure(it, o.optString("errorCode"), shownName(o.optString("errorItem")), o.optLong("errorCount")) }
 
     private suspend fun get(path: String) = send("GET", path, null)
 
@@ -705,7 +722,9 @@ class EngineApi(private val transport: Transport) {
         } catch (_: org.json.JSONException) {
             throw EngineRefused("the engine answered ${reply.status}")
         }
-        if (reply.status !in 200..299 || !o.optBoolean("ok")) throw EngineRefused(o.optString("error", "the engine answered ${reply.status}"), o.optString("code"))
+        if (reply.status !in 200..299 || !o.optBoolean("ok")) {
+            throw EngineRefused(o.optString("error", "the engine answered ${reply.status}"), o.optString("code").ifEmpty { o.optString("errorCode") })
+        }
         return o
     }
 

@@ -34,7 +34,7 @@ class BackupNotice(private val context: Context, private val notices: Notices) {
 
     private fun say(alarm: BackupAlarm?) = when (alarm) {
         null -> clear()
-        is BackupAlarm.Failed -> show(NoticeKind.Failed, R.string.notice_failed, alarm.reason.ifEmpty { context.getString(R.string.ui_hero_failed_sub) })
+        is BackupAlarm.Failed -> show(NoticeKind.Failed, R.string.notice_failed, alarm.reason?.let(context::reason) ?: context.getString(R.string.ui_hero_failed_sub))
         is BackupAlarm.Overdue -> show(
             NoticeKind.Overdue, R.string.notice_overdue,
             if (alarm.last == 0L) context.getString(R.string.notice_never) else context.getString(R.string.notice_last, day(context, alarm.last)),

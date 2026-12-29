@@ -109,7 +109,7 @@ private fun CheckRows(c: AppController) {
     }
     TipRow(
         stringResource(R.string.ui_check), stringResource(R.string.ui_check_tip), GlimGlyphs.search, Modifier.padding(top = GlimMetrics.space4),
-        sub = if (job.unfinished) "$state · ${job.error}" else state,
+        sub = listOfNotNull(state, job.failure?.takeIf { job.unfinished }?.let { reasonOf(it) }).joinToString(" · "),
     ) {
         if (!job.running) Btn(stringResource(R.string.ui_check_go), GlimGlyphs.search, { c.checkBackups() }, Modifier.snug())
     }

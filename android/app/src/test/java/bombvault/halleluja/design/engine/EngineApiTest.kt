@@ -157,7 +157,17 @@ class EngineApiTest {
         )
         api.startCheck("r1")
         assertEquals("""{"repo":"r1"}""", fake.sent.single().third)
-        assertEquals(PlaceCheck(CheckJob(repo = "r1", damaged = true, error = "pack 1a is damaged", endedAt = 9), LastCheck(9, true)), api.check("r1"))
+        assertEquals(PlaceCheck(CheckJob(repo = "r1", damaged = true, failure = Failure("pack 1a is damaged"), endedAt = 9), LastCheck(9, true)), api.check("r1"))
+    }
+
+    @Test
+    fun aRunNamesTheReasonsItKnowsByCode() = runBlocking {
+        val (api, _) = api(
+            "GET /api/android/status" to """{"ok":true,"run":{"running":false,"errors":["DCIM: gone","reboot failed"],"failures":[{"code":"set-path-missing","item":"DCIM","error":"DCIM: gone"}]}}""",
+            "GET /api/android/runs?limit=50" to """{"ok":true,"runs":[{"id":"2","error":"SMS: full","errorCode":"phone-full","errorItem":"sms","errorCount":512},{"id":"1","error":""}]}""",
+        )
+        assertEquals(listOf(Failure("DCIM: gone", "set-path-missing", "DCIM"), Failure("reboot failed")), api.status().run.failures)
+        assertEquals(listOf(Failure("SMS: full", "phone-full", "sms", 512), null), api.phoneRuns().map { it.failure })
     }
 
     @Test

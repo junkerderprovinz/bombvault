@@ -55,7 +55,7 @@ class ExampleTest {
         val check = api.check("")
         assertTrue(check.auto)
         assertFalse(check.last!!.damaged)
-        assertTrue(now - check.last!!.at in 4 * 24 * 3600L..7 * 24 * 3600L)
+        assertTrue(now - check.last.at in 4 * 24 * 3600L..7 * 24 * 3600L)
     }
 
     @Test

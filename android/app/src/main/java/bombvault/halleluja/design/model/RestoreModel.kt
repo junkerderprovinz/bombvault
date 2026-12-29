@@ -5,6 +5,7 @@ import bombvault.halleluja.design.engine.AppVersion
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.EngineRun
+import bombvault.halleluja.design.engine.Failure
 import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.WifiState
 import kotlinx.coroutines.delay
@@ -119,6 +120,8 @@ class RestoreModel(
     private val store: PhoneStore,
     private val phone: ThisPhone,
     private val installs: AppInstalls = AppInstalls.None,
+    /** Says why something failed to the person. */
+    private val words: (Failure) -> String = { it.sentence },
 ) {
     private val ui = MutableStateFlow(RestoreUi(sheet = untold()))
     val state: StateFlow<RestoreUi> = ui
@@ -261,7 +264,7 @@ class RestoreModel(
         work()
         emptyList()
     } catch (e: EngineRefused) {
-        listOf(what + e.message)
+        listOf(what + words(Failure(e.message.orEmpty(), e.code)))
     }
 
     private suspend fun restoreApps(s: RestoreUi, sheet: Sheet, run: BackupRun, notInstalled: String) {
@@ -292,7 +295,7 @@ class RestoreModel(
             val now = api.status().run
             onPercent(now.percent())
             if (!now.running) {
-                if (now.errors.isNotEmpty()) throw EngineRefused(now.errors.joinToString("\n"))
+                if (now.failures.isNotEmpty()) throw EngineRefused(now.failures.joinToString("\n", transform = words))
                 return
             }
             delay(POLL_MS)
@@ -306,7 +309,7 @@ class RestoreModel(
         while (true) {
             val own = api.runs().firstOrNull { it.id !in before && it.kind == "restore" && it.target == folder.set }
             if (own != null && !own.running) {
-                if (!own.ok) throw EngineRefused(own.error)
+                if (!own.ok) throw EngineRefused(own.failure?.let(words).orEmpty())
                 return
             }
             delay(POLL_MS)
