@@ -266,11 +266,12 @@ export function AddLocationWindow({
   const unknown: PickerItem[] = offered
     .filter((p) => !storageEntry(p.id))
     .map((p) => ({ id: p.id, label: p.name, group: UNKNOWN_GROUP[p.group], mark: <IconCloud /> }));
+  const remotes = rclone.remotes.map((r) => r.name);
   const own: PickerItem = {
     id: OWN_RCLONE,
     label: "Rclone",
-    tip: rclone.remotes.join(", ") || undefined,
-    terms: rclone.remotes,
+    tip: remotes.join(", ") || undefined,
+    terms: remotes,
     group: OWN_RCLONE,
     mark: RCLONE_MARK,
   };
@@ -297,7 +298,7 @@ export function AddLocationWindow({
     return (
       <OwnRcloneWindow
         remotes={rclone.remotes}
-        onSaved={rclone.refresh}
+        onChanged={rclone.refresh}
         onBack={group === OWN_RCLONE ? onClose : () => setOwnConf(false)}
         onClose={onClose}
       />

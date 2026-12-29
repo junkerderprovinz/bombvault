@@ -932,6 +932,8 @@ const lt: Partial<Translations> = {
   "rclone.title": "Nuotolinis (rclone)",
   "rclone.hint": "Įklijuok rclone konfigūraciją, kad kurtum atsargines kopijas debesyje (Backblaze B2, S3, Google Drive, …). Saugoma užšifruota. SMB/NFS nereikia rclone: prijunk bendrinamą aplanką Unraid ir nustatyk jam atsarginio kopijavimo kelią.",
   "rclone.configured": "Sukonfigūruotos nuotolinės vietos",
+  "rclone.usedBy": "Naudoja: {list}",
+  "rclone.deleted": "Nuotolinė vieta {name} ištrinta",
   "rclone.pathHint": "Tada nustatyk atsarginio kopijavimo kelią kaip „rclone:<remote>:<bucket>/kelias“, kad ta sritis būtų siunčiama nuotoliniu būdu.",
   "cloud.title": "Numatytasis prisijungimas",
   "cloud.hint": "Prisijungimo duomenys, kuriuos BombVault naudoja visur, kur kiti nenurodyti, pavyzdžiui, atkuriant naujoje įdiegtyje. Paslaptys saugomos užšifruotos ir daugiau niekada nerodomos.",

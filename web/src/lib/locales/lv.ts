@@ -932,6 +932,8 @@ const lv: Partial<Translations> = {
   "rclone.title": "Attālināts (rclone)",
   "rclone.hint": "Ielīmējiet rclone konfigurāciju, lai dublētu mākonī (Backblaze B2, S3, Google Drive, …). Tiek saglabāts šifrēts. SMB/NFS nav nepieciešams rclone: piesaistiet koplietojumu Unraid un iestatiet uz to rezerves kopēšanas ceļu.",
   "rclone.configured": "Konfigurētās attālinātās vietas",
+  "rclone.usedBy": "Izmanto: {list}",
+  "rclone.deleted": "Attālinātā vieta {name} izdzēsta",
   "rclone.pathHint": "Pēc tam iestatiet rezerves kopēšanas ceļu kā „rclone:<remote>:<bucket>/ceļš”, lai nosūtītu šo sadaļu attālināti.",
   "cloud.title": "Noklusējuma pierakstīšanās",
   "cloud.hint": "Pierakstīšanās dati, ko BombVault izmanto visur, kur citi nav norādīti, piemēram, atjaunošanā jaunā instalācijā. Noslēpumi tiek glabāti šifrēti un vairs netiek rādīti.",

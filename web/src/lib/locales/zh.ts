@@ -626,6 +626,8 @@ const zh: Partial<Translations> = {
   "rclone.title": "异地 (rclone)",
   "rclone.hint": "粘贴 rclone 配置即可备份到云端（Backblaze B2、S3、Google Drive 等）。配置会加密存储。SMB/NFS 无需 rclone：在 Unraid 上挂载共享并将备份路径指向它即可。",
   "rclone.configured": "已配置的远程",
+  "rclone.usedBy": "使用者：{list}",
+  "rclone.deleted": "已删除远程 {name}",
   "rclone.pathHint": "然后将备份路径设为「rclone:<remote>:<bucket>/path」，即可将该分区异地发送。",
   "cloud.title": "默认登录凭据",
   "cloud.hint": "在没有指定其他登录凭据的地方，BombVault 使用的登录凭据，例如在新安装上恢复时。机密信息加密保存，不会再次显示。",

@@ -932,6 +932,8 @@ const is: Partial<Translations> = {
   "rclone.title": "Fjarlægt (rclone)",
   "rclone.hint": "Límdu rclone-stillingu til að afrita í skýið (Backblaze B2, S3, Google Drive, …). Vistast dulkóðað. SMB/NFS þurfa ekki rclone: tengdu sameignina í Unraid og settu afritunarslóð á hana.",
   "rclone.configured": "Stillt fjartengi",
+  "rclone.usedBy": "Notað af {list}",
+  "rclone.deleted": "Fjartenginu {name} eytt",
   "rclone.pathHint": "Settu svo afritunarslóð sem „rclone:<remote>:<bucket>/slóð“ til að senda það svæði fjarlægt.",
   "cloud.title": "Sjálfgefin innskráning",
   "cloud.hint": "Innskráningin sem BombVault notar alls staðar þar sem engin önnur er tilgreind, til dæmis við endurheimt á nýrri uppsetningu. Leyndarmál eru geymd dulkóðuð og aldrei sýnd aftur.",

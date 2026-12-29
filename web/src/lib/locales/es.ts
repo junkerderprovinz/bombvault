@@ -631,6 +631,8 @@ const es: Partial<Translations> = {
   "rclone.title": "Externo (rclone)",
   "rclone.hint": "Pega una configuración de rclone para copiar a la nube (Backblaze B2, S3, Google Drive, …). Se guarda cifrada. SMB/NFS no necesitan rclone: monta el recurso compartido en Unraid y asígnale una Ruta de copia.",
   "rclone.configured": "Remotos configurados",
+  "rclone.usedBy": "Usado por {list}",
+  "rclone.deleted": "Remoto {name} eliminado",
   "rclone.pathHint": "Luego asigna una Ruta de copia a «rclone:<remote>:<bucket>/path» para enviar esa sección fuera del sitio.",
   "cloud.title": "Credenciales de inicio de sesión predeterminadas",
   "cloud.hint": "Las credenciales de inicio de sesión que BombVault usa en todo lugar donde no se indica ninguna, por ejemplo en una recuperación en una instalación nueva. Los secretos se guardan cifrados y no se vuelven a mostrar.",

@@ -631,6 +631,8 @@ const th: Partial<Translations> = {
   "rclone.title": "นอกสถานที่ (rclone)",
   "rclone.hint": "วาง rclone config เพื่อสำรองข้อมูลไปยังคลาวด์ (Backblaze B2, S3, Google Drive, …) จัดเก็บแบบเข้ารหัส SMB/NFS ไม่ต้องใช้ rclone: เมานต์แชร์บน Unraid แล้วตั้งพาธการสำรองข้อมูลไปยังแชร์นั้น",
   "rclone.configured": "รีโมตที่กำหนดค่าแล้ว",
+  "rclone.usedBy": "ใช้โดย {list}",
+  "rclone.deleted": "ลบรีโมต {name} แล้ว",
   "rclone.pathHint": "จากนั้นตั้งพาธการสำรองข้อมูลเป็น «rclone:<remote>:<bucket>/path» เพื่อส่งส่วนนี้ไปนอกสถานที่",
   "cloud.title": "ข้อมูลเข้าสู่ระบบเริ่มต้น",
   "cloud.hint": "ข้อมูลเข้าสู่ระบบที่ BombVault ใช้ในทุกที่ที่ไม่ได้ระบุอย่างอื่น เช่น การกู้คืนบนการติดตั้งใหม่ ความลับถูกเก็บแบบเข้ารหัสและจะไม่แสดงอีก",

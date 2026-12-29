@@ -2,11 +2,12 @@ import { useState } from "react";
 import { setRclone } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
+import type { RcloneRemote } from "../../lib/useRcloneRemotes";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Button } from "../Button";
 import { IconBack, IconSave } from "../glyphs";
 import { IconClose } from "../navGlyphs";
-import { Rows, SettingRow } from "./rows";
+import { RcloneRemotes } from "./RcloneRemotes";
 import { StepCard } from "./StepCard";
 
 /**
@@ -16,12 +17,12 @@ import { StepCard } from "./StepCard";
  */
 export function OwnRcloneWindow({
   remotes,
-  onSaved,
+  onChanged,
   onBack,
   onClose,
 }: {
-  remotes: string[];
-  onSaved: () => void;
+  remotes: RcloneRemote[];
+  onChanged: () => void;
   onBack: () => void;
   onClose: () => void;
 }) {
@@ -37,7 +38,7 @@ export function OwnRcloneWindow({
       const r = await setRclone(conf);
       if (r.ok) {
         setConf("");
-        onSaved();
+        onChanged();
         push(t("settings.saved"), "success");
       } else {
         push(r.error ?? t("settings.error"), "fail");
@@ -90,20 +91,7 @@ export function OwnRcloneWindow({
         </StepCard>
         {remotes.length > 0 && (
           <StepCard title={t("rclone.configured")} tip={t("storage.add.ownRcloneUse")}>
-            <Rows as="ul">
-              {remotes.map((remote) => (
-                <SettingRow
-                  key={remote}
-                  as="li"
-                  label={remote}
-                  name={
-                    <span dir="ltr" className="min-w-0 break-all text-start font-mono">
-                      {remote}
-                    </span>
-                  }
-                />
-              ))}
-            </Rows>
+            <RcloneRemotes remotes={remotes} onChanged={onChanged} />
           </StepCard>
         )}
       </div>

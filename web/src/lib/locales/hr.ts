@@ -932,6 +932,8 @@ const hr: Partial<Translations> = {
   "rclone.title": "Izvan lokacije (rclone)",
   "rclone.hint": "Zalijepite rclone konfiguraciju za sigurnosnu kopiju u oblak (Backblaze B2, S3, Google Drive, …). Sprema se šifrirano. SMB/NFS ne trebaju rclone: montirajte dijeljenu mapu u Unraidu i postavite putanju sigurnosne kopije prema njoj.",
   "rclone.configured": "Konfigurirane udaljene lokacije",
+  "rclone.usedBy": "Koristi: {list}",
+  "rclone.deleted": "Udaljena lokacija {name} obrisana",
   "rclone.pathHint": "Zatim postavite putanju sigurnosne kopije na „rclone:<remote>:<bucket>/putanja” za slanje tog odjeljka izvan lokacije.",
   "cloud.title": "Zadani podaci za prijavu",
   "cloud.hint": "Podaci za prijavu koje BombVault koristi svugdje gdje nisu navedeni drugi, na primjer pri vraćanju na novoj instalaciji. Tajne se spremaju šifrirane i nikad se više ne prikazuju.",

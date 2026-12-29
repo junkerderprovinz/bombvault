@@ -932,6 +932,8 @@ const sk: Partial<Translations> = {
   "rclone.title": "Externé (rclone)",
   "rclone.hint": "Vlož konfiguráciu rclone na zálohovanie do cloudu (Backblaze B2, S3, Google Drive, …). Ukladá sa zašifrovane. SMB/NFS nepotrebujú rclone: pripoj zdieľanie v Unraid a nastav naň Cestu zálohovania.",
   "rclone.configured": "Nakonfigurované vzdialené úložiská",
+  "rclone.usedBy": "Používa: {list}",
+  "rclone.deleted": "Remote {name} zmazaný",
   "rclone.pathHint": "Potom nastav Cestu zálohovania na „rclone:<remote>:<bucket>/cesta“, aby si danú sekciu odoslal do externého cieľa.",
   "cloud.title": "Predvolené prihlasovacie údaje",
   "cloud.hint": "Prihlasovacie údaje, ktoré BombVault používa všade, kde nie sú uvedené iné, napríklad pri obnove na novej inštalácii. Tajné údaje sa ukladajú šifrovane a už sa nikdy nezobrazia.",

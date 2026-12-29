@@ -34,7 +34,7 @@ If you already have backups, the first copy takes all the older ones to the new 
 | **Cloud storage** | OneDrive, Google Drive, Dropbox, pCloud, Nextcloud | Slows down under many requests, cannot refuse deletes |
 | **From your group** | A paired BombVault | See [Receiving server](receiver.md#receiving-server) |
 
-For anything else, **Own rclone configuration** takes remotes pasted from an `rclone.conf`.
+For anything else, **Own rclone configuration** takes remotes pasted from an `rclone.conf`. You can delete a remote there once nothing uses it.
 
 ## Notes per service {#service-notes}
 

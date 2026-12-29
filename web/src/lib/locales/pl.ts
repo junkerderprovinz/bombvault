@@ -627,6 +627,8 @@ const pl: Partial<Translations> = {
   "rclone.title": "Off-site (rclone)",
   "rclone.hint": "Wklej konfigurację rclone, aby tworzyć kopie w chmurze (Backblaze B2, S3, Google Drive, …). Jest przechowywana zaszyfrowana. SMB/NFS nie wymagają rclone: zamontuj udział w Unraid i wskaż na niego Ścieżkę kopii zapasowych.",
   "rclone.configured": "Skonfigurowane zdalne",
+  "rclone.usedBy": "Używane przez {list}",
+  "rclone.deleted": "Usunięto zdalne {name}",
   "rclone.pathHint": "Następnie ustaw Ścieżkę kopii zapasowych na „rclone:<remote>:<bucket>/path”, aby wysyłać tę sekcję off-site.",
   "cloud.title": "Domyślne dane logowania",
   "cloud.hint": "Dane logowania, których BombVault używa wszędzie tam, gdzie nie wskazano innych, na przykład przy odtwarzaniu na nowej instalacji. Sekrety są przechowywane w postaci zaszyfrowanej i nigdy więcej nie są wyświetlane.",

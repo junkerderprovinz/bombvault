@@ -628,6 +628,8 @@ const pt: Partial<Translations> = {
   "rclone.title": "Externo (rclone)",
   "rclone.hint": "Cola uma configuração do rclone para fazer backup para a nuvem (Backblaze B2, S3, Google Drive, …). É guardada cifrada. SMB/NFS não precisam de rclone: monta a partilha no Unraid e define-lhe um Caminho de backup.",
   "rclone.configured": "Remotos configurados",
+  "rclone.usedBy": "Usado por {list}",
+  "rclone.deleted": "Remoto {name} eliminado",
   "rclone.pathHint": "Depois define um Caminho de backup para «rclone:<remote>:<bucket>/path» para enviar essa secção para fora do local.",
   "cloud.title": "Início de sessão padrão",
   "cloud.hint": "Os dados de início de sessão que o BombVault usa onde nenhuns são indicados, por exemplo numa recuperação numa instalação nova. Os segredos são guardados cifrados e nunca mais mostrados.",

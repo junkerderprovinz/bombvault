@@ -4328,9 +4328,15 @@ export function deleteSnapshot(
   return fetchKeyJSON(`/api/snapshots/${domain}/${encodeURIComponent(id)}${srcParam(source)}`, { method: "DELETE" });
 }
 
-/** GET /api/rclone — configured rclone remote names (never secrets). */
-export function getRclone(): Promise<OkEnvelope & { remotes?: string[] }> {
+/** GET /api/rclone: the names of the configured rclone remotes and what uses
+ *  each of them. */
+export function getRclone(): Promise<OkEnvelope & { remotes?: string[]; usedBy?: Record<string, { id: string; name: string }[]> }> {
   return fetchJSON("/api/rclone");
+}
+
+/** DELETE /api/rclone/{name}: deletes a remote nothing uses. */
+export function removeRcloneRemote(name: string): Promise<OkEnvelope> {
+  return fetchJSON(`/api/rclone/${encodeURIComponent(name)}`, { method: "DELETE" });
 }
 
 /** One setting of an rclone remote. `hidden` means the config holds a value

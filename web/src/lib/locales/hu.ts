@@ -631,6 +631,8 @@ const hu: Partial<Translations> = {
   "rclone.title": "Külső helyszín (rclone)",
   "rclone.hint": "Illessz be egy rclone-konfigurációt a felhőbe biztonsági mentéshez (Backblaze B2, S3, Google Drive, …). Titkosítva tárolódik. Az SMB/NFS nem igényel rclone-t: csatold a megosztást az Unraidben, és állíts rá egy mentési útvonalat.",
   "rclone.configured": "Beállított távoli helyek",
+  "rclone.usedBy": "Használja: {list}",
+  "rclone.deleted": "A(z) {name} távoli hely törölve",
   "rclone.pathHint": "Ezután állíts egy biztonsági mentési útvonalat „rclone:<remote>:<bucket>/path” értékre, hogy az adott szakaszt külső célra küldd.",
   "cloud.title": "Alapértelmezett bejelentkezés",
   "cloud.hint": "A bejelentkezés, amelyet a BombVault mindenhol használ, ahol nincs más megadva, például egy friss telepítésen végzett helyreállításnál. A titkok titkosítva tárolódnak, és soha többé nem jelennek meg.",
