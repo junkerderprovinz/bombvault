@@ -1,81 +1,34 @@
-// Making a key deposit, and the one moment its recovery code is shown.
+// Making a key deposit.
 import { useState } from "react";
 
 import { Button } from "../../components/Button";
 import { IconKey } from "../../components/glyphs";
-import { IconCheck, IconCopy } from "../../components/navGlyphs";
 import { askKeeper } from "../../lib/api";
-import { copyText } from "../../lib/clipboard";
 import { depositSentence } from "../../lib/depositCodes";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { useOwnLogin } from "../../lib/useOwnLogin";
-import { ToggleRow } from "../settings/shared";
+import { RecoveryCodes } from "./RecoveryCodes";
 import { RoleDialog } from "./RoleDialog";
 import { ROLES } from "./RoleTile";
 import type { Instance } from "./instancesModel";
 
-/** RecoveryCodeDialog shows a recovery code the server just made. The server
- *  keeps no copy and cannot show it again, so the window stays until the
- *  person says the code is written down. */
-export function RecoveryCodeDialog({ code, onDone }: { code: string; onDone: () => void }) {
-  const { t } = useT();
-  const { push } = useToast();
-  const [written, setWritten] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    if (await copyText(code)) setCopied(true);
-    else push(t("vm.ssh.copyFailed"), "fail");
-  }
-
-  return (
-    <RoleDialog
-      title={t("keeper.code.title")}
-      hint={t("keeper.code.tip")}
-      lead={t("keeper.code.lead")}
-      locked
-      onClose={onDone}
-      footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onDone} disabled={!written} />}
-    >
-      <ol dir="ltr" aria-label={t("keeper.code.title")} data-testid="recovery-code" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {code.split("-").map((group, i) => (
-          <li
-            key={i}
-            className="rounded-control bg-stone-surface2 px-2 py-2.5 text-center font-mono text-status font-semibold tracking-[.18em] text-stone-text"
-          >
-            {group}
-          </li>
-        ))}
-      </ol>
-      <div className="flex justify-end">
-        <Button
-          label={t(copied ? "common.copied" : "common.copy")}
-          labelKey={copied ? "common.copied" : "common.copy"}
-          glyph={copied ? <IconCheck /> : <IconCopy />}
-          tone="neutral"
-          onClick={() => void copy()}
-        />
-      </div>
-      <p className="text-sm text-stone-textSub">{t("keeper.code.lost")}</p>
-      <ToggleRow label={t("keeper.code.written")} checked={written} onChange={setWritten} />
-    </RoleDialog>
-  );
-}
-
 /** KeeperDialog gives an instance this server's key deposit. It says what the
- *  deposit is and what the person will need on the day it is used, and after
- *  the first deposit it shows the recovery code. An instance too old to keep
- *  one gets the reason and no deposit. */
+ *  deposit is and what the person will need on the day it is used, and lets
+ *  them make the recovery codes first where there are none. An instance too
+ *  old to keep a deposit gets the reason and none. */
 export function KeeperDialog({
   instance,
-  hasCode,
+  codes,
+  onCodes,
   onClose,
   onDone,
 }: {
   instance: Instance;
-  /** This server has a recovery code already, so this deposit makes none. */
-  hasCode: boolean;
+  /** How many recovery codes of this server are unused. */
+  codes: number;
+  /** Runs once there are new ones. */
+  onCodes: () => void;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -83,7 +36,6 @@ export function KeeperDialog({
   const { push } = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [code, setCode] = useState<string | null>(null);
   const ownLogin = useOwnLogin();
   const named = (key: TranslationKey) => t(key).replaceAll("{peer}", () => instance.name);
   const title = named("instances.role.asTitle").replace("{role}", t(ROLES.keeper.label));
@@ -97,10 +49,6 @@ export function KeeperDialog({
         if (!ownLogin.handled(res)) setError(depositSentence(t, res));
         return;
       }
-      if (res.recoveryCode) {
-        setCode(res.recoveryCode);
-        return;
-      }
       push(named("keeper.made"), "success");
       onDone();
     } catch (err) {
@@ -109,8 +57,6 @@ export function KeeperDialog({
       setBusy(false);
     }
   }
-
-  if (code) return <RecoveryCodeDialog code={code} onDone={onDone} />;
 
   return (
     <RoleDialog
@@ -127,7 +73,7 @@ export function KeeperDialog({
             glyph={<IconKey />}
             tone="accent"
             onClick={() => void deposit()}
-            disabled={busy}
+            disabled={busy || codes === 0}
             busy={busy}
           />
         </>
@@ -137,11 +83,12 @@ export function KeeperDialog({
         <span className="text-subline font-semibold text-stone-textSub">{t("keeper.need.title")}</span>
         <ol data-testid="keeper-needs" className="flex list-decimal flex-col gap-1 ps-5 text-sm text-stone-text">
           <li>{t("keeper.need.words")}</li>
-          <li>{t(hasCode ? "keeper.need.codeHave" : "keeper.need.code")}</li>
+          <li>{t("keeper.need.code")}</li>
           <li>{named("keeper.need.access")}</li>
         </ol>
       </div>
       <p className="text-sm text-stone-textSub">{named("keeper.without")}</p>
+      <RecoveryCodes count={codes} onMade={onCodes} />
       {error && <p className="text-xs text-statusFail wrap-break-word">{error}</p>}
       {ownLogin.dialog}
     </RoleDialog>

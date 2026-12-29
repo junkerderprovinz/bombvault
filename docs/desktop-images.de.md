@@ -16,7 +16,7 @@ Unter Windows kann nur ein Administrator das Hilfsprogramm einrichten.
 
 Klicke unter **Sicherung > Abbilder** in der Karte **Rettungsstick** auf **BombVault Rescue**. Die App lädt es herunter und schreibt es auf einen USB-Stick oder speichert es als ISO-Datei. Alles auf dem Stick wird dabei gelöscht. Mach das, bevor du ihn brauchst.
 
-Ein Computer, der vom Stick startet, kann ein Abbild auf seine eigene Systemplatte zurückschreiben oder einzelne Dateien herauskopieren. Deine Sicherungen findet er mit der Datei deines [Recovery-Kits](recovery-kit.md). Gibt es einen [Schlüsselhüter](key-keeper.md), gehen auch die zwölf Wörter deiner [Gruppe](pairing.md) zusammen mit dem Wiederherstellungscode. Du kannst ihm auch eine lokale Festplatte, SMB, einen rest-server oder S3 angeben.
+Ein Computer, der vom Stick startet, kann ein Abbild auf seine eigene Systemplatte zurückschreiben oder einzelne Dateien herauskopieren. Deine Sicherungen findet er mit der Datei deines [Recovery-Kits](recovery-kit.md). Gibt es einen [Schlüsselhüter](key-keeper.md), gehen auch die zwölf Wörter deiner [Gruppe](pairing.md) zusammen mit einem Wiederherstellungscode des Servers. Du kannst ihm auch eine lokale Festplatte, SMB, einen rest-server oder S3 angeben.
 
 Secure Boot kann an bleiben. Schalte es nur aus, um einen ZFS-Pool wiederherzustellen, und danach wieder ein.
 

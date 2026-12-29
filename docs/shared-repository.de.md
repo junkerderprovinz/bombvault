@@ -62,7 +62,7 @@ Deine eigenen Sicherungen findest du im Reiter **Sicherungen** jedes Eintrags. F
 
 ## Austreten {#shared-leave}
 
-Klicke beim Mitglied in **Details** auf **Austreten** oder beim Halter in **Details** neben dem Server auf **Entfernen**. Die Sicherungen bleiben und altern. **Sicherungen vergessen** unter **Ausgetretene Server** löscht sie alle.
+Klicke beim Mitglied in **Details** auf **Austreten** oder beim Halter in **Details** neben dem Server auf **Entfernen**. Die Sicherungen bleiben und werden weiter nach den Regeln des Halters aufgeräumt. **Sicherungen vergessen** unter **Ausgetretene Server** löscht sie alle.
 
 ## Aufgeben {#shared-give-up}
 

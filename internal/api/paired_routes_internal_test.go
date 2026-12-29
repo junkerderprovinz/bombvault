@@ -325,7 +325,6 @@ var pairedRefused = []string{
 	"POST /api/emergency/sign-ins",
 	"POST /api/emergency/try-again",
 	"POST /api/emergency/undo",
-	"POST /api/group/deposit/code",
 	"POST /api/group/deposit/renew",
 	"POST /api/group/deposits/releases/{id}",
 	"POST /api/recovery-kit/ack",

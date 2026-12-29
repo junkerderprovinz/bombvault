@@ -55,7 +55,8 @@ const (
 var ErrReleaseLimit = errors.New("too many requests for a deposit from this instance, try again in an hour")
 
 // KeptDeposit is a deposit this install keeps for a member. Deposit is sealed
-// to a key only the member's recovery code gives, so nothing here reads it.
+// to a key only a recovery code of the member gives, so nothing here reads it.
+// Salt is empty where the member's own recovery codes open it.
 // OwnerKey is the proof key the deposit came with, which every later one and
 // the call that takes it back have to be signed with, and Counter the highest
 // one a signed call carried.
@@ -114,7 +115,7 @@ func (r *Repo) KeepDeposit(d KeptDeposit, renew bool, most int) (state string, f
 		state = DepositHeld
 		_, err := tx.Exec(`
 			INSERT INTO key_deposits (owner_id, owner_name, state, deposit, salt, version, owner_key, counter, created_at, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			VALUES (?, ?, ?, ?, coalesce(?, x''), ?, ?, ?, ?, ?)
 			ON CONFLICT (owner_id) DO UPDATE SET owner_name = excluded.owner_name, state = excluded.state,
 				deposit = excluded.deposit, salt = excluded.salt, version = excluded.version,
 				owner_key = excluded.owner_key, counter = excluded.counter, updated_at = excluded.updated_at`,

@@ -16,13 +16,15 @@ const { SecurityPage } = await import("./SecurityPage");
 const store = { settings: {}, fieldPulse: {}, mergedFieldBusy: {}, mergedFieldShake: {} } as unknown as SettingsStore;
 let services: object[];
 let platform = "unraid";
+let twoFactor = false;
 
 beforeEach(() => {
   services = [];
   platform = "unraid";
+  twoFactor = false;
   const answers: Record<string, () => object> = {
     "/api/address": () => ({ ok: true, address: "https://backup.example" }),
-    "/api/signin/v1/me": () => ({ via: "password", password: true, owner: true, name: "admin", role: "admin" }),
+    "/api/signin/v1/me": () => ({ via: "password", password: true, owner: true, name: "admin", role: "admin", twoFactor, recoveryLeft: 5 }),
     "/api/signin/v1/options": () => ({ open: true, owner: true, minPassword: 12, signedIn: true, passkeys: false, services: [] }),
     "/api/signin/v1/settings": () => ({ askPassword: true, signIn: true }),
     "/api/signin/v1/methods/oidc": () => ({ services }),
@@ -83,5 +85,19 @@ describe("SecurityPage", () => {
     await waitFor(() => expect(card("sessions")).not.toBeNull());
     expect(screen.queryByLabelText(en["signin.address.label"])).toBeNull();
     expect(card("services")).toBeNull();
+  });
+
+  it("leaves the recovery codes to the encryption card, whose codes also stand in for the second factor", async () => {
+    twoFactor = true;
+    const card = show();
+    await waitFor(() => expect(card("signIn")?.querySelector('[data-connection="ask-two-factor-off"]')).toBeTruthy());
+    expect(card("signIn")?.querySelector('[data-connection="two-factor-codes"]')).toBeNull();
+  });
+
+  it("counts and makes the second factor's own codes in the desktop app", async () => {
+    platform = "desktop";
+    twoFactor = true;
+    const card = show();
+    await waitFor(() => expect(card("signIn")?.querySelector('[data-connection="two-factor-codes"]')).toBeTruthy());
   });
 });

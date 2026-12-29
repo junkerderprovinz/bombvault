@@ -14,7 +14,7 @@ The password also [encrypts BombVault's files](encryption.md) and opens your bac
 
 ## Two-factor authentication {#two-factor}
 
-Switch it on and scan the code with your authenticator app. Save the ten recovery codes. Each works once.
+Switch it on and scan the code with your authenticator app. If you have no [recovery codes](encryption.md#one-password) yet, you get five. Save them. Without the app, you sign in with one of them, and each works once.
 
 ## Passkeys {#passkeys}
 

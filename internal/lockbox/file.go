@@ -22,8 +22,11 @@ var sealMark = []byte("BOMBVAULT SEALED 1\n")
 // server's.
 const fileLabel = "bombvault sealed files v1"
 
-func fileCipher(key []byte) cipher.AEAD {
-	derived, err := hkdf.Key(sha256.New, key, nil, fileLabel, 32)
+func fileCipher(key []byte) cipher.AEAD { return cipherFor(key, fileLabel) }
+
+// cipherFor seals with a key of its own for every label.
+func cipherFor(key []byte, label string) cipher.AEAD {
+	derived, err := hkdf.Key(sha256.New, key, nil, label, 32)
 	if err != nil {
 		panic(err) // only for a length hkdf cannot give
 	}

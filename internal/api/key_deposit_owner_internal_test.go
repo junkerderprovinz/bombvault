@@ -39,7 +39,7 @@ func plantedDeposit(t *testing.T, ownerID, keeperID string, counter int64) (peer
 	if err != nil {
 		t.Fatal(err)
 	}
-	d := peerDeposit{Name: "tower", Deposit: []byte("not the owner's deposit"), Salt: []byte("0123456789abcdef"), Version: keydeposit.Version, Renew: true}
+	d := peerDeposit{Name: "tower", Deposit: []byte("not the owner's deposit"), Salt: []byte("0123456789abcdef"), Version: keydeposit.VersionSingle, Renew: true}
 	claim := keydeposit.Claim{Action: keydeposit.ProofKeep, OwnerID: ownerID, KeeperID: keeperID, Counter: counter, Deposit: d.Deposit, Salt: d.Salt}
 	d.peerProof = peerProof{Key: keydeposit.OwnerKey(seed), Counter: counter, Proof: keydeposit.Prove(seed, claim)}
 	return d, seed
@@ -55,7 +55,7 @@ func TestAMemberCanNeitherReplaceNorTakeBackAnotherInstallsDeposit(t *testing.T)
 	before, _ := kept(t, attic, tower)
 	far := before.Counter + 1_000_000
 
-	unsigned := peerDeposit{Name: "tower", Deposit: []byte("junk"), Salt: []byte("0123456789abcdef"), Version: keydeposit.Version}
+	unsigned := peerDeposit{Name: "tower", Deposit: []byte("junk"), Salt: []byte("0123456789abcdef"), Version: keydeposit.VersionSingle}
 	if out := mallory.call(atticID, towerID, http.MethodPut, "/api/group/peer/deposit", unsigned); out["ok"] != false {
 		t.Fatalf("a deposit without a proof: %v", out)
 	}
@@ -81,8 +81,8 @@ func TestAMemberCanNeitherReplaceNorTakeBackAnotherInstallsDeposit(t *testing.T)
 		t.Fatalf("the deposit does not open with the owner's code: %v", err)
 	}
 
-	if told, codeGone, err := tower.svc.WithdrawDeposit(context.Background(), atticID); err != nil || !told || !codeGone {
-		t.Fatalf("the owner takes its last deposit back: told %v, code gone %v, %v", told, codeGone, err)
+	if told, err := tower.svc.WithdrawDeposit(context.Background(), atticID); err != nil || !told {
+		t.Fatalf("the owner takes its last deposit back: told %v, %v", told, err)
 	}
 	if _, found := kept(t, attic, tower); found {
 		t.Fatal("the deposit outlived the owner's own call")
@@ -254,19 +254,6 @@ func TestTheRolesSayWhetherAMemberCanKeepADepositOrIsOutOfReach(t *testing.T) {
 	}
 	if got := keep(); got != keepUnreachable {
 		t.Fatalf("a member out of reach reads %v", got)
-	}
-}
-
-func TestTakingTheLastDepositBackSaysTheRecoveryCodeIsGone(t *testing.T) {
-	tower := newInstance(t, "tower", strings.Repeat("a1", 32))
-	attic := newInstance(t, "attic", strings.Repeat("b2", 32))
-	groupOf(t, tower, attic)
-	if out := deposit(t, tower, attic); out["recoveryCode"] == nil || out["code"] != nil {
-		t.Fatalf("the first deposit answers %v", out)
-	}
-	_, out := tower.do(t, http.MethodDelete, "/api/group/members/"+attic.id(t)+"/roles/keeper", map[string]any{})
-	if out["ok"] != true || out["told"] != true || out["codeGone"] != true {
-		t.Fatalf("taking the last deposit back: %v", out)
 	}
 }
 

@@ -9,7 +9,7 @@ import { formatTs } from "../../../lib/reltime";
 import { signIn } from "../../../lib/signInKit";
 import { tileText } from "../../../lib/signInWords";
 import { useToast } from "../../../lib/toast";
-import { useDesktopApp } from "../../../lib/usePlatform";
+import { useAndroid, useDesktopApp } from "../../../lib/usePlatform";
 import { OwnFilesCard } from "../OwnFilesCard";
 
 // API tokens are BombVault's own and live under Integrations beside the MCP keys, so the tile leaves the kit's out.
@@ -22,6 +22,8 @@ export function SecurityPage() {
   const [arrived] = useState(takeSignInCode);
   const notify = (message: string, severity: ToastSeverity) => push(message, severity === "fail" ? "fail" : severity === "warn" ? "warn" : "success");
   const desktopApp = useDesktopApp();
+  // There the system's key store opens the key, so the sign-in keeps codes of its own.
+  const keyStore = useAndroid() || desktopApp;
   const hasServices = useHasSignInServices();
   // The desktop app has no address of its own for a sign-in service to send people back to. Elsewhere the services
   // show once one is set up, because nowhere else can it be turned off or removed.
@@ -39,6 +41,7 @@ export function SecurityPage() {
       arrived={arrived}
       time={(iso) => formatTs(Math.floor(Date.parse(iso) / 1000))}
       hueStart={0}
+      oneSetOfCodes={!keyStore}
       belowSignIn={<OwnFilesCard hueIndex={1} notify={notify} />}
     >
       {!desktopApp && <AddressRow />}

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -64,29 +65,34 @@ func (h *Handler) handleNewKeyCodes(w http.ResponseWriter, r *http.Request) {
 	if !decodeOptionalBody(w, r, &in) {
 		return
 	}
-	var codes []string
-	add := func() (err error) {
-		codes, err = h.cfg.Box.NewCodes()
-		return err
-	}
-	var done bool
-	var err error
+	var allowed bool
 	if in.Password != "" && letInBySwitch(r) {
-		if done = h.passwordTyped(w, r, "codes", in.Password); done {
-			err = add()
-		}
+		allowed = h.passwordTyped(w, r, "codes", in.Password)
 	} else {
-		done, err = h.mint(w, r, "making new recovery codes", add)
+		allowed = h.fresh(w, r, "making new recovery codes")
 	}
+	if !allowed {
+		return
+	}
+	codes, err := h.newCodes(r.Context())
 	switch {
 	case errors.Is(err, sealedkey.ErrNoPassword):
 		writeJSON(w, http.StatusConflict, codedFailEnvelope(errors.New("set a password first, the recovery codes stand in for it"), "encryption-needs-password"))
 	case err != nil:
 		writeJSON(w, http.StatusOK, failEnvelope(err))
-	case done:
+	default:
 		w.Header().Set("Cache-Control", "no-store")
 		writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"codes": codes}))
 	}
+}
+
+// newCodes also ends the older codes of the sign-in, where there is one that
+// shares its codes with the key.
+func (h *Handler) newCodes(ctx context.Context) ([]string, error) {
+	if h.auth == nil || h.recoveryCodes() == nil {
+		return h.cfg.Box.NewCodes()
+	}
+	return h.auth.NewCodes(ctx)
 }
 
 // passwordTyped checks the password of the account the request comes from, and

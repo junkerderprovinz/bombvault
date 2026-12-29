@@ -12,8 +12,7 @@ BombVault encrypts your backups with restic. This is on by default, so there is 
 | The login password | BombVault, its files, and the backups |
 | The [recovery kit](recovery-kit.md) | All backups, also without BombVault |
 | The `APP_KEY`, the key of this server | All backups of this server |
-| One of the five codes from the **Encryption** card | Only BombVault's files on another machine, not the backups |
-| The code you get when you set up a [key keeper](key-keeper.md) | The recovery kit kept there, and with it all backups |
+| One of the five recovery codes from the **Encryption** card | BombVault's files on another machine. With a [key keeper](key-keeper.md), also the recovery kit kept there, and with it all backups |
 
 The `APP_KEY` is in the recovery kit and in the file `/config/app.key`. Once you set a login password, that file is encrypted and you cannot read the key from it. Use the kit then.
 
@@ -22,7 +21,7 @@ The `APP_KEY` is in the recovery kit and in the file `/config/app.key`. Once you
 Settings, sign-ins, history and templates in `/config` are encrypted as soon as you set a login password.
 
 - **After a move to other hardware**, BombVault asks once for the password or a recovery code. No backup runs until then.
-- **Recovery codes:** click **Create codes** in the **Encryption** card. You get five, and each works once.
+- **Recovery codes:** click **Create codes** in the **Encryption** card. You get five, and each works once. They also open the copy at a [key keeper](key-keeper.md) and stand in for your [authenticator app](login.md#two-factor).
 - **Back to an older version:** remove the password first and wait until the card says **Not encrypted**. Older versions cannot read the encrypted files.
 
 Two keys stay readable, because BombVault needs them before you sign in: the certificate's in `certs/` and the one for ZFS replicas in `ssh-replica/`.

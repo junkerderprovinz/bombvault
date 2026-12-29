@@ -17,7 +17,7 @@ Without a password, everyone on your network can do everything, including restor
 With a password set, the following works only in the browser, once you have signed in at this server's web interface. A paired phone or an API token is not enough:
 
 - deleting backups
-- downloading the recovery kit, leaving it with a [key keeper](key-keeper.md) and making a new recovery code for it
+- downloading the recovery kit, leaving it with a [key keeper](key-keeper.md) and making new recovery codes
 - exports of the flash drive or the self-backup, and the bug report
 - settings files with credentials
 - [nodes](nodes.md), and [roles](roles.md) for other servers

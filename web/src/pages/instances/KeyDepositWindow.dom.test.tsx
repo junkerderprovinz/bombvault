@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 // The Key deposit window is both sides of the deposits on one server. Its own
-// side: when the recovery code was made, the way to a new one, and a line per
+// side: how many recovery codes are left, the way to new ones, and a line per
 // keeper with where the deposit stands there. The keeper's side: what this
 // server keeps for whom, and the requests to hand a deposit out.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
+import { componentText } from "@glimstone/core";
 import type { DepositRefusal, Deposits } from "../../lib/api";
 import { I18nProvider, countText, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
@@ -14,7 +15,8 @@ import type { InstancesState } from "./useInstances";
 import { dateLocale } from "../../lib/dateLocale";
 import { splitLead } from "../../lib/splitLead";
 
-const NEW_CODE = "B4TXW-8JHQZ-R2MKC-6YPDN";
+const CODES = ["aaaaa-bbbbb-ccccc-ddddd", "eeeee-fffff-ggggg-hhhhh"];
+const words = componentText("en").encryptionCard;
 const SINCE = new Date(2026, 2, 9, 12).toISOString();
 const ago = (seconds: number) => new Date((NOW_S - seconds) * 1000).toISOString();
 
@@ -23,7 +25,6 @@ let refusal: Refusal | null = null;
 const sent: string[] = [];
 const decided: [string, string][] = [];
 const dropped: string[] = [];
-const copied: string[] = [];
 
 function answer<T extends object>(call: string, ok: T): Promise<Refusal | ({ ok: true } & T)> {
   sent.push(call);
@@ -34,7 +35,11 @@ vi.mock("../../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../lib/api")>();
   return {
     ...actual,
-    newDepositCode: () => answer("code", { recoveryCode: NEW_CODE }),
+    getEncryption: () => Promise.resolve({ ok: true, offered: true, recoverable: true }),
+    newEncryptionCodes: () => {
+      sent.push("codes");
+      return Promise.resolve(CODES);
+    },
     renewDeposits: () => answer("renew", {}),
     askKeeper: (memberId: string) => answer(`ask:${memberId}`, {}),
     decideRelease: (id: string, decision: string) => {
@@ -48,12 +53,10 @@ vi.mock("../../lib/api", async (importOriginal) => {
   };
 });
 
-vi.mock("../../lib/clipboard", () => ({
-  copyText: (text: string) => {
-    copied.push(text);
-    return Promise.resolve(true);
-  },
-}));
+vi.mock("../../lib/signInKit", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../lib/signInKit")>();
+  return { ...actual, signIn: { ...actual.signIn, me: () => Promise.resolve({ ok: true, value: { password: true, via: "password" } }) } };
+});
 
 const { KeyDepositWindow } = await import("./KeyDepositWindow");
 
@@ -114,7 +117,6 @@ beforeEach(() => {
   sent.length = 0;
   decided.length = 0;
   dropped.length = 0;
-  copied.length = 0;
   reloads = 0;
   closed = 0;
 });
@@ -128,55 +130,34 @@ describe("this server's own deposit", () => {
     expect(within(own()).queryByRole("button")).toBeNull();
   });
 
-  it("says when the recovery code was made, and explains the deposit in the heading", async () => {
-    const win = await open({ codeSince: SINCE });
-    expect(within(own()).getByTestId("code-since").textContent).toBe(`Recovery code made on ${new Date(SINCE).toLocaleDateString(dateLocale())}`);
+  it("says how many recovery codes are left, and explains the deposit in the heading", async () => {
+    const win = await open({ codes: 4, sent: [sentDeposit()] });
+    expect(within(own()).getByTestId("recovery-codes").textContent).toContain("Unused: 4");
+    expect(own().textContent).not.toContain(en["keeper.codesUsedUp"]);
     expect(within(win.parentElement as HTMLElement).getByLabelText(en["keeper.window.tip"])).toBeTruthy();
   });
 
-  it("makes a new code on the second press, after saying that the old one stops working, and shows it once", async () => {
-    await open({ codeSince: SINCE });
-    await click(within(own()).getByRole("button", { name: en["keeper.own.newCode"] }));
-    expect(within(own()).getByText(en["keeper.own.newCodeWarn"])).toBeTruthy();
-    expect(sent).toEqual([]);
-    await click(asking(own(), en["keeper.own.newCodeAsk"]));
-    expect(sent).toEqual(["code"]);
-    const shown = screen.getByRole("dialog", { name: en["keeper.code.title"] });
-    expect([...within(shown).getByTestId("recovery-code").children].map((li) => li.textContent)).toEqual(NEW_CODE.split("-"));
-    const done = within(shown).getByRole("button", { name: en["common.done"] }) as HTMLButtonElement;
-    expect(done.disabled).toBe(true);
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.getByRole("dialog", { name: en["keeper.code.title"] })).toBeTruthy();
-    expect(closed).toBe(0);
-    await click(within(shown).getByRole("switch", { name: en["keeper.code.written"] }));
-    await click(done);
-    expect(screen.queryByRole("dialog", { name: en["keeper.code.title"] })).toBeNull();
-    expect(document.body.textContent).not.toContain("B4TXW");
+  it("asks for new codes once all are used, shows them and stays open below them", async () => {
+    await open({ codes: 0, codesNeeded: true, sent: [sentDeposit()] });
+    expect(own().textContent).toContain(en["keeper.codesUsedUp"]);
+    await click(within(own()).getByRole("button", { name: words.codesNew }));
+    expect(sent).toEqual(["codes"]);
     expect(reloads).toBe(1);
+    const shown = screen.getByRole("dialog", { name: words.codes });
+    expect(within(shown).getAllByRole("listitem").map((li) => li.textContent)).toEqual(CODES);
+    await click(within(shown).getByRole("button", { name: words.saved }));
+    expect(document.body.textContent).not.toContain(CODES[0]);
+    expect(closed).toBe(0);
   });
 
-  it("keeps the code it has when Escape takes the question back", async () => {
-    await open({ codeSince: SINCE });
-    await click(within(own()).getByRole("button", { name: en["keeper.own.newCode"] }));
-    fireEvent.keyDown(asking(own(), en["keeper.own.newCodeAsk"]), { key: "Escape" });
-    expect(within(own()).getByRole("button", { name: en["keeper.own.newCode"] })).toBeTruthy();
-    expect(sent).toEqual([]);
-    expect(screen.queryByRole("dialog", { name: en["keeper.code.title"] })).toBeNull();
-  });
-
-  it("copies the whole code, hyphens included", async () => {
-    await open({ codeSince: SINCE });
-    await click(within(own()).getByRole("button", { name: en["keeper.own.newCode"] }));
-    await click(asking(own(), en["keeper.own.newCodeAsk"]));
-    const shown = screen.getByRole("dialog", { name: en["keeper.code.title"] });
-    await click(within(shown).getByRole("button", { name: en["common.copy"] }));
-    expect(copied).toEqual([NEW_CODE]);
-    expect(within(shown).getByRole("button", { name: en["common.copied"] })).toBeTruthy();
+  it("says which deposit only the single code of before opens", async () => {
+    await open({ codeSince: SINCE, sent: [sentDeposit({ singleCode: true }), sentDeposit({ memberId: "m2", name: "barn" })] });
+    expect(keeper("m1").textContent).toContain(en["keeper.singleCode"].replaceAll("{peer}", "attic"));
+    expect(keeper("m2").textContent).not.toContain("single code");
   });
 
   it("lists every keeper with where the deposit stands there and when it was sent", async () => {
     await open({
-      codeSince: SINCE,
       sent: [
         sentDeposit({ sentAt: ago(2 * 3600) }),
         sentDeposit({ memberId: "m2", name: "barn", state: "stale", sentAt: ago(3 * 86400) }),
@@ -190,9 +171,9 @@ describe("this server's own deposit", () => {
   });
 
   it("says what an outdated deposit means, and sends the current one on request", async () => {
-    await open({ codeSince: SINCE, sent: [sentDeposit({ memberId: "m2", name: "barn", state: "stale" })] });
+    await open({ sent: [sentDeposit({ memberId: "m2", name: "barn", state: "stale" })] });
     expect(keeper("m2").textContent).toContain(
-      "barn still holds an older deposit. If you made a new code since, only the old code opens it. This server sends the current one as soon as it reaches barn.",
+      "barn still holds an older deposit. If you made new recovery codes since, only an old one opens it. This server sends the current deposit as soon as it reaches barn.",
     );
     await click(within(keeper("m2")).getByRole("button", { name: en["keeper.sendNow"] }));
     expect(sent).toEqual(["renew"]);
@@ -200,7 +181,7 @@ describe("this server's own deposit", () => {
   });
 
   it("says that the keeper holds something this server did not send, and sends the deposit again", async () => {
-    await open({ codeSince: SINCE, sent: [sentDeposit({ memberId: "m2", name: "barn", state: "changed" })] });
+    await open({ sent: [sentDeposit({ memberId: "m2", name: "barn", state: "changed" })] });
     expect(keeper("m2").textContent).toContain(en["keeper.state.changed"]);
     expect(keeper("m2").textContent).toContain(en["keeper.changedText"].replaceAll("{peer}", "barn"));
     await click(within(keeper("m2")).getByRole("button", { name: en["keeper.sendNow"] }));
@@ -208,32 +189,23 @@ describe("this server's own deposit", () => {
   });
 
   it("says what a deposit deleted there means, and asks the keeper again on request", async () => {
-    await open({ codeSince: SINCE, sent: [sentDeposit({ memberId: "m3", name: "shed", state: "declined" })] });
+    await open({ sent: [sentDeposit({ memberId: "m3", name: "shed", state: "declined" })] });
     expect(keeper("m3").textContent).toContain("The deposit was deleted on shed. shed takes a new one only when you ask again.");
     await click(within(keeper("m3")).getByRole("button", { name: en["keeper.askAgain"] }));
     expect(sent).toEqual(["ask:m3"]);
   });
 
   it("shows a state it does not know in the server's word, as a warning, with the way to send again", async () => {
-    await open({ codeSince: SINCE, sent: [sentDeposit({ state: "someday" as "held", sentAt: ago(3600) })] });
+    await open({ sent: [sentDeposit({ state: "someday" as "held", sentAt: ago(3600) })] });
     expect(keeper("m1").textContent).toBe(`atticsomedaysent 1 hour ago${en["keeper.sendNow"]}`);
     expect(within(keeper("m1")).getByText("someday").className).toContain("statusWarn");
     await click(within(keeper("m1")).getByRole("button", { name: en["keeper.sendNow"] }));
     expect(sent).toEqual(["renew"]);
   });
 
-  it("says in the server's words why it may not make a new code", async () => {
-    refusal = { ok: false, error: "set a login password before making a new recovery code" };
-    await open({ codeSince: SINCE });
-    await click(within(own()).getByRole("button", { name: en["keeper.own.newCode"] }));
-    await click(asking(own(), en["keeper.own.newCodeAsk"]));
-    expect(screen.getByText("set a login password before making a new recovery code")).toBeTruthy();
-    expect(screen.queryByRole("dialog", { name: en["keeper.code.title"] })).toBeNull();
-  });
-
   it("says why sending did not work", async () => {
     refusal = { ok: false, code: "member-gone", error: "the server's own words" };
-    await open({ codeSince: SINCE, sent: [sentDeposit({ memberId: "m2", name: "barn", state: "stale" })] });
+    await open({ sent: [sentDeposit({ memberId: "m2", name: "barn", state: "stale" })] });
     await click(within(keeper("m2")).getByRole("button", { name: en["keeper.sendNow"] }));
     expect(screen.getByText(en["deposit.code.member-gone"])).toBeTruthy();
   });
@@ -241,7 +213,7 @@ describe("this server's own deposit", () => {
 
 describe("what this server keeps for others", () => {
   it("says so while it keeps nothing", async () => {
-    await open({ codeSince: SINCE });
+    await open({});
     expect(keeps().textContent).toContain(en["keeper.kept.none"]);
   });
 
@@ -302,7 +274,7 @@ describe("a request to hand a deposit out", () => {
 
   it("says in one sentence what Allow hands out", async () => {
     await open({ releases: [depositRelease()] });
-    expect(request("rel1").textContent).toContain("Allow hands out a sealed copy. Only the recovery code opens it.");
+    expect(request("rel1").textContent).toContain("Allow hands out a sealed copy. Only a recovery code of the old server opens it.");
   });
 
   it("allows it, and says how long the instance has to collect the deposit", async () => {

@@ -141,11 +141,11 @@ export const NO_SELF_ROLES: SelfRoles = { receiver: [], fetcher: [], zfs: [], ke
 const iso = (unix: number) => new Date(unix * 1000).toISOString();
 
 export function deposits(over: Partial<Deposits> = {}): Deposits {
-  return { codeSince: "", sent: [], kept: [], releases: [], ...over };
+  return { codes: 5, codesNeeded: false, codeSince: "", sent: [], kept: [], releases: [], ...over };
 }
 
 export function sentDeposit(over: Partial<Deposits["sent"][number]> = {}): Deposits["sent"][number] {
-  return { memberId: "m1", name: "attic", state: "held", sentAt: iso(NOW_S - 3600), ...over };
+  return { memberId: "m1", name: "attic", state: "held", sentAt: iso(NOW_S - 3600), singleCode: false, ...over };
 }
 
 export function keptDeposit(over: Partial<Deposits["kept"][number]> = {}): Deposits["kept"][number] {

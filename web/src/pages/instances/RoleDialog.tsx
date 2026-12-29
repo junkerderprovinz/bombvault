@@ -2,17 +2,12 @@ import type { ReactNode } from "react";
 
 import { InstanceWindow } from "./InstanceWindow";
 
-const stay = () => undefined;
-
-/** RoleDialog is the small window a role is asked for in. While it is
- *  `locked`, neither Escape nor a click beside it closes it, for content
- *  that cannot be shown again. */
+/** RoleDialog is the small window a role is asked for in. */
 export function RoleDialog({
   title,
   hint,
   lead,
   footer,
-  locked = false,
   onClose,
   children,
 }: {
@@ -20,12 +15,11 @@ export function RoleDialog({
   hint: string;
   lead: string;
   footer: ReactNode;
-  locked?: boolean;
   onClose: () => void;
   children?: ReactNode;
 }) {
   return (
-    <InstanceWindow title={title} hint={hint} onClose={locked ? stay : onClose} footer={footer}>
+    <InstanceWindow title={title} hint={hint} onClose={onClose} footer={footer}>
       <p className="text-sm text-stone-textSub">{lead}</p>
       {children}
     </InstanceWindow>

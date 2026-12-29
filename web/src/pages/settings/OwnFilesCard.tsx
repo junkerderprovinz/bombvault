@@ -102,6 +102,7 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
   return (
     <EncryptionCard
       app="BombVault"
+      oneSetOfCodes
       text={text}
       encryption={{ sealed: !!key.recoverable, readable: !!key.readable || partly, codes: key.codes ?? 0 }}
       passwordSet={me?.password}

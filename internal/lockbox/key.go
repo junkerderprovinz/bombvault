@@ -156,6 +156,24 @@ func (k *keyFile) newCodes() ([]string, error) {
 	return k.box.NewCodes()
 }
 
+func (k *keyFile) useCode(code string) error {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+	if k.box == nil {
+		return sealedkey.ErrWrong
+	}
+	return k.box.UseCode(code)
+}
+
+func (k *keyFile) dropCodes() error {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+	if k.box == nil {
+		return nil
+	}
+	return k.box.DropCodes()
+}
+
 func (k *keyFile) setPassword(account, password string) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
