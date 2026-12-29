@@ -88,7 +88,7 @@ A Docker volume outside Host Data is read through a short-lived helper container
 
 ## Behind a reverse proxy {#network}
 
-On BombVault's container, set `TRUSTED_PROXY`. Otherwise five wrong passwords from one person lock out everybody for a minute.
+On BombVault's container, set `TRUSTED_PROXY`. Otherwise ten wrong passwords from one person lock out everybody for up to 15 minutes.
 
 In the reverse proxy itself, only if it applies:
 

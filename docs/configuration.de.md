@@ -88,7 +88,7 @@ Ein Docker-Volume außerhalb von Host Data wird über einen kurzlebigen Hilfscon
 
 ## Hinter einem Reverse Proxy {#network}
 
-Am Container von BombVault setzt du `TRUSTED_PROXY`. Sonst reichen fünf falsche Passwörter von einer Person, und alle sind für eine Minute ausgesperrt.
+Am Container von BombVault setzt du `TRUSTED_PROXY`. Sonst reichen zehn falsche Passwörter von einer Person, und alle sind bis zu 15 Minuten ausgesperrt.
 
 Im Reverse Proxy selbst, nur bei Bedarf:
 
