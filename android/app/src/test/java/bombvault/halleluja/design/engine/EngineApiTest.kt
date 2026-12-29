@@ -56,13 +56,13 @@ class EngineApiTest {
             "GET /api/versions" to
                 """{"ok":true,"versions":{"bombvault":"10.9.5","restic":"0.20.0","rclone":null,"libraries":[{"name":"age","version":"v1.2.1"},{"name":"Adiantum","version":"v1.1.1"}]}}""",
         )
-        assertEquals(Versions("0.20.0", "", "1.1.1"), api.versions())
+        assertEquals(Versions("0.20.0", "", mapOf("age" to "1.2.1", "Adiantum" to "1.1.1")), api.versions())
     }
 
     @Test
-    fun anEngineThatNamesNoLibrariesLeavesTheCipherEmpty() = runBlocking {
+    fun anEngineThatNamesNoLibrariesLeavesTheListEmpty() = runBlocking {
         val (api, _) = api("GET /api/versions" to """{"ok":true,"versions":{"bombvault":"10.9.5","restic":"0.20.0","rclone":"1.77.0"}}""")
-        assertEquals(Versions("0.20.0", "1.77.0", ""), api.versions())
+        assertEquals(Versions("0.20.0", "1.77.0", emptyMap()), api.versions())
     }
 
     @Test

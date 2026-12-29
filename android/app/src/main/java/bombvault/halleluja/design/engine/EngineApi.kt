@@ -135,8 +135,7 @@ data class PhoneRun(
     fun covers(at: Long): Boolean = at >= startedAt && (running || at <= finishedAt)
 }
 
-/** The versions of the programs the engine brings along and of the cipher of its database, empty for one that did not answer. */
-/** [libraries] are the versions of the libraries the engine links, by name. */
+/** The versions of the programs the engine brings along, empty for one that did not answer, and of the libraries it links, by name. */
 data class Versions(val restic: String, val rclone: String, val libraries: Map<String, String>)
 
 data class Repo(val id: String, val name: String, val repo: String)
