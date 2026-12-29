@@ -17,35 +17,52 @@ import (
 )
 
 // ComponentVersions are the versions the Info page lists: BombVault's own, the
-// two tools it ships with and the libraries of the kit it links. A tool whose
-// probe failed is null.
+// two tools it ships with, the libraries it links and its installer. A tool
+// whose probe failed is null.
 type ComponentVersions struct {
 	BombVault string                 `json:"bombvault"`
 	Restic    *string                `json:"restic"`
 	Rclone    *string                `json:"rclone"`
 	Libraries []components.Component `json:"libraries,omitempty"`
+	Installer string                 `json:"installer,omitempty"`
 }
 
-// linkedLibraries names Yggdrasil and age with the versions this build links.
-var linkedLibraries = components.List
+// Installer is the PommelPorter release of the installer the app comes in,
+// which desktop/build.mjs sets where there is one.
+var Installer string
 
-// linkedAdiantum names the cipher of the database, which the kit's list leaves
-// out. It is empty for a build without module information.
+// linkedLibraries names Yggdrasil, age and ParleyPort with the versions this
+// build links.
+var linkedLibraries = func() []components.Component {
+	return append(components.List(), linkedModule("github.com/junkerderprovinz/parleyport", components.Component{
+		Name:       "ParleyPort",
+		RepoURL:    "https://github.com/junkerderprovinz/parleyport",
+		License:    "AGPL-3.0",
+		LicenseURL: "https://github.com/junkerderprovinz/parleyport/blob/main/LICENSE",
+	})...)
+}
+
+// linkedAdiantum names the cipher of the database.
 func linkedAdiantum() []components.Component {
+	return linkedModule("lukechampine.com/adiantum", components.Component{
+		Name:       "Adiantum",
+		RepoURL:    "https://github.com/lukechampine/adiantum",
+		License:    "MIT",
+		LicenseURL: "https://github.com/lukechampine/adiantum/blob/master/LICENSE",
+	})
+}
+
+// linkedModule is c with the version of the module at path, for one the kit's
+// list leaves out. It is empty for a build without module information.
+func linkedModule(path string, c components.Component) []components.Component {
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
 		return nil
 	}
 	for _, dep := range info.Deps {
-		if dep.Path == "lukechampine.com/adiantum" {
-			return []components.Component{{
-				Name:       "Adiantum",
-				Version:    dep.Version,
-				Build:      dep.Version,
-				RepoURL:    "https://github.com/lukechampine/adiantum",
-				License:    "MIT",
-				LicenseURL: "https://github.com/lukechampine/adiantum/blob/master/LICENSE",
-			}}
+		if dep.Path == path {
+			c.Version, c.Build = dep.Version, dep.Version
+			return []components.Component{c}
 		}
 	}
 	return nil
@@ -113,6 +130,7 @@ func (h *Handler) handleVersions(w http.ResponseWriter, _ *http.Request) {
 	versions := toolVersions(h.cfg.ResticBinary, h.cfg.RcloneBinary)
 	versions.BombVault = Version
 	versions.Libraries = linkedLibraries()
+	versions.Installer = Installer
 	// The desktop app links the cipher too, but keeps its database in the clear.
 	if h.cfg.Box != nil {
 		versions.Libraries = append(versions.Libraries, linkedAdiantum()...)

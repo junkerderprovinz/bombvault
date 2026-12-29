@@ -4710,6 +4710,7 @@ const hu: Partial<Translations> = {
   "tile.info.yggdrasilHint": "Közvetlenül összeköti az eszközeidet a saját relayeden át.",
   "tile.info.ageHint": "Lepecsételi a hívásokat annak az eszköznek, amelynek szólnak, posztkvantum kulcsokkal.",
   "tile.info.adiantumHint": "Titkosítja a beállításaidat és az előzményeidet tartalmazó adatbázist.",
+  "tile.info.parleyportHint": "Párosítja a BombVault-példányaidat, és mentéseket visz át közöttük.",
   "tile.info.check": "Frissítések keresése",
   "tile.info.refused.devBuild": "Ez fejlesztői build. Nincs kiadási száma, amellyel össze lehetne hasonlítani.",
   "tile.info.refused.offline": "A BombVault nem érte el a GitHubot. Ellenőrizd, hogy ez a szerver eléri-e az internetet.",

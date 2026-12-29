@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Skriver och krypterar säkerhetskopiorna.</string>
     <string name="ui_component_rclone">Ansluter BombVault till molnlagring.</string>
     <string name="ui_component_adiantum">Krypterar databasen med dina inställningar och din historik.</string>
+    <string name="ui_component_age">Förseglar anrop till enheten de är avsedda för, med postkvantnycklar.</string>
+    <string name="ui_component_yggdrasil">Kopplar dina enheter direkt via ditt eget relä.</string>
+    <string name="ui_component_parleyport">Parkopplar dina BombVault-instanser och flyttar säkerhetskopior mellan dem.</string>
     <string name="ui_component_glimstone">Designsystemet som gränssnittet är byggt med.</string>
     <string name="ui_corner_round">Runda</string>
     <string name="ui_corner_soft">Mjuka</string>

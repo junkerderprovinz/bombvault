@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Scrie și criptează copiile.</string>
     <string name="ui_component_rclone">Conectează BombVault la stocarea în cloud.</string>
     <string name="ui_component_adiantum">Criptează baza de date cu setările și istoricul tău.</string>
+    <string name="ui_component_age">Sigilează apelurile pentru dispozitivul căruia îi sunt destinate, cu chei post-cuantice.</string>
+    <string name="ui_component_yggdrasil">Conectează direct dispozitivele tale prin propriul tău relay.</string>
+    <string name="ui_component_parleyport">Împerechează instanțele tale BombVault și duce copiile de rezervă de la una la alta.</string>
     <string name="ui_component_glimstone">Sistemul de design din care este construită interfața.</string>
     <string name="ui_corner_round">Rotunjite</string>
     <string name="ui_corner_soft">Ușor rotunjite</string>

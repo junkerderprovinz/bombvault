@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Kirjutab ja krüpteerib varukoopiad.</string>
     <string name="ui_component_rclone">Ühendab BombVaulti pilvesalvestusega.</string>
     <string name="ui_component_adiantum">Krüpteerib andmebaasi, kus on sinu seaded ja ajalugu.</string>
+    <string name="ui_component_age">Pitseerib päringud seadmele, millele need on mõeldud, kvantkindlate võtmetega.</string>
+    <string name="ui_component_yggdrasil">Ühendab sinu seadmed otse sinu enda edastaja kaudu.</string>
+    <string name="ui_component_parleyport">Seob sinu BombVaulti eksemplarid ja viib varundusi nende vahel.</string>
     <string name="ui_component_glimstone">Disainisüsteem, millest kasutajaliides on ehitatud.</string>
     <string name="ui_corner_round">Ümarad</string>
     <string name="ui_corner_soft">Pehmed</string>

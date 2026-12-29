@@ -386,6 +386,9 @@
     <string name="ui_component_restic">כותב ומצפין את הגיבויים.</string>
     <string name="ui_component_rclone">מחבר את BombVault לאחסון בענן.</string>
     <string name="ui_component_adiantum">מצפין את מסד הנתונים עם ההגדרות וההיסטוריה שלך.</string>
+    <string name="ui_component_age">חותם קריאות עבור המכשיר שהן מיועדות לו, במפתחות פוסט-קוונטיים.</string>
+    <string name="ui_component_yggdrasil">מחבר את המכשירים שלך ישירות דרך הממסר שלך.</string>
+    <string name="ui_component_parleyport">מצמד את מופעי BombVault שלך ומעביר גיבויים ביניהם.</string>
     <string name="ui_component_glimstone">מערכת העיצוב שממנה בנוי הממשק.</string>
     <string name="ui_corner_round">מעוגלות</string>
     <string name="ui_corner_soft">רכות</string>

@@ -4711,6 +4711,7 @@ const da: Partial<Translations> = {
   "tile.info.yggdrasilHint": "Forbinder dine enheder direkte gennem din egen videresender.",
   "tile.info.ageHint": "Forsegler kald til den enhed, de er beregnet til, med post-kvante-nøgler.",
   "tile.info.adiantumHint": "Krypterer databasen med dine indstillinger og din historik.",
+  "tile.info.parleyportHint": "Parrer dine BombVault-instanser og flytter sikkerhedskopier mellem dem.",
   "tile.info.check": "Søg efter opdateringer",
   "tile.info.refused.devBuild": "Det her er en udviklingsbuild. Den har intet udgivelsesnummer at sammenligne med.",
   "tile.info.refused.offline": "BombVault kunne ikke nå GitHub. Tjek, at serveren har adgang til internettet.",

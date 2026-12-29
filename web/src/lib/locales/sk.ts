@@ -4720,6 +4720,7 @@ const sk: Partial<Translations> = {
   "tile.info.yggdrasilHint": "Prepája tvoje zariadenia priamo cez tvoj vlastný relay.",
   "tile.info.ageHint": "Zapečatí volania pre zariadenie, ktorému sú určené, postkvantovými kľúčmi.",
   "tile.info.adiantumHint": "Šifruje databázu s tvojimi nastaveniami a históriou.",
+  "tile.info.parleyportHint": "Páruje tvoje inštancie BombVaultu a prenáša medzi nimi zálohy.",
   "tile.info.check": "Skontrolovať aktualizácie",
   "tile.info.refused.devBuild": "Toto je vývojová zostava. Nemá číslo vydania na porovnanie.",
   "tile.info.refused.offline": "BombVault sa nedostal na GitHub. Skontroluj, či sa tento server dostane na internet.",

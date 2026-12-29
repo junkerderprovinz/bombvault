@@ -1022,7 +1022,7 @@ export function getHealth(): Promise<{ ok: boolean; version?: string; os?: strin
   return fetchJSON("/api/health");
 }
 
-/** A library of the ParleyPort kit the server links, as the kit names it. */
+/** A library the server links, as the ParleyPort kit describes one. */
 export type LinkedLibrary = {
   name: string;
   version: string;
@@ -1041,6 +1041,8 @@ export type ComponentVersions = {
   restic: string | null;
   rclone: string | null;
   libraries?: LinkedLibrary[];
+  /** The PommelPorter release of the installer the desktop app comes in. */
+  installer?: string;
 };
 
 /** GET /api/versions */

@@ -4720,6 +4720,7 @@ const hr: Partial<Translations> = {
   "tile.info.yggdrasilHint": "Povezuje vaše uređaje izravno preko vašeg vlastitog releja.",
   "tile.info.ageHint": "Pečati pozive za uređaj kojem su namijenjeni, postkvantnim ključevima.",
   "tile.info.adiantumHint": "Šifrira bazu podataka s tvojim postavkama i poviješću.",
+  "tile.info.parleyportHint": "Uparuje vaše instance BombVaulta i prenosi sigurnosne kopije među njima.",
   "tile.info.check": "Provjeri ažuriranja",
   "tile.info.refused.devBuild": "Ovo je razvojna verzija. Nema broja izdanja za usporedbu.",
   "tile.info.refused.offline": "BombVault nije mogao doći do GitHuba. Provjerite može li ovaj poslužitelj doći do interneta.",

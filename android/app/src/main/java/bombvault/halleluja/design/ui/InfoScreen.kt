@@ -55,10 +55,14 @@ fun InfoPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.st
     }
     Card(stringResource(R.string.ui_card_components)) {
         Component(c, "BombVault Engine", stringResource(R.string.ui_component_engine), host.version, REPO)
-        Component(c, "restic", stringResource(R.string.ui_component_restic), c.versions?.restic, "https://github.com/restic/restic")
-        Component(c, "rclone", stringResource(R.string.ui_component_rclone), c.versions?.rclone, "https://github.com/rclone/rclone")
+        val linked = c.versions?.libraries.orEmpty()
         // Adiantum tags its versions and publishes no releases.
-        Component(c, "Adiantum", stringResource(R.string.ui_component_adiantum), c.versions?.adiantum, "https://github.com/lukechampine/adiantum", "tags")
+        Component(c, "Adiantum", stringResource(R.string.ui_component_adiantum), linked["Adiantum"], "https://github.com/lukechampine/adiantum", "tags")
+        Component(c, "age", stringResource(R.string.ui_component_age), linked["age"], "https://github.com/FiloSottile/age")
+        Component(c, "rclone", stringResource(R.string.ui_component_rclone), c.versions?.rclone, "https://github.com/rclone/rclone")
+        Component(c, "restic", stringResource(R.string.ui_component_restic), c.versions?.restic, "https://github.com/restic/restic")
+        Component(c, "Yggdrasil", stringResource(R.string.ui_component_yggdrasil), linked["Yggdrasil"], "https://github.com/yggdrasil-network/yggdrasil-go")
+        Component(c, "ParleyPort", stringResource(R.string.ui_component_parleyport), linked["ParleyPort"], "$HOME/parleyport")
         Component(c, "GlimStone", stringResource(R.string.ui_component_glimstone), GLIMSTONE, "$HOME/glimstone")
     }
     Card(stringResource(R.string.ui_card_help), stringResource(R.string.ui_about_talk) + "\n\n" + stringResource(R.string.ui_report_tip)) { Help(c) }

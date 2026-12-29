@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Zapisuje i szyfruje kopie.</string>
     <string name="ui_component_rclone">Łączy BombVault z magazynami w chmurze.</string>
     <string name="ui_component_adiantum">Szyfruje bazę danych z twoimi ustawieniami i historią.</string>
+    <string name="ui_component_age">Pieczętuje wywołania dla urządzenia, do którego są przeznaczone, kluczami postkwantowymi.</string>
+    <string name="ui_component_yggdrasil">Łączy twoje urządzenia bezpośrednio przez twój własny relay.</string>
+    <string name="ui_component_parleyport">Paruje twoje instancje BombVault i przenosi między nimi kopie zapasowe.</string>
     <string name="ui_component_glimstone">System projektowy, z którego zbudowano interfejs.</string>
     <string name="ui_corner_round">Zaokrąglone</string>
     <string name="ui_corner_soft">Łagodne</string>

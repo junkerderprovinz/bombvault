@@ -4710,6 +4710,7 @@ const pl: Partial<Translations> = {
   "tile.info.yggdrasilHint": "Łączy twoje urządzenia bezpośrednio przez twój własny relay.",
   "tile.info.ageHint": "Pieczętuje wywołania dla urządzenia, do którego są przeznaczone, kluczami postkwantowymi.",
   "tile.info.adiantumHint": "Szyfruje bazę danych z twoimi ustawieniami i historią.",
+  "tile.info.parleyportHint": "Paruje twoje instancje BombVault i przenosi między nimi kopie zapasowe.",
   "tile.info.check": "Sprawdź aktualizacje",
   "tile.info.refused.devBuild": "To kompilacja deweloperska. Nie ma numeru wydania do porównania.",
   "tile.info.refused.offline": "BombVault nie połączył się z GitHubem. Sprawdź, czy ten serwer ma dostęp do internetu.",

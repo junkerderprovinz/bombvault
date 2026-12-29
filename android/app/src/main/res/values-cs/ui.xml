@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Zapisuje a šifruje zálohy.</string>
     <string name="ui_component_rclone">Propojuje BombVault s cloudovými úložišti.</string>
     <string name="ui_component_adiantum">Šifruje databázi s tvým nastavením a historií.</string>
+    <string name="ui_component_age">Zapečetí volání pro zařízení, kterému jsou určena, postkvantovými klíči.</string>
+    <string name="ui_component_yggdrasil">Propojuje tvá zařízení napřímo přes tvůj vlastní přeposílač.</string>
+    <string name="ui_component_parleyport">Páruje tvé instance BombVaultu a přenáší mezi nimi zálohy.</string>
     <string name="ui_component_glimstone">Designový systém, ze kterého je rozhraní postavené.</string>
     <string name="ui_corner_round">Kulaté</string>
     <string name="ui_corner_soft">Jemné</string>

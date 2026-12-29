@@ -74,7 +74,7 @@ func TestVersionsPayload(t *testing.T) {
 	}
 }
 
-func TestTheVersionsNameTheYggdrasilAndAgeTheBuildLinks(t *testing.T) {
+func TestTheVersionsNameTheLibrariesTheBuildLinks(t *testing.T) {
 	probed := toolVersions
 	t.Cleanup(func() { toolVersions = probed })
 	toolVersions = func(_, _ string) ComponentVersions { return probeToolVersions("restic", "rclone", printing(nil)) }
@@ -102,8 +102,24 @@ func TestTheVersionsNameTheYggdrasilAndAgeTheBuildLinks(t *testing.T) {
 			t.Errorf("%s = %+v, want a version from go.mod, a repository and a licence", l.Name, l)
 		}
 	}
-	if strings.Join(names, ",") != "Yggdrasil,age" {
-		t.Fatalf("libraries = %v, want Yggdrasil and age", names)
+	if strings.Join(names, ",") != "Yggdrasil,age,ParleyPort" {
+		t.Fatalf("libraries = %v, want Yggdrasil, age and ParleyPort", names)
+	}
+}
+
+func TestTheVersionsNameTheInstallerOnlyWhereTheAppComesInOne(t *testing.T) {
+	probed, linked, installer := toolVersions, linkedLibraries, Installer
+	t.Cleanup(func() { toolVersions, linkedLibraries, Installer = probed, linked, installer })
+	toolVersions = func(_, _ string) ComponentVersions { return ComponentVersions{} }
+	linkedLibraries = func() []components.Component { return nil }
+
+	for version, want := range map[string]bool{"v1.3.5": true, "": false} {
+		Installer = version
+		rec := httptest.NewRecorder()
+		(&Handler{}).handleVersions(rec, httptest.NewRequest(http.MethodGet, "/api/versions", nil))
+		if got := strings.Contains(rec.Body.String(), `"installer"`); got != want {
+			t.Errorf("installer %q: %s", version, rec.Body.String())
+		}
 	}
 }
 

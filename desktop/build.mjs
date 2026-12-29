@@ -203,10 +203,14 @@ if (windows) {
     fixed: { file_version: `${numbers}.0`, product_version: `${numbers}.0` },
     info: { '0409': { ProductVersion: version, CompanyName: 'junkerderprovinz', FileDescription: 'BombVault', ProductName: 'BombVault', Comments: "Backups of this computer's folders" } },
   }, null, '\t'))
+  // The Info page names the installer the app comes in.
+  const pommelPorter = readFileSync(join(here, 'installer', 'go.mod'), 'utf8').match(/github\.com\/junkerderprovinz\/pommelporter (v\S+)/)?.[1]
+  if (!pommelPorter) throw new Error('installer/go.mod names no PommelPorter version')
+  const comesIn = installer ? ` -X github.com/junkerderprovinz/bombvault/internal/api.Installer=${pommelPorter}` : ''
   const syso = join(here, `wails_windows_${goarch}.syso`)
   wails3('generate', 'syso', '-arch', goarch, '-icon', 'build/windows/icon.ico', '-manifest', 'build/windows/wails.exe.manifest', '-info', 'build/windows/info.json', '-out', syso)
   try {
-    run('go', ['build', '-tags', 'production', '-trimpath', '-buildvcs=false', '-ldflags', `${ldflags} -H windowsgui`, '-o', join(bin, 'BombVault.exe'), '.'],
+    run('go', ['build', '-tags', 'production', '-trimpath', '-buildvcs=false', '-ldflags', `${ldflags}${comesIn} -H windowsgui`, '-o', join(bin, 'BombVault.exe'), '.'],
       here, { GOOS: 'windows', GOARCH: goarch, CGO_ENABLED: '0' })
   } finally {
     // Go links every .syso in the package, so none may be left lying around.

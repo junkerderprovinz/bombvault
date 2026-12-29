@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Menulis dan mengenkripsi cadangan.</string>
     <string name="ui_component_rclone">Menghubungkan BombVault ke penyimpanan cloud.</string>
     <string name="ui_component_adiantum">Mengenkripsi basis data yang berisi pengaturan dan riwayatmu.</string>
+    <string name="ui_component_age">Menyegel panggilan untuk perangkat tujuannya, dengan kunci pascakuantum.</string>
+    <string name="ui_component_yggdrasil">Menghubungkan perangkatmu secara langsung melalui relay-mu sendiri.</string>
+    <string name="ui_component_parleyport">Memasangkan instance BombVault-mu dan membawa cadangan di antaranya.</string>
     <string name="ui_component_glimstone">Sistem desain yang membentuk antarmuka ini.</string>
     <string name="ui_corner_round">Bulat</string>
     <string name="ui_corner_soft">Lembut</string>

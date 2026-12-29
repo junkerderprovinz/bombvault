@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Zapisuje i šifrira sigurnosne kopije.</string>
     <string name="ui_component_rclone">Povezuje BombVault s pohranom u oblaku.</string>
     <string name="ui_component_adiantum">Šifrira bazu podataka s tvojim postavkama i poviješću.</string>
+    <string name="ui_component_age">Pečati pozive za uređaj kojem su namijenjeni, postkvantnim ključevima.</string>
+    <string name="ui_component_yggdrasil">Povezuje tvoje uređaje izravno preko tvog vlastitog releja.</string>
+    <string name="ui_component_parleyport">Uparuje tvoje instance BombVaulta i prenosi sigurnosne kopije među njima.</string>
     <string name="ui_component_glimstone">Dizajnerski sustav od kojeg je sučelje izgrađeno.</string>
     <string name="ui_corner_round">Zaobljeni</string>
     <string name="ui_corner_soft">Meki</string>

@@ -4711,6 +4711,7 @@ const tr: Partial<Translations> = {
   "tile.info.yggdrasilHint": "Cihazlarını kendi rölen üzerinden doğrudan bağlar.",
   "tile.info.ageHint": "Çağrıları hedeflendikleri cihaz için kuantum sonrası anahtarlarla mühürler.",
   "tile.info.adiantumHint": "Ayarlarını ve geçmişini içeren veritabanını şifreler.",
+  "tile.info.parleyportHint": "BombVault örneklerini eşleştirir ve aralarında yedek taşır.",
   "tile.info.check": "Güncellemeleri denetle",
   "tile.info.refused.devBuild": "Bu bir geliştirme sürümü. Karşılaştırılacak bir sürüm numarası yok.",
   "tile.info.refused.offline": "BombVault GitHub'a ulaşamadı. Bu sunucunun internete çıkabildiğini denetle.",

@@ -4711,6 +4711,7 @@ const fi: Partial<Translations> = {
   "tile.info.yggdrasilHint": "Yhdistää laitteesi suoraan oman releesi kautta.",
   "tile.info.ageHint": "Sinetöi kutsut sille laitteelle, jolle ne on tarkoitettu, kvanttiturvallisilla avaimilla.",
   "tile.info.adiantumHint": "Salaa tietokannan, jossa ovat asetuksesi ja historiasi.",
+  "tile.info.parleyportHint": "Pariliittää BombVault-instanssisi ja siirtää varmuuskopioita niiden välillä.",
   "tile.info.check": "Hae päivityksiä",
   "tile.info.refused.devBuild": "Tämä on kehitysversio. Sillä ei ole julkaisunumeroa vertailtavaksi.",
   "tile.info.refused.offline": "BombVault ei tavoittanut GitHubia. Tarkista, että tämä palvelin pääsee internetiin.",

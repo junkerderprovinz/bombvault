@@ -34,11 +34,12 @@ const REFUSED: Record<UpdateCheckRefusal, TranslationKey> = {
 // Adiantum tags its versions and publishes no releases.
 const RELEASE_PAGES: Record<string, string> = { Adiantum: "https://github.com/lukechampine/adiantum/tags" };
 
-// The libraries of the kit the server links, with what each does in BombVault's own words.
+// The libraries the server links, with what each does in BombVault's own words.
 const LIBRARY_HINTS: Record<string, TranslationKey> = {
   Yggdrasil: "tile.info.yggdrasilHint",
   age: "tile.info.ageHint",
   Adiantum: "tile.info.adiantumHint",
+  ParleyPort: "tile.info.parleyportHint",
 };
 
 const LAST_CHECK = "bombvault.lastUpdateCheck";
@@ -179,6 +180,17 @@ export function InfoPage() {
           ...(versions?.libraries ?? [])
             .filter((lib) => LIBRARY_HINTS[lib.name])
             .map((lib) => ({ ...tool(lib.name, lib.repoUrl, LIBRARY_HINTS[lib.name], lib.version), releasePage: RELEASE_PAGES[lib.name] })),
+          ...(versions?.installer
+            ? [
+                {
+                  name: "PommelPorter",
+                  kind: "installer" as const,
+                  hint: words.componentsCard.installer,
+                  version: versions.installer,
+                  repoUrl: "https://github.com/junkerderprovinz/pommelporter",
+                },
+              ]
+            : []),
         ]}
         newId="settings-components"
         hueIndex={nextHue()}

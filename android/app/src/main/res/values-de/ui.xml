@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Schreibt und verschlüsselt die Sicherungen.</string>
     <string name="ui_component_rclone">Verbindet BombVault mit Cloud-Speichern.</string>
     <string name="ui_component_adiantum">Verschlüsselt die Datenbank mit deinen Einstellungen und deinem Verlauf.</string>
+    <string name="ui_component_age">Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.</string>
+    <string name="ui_component_yggdrasil">Verbindet deine Geräte direkt über dein eigenes Relay.</string>
+    <string name="ui_component_parleyport">Koppelt deine BombVault-Instanzen und bringt Sicherungen von einer zur anderen.</string>
     <string name="ui_component_glimstone">Das Design-System, aus dem die Oberfläche gebaut ist.</string>
     <string name="ui_corner_round">Rund</string>
     <string name="ui_corner_soft">Abgerundet</string>

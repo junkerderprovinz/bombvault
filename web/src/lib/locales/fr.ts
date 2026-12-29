@@ -4711,6 +4711,7 @@ const fr: Partial<Translations> = {
   "tile.info.yggdrasilHint": "Relie vos appareils directement via votre propre relais.",
   "tile.info.ageHint": "Scelle les appels pour l’appareil auquel ils sont destinés, avec des clés post-quantiques.",
   "tile.info.adiantumHint": "Chiffre la base de données contenant vos paramètres et votre historique.",
+  "tile.info.parleyportHint": "Appaire vos instances BombVault et transporte les sauvegardes de l’une à l’autre.",
   "tile.info.check": "Rechercher des mises à jour",
   "tile.info.refused.devBuild": "Ceci est une version de développement. Elle n'a pas de numéro de version à comparer.",
   "tile.info.refused.offline": "BombVault n'a pas pu joindre GitHub. Vérifiez que ce serveur a accès à Internet.",

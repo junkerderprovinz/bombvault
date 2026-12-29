@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Raksta un šifrē dublējumus.</string>
     <string name="ui_component_rclone">Savieno BombVault ar mākoņkrātuvēm.</string>
     <string name="ui_component_adiantum">Šifrē datubāzi ar taviem iestatījumiem un vēsturi.</string>
+    <string name="ui_component_age">Aizzīmogo izsaukumus ierīcei, kurai tie paredzēti, ar pēckvantu atslēgām.</string>
+    <string name="ui_component_yggdrasil">Savieno tavas ierīces tieši caur tavu paša releju.</string>
+    <string name="ui_component_parleyport">Sapāro tavas BombVault instances un pārnes dublējumus starp tām.</string>
     <string name="ui_component_glimstone">Dizaina sistēma, no kuras veidota saskarne.</string>
     <string name="ui_corner_round">Apaļi</string>
     <string name="ui_corner_soft">Mīksti</string>

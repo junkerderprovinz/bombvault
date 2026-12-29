@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Записує та шифрує копії.</string>
     <string name="ui_component_rclone">З’єднує BombVault із хмарними сховищами.</string>
     <string name="ui_component_adiantum">Шифрує базу даних із налаштуваннями та історією.</string>
+    <string name="ui_component_age">Запечатує виклики для пристрою, якому вони призначені, постквантовими ключами.</string>
+    <string name="ui_component_yggdrasil">З\'єднує твої пристрої напряму через твоє власне реле.</string>
+    <string name="ui_component_parleyport">Спаровує твої екземпляри BombVault і переносить копії між ними.</string>
     <string name="ui_component_glimstone">Дизайн-система, з якої побудовано інтерфейс.</string>
     <string name="ui_corner_round">Заокруглені</string>
     <string name="ui_corner_soft">М\'які</string>

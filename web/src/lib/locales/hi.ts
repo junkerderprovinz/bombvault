@@ -4720,6 +4720,7 @@ const hi: Partial<Translations> = {
   "tile.info.yggdrasilHint": "आपके डिवाइस को आपके अपने रिले के ज़रिए सीधे जोड़ता है।",
   "tile.info.ageHint": "कॉल को उसी डिवाइस के लिए सील करता है जिसके लिए वे बने हैं, पोस्ट-क्वांटम कुंजियों से।",
   "tile.info.adiantumHint": "आपकी सेटिंग और इतिहास वाला डेटाबेस एन्क्रिप्ट करता है।",
+  "tile.info.parleyportHint": "आपके BombVault इंस्टेंस को पेयर करता है और उनके बीच बैकअप पहुँचाता है।",
   "tile.info.check": "अपडेट खोजें",
   "tile.info.refused.devBuild": "यह डेवलपमेंट बिल्ड है। इसका तुलना करने लायक कोई रिलीज़ नंबर नहीं है।",
   "tile.info.refused.offline": "BombVault GitHub तक नहीं पहुँच सका। जाँचें कि यह सर्वर इंटरनेट तक पहुँच सकता है।",

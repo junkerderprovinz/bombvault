@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Escribe e cifra as copias.</string>
     <string name="ui_component_rclone">Conecta BombVault co almacenamento na nube.</string>
     <string name="ui_component_adiantum">Cifra a base de datos coa túa configuración e o teu historial.</string>
+    <string name="ui_component_age">Sela as chamadas para o dispositivo ao que van destinadas, con claves poscuánticas.</string>
+    <string name="ui_component_yggdrasil">Conecta os teus dispositivos directamente a través do teu propio relé.</string>
+    <string name="ui_component_parleyport">Emparella as túas instancias de BombVault e leva as copias dunha a outra.</string>
     <string name="ui_component_glimstone">O sistema de deseño co que está feita a interface.</string>
     <string name="ui_corner_round">Redondas</string>
     <string name="ui_corner_soft">Suaves</string>

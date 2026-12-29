@@ -4720,6 +4720,7 @@ const ca: Partial<Translations> = {
   "tile.info.yggdrasilHint": "Connecta els teus dispositius directament a través del teu propi repetidor.",
   "tile.info.ageHint": "Segella les crides per al dispositiu al qual van destinades, amb claus postquàntiques.",
   "tile.info.adiantumHint": "Xifra la base de dades amb la teva configuració i el teu historial.",
+  "tile.info.parleyportHint": "Aparella les teves instàncies de BombVault i porta les còpies de l'una a l'altra.",
   "tile.info.check": "Cerca actualitzacions",
   "tile.info.refused.devBuild": "Aquesta és una compilació de desenvolupament. No té cap número de versió per comparar.",
   "tile.info.refused.offline": "BombVault no ha pogut arribar a GitHub. Comprova que aquest servidor tingui accés a internet.",

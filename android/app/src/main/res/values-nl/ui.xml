@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Schrijft en versleutelt de back-ups.</string>
     <string name="ui_component_rclone">Verbindt BombVault met cloudopslag.</string>
     <string name="ui_component_adiantum">Versleutelt de database met je instellingen en geschiedenis.</string>
+    <string name="ui_component_age">Verzegelt aanroepen voor het apparaat waarvoor ze bedoeld zijn, met post-quantumsleutels.</string>
+    <string name="ui_component_yggdrasil">Verbindt je apparaten rechtstreeks via je eigen relay.</string>
+    <string name="ui_component_parleyport">Koppelt je BombVault-instanties en brengt back-ups van de een naar de ander.</string>
     <string name="ui_component_glimstone">Het designsysteem waarmee de interface is gebouwd.</string>
     <string name="ui_corner_round">Rond</string>
     <string name="ui_corner_soft">Zacht</string>

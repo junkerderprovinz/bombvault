@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Yedekleri yazar ve şifreler.</string>
     <string name="ui_component_rclone">BombVault\'u bulut depolamaya bağlar.</string>
     <string name="ui_component_adiantum">Ayarlarını ve geçmişini içeren veritabanını şifreler.</string>
+    <string name="ui_component_age">Çağrıları hedeflendikleri cihaz için kuantum sonrası anahtarlarla mühürler.</string>
+    <string name="ui_component_yggdrasil">Cihazlarını kendi rölen üzerinden doğrudan bağlar.</string>
+    <string name="ui_component_parleyport">BombVault örneklerini eşleştirir ve aralarında yedek taşır.</string>
     <string name="ui_component_glimstone">Arayüzün kurulduğu tasarım sistemi.</string>
     <string name="ui_corner_round">Yuvarlak</string>
     <string name="ui_corner_soft">Yumuşak</string>

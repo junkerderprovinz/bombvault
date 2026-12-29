@@ -386,6 +386,9 @@
     <string name="ui_component_restic">Írja és titkosítja a mentéseket.</string>
     <string name="ui_component_rclone">Összeköti a BombVaultot a felhőtárhelyekkel.</string>
     <string name="ui_component_adiantum">Titkosítja a beállításaidat és az előzményeidet tartalmazó adatbázist.</string>
+    <string name="ui_component_age">Lepecsételi a hívásokat annak az eszköznek, amelynek szólnak, posztkvantum kulcsokkal.</string>
+    <string name="ui_component_yggdrasil">Közvetlenül összeköti az eszközeidet a saját relayeden át.</string>
+    <string name="ui_component_parleyport">Párosítja a BombVault-példányaidat, és mentéseket visz át közöttük.</string>
     <string name="ui_component_glimstone">A dizájnrendszer, amelyből a felület épül.</string>
     <string name="ui_corner_round">Kerekített</string>
     <string name="ui_corner_soft">Enyhe</string>
