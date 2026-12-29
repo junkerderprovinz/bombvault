@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Händelser som bara är sparade på den här telefonen</string>
     <string name="ui_accounts">Även från konton</string>
-    <string name="ui_accounts_sub">Återställda poster sparas bara på telefonen, inte i kontot. Logga in på kontot först på en ny telefon, annars visas vissa två gånger.</string>
+    <string name="ui_accounts_tip">Återställda poster sparas bara på telefonen, inte i kontot. Logga in på kontot först på en ny telefon, annars visas vissa två gånger.</string>
     <string name="ui_not_allowed">Tillåts inte av Android</string>
     <string name="ui_wifi_fail">Wi-Fi-nätverken kunde inte sparas.</string>
     <string name="ui_selected">%1$d markerade</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Importera</string>
     <string name="ui_give_coffee">Bjud på en kaffe</string>
     <string name="ui_give_crypto">Krypto</string>
+    <string name="ui_give_fail">Sidan kunde inte läsas in. Kontrollera din internetanslutning.</string>
     <string name="ui_glyph_filled">Fyllda</string>
     <string name="ui_glyph_line">Linjer</string>
     <string name="ui_key_paper">Skriv nyckeln på papper</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Täthet</string>
     <string name="ui_look_notices">Aviseringar</string>
     <string name="ui_notice_overdue_tip">Säger till när en planerad säkerhetskopia är mer än två dagar sen.</string>
+    <string name="ui_notice_damaged_tip">Säger till när en kontroll hittar skadade säkerhetskopior.</string>
     <string name="ui_notice_comeback_tip">Säger till när du installerar en app som BombVault har kvar data från.</string>
     <string name="ui_look_quiet">Tysta aviseringar</string>
     <string name="ui_look_quiet_tip">Döljer meddelanden om att något lyckades, som bekräftelser för sparande och kopiering. Fel och allt annat som behöver dig visas fortfarande.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">Listan var inaktuell. Öppna den igen.</string>
     <string name="ui_clean_locked">Inget kan tas bort på den här lagringsplatsen.</string>
     <string name="ui_busy">Något annat körs fortfarande. Försök igen om en stund.</string>
+    <string name="why_unreachable">Jag når inte lagringsplatsen. Kontrollera din anslutning.</string>
+    <string name="why_sign_in">Lagringsplatsen nekade inloggningen. Logga in igen.</string>
+    <string name="why_full">Det finns inget utrymme kvar på lagringsplatsen eller i telefonen. Frigör lite plats och försök igen.</string>
+    <string name="why_denied">BombVault får inte läsa eller skriva där. Kontrollera filåtkomsten.</string>
+    <string name="why_folder">Jag hittar inte mappen.</string>
+    <string name="why_key">Nyckeln passar inte till säkerhetskopiorna på lagringsplatsen.</string>
+    <string name="why_root">BombVault behöver root för detta och har det inte just nu.</string>
+    <string name="why_interrupted">Det här avbröts innan det var klart.</string>
+    <string name="why_locked">En annan enhet använder lagringsplatsen just nu. Försök igen senare.</string>
+    <string name="why_no_backups">Jag hittar inte säkerhetskopiorna på lagringsplatsen.</string>
+    <string name="why_unknown_place">Jag känner inte igen lagringsplatsen längre. Om du har ändrat något där får du ställa in den igen.</string>
+    <string name="why_attachments">Bilagor som saknas för att telefonen inte kunde läsa dem: %1$d</string>
+    <string name="why_phone_full">Telefonen är för full för bilderna i dina meddelanden. Det saknas fortfarande %1$s.</string>
     <string name="ui_quick_gone">Ta bort kopior av borttagna appar</string>
     <string name="ui_quick_gone_tip">De här apparna finns inte längre på telefonen. Deras säkerhetskopior tas bort och bara skyddade blir kvar.</string>
     <string name="ui_tile">Rutan ”Säkerhetskopiera nu”</string>
@@ -699,7 +714,10 @@
     <string name="ui_check_running">Kontrollerar</string>
     <string name="ui_check_ok">Allt är helt</string>
     <string name="ui_check_bad">Kontrollen hittade ett problem</string>
+    <string name="ui_check_unfinished">Kontrollen blev inte klar</string>
     <string name="ui_check_start_fail">Jag kunde inte starta kontrollen.</string>
+    <string name="ui_check_auto">Kontrollera en gång i månaden</string>
+    <string name="ui_check_auto_tip">Efter en säkerhetskopia kontrollerar telefonen själv, så länge den laddar och är på Wi-Fi utan datagräns. Du hör bara av det om något är skadat.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nej</string>
     <string name="ui_add">Lägg till</string>

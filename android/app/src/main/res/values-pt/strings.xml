@@ -15,6 +15,7 @@
     <string name="engine_stop">Desligar</string>
     <string name="notice_kind_failed">O backup falhou</string>
     <string name="notice_kind_overdue">Backup atrasado</string>
+    <string name="notice_kind_damaged">Backups danificados</string>
     <string name="notice_kind_comeback">Dados de apps para recuperar</string>
     <string name="notice_failed">Houve um problema no último backup</string>
     <string name="notice_overdue">Seu backup está atrasado</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">O BombVault ainda tem os dados dele de %1$s. Quer recuperá-los?</string>
     <string name="notice_comeback_btn">Recuperar</string>
     <string name="notice_never">Este celular ainda não tem backup.</string>
+    <string name="notice_damaged">Parte dos seus backups está danificada</string>
+    <string name="notice_damaged_sub">A verificação de %1$s encontrou danos. É melhor fazer o próximo backup em um lugar novo.</string>
     <string name="tile_running">Rodando, %1$d%%</string>
     <string name="tile_just_now">Agora mesmo</string>
     <string name="tile_not_set_up">Ainda não configurado</string>

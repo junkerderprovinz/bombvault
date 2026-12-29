@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalendář</string>
     <string name="ui_calendar_sub">Události uložené jen v tomto telefonu</string>
     <string name="ui_accounts">Také z účtů</string>
-    <string name="ui_accounts_sub">Obnovené položky se uloží jen v telefonu, ne v účtu. Na novém telefonu se nejdřív přihlas k účtu, jinak se některé objeví dvakrát.</string>
+    <string name="ui_accounts_tip">Obnovené položky se uloží jen v telefonu, ne v účtu. Na novém telefonu se nejdřív přihlas k účtu, jinak se některé objeví dvakrát.</string>
     <string name="ui_not_allowed">Android to nepovolil</string>
     <string name="ui_wifi_fail">Sítě Wi-Fi se nepodařilo uložit.</string>
     <string name="ui_selected">Vybráno: %1$d</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Kup mi kávu</string>
     <string name="ui_give_crypto">Krypto</string>
+    <string name="ui_give_fail">Stránku se nepodařilo načíst. Zkontroluj připojení k internetu.</string>
     <string name="ui_glyph_filled">Vyplněné</string>
     <string name="ui_glyph_line">Čáry</string>
     <string name="ui_key_paper">Zapiš si klíč na papír</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Hustota</string>
     <string name="ui_look_notices">Oznámení</string>
     <string name="ui_notice_overdue_tip">Dá ti vědět, když má plánovaná záloha víc než dva dny zpoždění.</string>
+    <string name="ui_notice_damaged_tip">Dá ti vědět, když kontrola najde poškozené zálohy.</string>
     <string name="ui_notice_comeback_tip">Dá ti vědět, když nainstaluješ aplikaci, jejíž data BombVault pořád má.</string>
     <string name="ui_look_quiet">Tichá oznámení</string>
     <string name="ui_look_quiet_tip">Skryje hlášení o úspěchu, třeba potvrzení uložení a kopírování. Chyby a všechno ostatní, co tě potřebuje, se dál zobrazí.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">Seznam už nebyl aktuální. Otevři ho prosím znovu.</string>
     <string name="ui_clean_locked">Na tomto místě uložení nejde nic smazat.</string>
     <string name="ui_busy">Ještě běží něco jiného. Zkus to za chvíli znovu.</string>
+    <string name="why_unreachable">K místu uložení se nedostanu. Zkontroluj prosím připojení.</string>
+    <string name="why_sign_in">Místo uložení odmítlo přihlášení. Přihlas se prosím znovu.</string>
+    <string name="why_full">V místě uložení nebo v telefonu už není volné místo. Trochu ho uvolni a zkus to znovu.</string>
+    <string name="why_denied">BombVault tam nesmí číst ani zapisovat. Zkontroluj prosím přístup k souborům.</string>
+    <string name="why_folder">Nemůžu najít složku.</string>
+    <string name="why_key">Klíč nepasuje k zálohám na místě uložení.</string>
+    <string name="why_root">BombVault na to potřebuje root a teď ho nemá.</string>
+    <string name="why_interrupted">Tohle se přerušilo dřív, než to bylo hotové.</string>
+    <string name="why_locked">Místo uložení teď používá jiné zařízení. Zkus to prosím později znovu.</string>
+    <string name="why_no_backups">Na místě uložení nemůžu najít zálohy.</string>
+    <string name="why_unknown_place">Místo uložení už nepoznávám. Jestli jsi tam něco změnil, nastav ho znovu.</string>
+    <string name="why_attachments">Chybějící přílohy, které telefon nedokázal přečíst: %1$d</string>
+    <string name="why_phone_full">Telefon je příliš plný na obrázky z tvých zpráv. Chybí ještě %1$s.</string>
     <string name="ui_quick_gone">Smazat zálohy odebraných aplikací</string>
     <string name="ui_quick_gone_tip">Tyto aplikace už v telefonu nejsou. Jejich zálohy se smažou a zůstanou jen chráněné.</string>
     <string name="ui_tile">Dlaždice „Zálohovat teď“</string>
@@ -725,7 +740,10 @@
     <string name="ui_check_running">Probíhá kontrola</string>
     <string name="ui_check_ok">Všechno je v pořádku</string>
     <string name="ui_check_bad">Kontrola našla problém</string>
+    <string name="ui_check_unfinished">Kontrola se nedokončila</string>
     <string name="ui_check_start_fail">Kontrolu se mi nepodařilo spustit.</string>
+    <string name="ui_check_auto">Kontrolovat jednou za měsíc</string>
+    <string name="ui_check_auto_tip">Po záloze telefon kontroluje sám, dokud se nabíjí a je na Wi-Fi bez datového limitu. Dozvíš se o tom, jen když je něco poškozené.</string>
     <string name="ui_yes">Ano</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Přidat</string>

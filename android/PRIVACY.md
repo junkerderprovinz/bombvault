@@ -116,9 +116,15 @@ neither stores nor sends it. No one else takes part.
 
 ### When you open a link or donate
 
-The links to the manual, GitHub, Discord, PayPal, Buy Me a Coffee, Shizuku and
-the version numbers open in your browser. The app itself sends nothing there.
-**Crypto** copies a Bitcoin address to the clipboard.
+The links to the manual, GitHub, Discord, Shizuku and the version numbers open in
+your browser. The app itself sends nothing there.
+
+**Buy me a coffee** and **PayPal** open the service's own page in a window of the
+app. It loads only when you tap the button. The service sees your IP address and
+what you type there, and it can leave cookies in the app, as it would in a
+browser. BombVault does not read any of it. For what the service does with it,
+its own privacy policy applies. **Crypto** copies a Bitcoin address to the
+clipboard.
 
 **Bug report** saves a ZIP file wherever you choose, for you to attach to a bug
 report. It holds the app and Android versions, the phone model, the language,

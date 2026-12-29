@@ -15,6 +15,7 @@
     <string name="engine_stop">Tắt</string>
     <string name="notice_kind_failed">Sao lưu không thành công</string>
     <string name="notice_kind_overdue">Quá hạn sao lưu</string>
+    <string name="notice_kind_damaged">Bản sao lưu bị hỏng</string>
     <string name="notice_kind_comeback">Dữ liệu ứng dụng có thể lấy lại</string>
     <string name="notice_failed">Lần sao lưu gần nhất gặp sự cố</string>
     <string name="notice_overdue">Đã quá hạn sao lưu</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVault vẫn còn dữ liệu của ứng dụng này từ ngày %1$s. Bạn có muốn lấy lại không?</string>
     <string name="notice_comeback_btn">Lấy lại</string>
     <string name="notice_never">Điện thoại này chưa có bản sao lưu nào.</string>
+    <string name="notice_damaged">Một phần bản sao lưu của bạn bị hỏng</string>
+    <string name="notice_damaged_sub">Lần kiểm tra ngày %1$s phát hiện hư hỏng. Lần sao lưu tới bạn nên chọn một nơi mới.</string>
     <string name="tile_running">Đang chạy, %1$d%%</string>
     <string name="tile_just_now">Vừa xong</string>
     <string name="tile_not_set_up">Chưa thiết lập</string>

@@ -68,7 +68,7 @@
     <string name="ui_calendar">تقویم</string>
     <string name="ui_calendar_sub">رویدادهایی که فقط روی همین گوشی ذخیره شدن</string>
     <string name="ui_accounts">از حساب‌ها هم</string>
-    <string name="ui_accounts_sub">موارد بازیابی‌شده فقط روی گوشی ذخیره می‌شن، نه توی حساب. روی گوشی جدید اول وارد حساب شو، وگرنه بعضی‌ها دو بار نشون داده می‌شن.</string>
+    <string name="ui_accounts_tip">موارد بازیابی‌شده فقط روی گوشی ذخیره می‌شن، نه توی حساب. روی گوشی جدید اول وارد حساب شو، وگرنه بعضی‌ها دو بار نشون داده می‌شن.</string>
     <string name="ui_not_allowed">اندروید اجازه نداده</string>
     <string name="ui_wifi_fail">شبکه‌های Wi-Fi ذخیره نشدند.</string>
     <string name="ui_selected">%1$d انتخاب شده</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">وارد کردن</string>
     <string name="ui_give_coffee">یک قهوه مهمانم کن</string>
     <string name="ui_give_crypto">رمزارز</string>
+    <string name="ui_give_fail">صفحه بارگیری نشد. اتصال اینترنت خود را بررسی کنید.</string>
     <string name="ui_glyph_filled">توپر</string>
     <string name="ui_glyph_line">خطی</string>
     <string name="ui_key_paper">کلید را روی کاغذ بنویس</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">تراکم</string>
     <string name="ui_look_notices">اعلان‌ها</string>
     <string name="ui_notice_overdue_tip">وقتی یک پشتیبان‌گیری برنامه‌ریزی‌شده بیش از دو روز عقب بیفته، بهت خبر می‌ده.</string>
+    <string name="ui_notice_damaged_tip">وقتی بررسی پشتیبان خراب پیدا کنه، بهت خبر می‌ده.</string>
     <string name="ui_notice_comeback_tip">وقتی برنامه‌ای نصب کنی که BombVault هنوز داده‌هاش رو داره، بهت خبر می‌ده.</string>
     <string name="ui_look_quiet">اعلان‌های بی‌صدا</string>
     <string name="ui_look_quiet_tip">پیام‌های موفقیت، مثل تأیید ذخیره و کپی، را پنهان می‌کند. خطاها و هر چیز دیگری که به تو نیاز دارد، همچنان نشان داده می‌شوند.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">فهرست دیگه به‌روز نبود. لطفاً دوباره بازش کن.</string>
     <string name="ui_clean_locked">توی این محل ذخیره نمی‌شه چیزی حذف کرد.</string>
     <string name="ui_busy">یه کار دیگه هنوز در حال اجراست. چند لحظه دیگه دوباره امتحان کن.</string>
+    <string name="why_unreachable">به محل ذخیره دسترسی ندارم. لطفاً اتصالت را بررسی کن.</string>
+    <string name="why_sign_in">محل ذخیره ورود را رد کرد. لطفاً دوباره وارد شو.</string>
+    <string name="why_full">توی محل ذخیره یا گوشی دیگه جای خالی نیست. کمی جا باز کن و دوباره امتحان کن.</string>
+    <string name="why_denied">BombVault اجازه خواندن یا نوشتن در اونجا را نداره. لطفاً دسترسی به فایل‌ها را بررسی کن.</string>
+    <string name="why_folder">پوشه را پیدا نمی‌کنم.</string>
+    <string name="why_key">کلید به پشتیبان‌های این محل ذخیره نمی‌خوره.</string>
+    <string name="why_root">BombVault برای این کار روت لازم داره و الان نداره.</string>
+    <string name="why_interrupted">این کار پیش از تموم شدن قطع شد.</string>
+    <string name="why_locked">یه دستگاه دیگه الان از محل ذخیره استفاده می‌کنه. لطفاً بعداً دوباره امتحان کن.</string>
+    <string name="why_no_backups">پشتیبان‌ها را در محل ذخیره پیدا نمی‌کنم.</string>
+    <string name="why_unknown_place">دیگه محل ذخیره را نمی‌شناسم. اگه اونجا چیزی را عوض کردی، دوباره تنظیمش کن.</string>
+    <string name="why_attachments">پیوست‌های جاافتاده که گوشی نتونست بخونه: %1$d</string>
+    <string name="why_phone_full">گوشی برای عکس‌های پیام‌هات زیادی پره. هنوز %1$s جا کمه.</string>
     <string name="ui_quick_gone">حذف پشتیبان برنامه‌های پاک‌شده</string>
     <string name="ui_quick_gone_tip">این برنامه‌ها دیگه روی گوشی نیستن. پشتیبان‌هاشون حذف می‌شه و فقط محافظت‌شده‌ها می‌مونن.</string>
     <string name="ui_tile">کاشی «همین حالا پشتیبان بگیر»</string>
@@ -699,7 +714,10 @@
     <string name="ui_check_running">در حال بررسی</string>
     <string name="ui_check_ok">همه‌چیز سالمه</string>
     <string name="ui_check_bad">بررسی یک مشکل پیدا کرد</string>
+    <string name="ui_check_unfinished">بررسی کامل نشد</string>
     <string name="ui_check_start_fail">نتونستم بررسی را شروع کنم.</string>
+    <string name="ui_check_auto">ماهی یک بار بررسی کن</string>
+    <string name="ui_check_auto_tip">بعد از پشتیبان‌گیری، گوشی خودش بررسی می‌کنه، تا وقتی که در حال شارژه و به Wi-Fi بدون محدودیت داده وصله. فقط وقتی خبردار می‌شی که چیزی خراب باشه.</string>
     <string name="ui_yes">بله</string>
     <string name="ui_no">نه</string>
     <string name="ui_add">افزودن</string>

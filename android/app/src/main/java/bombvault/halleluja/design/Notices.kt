@@ -19,10 +19,11 @@ val NoticeKind.title: Int
     get() = when (this) {
         NoticeKind.Failed -> R.string.notice_kind_failed
         NoticeKind.Overdue -> R.string.notice_kind_overdue
+        NoticeKind.Damaged -> R.string.notice_kind_damaged
         NoticeKind.Comeback -> R.string.notice_kind_comeback
     }
 
-/** The notifications about the backups that carry one button. A [tag] tells several with the same id apart. */
+/** The notifications about the backups, most of them with a button. A [tag] tells several with the same id apart. */
 class Notices(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
@@ -41,10 +42,10 @@ class Notices(private val context: Context) {
         switches.prepare()
     }
 
-    fun show(kind: NoticeKind, id: Int, title: String, text: String, button: Int, does: PendingIntent, tag: String? = null) =
+    fun show(kind: NoticeKind, id: Int, title: String, text: String, button: Int? = null, does: PendingIntent? = null, tag: String? = null) =
         switches.tell(kind, show = { post(kind, id, title, text, button, does, tag) }, clear = { clear(id, tag) })
 
-    private fun post(kind: NoticeKind, id: Int, title: String, text: String, button: Int, does: PendingIntent, tag: String?) {
+    private fun post(kind: NoticeKind, id: Int, title: String, text: String, button: Int?, does: PendingIntent?, tag: String?) {
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         manager.notify(
             tag,
@@ -55,7 +56,7 @@ class Notices(private val context: Context) {
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(open)
-                .addAction(0, context.getString(button), does)
+                .apply { if (button != null) addAction(0, context.getString(button), does) }
                 .setAutoCancel(true)
                 .build(),
         )

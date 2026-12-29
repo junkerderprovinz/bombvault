@@ -11182,7 +11182,7 @@ export const de: Translations = {
   "appImport.versionTooNew": "Diese Sicherung stammt von einem neueren {app}. Aktualisiere zuerst {app} und versuch es dann noch einmal.",
   "appImport.wrongApp": "{app} sagt, diese Sicherung ist keine eigene.",
   "appImport.keyMissing": "{app} braucht das Passwort, mit dem diese Sicherung gemacht wurde. Gib es in {app} ein.",
-  "appImport.unreadable": "{app} kann diese Sicherung nicht lesen. Gibt es ein neueres {app}, aktualisiere es und versuch es noch einmal.",
+  "appImport.unreadable": "{app} kann diese Sicherung nicht lesen. Falls es ein neueres {app} gibt, aktualisiere es und versuch es noch einmal.",
   "appImport.broken": "Die Sicherung ist unterwegs abgerissen, und {app} hat alles so behalten, wie es war. Bitte versuch es noch einmal.",
   "appImport.failed": "{app} hat die Sicherung nicht angenommen: {reason}",
   "entry.restore.title": "{name} wiederherstellen",

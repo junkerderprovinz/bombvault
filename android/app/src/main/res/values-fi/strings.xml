@@ -15,6 +15,7 @@
     <string name="engine_stop">Sammuta</string>
     <string name="notice_kind_failed">Varmuuskopiointi epäonnistui</string>
     <string name="notice_kind_overdue">Varmuuskopio myöhässä</string>
+    <string name="notice_kind_damaged">Vioittuneita varmuuskopioita</string>
     <string name="notice_kind_comeback">Palautettavissa olevat sovellustiedot</string>
     <string name="notice_failed">Viime varmuuskopioinnissa oli ongelma</string>
     <string name="notice_overdue">Varmuuskopiosi on myöhässä</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVaultilla on yhä sen tiedot päivältä %1$s. Haluatko ne takaisin?</string>
     <string name="notice_comeback_btn">Tuo takaisin</string>
     <string name="notice_never">Tästä puhelimesta ei ole vielä varmuuskopiota.</string>
+    <string name="notice_damaged">Osa varmuuskopioistasi on vioittunut</string>
+    <string name="notice_damaged_sub">Tarkistus löysi vaurioita. Päivä: %1$s. Seuraava varmuuskopio kannattaa tehdä uuteen paikkaan.</string>
     <string name="tile_running">Käynnissä, %1$d %%</string>
     <string name="tile_just_now">Juuri nyt</string>
     <string name="tile_not_set_up">Ei vielä määritetty</string>

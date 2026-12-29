@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalendar</string>
     <string name="ui_calendar_sub">Acara yang disimpan pada telefon ini sahaja</string>
     <string name="ui_accounts">Juga daripada akaun</string>
-    <string name="ui_accounts_sub">Entri yang dipulihkan disimpan pada telefon sahaja, bukan dalam akaun. Pada telefon baharu, log masuk ke akaun dahulu, jika tidak sesetengahnya muncul dua kali.</string>
+    <string name="ui_accounts_tip">Entri yang dipulihkan disimpan pada telefon sahaja, bukan dalam akaun. Pada telefon baharu, log masuk ke akaun dahulu, jika tidak sesetengahnya muncul dua kali.</string>
     <string name="ui_not_allowed">Tidak dibenarkan oleh Android</string>
     <string name="ui_wifi_fail">Rangkaian Wi-Fi tidak dapat disimpan.</string>
     <string name="ui_selected">%1$d dipilih</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Belanja saya kopi</string>
     <string name="ui_give_crypto">Kripto</string>
+    <string name="ui_give_fail">Halaman tidak dapat dimuatkan. Semak sambungan Internet anda.</string>
     <string name="ui_glyph_filled">Berisi</string>
     <string name="ui_glyph_line">Garisan</string>
     <string name="ui_key_paper">Tulis kunci di atas kertas</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Kepadatan</string>
     <string name="ui_look_notices">Pemberitahuan</string>
     <string name="ui_notice_overdue_tip">Memberitahu anda apabila sandaran berjadual lewat lebih daripada dua hari.</string>
+    <string name="ui_notice_damaged_tip">Memberitahu anda apabila pemeriksaan menemui sandaran yang rosak.</string>
     <string name="ui_notice_comeback_tip">Memberitahu anda apabila anda memasang apl yang datanya masih disimpan BombVault.</string>
     <string name="ui_look_quiet">Pemberitahuan senyap</string>
     <string name="ui_look_quiet_tip">Menyembunyikan notis kejayaan seperti pengesahan simpan dan salin. Ralat, dan apa-apa lagi yang memerlukan anda, tetap dipaparkan.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">Senarai itu sudah lapuk. Sila buka semula.</string>
     <string name="ui_clean_locked">Tiada apa boleh dipadam di tempat simpanan ini.</string>
     <string name="ui_busy">Sesuatu yang lain masih berjalan. Cuba lagi sebentar nanti.</string>
+    <string name="why_unreachable">Saya tidak dapat mencapai tempat simpanan. Sila periksa sambungan anda.</string>
+    <string name="why_sign_in">Tempat simpanan menolak log masuk. Sila log masuk semula.</string>
+    <string name="why_full">Tiada ruang lagi di tempat simpanan atau pada telefon. Kosongkan sedikit ruang dan cuba lagi.</string>
+    <string name="why_denied">BombVault tidak dibenarkan membaca atau menulis di situ. Sila periksa akses fail.</string>
+    <string name="why_folder">Saya tidak menemui folder itu.</string>
+    <string name="why_key">Kunci ini tidak sepadan dengan sandaran di tempat simpanan.</string>
+    <string name="why_root">BombVault memerlukan root untuk ini dan tidak memilikinya sekarang.</string>
+    <string name="why_interrupted">Ini terganggu sebelum selesai.</string>
+    <string name="why_locked">Peranti lain sedang menggunakan tempat simpanan. Sila cuba lagi nanti.</string>
+    <string name="why_no_backups">Saya tidak menemui sandaran di tempat simpanan.</string>
+    <string name="why_unknown_place">Saya tidak lagi mengenali tempat simpanan ini. Jika anda mengubah sesuatu di situ, sediakan semula.</string>
+    <string name="why_attachments">Lampiran yang hilang kerana telefon tidak dapat membacanya: %1$d</string>
+    <string name="why_phone_full">Telefon terlalu penuh untuk gambar dalam mesej anda. Masih kurang %1$s.</string>
     <string name="ui_quick_gone">Padam sandaran apl yang dialih keluar</string>
     <string name="ui_quick_gone_tip">Apl ini tiada lagi pada telefon. Sandarannya dipadam dan hanya yang dilindungi kekal.</string>
     <string name="ui_tile">Jubin “Sandar sekarang”</string>
@@ -686,7 +701,10 @@
     <string name="ui_check_running">Sedang memeriksa</string>
     <string name="ui_check_ok">Semuanya elok</string>
     <string name="ui_check_bad">Pemeriksaan menemui masalah</string>
+    <string name="ui_check_unfinished">Pemeriksaan tidak selesai</string>
     <string name="ui_check_start_fail">Saya tidak dapat memulakan pemeriksaan.</string>
+    <string name="ui_check_auto">Periksa sebulan sekali</string>
+    <string name="ui_check_auto_tip">Selepas sandaran, telefon memeriksa sendiri selagi ia dicas dan berada pada Wi-Fi tanpa had data. Anda hanya diberitahu jika ada yang rosak.</string>
     <string name="ui_yes">Ya</string>
     <string name="ui_no">Tidak</string>
     <string name="ui_add">Tambah</string>

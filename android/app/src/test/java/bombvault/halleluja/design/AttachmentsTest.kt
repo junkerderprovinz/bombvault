@@ -4,6 +4,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -48,5 +49,17 @@ class AttachmentsTest {
         }
         assertNull(keepAttachment(SequenceInputStream(ByteArrayInputStream(ByteArray(100_000)), broken), folder))
         assertEquals(0, folder.list()!!.size)
+    }
+
+    @Test
+    fun attachmentsThatDoNotFitNameWhatIsMissing() {
+        val full = assertThrows(PhoneFull::class.java) { checkRoom(needed = 3_000, free = RESERVE + 1_000) }
+        assertEquals(2_000, full.missing)
+    }
+
+    @Test
+    fun attachmentsThatFitAndMessagesWithoutAnyNeedNothingMore() {
+        checkRoom(needed = 3_000, free = RESERVE + 3_000)
+        checkRoom(needed = 0, free = 0)
     }
 }

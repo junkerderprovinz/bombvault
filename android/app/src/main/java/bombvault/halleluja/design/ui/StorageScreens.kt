@@ -45,8 +45,6 @@ import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimProgressBar
 import io.github.junkerderprovinz.glimstone.GlimStorageMarks
 import io.github.junkerderprovinz.glimstone.GlimText
-import io.github.junkerderprovinz.glimstone.GlimTextStep
-import io.github.junkerderprovinz.glimstone.GlimTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -84,7 +82,7 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
         }
         if (room.cardMissing) GlimNotice(stringResource(R.string.ui_need_card), tone = GlimNoticeTone.Warn)
         if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End).padding(top = GlimMetrics.space4))
-        if (c.phoneMode && c.storageChoice != null) CheckRow(c)
+        if (c.phoneMode && c.storageChoice != null) CheckRows(c)
     }
     Card(stringResource(R.string.ui_stor_new)) {
         ListRow(stringResource(R.string.ui_stor_phone), glyph = GlimGlyphs.phone, onClick = { c.window = Window.PickFolder(FolderUse.Storage) })
@@ -94,25 +92,27 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
     }
 }
 
-/** Reads part of the backups when asked and says how that went. */
+/** Reads part of the backups, when asked or once a month by itself, and says how that went. */
 @Composable
-private fun CheckRow(c: AppController) {
-    val job by c.check.state.collectAsState()
+private fun CheckRows(c: AppController) {
+    val check by c.check.state.collectAsState()
     LaunchedEffect(Unit) { c.followCheck() }
+    val job = check.job
+    val last = check.last
     val state = when {
         job.running -> stringResource(R.string.ui_check_running)
-        job.endedAt == 0L -> stringResource(R.string.ui_check_never)
-        job.error.isEmpty() -> stringResource(R.string.ui_check_ok)
-        else -> stringResource(R.string.ui_check_bad)
+        job.unfinished -> stringResource(R.string.ui_check_unfinished)
+        last == null -> stringResource(R.string.ui_check_never)
+        else -> stringResource(if (last.damaged) R.string.ui_check_bad else R.string.ui_check_ok) + " · " + whenText(last.at)
     }
-    val at = if (job.endedAt > 0) whenText(job.endedAt) else ""
     TipRow(
         stringResource(R.string.ui_check), stringResource(R.string.ui_check_tip), GlimGlyphs.search, Modifier.padding(top = GlimMetrics.space4),
-        sub = listOf(state, at, job.error).filter { it.isNotEmpty() }.joinToString(" · "),
+        sub = listOfNotNull(state, job.failure?.takeIf { job.unfinished }?.let { reasonOf(it) }).joinToString(" · "),
     ) {
         if (!job.running) Btn(stringResource(R.string.ui_check_go), GlimGlyphs.search, { c.checkBackups() }, Modifier.snug())
     }
     if (job.running) GlimProgressBar(null, state)
+    SwitchRow(stringResource(R.string.ui_check_auto), check.auto, { c.setAutoCheck(it) }, stringResource(R.string.ui_check_auto_tip))
 }
 
 /** Signs into the place of the backups again, with the page its kind is connected on. */
@@ -367,8 +367,7 @@ private fun SignInPage(c: AppController, p: Provider, again: Storage?) = SubPage
     when (val now = step) {
         SignInStep.Idle -> Card {
             Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
-                if (p.mark != null) ProviderHead(p.name, p.mark)
-                GlimText(stringResource(R.string.ui_signin_tip), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+                ProviderHead(p.name, p.mark, stringResource(R.string.ui_signin_tip))
                 Btn(
                     stringResource(R.string.ui_signin_go, p.name), GlimGlyphs.signIn,
                     { work = c.scope.launch { if (again == null) c.signIn.start(p.id) else c.signIn.renew(again) } },

@@ -718,3 +718,28 @@ func TestCallWatcherBracketsCommandsThatPrintStatus(t *testing.T) {
 		}
 	})
 }
+
+func TestOnlyDamageMakesACheckSayTheRepositoryIsDamaged(t *testing.T) {
+	check := []string{"-r", "/repo", "check", "--read-data-subset=5%"}
+	end := "\nFatal: repository contains errors"
+	for name, tc := range map[string]struct {
+		args    []string
+		stderr  string
+		damaged bool
+	}{
+		"a damaged pack":          {check, "Pack ID does not match, want 1234, got 5678" + end, true},
+		"a lost pack":             {check, "pack 1234: does not exist" + end, true},
+		"a damaged key":           {check, "Fatal: config or key 1234 is damaged: ciphertext verification failed", true},
+		"a pack that never came":  {check, `error for pack 1234: download error: Get "https://box/1234": EOF` + end, false},
+		"a lost connection":       {check, "Load(<index/1234>) failed: dial tcp 10.0.0.9:443: i/o timeout" + end, false},
+		"a second attempt":        {check, "check successful on second attempt, original error pack 1234" + end, false},
+		"a locked repository":     {check, "Fatal: repository is already locked", false},
+		"another command than it": {[]string{"-r", "/repo", "prune"}, "repository contains errors", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := errors.Is(stderrError(tc.args, tc.stderr), ErrRepoDamaged); got != tc.damaged {
+				t.Errorf("damaged = %v, want %v", got, tc.damaged)
+			}
+		})
+	}
+}

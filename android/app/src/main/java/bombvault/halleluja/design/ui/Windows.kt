@@ -98,6 +98,9 @@ private const val FLING = 1200f
  * its head at any time and from its body while that stands at the top. [actions] get a function that
  * closes the window with the same slide. With a [list] the [content] stands still over it. A window
  * that asks leads with a [picture], and the title stands under it as the question.
+ *
+ * A window with a [brand] shows a page of that service in its [content]. It is as tall as the screen
+ * allows and only closes by its buttons or by Back, which [onBack] may use up for the page.
  */
 @Composable
 fun BottomSheet(
@@ -106,6 +109,8 @@ fun BottomSheet(
     tip: String? = null,
     sub: String? = null,
     picture: GlimArtData? = null,
+    brand: BrandBand? = null,
+    onBack: () -> Boolean = { false },
     actions: (@Composable (close: () -> Unit) -> Unit)? = null,
     list: (LazyListScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -125,14 +130,14 @@ fun BottomSheet(
     val drop: (Float) -> Unit = { speed ->
         if (down.value > 0.25f || speed > FLING) leave() else scope.launch { down.animateTo(0f, tween(motion.controlDur, easing = motion.ease)) }
     }
-    Dialog(leave, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog({ if (!onBack()) leave() }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect { window?.setDimAmount(0f) }
         val c = GlimTheme.colors
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             Box(
                 Modifier.fillMaxSize().alpha(1f - down.value).background(c.glimScrim)
-                    .clickable(remember { MutableInteractionSource() }, indication = null, onClick = leave),
+                    .clickable(remember { MutableInteractionSource() }, indication = null, enabled = brand == null, onClick = leave),
             )
             val corner = glimOutline(c.shape.card)
             Column(
@@ -140,12 +145,18 @@ fun BottomSheet(
                     .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
                     .padding(GlimMetrics.space4)
                     .fillMaxWidth()
-                    .heightIn(max = LocalWindowInfo.current.containerDpSize.height * 0.85f)
+                    .then(LocalWindowInfo.current.containerDpSize.height.let { if (brand == null) Modifier.heightIn(max = it * 0.85f) else Modifier.height(it * 0.95f) })
                     .onSizeChanged { height = it.height }
                     .offset { IntOffset(0, (down.value * height * 1.1f).roundToInt()) }
                     .glimSurface(c.surfaceOverlay, corner, GlimTheme.lighting.modal)
                     .semantics { paneTitle = title },
             ) {
+                if (brand != null) {
+                    BrandHead(brand, title)
+                    Column(Modifier.weight(1f).padding(horizontal = GlimMetrics.space4).padding(top = GlimMetrics.space4), content = content)
+                    if (actions != null) EqualButtons { actions(leave) }
+                    return@Column
+                }
                 Column(Modifier.fillMaxWidth().draggable(rememberDraggableState(drag), Orientation.Vertical, onDragStopped = { drop(it) })) {
                     if (picture != null && roomForPicture(LocalWindowInfo.current.containerDpSize.height)) {
                         PictureBand(picture)
@@ -187,6 +198,28 @@ fun BottomSheet(
 private val PICTURE_FROM = 480.dp
 
 internal fun roomForPicture(window: Dp): Boolean = window >= PICTURE_FROM
+
+/** A service's [logo] on the [ground] it is drawn for. */
+class BrandBand(val ground: Color, val logo: @Composable () -> Unit)
+
+/** The logo of a service across the top of its window, or its [name] where the window is too low. */
+@Composable
+private fun BrandHead(brand: BrandBand, name: String) {
+    if (!roomForPicture(LocalWindowInfo.current.containerDpSize.height)) {
+        Named(name, null, Modifier.padding(horizontal = GlimMetrics.space8).padding(top = GlimMetrics.space8), GlimTextStep.Title)
+        return
+    }
+    val corner = GlimTheme.colors.shape.card.dp
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(88.dp)
+            .clip(RoundedCornerShape(topStart = corner, topEnd = corner))
+            .background(brand.ground)
+            .semantics { heading(); contentDescription = name },
+        contentAlignment = Alignment.Center,
+    ) { brand.logo() }
+}
 
 /** The [picture] of what a yes sets off, across the top of a window with the grip on it. */
 @Composable

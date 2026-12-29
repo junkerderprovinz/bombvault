@@ -68,7 +68,7 @@
     <string name="ui_calendar">Календар</string>
     <string name="ui_calendar_sub">Събития, запазени само на този телефон</string>
     <string name="ui_accounts">И от акаунти</string>
-    <string name="ui_accounts_sub">Възстановените записи се пазят само на телефона, не в акаунта. На нов телефон първо влез в акаунта, иначе някои ще се появят два пъти.</string>
+    <string name="ui_accounts_tip">Възстановените записи се пазят само на телефона, не в акаунта. На нов телефон първо влез в акаунта, иначе някои ще се появят два пъти.</string>
     <string name="ui_not_allowed">Не е разрешено от Android</string>
     <string name="ui_wifi_fail">Wi-Fi мрежите не можаха да се запазят.</string>
     <string name="ui_selected">Избрани: %1$d</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Импорт</string>
     <string name="ui_give_coffee">Почерпи ме с кафе</string>
     <string name="ui_give_crypto">Крипто</string>
+    <string name="ui_give_fail">Страницата не можа да се зареди. Провери интернет връзката си.</string>
     <string name="ui_glyph_filled">Запълнени</string>
     <string name="ui_glyph_line">Линии</string>
     <string name="ui_key_paper">Запиши ключа на хартия</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Плътност</string>
     <string name="ui_look_notices">Известия</string>
     <string name="ui_notice_overdue_tip">Казва ти, когато планиран архив закъснее с повече от два дни.</string>
+    <string name="ui_notice_damaged_tip">Казва ти, когато проверка открие повредени архиви.</string>
     <string name="ui_notice_comeback_tip">Казва ти, когато инсталираш приложение, чиито данни BombVault още пази.</string>
     <string name="ui_look_quiet">Тихи известия</string>
     <string name="ui_look_quiet_tip">Скрива съобщенията за успех, като потвърждения за запазване и копиране. Грешките и всичко друго, което има нужда от теб, продължават да се показват.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">Списъкът вече не беше актуален. Отвори го отново, моля.</string>
     <string name="ui_clean_locked">На това място за съхранение не може да се изтрива.</string>
     <string name="ui_busy">В момента работи нещо друго. Опитай отново след малко.</string>
+    <string name="why_unreachable">Не мога да достигна мястото за съхранение. Провери връзката си.</string>
+    <string name="why_sign_in">Мястото за съхранение отказа влизането. Моля, влез отново.</string>
+    <string name="why_full">Няма повече свободно място в мястото за съхранение или на телефона. Освободи малко и опитай отново.</string>
+    <string name="why_denied">BombVault няма право да чете или пише там. Провери достъпа до файловете.</string>
+    <string name="why_folder">Не намирам папката.</string>
+    <string name="why_key">Ключът не пасва на архивите на мястото за съхранение.</string>
+    <string name="why_root">За това BombVault има нужда от root, а в момента го няма.</string>
+    <string name="why_interrupted">Това беше прекъснато, преди да завърши.</string>
+    <string name="why_locked">Друго устройство използва мястото за съхранение в момента. Опитай отново по-късно.</string>
+    <string name="why_no_backups">Не намирам архивите на мястото за съхранение.</string>
+    <string name="why_unknown_place">Вече не разпознавам мястото за съхранение. Ако си променил нещо там, настрой го отново.</string>
+    <string name="why_attachments">Липсващи прикачени файлове, които телефонът не можа да прочете: %1$d</string>
+    <string name="why_phone_full">Телефонът е твърде пълен за снимките в съобщенията ти. Не достигат още %1$s.</string>
     <string name="ui_quick_gone">Изтрий архивите на премахнати приложения</string>
     <string name="ui_quick_gone_tip">Тези приложения вече не са на телефона. Архивите им се изтриват, остават само защитените.</string>
     <string name="ui_tile">Плочка „Архивирай сега“</string>
@@ -699,7 +714,10 @@
     <string name="ui_check_running">Проверява се</string>
     <string name="ui_check_ok">Всичко е здраво</string>
     <string name="ui_check_bad">Проверката откри проблем</string>
+    <string name="ui_check_unfinished">Проверката не завърши</string>
     <string name="ui_check_start_fail">Не успях да започна проверката.</string>
+    <string name="ui_check_auto">Проверка веднъж месечно</string>
+    <string name="ui_check_auto_tip">След архивиране телефонът проверява сам, докато се зарежда и е в Wi-Fi без ограничение на данните. Ще чуеш за това само ако нещо е повредено.</string>
     <string name="ui_yes">Да</string>
     <string name="ui_no">Не</string>
     <string name="ui_add">Добави</string>

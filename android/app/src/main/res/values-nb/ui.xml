@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Avtaler som bare er lagret på denne telefonen</string>
     <string name="ui_accounts">Også fra kontoer</string>
-    <string name="ui_accounts_sub">Gjenopprettede oppføringer lagres bare på telefonen, ikke i kontoen. På en ny telefon må du logge på kontoen først, ellers vises noen to ganger.</string>
+    <string name="ui_accounts_tip">Gjenopprettede oppføringer lagres bare på telefonen, ikke i kontoen. På en ny telefon må du logge på kontoen først, ellers vises noen to ganger.</string>
     <string name="ui_not_allowed">Ikke tillatt av Android</string>
     <string name="ui_wifi_fail">Wi-Fi-nettverkene kunne ikke lagres.</string>
     <string name="ui_selected">%1$d valgt</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Importer</string>
     <string name="ui_give_coffee">Spander en kaffe</string>
     <string name="ui_give_crypto">Krypto</string>
+    <string name="ui_give_fail">Siden kunne ikke lastes inn. Sjekk internettforbindelsen din.</string>
     <string name="ui_glyph_filled">Fylte</string>
     <string name="ui_glyph_line">Streker</string>
     <string name="ui_key_paper">Skriv nøkkelen på papir</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Tetthet</string>
     <string name="ui_look_notices">Varsler</string>
     <string name="ui_notice_overdue_tip">Sier fra når en planlagt sikkerhetskopi er mer enn to dager forsinket.</string>
+    <string name="ui_notice_damaged_tip">Sier fra når en sjekk finner skadede sikkerhetskopier.</string>
     <string name="ui_notice_comeback_tip">Sier fra når du installerer en app som BombVault fortsatt har data fra.</string>
     <string name="ui_look_quiet">Stille varsler</string>
     <string name="ui_look_quiet_tip">Skjuler meldinger om at noe lyktes, som bekreftelser på lagring og kopiering. Feil, og alt annet som trenger deg, kommer fortsatt frem.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">Listen var utdatert. Åpne den på nytt.</string>
     <string name="ui_clean_locked">Ingenting kan slettes på dette lagringsstedet.</string>
     <string name="ui_busy">Noe annet kjører fortsatt. Prøv igjen om et øyeblikk.</string>
+    <string name="why_unreachable">Jeg når ikke lagringsstedet. Sjekk tilkoblingen din.</string>
+    <string name="why_sign_in">Lagringsstedet avviste påloggingen. Logg på igjen.</string>
+    <string name="why_full">Det er ikke mer plass på lagringsstedet eller telefonen. Frigjør litt plass og prøv igjen.</string>
+    <string name="why_denied">BombVault har ikke lov til å lese eller skrive der. Sjekk filtilgangen.</string>
+    <string name="why_folder">Jeg finner ikke mappen.</string>
+    <string name="why_key">Nøkkelen passer ikke til sikkerhetskopiene på lagringsstedet.</string>
+    <string name="why_root">BombVault trenger root til dette og har det ikke akkurat nå.</string>
+    <string name="why_interrupted">Dette ble avbrutt før det var ferdig.</string>
+    <string name="why_locked">En annen enhet bruker lagringsstedet akkurat nå. Prøv igjen senere.</string>
+    <string name="why_no_backups">Jeg finner ikke sikkerhetskopiene på lagringsstedet.</string>
+    <string name="why_unknown_place">Jeg kjenner ikke igjen lagringsstedet lenger. Hvis du har endret noe der, må du sette det opp på nytt.</string>
+    <string name="why_attachments">Manglende vedlegg som telefonen ikke kunne lese: %1$d</string>
+    <string name="why_phone_full">Telefonen er for full for bildene i meldingene dine. Det mangler fortsatt %1$s.</string>
     <string name="ui_quick_gone">Slett sikkerhetskopier av fjernede apper</string>
     <string name="ui_quick_gone_tip">Disse appene er ikke lenger på telefonen. Sikkerhetskopiene slettes, og bare de beskyttede blir.</string>
     <string name="ui_tile">Feltet «Ta sikkerhetskopi nå»</string>
@@ -699,7 +714,10 @@
     <string name="ui_check_running">Sjekker</string>
     <string name="ui_check_ok">Alt er helt</string>
     <string name="ui_check_bad">Sjekken fant et problem</string>
+    <string name="ui_check_unfinished">Sjekken ble ikke ferdig</string>
     <string name="ui_check_start_fail">Jeg kunne ikke starte sjekken.</string>
+    <string name="ui_check_auto">Sjekk en gang i måneden</string>
+    <string name="ui_check_auto_tip">Etter en sikkerhetskopi sjekker telefonen selv, så lenge den lader og er på Wi-Fi uten datagrense. Du hører bare om det hvis noe er skadet.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nei</string>
     <string name="ui_add">Legg til</string>

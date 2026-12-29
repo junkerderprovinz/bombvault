@@ -42,7 +42,8 @@ fun TileSheet(c: AppController, close: () -> Unit) {
     val state by c.tile.state.collectAsState()
     val backup by c.backup.state.collectAsState()
     BottomSheet(
-        stringResource(R.string.ui_tile), close, stringResource(R.string.ui_tile_tip),
+        stringResource(R.string.ui_tile), close,
+        if (state == TileState.ByHand) stringResource(R.string.ui_tile_tip) + "\n\n" + stringResource(R.string.ui_tile_hand) else stringResource(R.string.ui_tile_tip),
         actions = { leave ->
             Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave)
             if (state == TileState.Offer) Btn(stringResource(R.string.ui_tile_add), GlimGlyphs.add, c.tile::add, main = true)
@@ -69,11 +70,7 @@ fun TileSheet(c: AppController, close: () -> Unit) {
                 Pad(GlimGlyphs.flash, stringResource(R.string.ui_tile_torch), off, false, other)
             }
         }
-        when (state) {
-            TileState.Added -> Row(Modifier.align(Alignment.End)) { OkBadge(stringResource(R.string.ui_tile_there)) }
-            TileState.ByHand -> GlimText(stringResource(R.string.ui_tile_hand), step = GlimTextStep.Subline, color = colors.stoneTextSub)
-            TileState.Offer -> Unit
-        }
+        if (state == TileState.Added) Row(Modifier.align(Alignment.End)) { OkBadge(stringResource(R.string.ui_tile_there)) }
     }
 }
 

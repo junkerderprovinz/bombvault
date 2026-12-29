@@ -4495,6 +4495,30 @@ ALTER TABLE deferred_backups ADD COLUMN leader TEXT NOT NULL DEFAULT '';`,
 		sql:              `ALTER TABLE settings ADD COLUMN checks_decided INTEGER NOT NULL DEFAULT 0;`,
 		newInstall:       `UPDATE settings SET drills_enabled = 1, drills_schedule = '` + ChecksSchedule + `', offsite_drills_enabled = 0;`,
 	},
+	{
+		version:          androidChecksMigration,
+		name:             "android_checks",
+		alreadySatisfied: tablePresent("android_settings"),
+		sql: `CREATE TABLE IF NOT EXISTS android_checks (
+  repo      TEXT    PRIMARY KEY,
+  at        INTEGER NOT NULL,
+  damaged   INTEGER NOT NULL,
+  automatic INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS android_settings (
+  id         INTEGER PRIMARY KEY CHECK (id = 1),
+  auto_check INTEGER NOT NULL DEFAULT 1
+);
+INSERT OR IGNORE INTO android_settings (id) VALUES (1);`,
+	},
+	{
+		version:          androidChecksMigration + 1,
+		name:             "android_runs_error_code",
+		alreadySatisfied: columnPresent("android_runs", "error_code"),
+		sql: `ALTER TABLE android_runs ADD COLUMN error_code TEXT NOT NULL DEFAULT '';
+ALTER TABLE android_runs ADD COLUMN error_item TEXT NOT NULL DEFAULT '';
+ALTER TABLE android_runs ADD COLUMN error_count INTEGER NOT NULL DEFAULT 0;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -5533,3 +5557,6 @@ const passwordKeysMigration = androidMigrationBase + 12
 // checksDecidedMigration numbers the weekly check of a new installation and
 // whether somebody decided about the checks of an existing one.
 const checksDecidedMigration = passwordKeysMigration + 2
+
+// androidChecksMigration remembers how the last check of each place ended.
+const androidChecksMigration = passwordKeysMigration + 3

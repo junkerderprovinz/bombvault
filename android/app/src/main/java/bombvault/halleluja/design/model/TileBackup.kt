@@ -23,7 +23,7 @@ fun tileFace(ready: Boolean, starting: Boolean, failed: Boolean, run: Run, files
     !ready -> TileFace.NotSetUp
     run.running && run.kind == "backup" -> TileFace.Running(run.percent())
     starting || filesRunning -> TileFace.Running(null)
-    failed || (run.kind == "backup" && run.errors.isNotEmpty()) -> TileFace.Failed
+    failed || (run.kind == "backup" && run.failures.isNotEmpty()) -> TileFace.Failed
     last == 0L -> TileFace.Never
     now - last < JUST_NOW_S -> TileFace.JustNow
     else -> TileFace.Last(last)

@@ -168,8 +168,7 @@ private fun SchedulePage(c: AppController) = SubPage(c, stringResource(R.string.
             }
         }
         val keep = stringResource(R.string.ui_copies_keep)
-        FormRow(keep) { CountField(keep, if (c.keep > 0) c.keep else PhoneStore.DEFAULT_KEEP, MOST_BACKUPS) { c.setKeep(it) } }
-        if (c.keep == 0) GlimText(stringResource(R.string.ui_keep_folders), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        FormRow(keep, stringResource(R.string.ui_keep_folders)) { CountField(keep, if (c.keep > 0) c.keep else PhoneStore.DEFAULT_KEEP, MOST_BACKUPS) { c.setKeep(it) } }
     }
 }
 
@@ -221,7 +220,7 @@ private fun KeyPage(c: AppController) = SubPage(c, stringResource(R.string.ui_se
     LaunchedEffect(Unit) { c.recovery.refresh() }
     val key by c.recovery.state.collectAsState()
     var shown by remember { mutableStateOf(false) }
-    GlimCard { PictureHead(GlimPictures.safe, stringResource(if (key.words.isEmpty()) R.string.ui_key_paper else R.string.ui_key_paper_words), sub = stringResource(R.string.ui_key_intro)) }
+    GlimCard { PictureHead(GlimPictures.safe, stringResource(if (key.words.isEmpty()) R.string.ui_key_paper else R.string.ui_key_paper_words), stringResource(R.string.ui_key_intro)) }
     if (!c.keyWritten) ClosableNotice(c, "key", stringResource(R.string.ui_key_notwritten))
     if (key.failed) GlimNotice(stringResource(R.string.ui_key_fail), tone = GlimNoticeTone.Fail)
     Card(stringResource(if (key.words.isEmpty()) R.string.ui_key_card else R.string.ui_move_words)) {

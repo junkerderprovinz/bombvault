@@ -68,7 +68,7 @@
     <string name="ui_calendar">कैलेंडर</string>
     <string name="ui_calendar_sub">जो इवेंट सिर्फ़ इस फ़ोन में सहेजे हैं</string>
     <string name="ui_accounts">अकाउंट से भी</string>
-    <string name="ui_accounts_sub">रीस्टोर की गई एंट्री सिर्फ़ फ़ोन में सहेजी जाती हैं, अकाउंट में नहीं। नए फ़ोन पर पहले अकाउंट में साइन इन करें, वरना कुछ दो बार दिखेंगी।</string>
+    <string name="ui_accounts_tip">रीस्टोर की गई एंट्री सिर्फ़ फ़ोन में सहेजी जाती हैं, अकाउंट में नहीं। नए फ़ोन पर पहले अकाउंट में साइन इन करें, वरना कुछ दो बार दिखेंगी।</string>
     <string name="ui_not_allowed">Android ने इजाज़त नहीं दी</string>
     <string name="ui_wifi_fail">Wi-Fi नेटवर्क सहेजे नहीं जा सके।</string>
     <string name="ui_selected">%1$d चुने गए</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">इंपोर्ट</string>
     <string name="ui_give_coffee">मुझे कॉफ़ी पिलाएँ</string>
     <string name="ui_give_crypto">क्रिप्टो</string>
+    <string name="ui_give_fail">पेज लोड नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें।</string>
     <string name="ui_glyph_filled">भरे हुए</string>
     <string name="ui_glyph_line">रेखाएँ</string>
     <string name="ui_key_paper">कुंजी काग़ज़ पर लिखो</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">घनत्व</string>
     <string name="ui_look_notices">सूचनाएँ</string>
     <string name="ui_notice_overdue_tip">जब तय बैकअप में दो दिन से ज़्यादा की देर हो, तो तुम्हें बताता है।</string>
+    <string name="ui_notice_damaged_tip">जब जाँच में ख़राब बैकअप मिलें, तो तुम्हें बताता है।</string>
     <string name="ui_notice_comeback_tip">जब तुम ऐसा ऐप इंस्टॉल करो जिसका डेटा BombVault के पास अब भी है, तो तुम्हें बताता है।</string>
     <string name="ui_look_quiet">शांत सूचनाएँ</string>
     <string name="ui_look_quiet_tip">सफलता वाले संदेश छिपाता है, जैसे सहेजने और कॉपी करने की पुष्टि। त्रुटियाँ, और बाकी सब कुछ जिसमें तुम्हारी ज़रूरत हो, फिर भी दिखता रहता है।</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">सूची पुरानी हो गई थी। उसे फिर से खोलो।</string>
     <string name="ui_clean_locked">इस स्टोरेज की जगह पर कुछ हटाया नहीं जा सकता।</string>
     <string name="ui_busy">अभी कुछ और चल रहा है। थोड़ी देर में फिर कोशिश करो।</string>
+    <string name="why_unreachable">मैं स्टोरेज की जगह तक नहीं पहुँच पा रहा। कृपया अपना कनेक्शन जाँचो।</string>
+    <string name="why_sign_in">स्टोरेज की जगह ने साइन इन को मना कर दिया। कृपया फिर से साइन इन करो।</string>
+    <string name="why_full">स्टोरेज की जगह पर या फ़ोन में अब कोई जगह ख़ाली नहीं है। थोड़ी जगह बनाओ और फिर कोशिश करो।</string>
+    <string name="why_denied">BombVault को वहाँ पढ़ने या लिखने की अनुमति नहीं है। कृपया फ़ाइल एक्सेस जाँचो।</string>
+    <string name="why_folder">मुझे फ़ोल्डर नहीं मिल रहा।</string>
+    <string name="why_key">यह कुंजी स्टोरेज की जगह के बैकअप से मेल नहीं खाती।</string>
+    <string name="why_root">इसके लिए BombVault को रूट चाहिए और अभी वह उसके पास नहीं है।</string>
+    <string name="why_interrupted">यह पूरा होने से पहले ही रुक गया।</string>
+    <string name="why_locked">अभी कोई दूसरा डिवाइस स्टोरेज की जगह इस्तेमाल कर रहा है। कृपया बाद में फिर कोशिश करो।</string>
+    <string name="why_no_backups">मुझे स्टोरेज की जगह पर बैकअप नहीं मिल रहे।</string>
+    <string name="why_unknown_place">मैं स्टोरेज की जगह को अब पहचान नहीं पा रहा। अगर तुमने वहाँ कुछ बदला है, तो उसे फिर से सेट करो।</string>
+    <string name="why_attachments">छूटे हुए अटैचमेंट जिन्हें फ़ोन पढ़ नहीं पाया: %1$d</string>
+    <string name="why_phone_full">फ़ोन इतना भरा है कि तुम्हारे मैसेज की तस्वीरें नहीं समाएँगी। अभी %1$s और चाहिए।</string>
     <string name="ui_quick_gone">हटाए गए ऐप्स के बैकअप मिटाओ</string>
     <string name="ui_quick_gone_tip">ये ऐप्स अब फ़ोन पर नहीं हैं। उनके बैकअप हटाए जाते हैं और सिर्फ़ सुरक्षित वाले रहते हैं।</string>
     <string name="ui_tile">“अभी बैकअप लो” टाइल</string>
@@ -699,7 +714,10 @@
     <string name="ui_check_running">जाँच हो रही है</string>
     <string name="ui_check_ok">सब कुछ सही-सलामत है</string>
     <string name="ui_check_bad">जाँच में एक दिक्कत मिली</string>
+    <string name="ui_check_unfinished">जाँच पूरी नहीं हुई</string>
     <string name="ui_check_start_fail">मैं जाँच शुरू नहीं कर पाया।</string>
+    <string name="ui_check_auto">महीने में एक बार जाँचो</string>
+    <string name="ui_check_auto_tip">बैकअप के बाद फ़ोन ख़ुद जाँच करता है, जब तक वह चार्ज हो रहा हो और बिना डेटा सीमा वाले Wi-Fi पर हो। तुम्हें तभी पता चलेगा जब कुछ ख़राब हो।</string>
     <string name="ui_yes">हाँ</string>
     <string name="ui_no">नहीं</string>
     <string name="ui_add">जोड़ें</string>

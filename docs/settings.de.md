@@ -38,7 +38,7 @@ Unter **Prüfung > Sicherungen prüfen** zeigt jeder Bereich seine letzte Prüfu
 
 **Prüfung > Automatische Prüfungen** legt den Plan für Wiederherstellungsprüfungen, die Off-site-Probe-Wiederherstellung und den Test des Löschschutzes fest und hat den **Start-Test**, der einen Container als isolierte Kopie startet.
 
-Eine neue Installation liest einmal pro Woche 5 % deiner lokalen Sicherungen. Bei einem Repository in der Cloud sieht die wöchentliche Prüfung nur nach, ob noch alles da ist, und lädt keine Sicherungen herunter. Die Off-site-Probe-Wiederherstellung und der **Start-Test** sind aus, bis du sie einschaltest. Sobald die Off-site-Probe-Wiederherstellung an ist, liest die wöchentliche Prüfung ihre 5 % auch aus der Cloud.
+Eine neue Installation liest einmal pro Woche 5 % deiner lokalen Sicherungen. Bei einem Repository in der Cloud sieht die wöchentliche Prüfung nur nach, ob die Dateien noch vollständig da sind, und lädt keine Sicherungen herunter. Die Off-site-Probe-Wiederherstellung und der **Start-Test** sind aus, bis du sie einschaltest. Sobald die Off-site-Probe-Wiederherstellung an ist, liest die wöchentliche Prüfung ihre 5 % auch aus der Cloud.
 
 ## Leistung {#performance}
 

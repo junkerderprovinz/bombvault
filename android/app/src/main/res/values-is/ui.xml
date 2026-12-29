@@ -68,7 +68,7 @@
     <string name="ui_calendar">Dagatal</string>
     <string name="ui_calendar_sub">Viðburðir sem eru aðeins vistaðir í þessum síma</string>
     <string name="ui_accounts">Líka af reikningum</string>
-    <string name="ui_accounts_sub">Endurheimtar færslur vistast aðeins í símanum, ekki á reikningnum. Í nýjum síma skaltu fyrst skrá þig inn á reikninginn, annars birtast sumar tvisvar.</string>
+    <string name="ui_accounts_tip">Endurheimtar færslur vistast aðeins í símanum, ekki á reikningnum. Í nýjum síma skaltu fyrst skrá þig inn á reikninginn, annars birtast sumar tvisvar.</string>
     <string name="ui_not_allowed">Android leyfir það ekki</string>
     <string name="ui_wifi_fail">Ekki tókst að afrita Wi-Fi netin.</string>
     <string name="ui_selected">%1$d valið</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Flytja inn</string>
     <string name="ui_give_coffee">Bjóddu mér kaffi</string>
     <string name="ui_give_crypto">Rafmynt</string>
+    <string name="ui_give_fail">Ekki tókst að hlaða síðunni. Athugaðu nettenginguna þína.</string>
     <string name="ui_glyph_filled">Fyllt</string>
     <string name="ui_glyph_line">Línur</string>
     <string name="ui_key_paper">Skrifaðu lykilinn á blað</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Þéttleiki</string>
     <string name="ui_look_notices">Tilkynningar</string>
     <string name="ui_notice_overdue_tip">Lætur þig vita þegar áætluð afritun er meira en tveimur dögum of sein.</string>
+    <string name="ui_notice_damaged_tip">Lætur þig vita þegar athugun finnur skemmd afrit.</string>
     <string name="ui_notice_comeback_tip">Lætur þig vita þegar þú setur upp forrit sem BombVault á enn gögn frá.</string>
     <string name="ui_look_quiet">Hljóðlátar tilkynningar</string>
     <string name="ui_look_quiet_tip">Felur tilkynningar um árangur, eins og staðfestingar á vistun og afritun. Villur, og allt annað sem þarfnast þín, koma áfram.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">Listinn var úreltur. Opnaðu hann aftur.</string>
     <string name="ui_clean_locked">Engu er hægt að eyða á þessum geymslustað.</string>
     <string name="ui_busy">Eitthvað annað er enn í gangi. Reyndu aftur eftir augnablik.</string>
+    <string name="why_unreachable">Ég næ ekki í geymslustaðinn. Athugaðu tenginguna þína.</string>
+    <string name="why_sign_in">Geymslustaðurinn hafnaði innskráningunni. Skráðu þig aftur inn.</string>
+    <string name="why_full">Ekkert laust pláss er eftir á geymslustaðnum eða í símanum. Losaðu smá pláss og reyndu aftur.</string>
+    <string name="why_denied">BombVault má ekki lesa eða skrifa þar. Athugaðu skráaaðganginn.</string>
+    <string name="why_folder">Ég finn ekki möppuna.</string>
+    <string name="why_key">Lykillinn passar ekki við afritin á geymslustaðnum.</string>
+    <string name="why_root">BombVault þarf rót til þess og hefur hana ekki núna.</string>
+    <string name="why_interrupted">Þetta var truflað áður en því lauk.</string>
+    <string name="why_locked">Annað tæki er að nota geymslustaðinn núna. Reyndu aftur síðar.</string>
+    <string name="why_no_backups">Ég finn ekki afritin á geymslustaðnum.</string>
+    <string name="why_unknown_place">Ég þekki geymslustaðinn ekki lengur. Ef þú breyttir einhverju þar skaltu setja hann upp aftur.</string>
+    <string name="why_attachments">Viðhengi sem vantar því síminn gat ekki lesið þau: %1$d</string>
+    <string name="why_phone_full">Síminn er of fullur fyrir myndirnar í skilaboðunum þínum. Enn vantar %1$s.</string>
     <string name="ui_quick_gone">Eyða afritum af fjarlægðum forritum</string>
     <string name="ui_quick_gone_tip">Þessi forrit eru ekki lengur í símanum. Afritum þeirra er eytt og aðeins þau vernduðu verða eftir.</string>
     <string name="ui_tile">Flísin „Afrita núna“</string>
@@ -699,7 +714,10 @@
     <string name="ui_check_running">Athuga núna</string>
     <string name="ui_check_ok">Allt er heilt</string>
     <string name="ui_check_bad">Athugunin fann vandamál</string>
+    <string name="ui_check_unfinished">Athugunin kláraðist ekki</string>
     <string name="ui_check_start_fail">Ég gat ekki byrjað athugunina.</string>
+    <string name="ui_check_auto">Athuga einu sinni í mánuði</string>
+    <string name="ui_check_auto_tip">Eftir afritun athugar síminn sjálfur, svo lengi sem hann er í hleðslu og á Wi-Fi án gagnatakmarkana. Þú heyrir bara af því ef eitthvað er skemmt.</string>
     <string name="ui_yes">Já</string>
     <string name="ui_no">Nei</string>
     <string name="ui_add">Bæta við</string>

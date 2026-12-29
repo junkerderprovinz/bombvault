@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineRun
+import bombvault.halleluja.design.engine.Failure
 import bombvault.halleluja.design.engine.PhoneRun
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,7 +13,7 @@ import java.time.ZoneOffset
 class HistoryTest {
     private val day = 86_400L
 
-    private fun run(kind: String, at: Long, status: String) = EngineRun("i$at", kind, "files", "DCIM", status, at, at + 5, 10, "no room")
+    private fun run(kind: String, at: Long, status: String) = EngineRun("i$at", kind, "files", "DCIM", status, at, at + 5, 10, Failure("no room"))
 
     @Test
     fun eventsAreGroupedByDayWithTheNewestFirst() {
@@ -25,14 +26,14 @@ class HistoryTest {
     @Test
     fun aBackupRunShowsOnlyWhenItFailed() {
         val days = history(emptyList(), listOf(run("backup", 10, "success"), run("backup", 20, "failed"), run("backup", 30, "running")), emptyMap(), ZoneOffset.UTC)
-        assertEquals(listOf<Happened>(Happened.BackupFailed(20, "DCIM", "no room")), days.values.single())
+        assertEquals(listOf<Happened>(Happened.BackupFailed(20, "DCIM", Failure("no room"))), days.values.single())
     }
 
     @Test
     fun aFolderThatFailedInARunIsNotToldTwice() {
-        val phone = PhoneRun("p1", "backup", "failed", startedAt = 10, finishedAt = 30, failed = 1, error = "DCIM: no room")
+        val phone = PhoneRun("p1", "backup", "failed", startedAt = 10, finishedAt = 30, failed = 1, failure = Failure("DCIM: no room", "disk-full", "DCIM"))
         val days = history(emptyList(), listOf(run("backup", 20, "failed")), emptyMap(), ZoneOffset.UTC, listOf(phone))
-        assertEquals(listOf<Happened>(Happened.BackupFailed(10, "", "DCIM: no room")), days.values.single())
+        assertEquals(listOf<Happened>(Happened.BackupFailed(10, "", Failure("DCIM: no room", "disk-full", "DCIM"))), days.values.single())
     }
 
     @Test

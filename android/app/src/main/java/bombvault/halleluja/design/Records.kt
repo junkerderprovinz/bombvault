@@ -27,7 +27,7 @@ object Records {
     fun main(args: Array<String>) {
         try {
             val (verb, kind, path) = args
-            println(movedAnswer(moveRecords(RecordRequest(verb, kind, File(path), "accounts" in args), RootContext(systemContext()))))
+            println(recordAnswer { moveRecords(RecordRequest(verb, kind, File(path), "accounts" in args), RootContext(systemContext())) })
         } catch (e: Throwable) {
             System.err.println(e)
             exitProcess(1)

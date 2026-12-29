@@ -15,6 +15,7 @@
     <string name="engine_stop">Kikapcsolás</string>
     <string name="notice_kind_failed">Sikertelen mentés</string>
     <string name="notice_kind_overdue">Késő mentés</string>
+    <string name="notice_kind_damaged">Sérült mentések</string>
     <string name="notice_kind_comeback">Visszahozható appadatok</string>
     <string name="notice_failed">A legutóbbi mentéssel gond volt</string>
     <string name="notice_overdue">A mentésed esedékes</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">A BombVault még őrzi az adatait (dátum: %1$s). Visszakéred őket?</string>
     <string name="notice_comeback_btn">Visszahozás</string>
     <string name="notice_never">Erről a telefonról még nincs mentés.</string>
+    <string name="notice_damaged">A mentéseid egy része megsérült</string>
+    <string name="notice_damaged_sub">Az ellenőrzés sérülést talált. Dátum: %1$s. A következő mentést inkább új helyre készítsd.</string>
     <string name="tile_running">Fut, %1$d%%</string>
     <string name="tile_just_now">Épp most</string>
     <string name="tile_not_set_up">Még nincs beállítva</string>

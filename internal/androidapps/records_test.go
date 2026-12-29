@@ -190,6 +190,21 @@ func TestAHelperThatFailsFailsTheBackup(t *testing.T) {
 	}
 }
 
+func TestAPhoneTooFullForThePicturesSaysHowMuchIsMissing(t *testing.T) {
+	const answer = `{"error":"too full","missing":2500000}`
+	helped, _, _, _ := recordsEngine(t, `[]`, answer)
+	served, _, _ := rootlessEngine(t, recordsApp(t, func(appCall) string { return answer }))
+	for name, e := range map[string]*androidapps.Engine{"the helper": helped, "the app": served} {
+		t.Run(name, func(t *testing.T) {
+			_, err := backUpRecords(context.Background(), e, androidapps.PartMessages)
+			full, ok := errors.AsType[androidapps.NoRoomError](err)
+			if !ok || full.Missing != 2500000 || !strings.Contains(err.Error(), "3 MB more is needed") {
+				t.Fatalf("error %v", err)
+			}
+		})
+	}
+}
+
 // appCall is what the engine asks the Android app.
 type appCall struct {
 	Verb, Kind, File string

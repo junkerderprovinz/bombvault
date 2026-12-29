@@ -68,7 +68,7 @@
     <string name="ui_calendar">Lịch</string>
     <string name="ui_calendar_sub">Những sự kiện chỉ lưu trên điện thoại này</string>
     <string name="ui_accounts">Cả từ tài khoản</string>
-    <string name="ui_accounts_sub">Các mục khôi phục chỉ được lưu trên điện thoại, không vào tài khoản. Trên điện thoại mới, hãy đăng nhập vào tài khoản trước, nếu không một số mục sẽ hiện hai lần.</string>
+    <string name="ui_accounts_tip">Các mục khôi phục chỉ được lưu trên điện thoại, không vào tài khoản. Trên điện thoại mới, hãy đăng nhập vào tài khoản trước, nếu không một số mục sẽ hiện hai lần.</string>
     <string name="ui_not_allowed">Android không cho phép</string>
     <string name="ui_wifi_fail">Không thể lưu các mạng Wi-Fi.</string>
     <string name="ui_selected">Đã chọn %1$d</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Nhập</string>
     <string name="ui_give_coffee">Mời tôi ly cà phê</string>
     <string name="ui_give_crypto">Tiền mã hoá</string>
+    <string name="ui_give_fail">Không thể tải trang. Hãy kiểm tra kết nối Internet của bạn.</string>
     <string name="ui_glyph_filled">Đặc</string>
     <string name="ui_glyph_line">Nét</string>
     <string name="ui_key_paper">Ghi khóa ra giấy</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Mật độ</string>
     <string name="ui_look_notices">Thông báo</string>
     <string name="ui_notice_overdue_tip">Báo cho bạn khi bản sao lưu theo lịch trễ hơn hai ngày.</string>
+    <string name="ui_notice_damaged_tip">Báo cho bạn khi việc kiểm tra phát hiện bản sao lưu bị hỏng.</string>
     <string name="ui_notice_comeback_tip">Báo cho bạn khi bạn cài ứng dụng mà BombVault vẫn còn dữ liệu.</string>
     <string name="ui_look_quiet">Thông báo im lặng</string>
     <string name="ui_look_quiet_tip">Ẩn thông báo khi thành công, như xác nhận lưu và sao chép. Lỗi và mọi thứ khác cần đến bạn vẫn hiển thị.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">Danh sách đã cũ. Hãy mở lại nhé.</string>
     <string name="ui_clean_locked">Không thể xóa gì ở nơi lưu trữ này.</string>
     <string name="ui_busy">Có việc khác vẫn đang chạy. Hãy thử lại sau giây lát.</string>
+    <string name="why_unreachable">Mình không kết nối được với nơi lưu trữ. Hãy kiểm tra kết nối của bạn.</string>
+    <string name="why_sign_in">Nơi lưu trữ từ chối đăng nhập. Hãy đăng nhập lại.</string>
+    <string name="why_full">Nơi lưu trữ hoặc điện thoại không còn chỗ trống. Hãy dọn bớt một chút rồi thử lại.</string>
+    <string name="why_denied">BombVault không được phép đọc hoặc ghi ở đó. Hãy kiểm tra quyền truy cập tệp.</string>
+    <string name="why_folder">Mình không tìm thấy thư mục.</string>
+    <string name="why_key">Khóa này không khớp với các bản sao lưu ở nơi lưu trữ.</string>
+    <string name="why_root">BombVault cần quyền root cho việc này nhưng hiện chưa có.</string>
+    <string name="why_interrupted">Việc này bị gián đoạn trước khi xong.</string>
+    <string name="why_locked">Một thiết bị khác đang dùng nơi lưu trữ. Hãy thử lại sau.</string>
+    <string name="why_no_backups">Mình không tìm thấy bản sao lưu ở nơi lưu trữ.</string>
+    <string name="why_unknown_place">Mình không còn nhận ra nơi lưu trữ này. Nếu bạn đã thay đổi gì ở đó, hãy thiết lập lại.</string>
+    <string name="why_attachments">Tệp đính kèm bị thiếu do điện thoại không đọc được: %1$d</string>
+    <string name="why_phone_full">Điện thoại quá đầy để chứa hình ảnh trong tin nhắn của bạn. Cần thêm %1$s.</string>
     <string name="ui_quick_gone">Xóa bản sao lưu của ứng dụng đã gỡ</string>
     <string name="ui_quick_gone_tip">Các ứng dụng này không còn trên điện thoại. Bản sao lưu của chúng bị xóa và chỉ còn những bản được bảo vệ.</string>
     <string name="ui_tile">Ô “Sao lưu ngay”</string>
@@ -686,7 +701,10 @@
     <string name="ui_check_running">Đang kiểm tra</string>
     <string name="ui_check_ok">Mọi thứ đều nguyên vẹn</string>
     <string name="ui_check_bad">Việc kiểm tra phát hiện sự cố</string>
+    <string name="ui_check_unfinished">Việc kiểm tra chưa hoàn tất</string>
     <string name="ui_check_start_fail">Mình không bắt đầu kiểm tra được.</string>
+    <string name="ui_check_auto">Kiểm tra mỗi tháng một lần</string>
+    <string name="ui_check_auto_tip">Sau khi sao lưu, điện thoại tự kiểm tra trong lúc sạc và dùng Wi-Fi không giới hạn dữ liệu. Bạn chỉ nhận được tin khi có gì đó bị hỏng.</string>
     <string name="ui_yes">Có</string>
     <string name="ui_no">Không</string>
     <string name="ui_add">Thêm</string>

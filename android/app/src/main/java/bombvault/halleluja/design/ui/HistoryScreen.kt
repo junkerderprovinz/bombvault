@@ -76,7 +76,7 @@ fun StandSheet(c: AppController, at: Long, close: () -> Unit) {
             if (run.protected) OkBadge(stringResource(R.string.ui_yes)) else GlimText(stringResource(R.string.ui_no), step = GlimTextStep.Subline)
         }
         run.by?.note?.ifEmpty { null }?.let { GlimFieldRow(stringResource(R.string.ui_backup_note), it) }
-        run.by?.error?.ifEmpty { null }?.let { GlimNotice(it, tone = if (run.by.hasFailures) GlimNoticeTone.Fail else GlimNoticeTone.Warn) }
+        run.by?.failure?.let { GlimNotice(reasonOf(it), tone = if (run.by.hasFailures) GlimNoticeTone.Fail else GlimNoticeTone.Warn) }
     }
 }
 
@@ -88,7 +88,7 @@ private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppE
     when (event) {
         is Happened.Backup -> ListRow(
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
-            sub = listOfNotNull(time, savedBy(event.run).ifEmpty { null }, originOf(event.run.by), event.run.by?.note?.ifEmpty { null }, event.run.by?.error?.ifEmpty { null }).joinToString(" · "),
+            sub = listOfNotNull(time, savedBy(event.run).ifEmpty { null }, originOf(event.run.by), event.run.by?.note?.ifEmpty { null }, event.run.by?.failure?.let { reasonOf(it) }).joinToString(" · "),
             onClick = { c.window = Window.Stand(event.at) },
         ) {
             if (event.run.by?.hasFailures == true) FailBadge(stringResource(R.string.ui_run_failed))
@@ -96,7 +96,7 @@ private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppE
         }
         is Happened.BackupFailed -> ListRow(
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
-            sub = listOf(time, named(event.target), event.error).filter { it.isNotEmpty() }.joinToString(" · "),
+            sub = listOfNotNull(time, named(event.target).ifEmpty { null }, event.failure?.let { reasonOf(it) }).joinToString(" · "),
         ) { FailBadge(stringResource(R.string.ui_run_failed)) }
         is Happened.BackupEmpty -> ListRow(
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,

@@ -68,7 +68,7 @@
     <string name="ui_calendar">Calendari</string>
     <string name="ui_calendar_sub">Esdeveniments desats només en aquest mòbil</string>
     <string name="ui_accounts">També dels comptes</string>
-    <string name="ui_accounts_sub">Les entrades restaurades es desen només al mòbil, no al compte. En un mòbil nou, inicia primer la sessió al compte, o algunes sortiran dues vegades.</string>
+    <string name="ui_accounts_tip">Les entrades restaurades es desen només al mòbil, no al compte. En un mòbil nou, inicia primer la sessió al compte, o algunes sortiran dues vegades.</string>
     <string name="ui_not_allowed">No permès per Android</string>
     <string name="ui_wifi_fail">No s\'han pogut desar les xarxes Wi-Fi.</string>
     <string name="ui_selected">%1$d seleccionats</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Importa</string>
     <string name="ui_give_coffee">Convida’m a un cafè</string>
     <string name="ui_give_crypto">Cripto</string>
+    <string name="ui_give_fail">No s\'ha pogut carregar la pàgina. Comprova la connexió a Internet.</string>
     <string name="ui_glyph_filled">Plenes</string>
     <string name="ui_glyph_line">Línies</string>
     <string name="ui_key_paper">Apunta la clau en paper</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Densitat</string>
     <string name="ui_look_notices">Notificacions</string>
     <string name="ui_notice_overdue_tip">T\'avisa quan una còpia planificada porta més de dos dies de retard.</string>
+    <string name="ui_notice_damaged_tip">T\'avisa quan una comprovació troba còpies malmeses.</string>
     <string name="ui_notice_comeback_tip">T\'avisa quan instal·les una app de la qual BombVault encara té dades.</string>
     <string name="ui_look_quiet">Notificacions discretes</string>
     <string name="ui_look_quiet_tip">Amaga els avisos d\'èxit, com les confirmacions de desat i còpia. Els errors, i tot el que et necessiti, es continuen mostrant.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">La llista ja no estava al dia. Torna-la a obrir, si us plau.</string>
     <string name="ui_clean_locked">En aquest lloc d\'emmagatzematge no es pot esborrar res.</string>
     <string name="ui_busy">Encara hi ha una altra cosa en marxa. Torna-ho a provar d\'aquí a un moment.</string>
+    <string name="why_unreachable">No puc arribar al lloc d\'emmagatzematge. Comprova la connexió.</string>
+    <string name="why_sign_in">El lloc d\'emmagatzematge ha rebutjat l\'inici de sessió. Torna a iniciar la sessió.</string>
+    <string name="why_full">No queda espai lliure al lloc d\'emmagatzematge o al telèfon. Fes una mica de lloc i torna-ho a provar.</string>
+    <string name="why_denied">El BombVault no pot llegir ni escriure allà. Comprova l\'accés als fitxers.</string>
+    <string name="why_folder">No trobo la carpeta.</string>
+    <string name="why_key">La clau no encaixa amb les còpies del lloc d\'emmagatzematge.</string>
+    <string name="why_root">El BombVault necessita root per a això i ara no en té.</string>
+    <string name="why_interrupted">Això s\'ha interromput abans d\'acabar.</string>
+    <string name="why_locked">Un altre dispositiu fa servir ara el lloc d\'emmagatzematge. Torna-ho a provar més tard.</string>
+    <string name="why_no_backups">No trobo les còpies al lloc d\'emmagatzematge.</string>
+    <string name="why_unknown_place">Ja no reconec el lloc d\'emmagatzematge. Si hi has canviat alguna cosa, torna\'l a configurar.</string>
+    <string name="why_attachments">Fitxers adjunts que falten perquè el telèfon no els ha pogut llegir: %1$d</string>
+    <string name="why_phone_full">El telèfon és massa ple per a les imatges dels teus missatges. Encara falten %1$s.</string>
     <string name="ui_quick_gone">Esborra les còpies d\'apps desinstal·lades</string>
     <string name="ui_quick_gone_tip">Aquestes apps ja no són al mòbil. Se n\'esborren les còpies i només queden les protegides.</string>
     <string name="ui_tile">Rajola «Copia ara»</string>
@@ -712,7 +727,10 @@
     <string name="ui_check_running">S\'està comprovant</string>
     <string name="ui_check_ok">Tot està sencer</string>
     <string name="ui_check_bad">La comprovació ha trobat un problema</string>
+    <string name="ui_check_unfinished">La comprovació no ha acabat</string>
     <string name="ui_check_start_fail">No he pogut iniciar la comprovació.</string>
+    <string name="ui_check_auto">Comprova un cop al mes</string>
+    <string name="ui_check_auto_tip">Després d\'una còpia, el telèfon comprova tot sol mentre es carrega i és en una Wi-Fi sense límit de dades. Només en sentiràs a parlar si hi ha res malmès.</string>
     <string name="ui_yes">Sí</string>
     <string name="ui_no">No</string>
     <string name="ui_add">Afegeix</string>

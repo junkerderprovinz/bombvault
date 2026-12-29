@@ -205,7 +205,7 @@ private fun PasswordSheet(title: String, close: () -> Unit, onPick: (String) -> 
     val again = rememberTextFieldState()
     val same = password.text.contentEquals(again.text)
     BottomSheet(
-        title, close, sub = stringResource(R.string.ui_file_password_tip),
+        title, close, stringResource(R.string.ui_file_password_tip),
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             val take = {
@@ -258,14 +258,14 @@ private fun UnlockSheet(c: AppController, wrong: Boolean) {
 private fun WordsSheet(c: AppController, error: PhraseError?) {
     var fields by remember { mutableStateOf(PhraseFields()) }
     BottomSheet(
-        stringResource(R.string.ui_file_import), c.host.importing::cancel, sub = stringResource(R.string.ui_file_ask_words),
+        stringResource(R.string.ui_file_import), c.host.importing::cancel,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (fields.complete) ({ c.host.importing.words(fields.phrase) }) else null, main = true)
         },
     ) {
         PhraseGrid(
-            stringResource(R.string.ui_file_words), fields, { fields = it }, null,
+            stringResource(R.string.ui_file_words), fields, { fields = it }, stringResource(R.string.ui_file_ask_words),
             fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: error?.let { phraseError(it) },
         )
         CardActions { PasteWords(c, fields) { fields = it } }

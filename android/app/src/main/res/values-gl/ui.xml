@@ -68,7 +68,7 @@
     <string name="ui_calendar">Calendario</string>
     <string name="ui_calendar_sub">Eventos gardados só neste móbil</string>
     <string name="ui_accounts">Tamén das contas</string>
-    <string name="ui_accounts_sub">As entradas restauradas gárdanse só no móbil, non na conta. Nun móbil novo, inicia sesión primeiro na conta ou algunhas sairán dúas veces.</string>
+    <string name="ui_accounts_tip">As entradas restauradas gárdanse só no móbil, non na conta. Nun móbil novo, inicia sesión primeiro na conta ou algunhas sairán dúas veces.</string>
     <string name="ui_not_allowed">Non permitido por Android</string>
     <string name="ui_wifi_fail">Non se puideron gardar as redes Wi-Fi.</string>
     <string name="ui_selected">%1$d seleccionados</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Importar</string>
     <string name="ui_give_coffee">Convídame a un café</string>
     <string name="ui_give_crypto">Cripto</string>
+    <string name="ui_give_fail">Non se puido cargar a páxina. Comproba a túa conexión a Internet.</string>
     <string name="ui_glyph_filled">Cheas</string>
     <string name="ui_glyph_line">Liñas</string>
     <string name="ui_key_paper">Escribe a chave en papel</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Densidade</string>
     <string name="ui_look_notices">Notificacións</string>
     <string name="ui_notice_overdue_tip">Avísate cando unha copia programada leva máis de dous días de atraso.</string>
+    <string name="ui_notice_damaged_tip">Avísate cando unha comprobación atopa copias danadas.</string>
     <string name="ui_notice_comeback_tip">Avísate cando instalas unha app da que BombVault aínda ten datos.</string>
     <string name="ui_look_quiet">Notificacións discretas</string>
     <string name="ui_look_quiet_tip">Oculta os avisos de éxito, como as confirmacións de gardado e copia. Os erros, e calquera outra cousa que te precise, seguen aparecendo.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">A lista xa non estaba ao día. Ábrea outra vez, por favor.</string>
     <string name="ui_clean_locked">Neste lugar de almacenamento non se pode borrar nada.</string>
     <string name="ui_busy">Aínda hai outra cousa en marcha. Téntao de novo nun momento.</string>
+    <string name="why_unreachable">Non podo acceder ao lugar de almacenamento. Comproba a túa conexión.</string>
+    <string name="why_sign_in">O lugar de almacenamento rexeitou o inicio de sesión. Volve iniciar sesión.</string>
+    <string name="why_full">Non queda espazo libre no lugar de almacenamento ou no móbil. Fai un pouco de sitio e téntao de novo.</string>
+    <string name="why_denied">BombVault non pode ler nin escribir aí. Comproba o acceso aos ficheiros.</string>
+    <string name="why_folder">Non atopo o cartafol.</string>
+    <string name="why_key">A chave non encaixa coas copias do lugar de almacenamento.</string>
+    <string name="why_root">BombVault precisa root para isto e agora mesmo non o ten.</string>
+    <string name="why_interrupted">Isto interrompeuse antes de rematar.</string>
+    <string name="why_locked">Outro dispositivo está a usar agora o lugar de almacenamento. Téntao de novo máis tarde.</string>
+    <string name="why_no_backups">Non atopo as copias no lugar de almacenamento.</string>
+    <string name="why_unknown_place">Xa non recoñezo o lugar de almacenamento. Se cambiaches algo alí, volve configuralo.</string>
+    <string name="why_attachments">Anexos que faltan porque o móbil non os puido ler: %1$d</string>
+    <string name="why_phone_full">O móbil está cheo de máis para as imaxes das túas mensaxes. Aínda faltan %1$s.</string>
     <string name="ui_quick_gone">Borrar copias de apps desinstaladas</string>
     <string name="ui_quick_gone_tip">Estas apps xa non están no móbil. Bórranse as súas copias e só quedan as protexidas.</string>
     <string name="ui_tile">Tella «Facer copia agora»</string>
@@ -699,7 +714,10 @@
     <string name="ui_check_running">Comprobando</string>
     <string name="ui_check_ok">Todo está enteiro</string>
     <string name="ui_check_bad">A comprobación atopou un problema</string>
+    <string name="ui_check_unfinished">A comprobación non rematou</string>
     <string name="ui_check_start_fail">Non puiden iniciar a comprobación.</string>
+    <string name="ui_check_auto">Comprobar unha vez ao mes</string>
+    <string name="ui_check_auto_tip">Despois dunha copia, o móbil comproba pola súa conta mentres carga e está nunha Wi-Fi sen límite de datos. Só te decatas se hai algo danado.</string>
     <string name="ui_yes">Si</string>
     <string name="ui_no">Non</string>
     <string name="ui_add">Engadir</string>

@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalendorius</string>
     <string name="ui_calendar_sub">Įvykiai, išsaugoti tik šiame telefone</string>
     <string name="ui_accounts">Ir iš paskyrų</string>
-    <string name="ui_accounts_sub">Atkurti įrašai išsaugomi tik telefone, ne paskyroje. Naujame telefone pirmiausia prisijunk prie paskyros, kitaip kai kurie bus rodomi du kartus.</string>
+    <string name="ui_accounts_tip">Atkurti įrašai išsaugomi tik telefone, ne paskyroje. Naujame telefone pirmiausia prisijunk prie paskyros, kitaip kai kurie bus rodomi du kartus.</string>
     <string name="ui_not_allowed">„Android“ neleidžia</string>
     <string name="ui_wifi_fail">Nepavyko nukopijuoti Wi-Fi tinklų.</string>
     <string name="ui_selected">Pasirinkta: %1$d</string>
@@ -423,6 +423,7 @@
     <string name="ui_file_import">Importuoti</string>
     <string name="ui_give_coffee">Pavaišinti kava</string>
     <string name="ui_give_crypto">Kripto</string>
+    <string name="ui_give_fail">Nepavyko įkelti puslapio. Patikrink interneto ryšį.</string>
     <string name="ui_glyph_filled">Užpildytos</string>
     <string name="ui_glyph_line">Linijos</string>
     <string name="ui_key_paper">Užrašyk raktą ant popieriaus</string>
@@ -461,6 +462,7 @@
     <string name="ui_look_density">Tankis</string>
     <string name="ui_look_notices">Pranešimai</string>
     <string name="ui_notice_overdue_tip">Praneša, kai suplanuota kopija vėluoja daugiau nei dvi dienas.</string>
+    <string name="ui_notice_damaged_tip">Praneša, kai patikra randa sugadintų kopijų.</string>
     <string name="ui_notice_comeback_tip">Praneša, kai įdiegi programą, kurios duomenis BombVault dar turi.</string>
     <string name="ui_look_quiet">Tylūs pranešimai</string>
     <string name="ui_look_quiet_tip">Slepia pranešimus apie sėkmę, pavyzdžiui, išsaugojimo ir kopijavimo patvirtinimus. Klaidos ir visa kita, kam reikia tavęs, vis tiek rodoma.</string>
@@ -512,6 +514,19 @@
     <string name="ui_clean_old">Sąrašas buvo pasenęs. Atidaryk jį dar kartą.</string>
     <string name="ui_clean_locked">Šioje saugojimo vietoje nieko negalima ištrinti.</string>
     <string name="ui_busy">Dar vyksta kažkas kita. Pabandyk po akimirkos.</string>
+    <string name="why_unreachable">Negaliu pasiekti saugojimo vietos. Patikrink ryšį.</string>
+    <string name="why_sign_in">Saugojimo vieta atmetė prisijungimą. Prisijunk iš naujo.</string>
+    <string name="why_full">Saugojimo vietoje arba telefone nebeliko laisvos vietos. Atlaisvink šiek tiek ir pabandyk dar kartą.</string>
+    <string name="why_denied">BombVault ten negali skaityti ar rašyti. Patikrink prieigą prie failų.</string>
+    <string name="why_folder">Nerandu aplanko.</string>
+    <string name="why_key">Raktas netinka kopijoms saugojimo vietoje.</string>
+    <string name="why_root">BombVault tam reikia root, o dabar jo nėra.</string>
+    <string name="why_interrupted">Tai nutrūko nespėjus baigti.</string>
+    <string name="why_locked">Saugojimo vieta dabar naudojasi kitas įrenginys. Pabandyk vėliau.</string>
+    <string name="why_no_backups">Nerandu kopijų saugojimo vietoje.</string>
+    <string name="why_unknown_place">Nebeatpažįstu saugojimo vietos. Jei ten ką nors pakeitei, nustatyk ją iš naujo.</string>
+    <string name="why_attachments">Trūkstami priedai, kurių telefonas negalėjo perskaityti: %1$d</string>
+    <string name="why_phone_full">Telefonas per pilnas tavo žinučių nuotraukoms. Dar trūksta %1$s.</string>
     <string name="ui_quick_gone">Ištrinti pašalintų programų kopijas</string>
     <string name="ui_quick_gone_tip">Šių programų telefone nebėra. Jų kopijos ištrinamos, lieka tik apsaugotos.</string>
     <string name="ui_tile">Plytelė „Kopijuoti dabar“</string>
@@ -725,7 +740,10 @@
     <string name="ui_check_running">Tikrinama</string>
     <string name="ui_check_ok">Viskas sveika</string>
     <string name="ui_check_bad">Tikrinant rasta problema</string>
+    <string name="ui_check_unfinished">Patikra nebaigta</string>
     <string name="ui_check_start_fail">Nepavyko pradėti tikrinimo.</string>
+    <string name="ui_check_auto">Tikrinti kartą per mėnesį</string>
+    <string name="ui_check_auto_tip">Po kopijos telefonas patikrina pats, kol kraunasi ir yra Wi-Fi tinkle be duomenų limito. Išgirsi apie tai tik tada, jei kas nors sugadinta.</string>
     <string name="ui_yes">Taip</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Pridėti</string>
