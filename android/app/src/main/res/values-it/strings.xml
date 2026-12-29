@@ -15,6 +15,7 @@
     <string name="engine_stop">Spegni</string>
     <string name="notice_kind_failed">Backup non riuscito</string>
     <string name="notice_kind_overdue">Backup in ritardo</string>
+    <string name="notice_kind_damaged">Backup danneggiati</string>
     <string name="notice_kind_comeback">Dati delle app da riportare</string>
     <string name="notice_failed">L\'ultimo backup ha avuto un problema</string>
     <string name="notice_overdue">Il tuo backup è in ritardo</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVault ha ancora i suoi dati in data %1$s. Vuoi riaverli?</string>
     <string name="notice_comeback_btn">Riportali</string>
     <string name="notice_never">Questo telefono non ha ancora un backup.</string>
+    <string name="notice_damaged">Una parte dei tuoi backup è danneggiata</string>
+    <string name="notice_damaged_sub">Il controllo del %1$s ha trovato dei danni. Meglio fare il prossimo backup in un posto nuovo.</string>
     <string name="tile_running">In corso, %1$d%%</string>
     <string name="tile_just_now">Proprio ora</string>
     <string name="tile_not_set_up">Non ancora configurato</string>

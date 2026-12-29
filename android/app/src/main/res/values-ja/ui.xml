@@ -461,6 +461,7 @@
     <string name="ui_look_density">行の間隔</string>
     <string name="ui_look_notices">通知</string>
     <string name="ui_notice_overdue_tip">予定のバックアップが2日を超えて遅れたときにお知らせします。</string>
+    <string name="ui_notice_damaged_tip">確認で壊れたバックアップが見つかったときにお知らせします。</string>
     <string name="ui_notice_comeback_tip">BombVaultにデータが残っているアプリをインストールしたときにお知らせします。</string>
     <string name="ui_look_quiet">控えめな通知</string>
     <string name="ui_look_quiet_tip">保存やコピーの完了など、成功のお知らせを表示しません。エラーや対応が必要なことは、これまでどおり表示されます。</string>
@@ -686,7 +687,10 @@
     <string name="ui_check_running">確認中</string>
     <string name="ui_check_ok">すべて無事です</string>
     <string name="ui_check_bad">確認で問題が見つかりました</string>
+    <string name="ui_check_unfinished">確認は最後まで終わりませんでした</string>
     <string name="ui_check_start_fail">確認を開始できませんでした。</string>
+    <string name="ui_check_auto">月に1回確認する</string>
+    <string name="ui_check_auto_tip">バックアップのあと、充電中でデータ制限のないWi-Fiにつながっていれば、スマホが自動で確認します。お知らせするのは、壊れたものが見つかったときだけです。</string>
     <string name="ui_yes">はい</string>
     <string name="ui_no">いいえ</string>
     <string name="ui_add">追加</string>

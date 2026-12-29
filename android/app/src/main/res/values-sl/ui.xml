@@ -461,6 +461,7 @@
     <string name="ui_look_density">Gostota</string>
     <string name="ui_look_notices">Obvestila</string>
     <string name="ui_notice_overdue_tip">Sporoči ti, ko načrtovana varnostna kopija zamuja več kot dva dni.</string>
+    <string name="ui_notice_damaged_tip">Sporoči ti, ko preverjanje najde poškodovane kopije.</string>
     <string name="ui_notice_comeback_tip">Sporoči ti, ko namestiš aplikacijo, katere podatke BombVault še hrani.</string>
     <string name="ui_look_quiet">Tiha obvestila</string>
     <string name="ui_look_quiet_tip">Skrije obvestila o uspehu, kot so potrditve shranjevanja in kopiranja. Napake in vse drugo, kar potrebuje tebe, se še vedno prikažejo.</string>
@@ -725,7 +726,10 @@
     <string name="ui_check_running">Preverjanje poteka</string>
     <string name="ui_check_ok">Vse je celo</string>
     <string name="ui_check_bad">Preverjanje je našlo težavo</string>
+    <string name="ui_check_unfinished">Preverjanje se ni končalo</string>
     <string name="ui_check_start_fail">Preverjanja ni bilo mogoče začeti.</string>
+    <string name="ui_check_auto">Preveri enkrat na mesec</string>
+    <string name="ui_check_auto_tip">Po varnostni kopiji telefon preverja sam, dokler se polni in je v omrežju Wi-Fi brez omejitve podatkov. O tem izveš samo, če je kaj poškodovano.</string>
     <string name="ui_yes">Da</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Dodaj</string>

@@ -461,6 +461,7 @@
     <string name="ui_look_density">Tiheys</string>
     <string name="ui_look_notices">Ilmoitukset</string>
     <string name="ui_notice_overdue_tip">Kertoo, kun ajastettu varmuuskopio on yli kaksi päivää myöhässä.</string>
+    <string name="ui_notice_damaged_tip">Kertoo, kun tarkistus löytää vioittuneita varmuuskopioita.</string>
     <string name="ui_notice_comeback_tip">Kertoo, kun asennat sovelluksen, jonka tiedot ovat yhä BombVaultissa.</string>
     <string name="ui_look_quiet">Hiljaiset ilmoitukset</string>
     <string name="ui_look_quiet_tip">Piilottaa onnistumisilmoitukset, kuten tallennus- ja kopiointivahvistukset. Virheet ja kaikki muu, mikä tarvitsee sinua, näkyvät edelleen.</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">Tarkistetaan</string>
     <string name="ui_check_ok">Kaikki on ehjää</string>
     <string name="ui_check_bad">Tarkistus löysi ongelman</string>
+    <string name="ui_check_unfinished">Tarkistus jäi kesken</string>
     <string name="ui_check_start_fail">En voinut aloittaa tarkistusta.</string>
+    <string name="ui_check_auto">Tarkista kerran kuussa</string>
+    <string name="ui_check_auto_tip">Varmuuskopion jälkeen puhelin tarkistaa itse, kun se latautuu ja on Wi-Fi-verkossa ilman datarajaa. Kuulet siitä vain, jos jokin on vioittunut.</string>
     <string name="ui_yes">Kyllä</string>
     <string name="ui_no">Ei</string>
     <string name="ui_add">Lisää</string>

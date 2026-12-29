@@ -461,6 +461,7 @@
     <string name="ui_look_density">Density</string>
     <string name="ui_look_notices">Notifications</string>
     <string name="ui_notice_overdue_tip">Tells you when a planned backup is more than two days late.</string>
+    <string name="ui_notice_damaged_tip">Tells you when a check finds damaged backups.</string>
     <string name="ui_notice_comeback_tip">Tells you when you install an app that BombVault still has data for.</string>
     <string name="ui_look_quiet">Quiet notifications</string>
     <string name="ui_look_quiet_tip">Hides success notices like save and copy confirmations. Errors, and anything else that needs you, still come through.</string>
@@ -729,5 +730,8 @@
     <string name="ui_check_running">Checking</string>
     <string name="ui_check_ok">Everything is whole</string>
     <string name="ui_check_bad">The check found a problem</string>
+    <string name="ui_check_unfinished">The check didn\'t finish</string>
     <string name="ui_check_start_fail">I couldn\'t start the check.</string>
+    <string name="ui_check_auto">Check once a month</string>
+    <string name="ui_check_auto_tip">After a backup the phone checks by itself, as long as it charges and is on Wi-Fi without a data limit. You only hear about it when something is damaged.</string>
 </resources>

@@ -461,6 +461,7 @@
     <string name="ui_look_density">Tetthet</string>
     <string name="ui_look_notices">Varsler</string>
     <string name="ui_notice_overdue_tip">Sier fra når en planlagt sikkerhetskopi er mer enn to dager forsinket.</string>
+    <string name="ui_notice_damaged_tip">Sier fra når en sjekk finner skadede sikkerhetskopier.</string>
     <string name="ui_notice_comeback_tip">Sier fra når du installerer en app som BombVault fortsatt har data fra.</string>
     <string name="ui_look_quiet">Stille varsler</string>
     <string name="ui_look_quiet_tip">Skjuler meldinger om at noe lyktes, som bekreftelser på lagring og kopiering. Feil, og alt annet som trenger deg, kommer fortsatt frem.</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">Sjekker</string>
     <string name="ui_check_ok">Alt er helt</string>
     <string name="ui_check_bad">Sjekken fant et problem</string>
+    <string name="ui_check_unfinished">Sjekken ble ikke ferdig</string>
     <string name="ui_check_start_fail">Jeg kunne ikke starte sjekken.</string>
+    <string name="ui_check_auto">Sjekk en gang i måneden</string>
+    <string name="ui_check_auto_tip">Etter en sikkerhetskopi sjekker telefonen selv, så lenge den lader og er på Wi-Fi uten datagrense. Du hører bare om det hvis noe er skadet.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nei</string>
     <string name="ui_add">Legg til</string>

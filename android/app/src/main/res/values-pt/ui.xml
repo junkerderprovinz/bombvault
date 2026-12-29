@@ -461,6 +461,7 @@
     <string name="ui_look_density">Densidade</string>
     <string name="ui_look_notices">Notificações</string>
     <string name="ui_notice_overdue_tip">Avisa você quando um backup planejado está mais de dois dias atrasado.</string>
+    <string name="ui_notice_damaged_tip">Avisa você quando uma verificação encontra backups danificados.</string>
     <string name="ui_notice_comeback_tip">Avisa quando você instala um app que ainda tem dados no BombVault.</string>
     <string name="ui_look_quiet">Notificações discretas</string>
     <string name="ui_look_quiet_tip">Oculta avisos de sucesso, como as confirmações de salvar e copiar. Erros, e tudo o mais que precise de você, continuam aparecendo.</string>
@@ -713,7 +714,10 @@
     <string name="ui_check_running">Verificando</string>
     <string name="ui_check_ok">Está tudo inteiro</string>
     <string name="ui_check_bad">A verificação encontrou um problema</string>
+    <string name="ui_check_unfinished">A verificação não terminou</string>
     <string name="ui_check_start_fail">Não consegui iniciar a verificação.</string>
+    <string name="ui_check_auto">Verificar uma vez por mês</string>
+    <string name="ui_check_auto_tip">Depois de um backup, o celular verifica sozinho enquanto está carregando e em um Wi-Fi sem limite de dados. Você só fica sabendo se algo estiver danificado.</string>
     <string name="ui_yes">Sim</string>
     <string name="ui_no">Não</string>
     <string name="ui_add">Adicionar</string>

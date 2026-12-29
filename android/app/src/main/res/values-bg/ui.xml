@@ -461,6 +461,7 @@
     <string name="ui_look_density">Плътност</string>
     <string name="ui_look_notices">Известия</string>
     <string name="ui_notice_overdue_tip">Казва ти, когато планиран архив закъснее с повече от два дни.</string>
+    <string name="ui_notice_damaged_tip">Казва ти, когато проверка открие повредени архиви.</string>
     <string name="ui_notice_comeback_tip">Казва ти, когато инсталираш приложение, чиито данни BombVault още пази.</string>
     <string name="ui_look_quiet">Тихи известия</string>
     <string name="ui_look_quiet_tip">Скрива съобщенията за успех, като потвърждения за запазване и копиране. Грешките и всичко друго, което има нужда от теб, продължават да се показват.</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">Проверява се</string>
     <string name="ui_check_ok">Всичко е здраво</string>
     <string name="ui_check_bad">Проверката откри проблем</string>
+    <string name="ui_check_unfinished">Проверката не завърши</string>
     <string name="ui_check_start_fail">Не успях да започна проверката.</string>
+    <string name="ui_check_auto">Проверка веднъж месечно</string>
+    <string name="ui_check_auto_tip">След архивиране телефонът проверява сам, докато се зарежда и е в Wi-Fi без ограничение на данните. Ще чуеш за това само ако нещо е повредено.</string>
     <string name="ui_yes">Да</string>
     <string name="ui_no">Не</string>
     <string name="ui_add">Добави</string>

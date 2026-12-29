@@ -461,6 +461,7 @@
     <string name="ui_look_density">Densité</string>
     <string name="ui_look_notices">Notifications</string>
     <string name="ui_notice_overdue_tip">Te prévient quand une sauvegarde prévue a plus de deux jours de retard.</string>
+    <string name="ui_notice_damaged_tip">Te prévient quand une vérification trouve des sauvegardes endommagées.</string>
     <string name="ui_notice_comeback_tip">Te prévient quand tu installes une appli dont BombVault a encore les données.</string>
     <string name="ui_look_quiet">Notifications discrètes</string>
     <string name="ui_look_quiet_tip">Masque les messages de réussite, comme les confirmations d\'enregistrement et de copie. Les erreurs, et tout ce qui a besoin de toi, restent affichés.</string>
@@ -713,7 +714,10 @@
     <string name="ui_check_running">Vérification en cours</string>
     <string name="ui_check_ok">Tout est intact</string>
     <string name="ui_check_bad">La vérification a trouvé un problème</string>
+    <string name="ui_check_unfinished">La vérification n\'a pas pu se terminer</string>
     <string name="ui_check_start_fail">Je n\'ai pas pu lancer la vérification.</string>
+    <string name="ui_check_auto">Vérifier une fois par mois</string>
+    <string name="ui_check_auto_tip">Après une sauvegarde, le téléphone vérifie tout seul tant qu\'il charge et qu\'il est sur un Wi-Fi sans limite de données. Tu n\'en entends parler que si quelque chose est abîmé.</string>
     <string name="ui_yes">Oui</string>
     <string name="ui_no">Non</string>
     <string name="ui_add">Ajouter</string>

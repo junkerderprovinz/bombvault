@@ -15,6 +15,7 @@
     <string name="engine_stop">बंद करें</string>
     <string name="notice_kind_failed">बैकअप असफल</string>
     <string name="notice_kind_overdue">बैकअप बकाया</string>
+    <string name="notice_kind_damaged">ख़राब बैकअप</string>
     <string name="notice_kind_comeback">वापस लाने लायक ऐप डेटा</string>
     <string name="notice_failed">पिछले बैकअप में दिक्कत आई</string>
     <string name="notice_overdue">तुम्हारा बैकअप बकाया है</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVault के पास अब भी इसका डेटा है, तारीख: %1$s। क्या तुम इसे वापस चाहोगे?</string>
     <string name="notice_comeback_btn">वापस लाओ</string>
     <string name="notice_never">इस फ़ोन का अभी कोई बैकअप नहीं है।</string>
+    <string name="notice_damaged">तुम्हारे कुछ बैकअप ख़राब हैं</string>
+    <string name="notice_damaged_sub">%1$s की जाँच में ख़राबी मिली। अगला बैकअप किसी नई जगह पर लेना बेहतर है।</string>
     <string name="tile_running">चल रहा है, %1$d%%</string>
     <string name="tile_just_now">अभी-अभी</string>
     <string name="tile_not_set_up">अभी सेट अप नहीं हुआ</string>

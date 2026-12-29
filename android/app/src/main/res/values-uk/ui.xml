@@ -461,6 +461,7 @@
     <string name="ui_look_density">Щільність</string>
     <string name="ui_look_notices">Сповіщення</string>
     <string name="ui_notice_overdue_tip">Повідомляє, коли запланована копія запізнюється більш ніж на два дні.</string>
+    <string name="ui_notice_damaged_tip">Повідомляє, коли перевірка знаходить пошкоджені копії.</string>
     <string name="ui_notice_comeback_tip">Повідомляє, коли ти встановлюєш застосунок, дані якого ще є в BombVault.</string>
     <string name="ui_look_quiet">Тихі сповіщення</string>
     <string name="ui_look_quiet_tip">Приховує повідомлення про успіх, як-от підтвердження збереження й копіювання. Помилки та все інше, що потребує твоєї уваги, і далі показуються.</string>
@@ -725,7 +726,10 @@
     <string name="ui_check_running">Триває перевірка</string>
     <string name="ui_check_ok">Усе ціле</string>
     <string name="ui_check_bad">Перевірка виявила проблему</string>
+    <string name="ui_check_unfinished">Перевірка не завершилася</string>
     <string name="ui_check_start_fail">Не вдалося запустити перевірку.</string>
+    <string name="ui_check_auto">Перевіряти раз на місяць</string>
+    <string name="ui_check_auto_tip">Після копіювання телефон перевіряє сам, поки заряджається і підключений до Wi-Fi без обмеження трафіку. Ти почуєш про це, лише якщо щось пошкоджено.</string>
     <string name="ui_yes">Так</string>
     <string name="ui_no">Ні</string>
     <string name="ui_add">Додати</string>

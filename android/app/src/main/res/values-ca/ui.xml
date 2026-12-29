@@ -461,6 +461,7 @@
     <string name="ui_look_density">Densitat</string>
     <string name="ui_look_notices">Notificacions</string>
     <string name="ui_notice_overdue_tip">T\'avisa quan una còpia planificada porta més de dos dies de retard.</string>
+    <string name="ui_notice_damaged_tip">T\'avisa quan una comprovació troba còpies malmeses.</string>
     <string name="ui_notice_comeback_tip">T\'avisa quan instal·les una app de la qual BombVault encara té dades.</string>
     <string name="ui_look_quiet">Notificacions discretes</string>
     <string name="ui_look_quiet_tip">Amaga els avisos d\'èxit, com les confirmacions de desat i còpia. Els errors, i tot el que et necessiti, es continuen mostrant.</string>
@@ -712,7 +713,10 @@
     <string name="ui_check_running">S\'està comprovant</string>
     <string name="ui_check_ok">Tot està sencer</string>
     <string name="ui_check_bad">La comprovació ha trobat un problema</string>
+    <string name="ui_check_unfinished">La comprovació no ha acabat</string>
     <string name="ui_check_start_fail">No he pogut iniciar la comprovació.</string>
+    <string name="ui_check_auto">Comprova un cop al mes</string>
+    <string name="ui_check_auto_tip">Després d\'una còpia, el telèfon comprova tot sol mentre es carrega i és en una Wi-Fi sense límit de dades. Només en sentiràs a parlar si hi ha res malmès.</string>
     <string name="ui_yes">Sí</string>
     <string name="ui_no">No</string>
     <string name="ui_add">Afegeix</string>

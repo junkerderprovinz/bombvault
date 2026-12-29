@@ -15,6 +15,7 @@
     <string name="engine_stop">Oprește</string>
     <string name="notice_kind_failed">Copie eșuată</string>
     <string name="notice_kind_overdue">Copie întârziată</string>
+    <string name="notice_kind_damaged">Copii deteriorate</string>
     <string name="notice_kind_comeback">Date de aplicații de adus înapoi</string>
     <string name="notice_failed">Ultima copie a avut o problemă</string>
     <string name="notice_overdue">Copia ta este întârziată</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVault încă are datele acestei aplicații din %1$s. Le vrei înapoi?</string>
     <string name="notice_comeback_btn">Adu-le înapoi</string>
     <string name="notice_never">Acest telefon nu are încă nicio copie.</string>
+    <string name="notice_damaged">O parte din copiile tale este deteriorată</string>
+    <string name="notice_damaged_sub">Verificarea din %1$s a găsit deteriorări. Mai bine faci următoarea copie într-un loc nou.</string>
     <string name="tile_running">Rulează, %1$d %%</string>
     <string name="tile_just_now">Chiar acum</string>
     <string name="tile_not_set_up">Încă neconfigurat</string>

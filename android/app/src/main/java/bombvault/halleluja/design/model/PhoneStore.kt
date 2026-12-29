@@ -182,6 +182,11 @@ class PhoneStore(private val v: Values) {
         get() = v.text("warned")
         set(alarm) = v.put("warned", alarm)
 
+    /** The check with damaged backups that was told last, empty while they are whole. */
+    var damageTold: String
+        get() = v.text("damageTold")
+        set(check) = v.put("damageTold", check)
+
     /** Since when the phone waits for its first backup, or 0 when nobody looked yet. */
     var waitingSince: Long
         get() = v.text("waitingSince", "0").toLong()

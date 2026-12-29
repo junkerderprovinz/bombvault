@@ -15,6 +15,7 @@
     <string name="engine_stop">Изключи</string>
     <string name="notice_kind_failed">Неуспешен архив</string>
     <string name="notice_kind_overdue">Закъсняващ архив</string>
+    <string name="notice_kind_damaged">Повредени архиви</string>
     <string name="notice_kind_comeback">Данни на приложения за връщане</string>
     <string name="notice_failed">Последният архив имаше проблем</string>
     <string name="notice_overdue">Архивът ти закъснява</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVault още пази данните на приложението от %1$s. Искаш ли ги обратно?</string>
     <string name="notice_comeback_btn">Върни ги</string>
     <string name="notice_never">Този телефон още няма архив.</string>
+    <string name="notice_damaged">Част от архивите ти са повредени</string>
+    <string name="notice_damaged_sub">Проверката от %1$s откри повреди. По-добре направи следващия архив на ново място.</string>
     <string name="tile_running">Върви, %1$d%%</string>
     <string name="tile_just_now">Току-що</string>
     <string name="tile_not_set_up">Още не е настроено</string>

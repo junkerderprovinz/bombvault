@@ -461,6 +461,7 @@
     <string name="ui_look_density">Blīvums</string>
     <string name="ui_look_notices">Paziņojumi</string>
     <string name="ui_notice_overdue_tip">Paziņo, kad plānots dublējums kavējas vairāk nekā divas dienas.</string>
+    <string name="ui_notice_damaged_tip">Paziņo, kad pārbaudē atrasti bojāti dublējumi.</string>
     <string name="ui_notice_comeback_tip">Paziņo, kad instalē lietotni, kuras datus BombVault joprojām glabā.</string>
     <string name="ui_look_quiet">Klusi paziņojumi</string>
     <string name="ui_look_quiet_tip">Slēpj veiksmes paziņojumus, piemēram, saglabāšanas un kopēšanas apstiprinājumus. Kļūdas un viss cits, kam vajag tevi, joprojām tiek rādīts.</string>
@@ -712,7 +713,10 @@
     <string name="ui_check_running">Notiek pārbaude</string>
     <string name="ui_check_ok">Viss ir vesels</string>
     <string name="ui_check_bad">Pārbaudē atrasta problēma</string>
+    <string name="ui_check_unfinished">Pārbaude netika pabeigta</string>
     <string name="ui_check_start_fail">Neizdevās sākt pārbaudi.</string>
+    <string name="ui_check_auto">Pārbaudīt reizi mēnesī</string>
+    <string name="ui_check_auto_tip">Pēc dublēšanas tālrunis pārbauda pats, kamēr tas lādējas un ir Wi-Fi tīklā bez datu ierobežojuma. Tu par to uzzināsi tikai tad, ja kaut kas ir bojāts.</string>
     <string name="ui_yes">Jā</string>
     <string name="ui_no">Nē</string>
     <string name="ui_add">Pievienot</string>

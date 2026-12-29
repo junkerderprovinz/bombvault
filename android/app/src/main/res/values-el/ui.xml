@@ -461,6 +461,7 @@
     <string name="ui_look_density">Πυκνότητα</string>
     <string name="ui_look_notices">Ειδοποιήσεις</string>
     <string name="ui_notice_overdue_tip">Σε ενημερώνει όταν ένα προγραμματισμένο αντίγραφο καθυστερεί πάνω από δύο μέρες.</string>
+    <string name="ui_notice_damaged_tip">Σε ενημερώνει όταν ένας έλεγχος βρει κατεστραμμένα αντίγραφα.</string>
     <string name="ui_notice_comeback_tip">Σε ενημερώνει όταν εγκαθιστάς μια εφαρμογή που το BombVault έχει ακόμα τα δεδομένα της.</string>
     <string name="ui_look_quiet">Σιωπηλές ειδοποιήσεις</string>
     <string name="ui_look_quiet_tip">Κρύβει τα μηνύματα επιτυχίας, όπως επιβεβαιώσεις αποθήκευσης και αντιγραφής. Τα σφάλματα και ό,τι άλλο σε χρειάζεται εμφανίζονται κανονικά.</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">Γίνεται έλεγχος</string>
     <string name="ui_check_ok">Όλα είναι ακέραια</string>
     <string name="ui_check_bad">Ο έλεγχος βρήκε πρόβλημα</string>
+    <string name="ui_check_unfinished">Ο έλεγχος δεν ολοκληρώθηκε</string>
     <string name="ui_check_start_fail">Δεν μπόρεσα να ξεκινήσω τον έλεγχο.</string>
+    <string name="ui_check_auto">Έλεγχος μία φορά τον μήνα</string>
+    <string name="ui_check_auto_tip">Μετά από ένα αντίγραφο το κινητό ελέγχει μόνο του, όσο φορτίζει και είναι σε Wi-Fi χωρίς όριο δεδομένων. Θα το μάθεις μόνο αν κάτι έχει φθαρεί.</string>
     <string name="ui_yes">Ναι</string>
     <string name="ui_no">Όχι</string>
     <string name="ui_add">Προσθήκη</string>

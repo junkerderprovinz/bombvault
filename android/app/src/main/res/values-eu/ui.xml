@@ -461,6 +461,7 @@
     <string name="ui_look_density">Dentsitatea</string>
     <string name="ui_look_notices">Jakinarazpenak</string>
     <string name="ui_notice_overdue_tip">Programatutako babeskopia bat bi egun baino gehiago atzeratzen denean abisatzen dizu.</string>
+    <string name="ui_notice_damaged_tip">Egiaztapen batek hondatutako babeskopiak aurkitzen dituenean abisatzen dizu.</string>
     <string name="ui_notice_comeback_tip">BombVaultek oraindik datuak dituen aplikazio bat instalatzen duzunean abisatzen dizu.</string>
     <string name="ui_look_quiet">Jakinarazpen isilak</string>
     <string name="ui_look_quiet_tip">Arrakasta-mezuak ezkutatzen ditu, gorde eta kopiatze-baieztapenak adibidez. Erroreak, eta zure beharra duen beste edozer, agertzen jarraitzen dute.</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">Egiaztatzen</string>
     <string name="ui_check_ok">Dena osorik dago</string>
     <string name="ui_check_bad">Egiaztapenak arazo bat aurkitu du</string>
+    <string name="ui_check_unfinished">Egiaztapena ez da amaitu</string>
     <string name="ui_check_start_fail">Ezin izan dut egiaztapena hasi.</string>
+    <string name="ui_check_auto">Egiaztatu hilean behin</string>
+    <string name="ui_check_auto_tip">Babeskopia baten ondoren telefonoak bere kabuz egiaztatzen du, kargatzen eta datu-mugarik gabeko Wi-Fi batean dagoen bitartean. Zerbait hondatuta badago bakarrik jakingo duzu.</string>
     <string name="ui_yes">Bai</string>
     <string name="ui_no">Ez</string>
     <string name="ui_add">Gehitu</string>

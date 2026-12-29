@@ -461,6 +461,7 @@
     <string name="ui_look_density">Hustota</string>
     <string name="ui_look_notices">Oznámení</string>
     <string name="ui_notice_overdue_tip">Dá ti vědět, když má plánovaná záloha víc než dva dny zpoždění.</string>
+    <string name="ui_notice_damaged_tip">Dá ti vědět, když kontrola najde poškozené zálohy.</string>
     <string name="ui_notice_comeback_tip">Dá ti vědět, když nainstaluješ aplikaci, jejíž data BombVault pořád má.</string>
     <string name="ui_look_quiet">Tichá oznámení</string>
     <string name="ui_look_quiet_tip">Skryje hlášení o úspěchu, třeba potvrzení uložení a kopírování. Chyby a všechno ostatní, co tě potřebuje, se dál zobrazí.</string>
@@ -725,7 +726,10 @@
     <string name="ui_check_running">Probíhá kontrola</string>
     <string name="ui_check_ok">Všechno je v pořádku</string>
     <string name="ui_check_bad">Kontrola našla problém</string>
+    <string name="ui_check_unfinished">Kontrola se nedokončila</string>
     <string name="ui_check_start_fail">Kontrolu se mi nepodařilo spustit.</string>
+    <string name="ui_check_auto">Kontrolovat jednou za měsíc</string>
+    <string name="ui_check_auto_tip">Po záloze telefon kontroluje sám, dokud se nabíjí a je na Wi-Fi bez datového limitu. Dozvíš se o tom, jen když je něco poškozené.</string>
     <string name="ui_yes">Ano</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Přidat</string>

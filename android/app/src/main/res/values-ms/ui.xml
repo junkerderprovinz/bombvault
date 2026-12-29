@@ -461,6 +461,7 @@
     <string name="ui_look_density">Kepadatan</string>
     <string name="ui_look_notices">Pemberitahuan</string>
     <string name="ui_notice_overdue_tip">Memberitahu anda apabila sandaran berjadual lewat lebih daripada dua hari.</string>
+    <string name="ui_notice_damaged_tip">Memberitahu anda apabila pemeriksaan menemui sandaran yang rosak.</string>
     <string name="ui_notice_comeback_tip">Memberitahu anda apabila anda memasang apl yang datanya masih disimpan BombVault.</string>
     <string name="ui_look_quiet">Pemberitahuan senyap</string>
     <string name="ui_look_quiet_tip">Menyembunyikan notis kejayaan seperti pengesahan simpan dan salin. Ralat, dan apa-apa lagi yang memerlukan anda, tetap dipaparkan.</string>
@@ -686,7 +687,10 @@
     <string name="ui_check_running">Sedang memeriksa</string>
     <string name="ui_check_ok">Semuanya elok</string>
     <string name="ui_check_bad">Pemeriksaan menemui masalah</string>
+    <string name="ui_check_unfinished">Pemeriksaan tidak selesai</string>
     <string name="ui_check_start_fail">Saya tidak dapat memulakan pemeriksaan.</string>
+    <string name="ui_check_auto">Periksa sebulan sekali</string>
+    <string name="ui_check_auto_tip">Selepas sandaran, telefon memeriksa sendiri selagi ia dicas dan berada pada Wi-Fi tanpa had data. Anda hanya diberitahu jika ada yang rosak.</string>
     <string name="ui_yes">Ya</string>
     <string name="ui_no">Tidak</string>
     <string name="ui_add">Tambah</string>

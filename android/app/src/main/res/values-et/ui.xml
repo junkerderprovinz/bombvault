@@ -461,6 +461,7 @@
     <string name="ui_look_density">Tihedus</string>
     <string name="ui_look_notices">Teavitused</string>
     <string name="ui_notice_overdue_tip">Annab teada, kui plaanitud varundus on üle kahe päeva hiljaks jäänud.</string>
+    <string name="ui_notice_damaged_tip">Annab teada, kui kontroll leiab rikutud varukoopiaid.</string>
     <string name="ui_notice_comeback_tip">Annab teada, kui paigaldad rakenduse, mille andmed on BombVaultil veel alles.</string>
     <string name="ui_look_quiet">Vaiksed teavitused</string>
     <string name="ui_look_quiet_tip">Peidab õnnestumise teated, nagu salvestamise ja kopeerimise kinnitused. Vead ja kõik muu, mis sind vajab, tulevad ikka läbi.</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">Kontrollimine käib</string>
     <string name="ui_check_ok">Kõik on terve</string>
     <string name="ui_check_bad">Kontroll leidis probleemi</string>
+    <string name="ui_check_unfinished">Kontroll ei jõudnud lõpuni</string>
     <string name="ui_check_start_fail">Ma ei saanud kontrolli alustada.</string>
+    <string name="ui_check_auto">Kontrolli kord kuus</string>
+    <string name="ui_check_auto_tip">Pärast varundamist kontrollib telefon ise, kuni see laeb ja on andmemahu piiranguta Wi-Fi-võrgus. Kuuled sellest ainult siis, kui midagi on rikutud.</string>
     <string name="ui_yes">Jah</string>
     <string name="ui_no">Ei</string>
     <string name="ui_add">Lisa</string>

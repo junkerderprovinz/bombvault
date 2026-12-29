@@ -215,7 +215,16 @@ data class CleanupJob(
 )
 
 /** The check of a place that runs or ran last. [error] is empty when everything it read was whole. */
-data class CheckJob(val running: Boolean = false, val repo: String = "", val error: String = "", val endedAt: Long = 0)
+data class CheckJob(val running: Boolean = false, val repo: String = "", val damaged: Boolean = false, val error: String = "", val endedAt: Long = 0) {
+    /** Whether the check stopped before it could tell how the backups are. */
+    val unfinished: Boolean get() = error.isNotEmpty() && !damaged
+}
+
+/** The last check of a place that came to a result. */
+data class LastCheck(val at: Long, val damaged: Boolean)
+
+/** The checks of a place: the one going on, the last result and whether the phone checks by itself once a month. */
+data class PlaceCheck(val job: CheckJob = CheckJob(), val last: LastCheck? = null, val auto: Boolean = true)
 
 /** An app of an old phone. [minSdk] and [abis] are what it needs to run, 0 and empty when unknown. */
 data class OldApp(
@@ -594,9 +603,18 @@ class EngineApi(private val transport: Transport) {
         post("/api/android/check", JSONObject().put("repo", repo))
     }
 
-    suspend fun check(): CheckJob {
-        val o = get("/api/android/check").getJSONObject("check")
-        return CheckJob(o.optBoolean("running"), o.optString("repo"), o.optString("error"), o.optLong("endedAt"))
+    suspend fun check(repo: String): PlaceCheck {
+        val o = get("/api/android/check?repo=$repo")
+        val job = o.getJSONObject("check")
+        return PlaceCheck(
+            job = CheckJob(job.optBoolean("running"), job.optString("repo"), job.optBoolean("damaged"), job.optString("error"), job.optLong("endedAt")),
+            last = o.optJSONObject("last")?.let { LastCheck(it.getLong("at"), it.optBoolean("damaged")) },
+            auto = o.optBoolean("auto"),
+        )
+    }
+
+    suspend fun setAutoCheck(on: Boolean) {
+        send("PUT", "/api/android/check", JSONObject().put("auto", on))
     }
 
     /** Hands over the name of this phone and the app's choices, which go along with the next backup for a later move. */

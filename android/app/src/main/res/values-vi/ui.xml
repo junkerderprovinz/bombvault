@@ -461,6 +461,7 @@
     <string name="ui_look_density">Mật độ</string>
     <string name="ui_look_notices">Thông báo</string>
     <string name="ui_notice_overdue_tip">Báo cho bạn khi bản sao lưu theo lịch trễ hơn hai ngày.</string>
+    <string name="ui_notice_damaged_tip">Báo cho bạn khi việc kiểm tra phát hiện bản sao lưu bị hỏng.</string>
     <string name="ui_notice_comeback_tip">Báo cho bạn khi bạn cài ứng dụng mà BombVault vẫn còn dữ liệu.</string>
     <string name="ui_look_quiet">Thông báo im lặng</string>
     <string name="ui_look_quiet_tip">Ẩn thông báo khi thành công, như xác nhận lưu và sao chép. Lỗi và mọi thứ khác cần đến bạn vẫn hiển thị.</string>
@@ -686,7 +687,10 @@
     <string name="ui_check_running">Đang kiểm tra</string>
     <string name="ui_check_ok">Mọi thứ đều nguyên vẹn</string>
     <string name="ui_check_bad">Việc kiểm tra phát hiện sự cố</string>
+    <string name="ui_check_unfinished">Việc kiểm tra chưa hoàn tất</string>
     <string name="ui_check_start_fail">Mình không bắt đầu kiểm tra được.</string>
+    <string name="ui_check_auto">Kiểm tra mỗi tháng một lần</string>
+    <string name="ui_check_auto_tip">Sau khi sao lưu, điện thoại tự kiểm tra trong lúc sạc và dùng Wi-Fi không giới hạn dữ liệu. Bạn chỉ nhận được tin khi có gì đó bị hỏng.</string>
     <string name="ui_yes">Có</string>
     <string name="ui_no">Không</string>
     <string name="ui_add">Thêm</string>

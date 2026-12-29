@@ -461,6 +461,7 @@
     <string name="ui_look_density">Gęstość</string>
     <string name="ui_look_notices">Powiadomienia</string>
     <string name="ui_notice_overdue_tip">Daje znać, gdy zaplanowana kopia spóźnia się o więcej niż dwa dni.</string>
+    <string name="ui_notice_damaged_tip">Daje znać, gdy sprawdzanie wykryje uszkodzone kopie.</string>
     <string name="ui_notice_comeback_tip">Daje znać, gdy instalujesz aplikację, której dane BombVault nadal ma.</string>
     <string name="ui_look_quiet">Ciche powiadomienia</string>
     <string name="ui_look_quiet_tip">Ukrywa komunikaty o powodzeniu, takie jak potwierdzenia zapisu i kopiowania. Błędy i wszystko inne, co wymaga twojej uwagi, nadal się pojawiają.</string>
@@ -725,7 +726,10 @@
     <string name="ui_check_running">Sprawdzanie</string>
     <string name="ui_check_ok">Wszystko jest całe</string>
     <string name="ui_check_bad">Sprawdzanie wykryło problem</string>
+    <string name="ui_check_unfinished">Sprawdzanie nie dobiegło końca</string>
     <string name="ui_check_start_fail">Nie udało mi się rozpocząć sprawdzania.</string>
+    <string name="ui_check_auto">Sprawdzaj raz w miesiącu</string>
+    <string name="ui_check_auto_tip">Po kopii telefon sprawdza sam, dopóki się ładuje i jest w sieci Wi-Fi bez limitu danych. Dowiesz się o tym tylko wtedy, gdy coś jest uszkodzone.</string>
     <string name="ui_yes">Tak</string>
     <string name="ui_no">Nie</string>
     <string name="ui_add">Dodaj</string>

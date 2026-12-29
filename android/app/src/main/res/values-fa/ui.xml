@@ -461,6 +461,7 @@
     <string name="ui_look_density">تراکم</string>
     <string name="ui_look_notices">اعلان‌ها</string>
     <string name="ui_notice_overdue_tip">وقتی یک پشتیبان‌گیری برنامه‌ریزی‌شده بیش از دو روز عقب بیفته، بهت خبر می‌ده.</string>
+    <string name="ui_notice_damaged_tip">وقتی بررسی پشتیبان خراب پیدا کنه، بهت خبر می‌ده.</string>
     <string name="ui_notice_comeback_tip">وقتی برنامه‌ای نصب کنی که BombVault هنوز داده‌هاش رو داره، بهت خبر می‌ده.</string>
     <string name="ui_look_quiet">اعلان‌های بی‌صدا</string>
     <string name="ui_look_quiet_tip">پیام‌های موفقیت، مثل تأیید ذخیره و کپی، را پنهان می‌کند. خطاها و هر چیز دیگری که به تو نیاز دارد، همچنان نشان داده می‌شوند.</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">در حال بررسی</string>
     <string name="ui_check_ok">همه‌چیز سالمه</string>
     <string name="ui_check_bad">بررسی یک مشکل پیدا کرد</string>
+    <string name="ui_check_unfinished">بررسی کامل نشد</string>
     <string name="ui_check_start_fail">نتونستم بررسی را شروع کنم.</string>
+    <string name="ui_check_auto">ماهی یک بار بررسی کن</string>
+    <string name="ui_check_auto_tip">بعد از پشتیبان‌گیری، گوشی خودش بررسی می‌کنه، تا وقتی که در حال شارژه و به Wi-Fi بدون محدودیت داده وصله. فقط وقتی خبردار می‌شی که چیزی خراب باشه.</string>
     <string name="ui_yes">بله</string>
     <string name="ui_no">نه</string>
     <string name="ui_add">افزودن</string>

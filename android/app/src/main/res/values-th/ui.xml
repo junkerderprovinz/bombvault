@@ -461,6 +461,7 @@
     <string name="ui_look_density">ความหนาแน่น</string>
     <string name="ui_look_notices">การแจ้งเตือน</string>
     <string name="ui_notice_overdue_tip">บอกให้รู้เมื่อการสำรองข้อมูลตามกำหนดช้าไปเกินสองวัน</string>
+    <string name="ui_notice_damaged_tip">บอกให้รู้เมื่อการตรวจสอบพบข้อมูลสำรองที่เสียหาย</string>
     <string name="ui_notice_comeback_tip">บอกให้รู้เมื่อติดตั้งแอปที่ BombVault ยังมีข้อมูลอยู่</string>
     <string name="ui_look_quiet">การแจ้งเตือนแบบเงียบ</string>
     <string name="ui_look_quiet_tip">ซ่อนข้อความเมื่อทำสำเร็จ เช่น การยืนยันการบันทึกและคัดลอก ข้อผิดพลาดและสิ่งอื่นที่ต้องให้คุณจัดการยังคงแสดงอยู่</string>
@@ -686,7 +687,10 @@
     <string name="ui_check_running">กำลังตรวจสอบ</string>
     <string name="ui_check_ok">ทุกอย่างสมบูรณ์ดี</string>
     <string name="ui_check_bad">ตรวจพบปัญหา</string>
+    <string name="ui_check_unfinished">การตรวจสอบยังไม่เสร็จ</string>
     <string name="ui_check_start_fail">เริ่มการตรวจสอบไม่ได้</string>
+    <string name="ui_check_auto">ตรวจสอบเดือนละครั้ง</string>
+    <string name="ui_check_auto_tip">หลังสำรองข้อมูล โทรศัพท์จะตรวจสอบเองขณะที่กำลังชาร์จและใช้ Wi-Fi ที่ไม่จำกัดข้อมูล คุณจะได้รับแจ้งเฉพาะเมื่อมีบางอย่างเสียหาย</string>
     <string name="ui_yes">ใช่</string>
     <string name="ui_no">ไม่</string>
     <string name="ui_add">เพิ่ม</string>

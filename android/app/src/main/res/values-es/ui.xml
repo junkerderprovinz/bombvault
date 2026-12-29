@@ -461,6 +461,7 @@
     <string name="ui_look_density">Densidad</string>
     <string name="ui_look_notices">Notificaciones</string>
     <string name="ui_notice_overdue_tip">Te avisa cuando una copia programada lleva más de dos días de retraso.</string>
+    <string name="ui_notice_damaged_tip">Te avisa cuando una comprobación encuentra copias dañadas.</string>
     <string name="ui_notice_comeback_tip">Te avisa cuando instalas una app de la que BombVault todavía guarda datos.</string>
     <string name="ui_look_quiet">Notificaciones discretas</string>
     <string name="ui_look_quiet_tip">Oculta los avisos de éxito, como las confirmaciones de guardado y copia. Los errores y todo lo demás que te necesite siguen apareciendo.</string>
@@ -712,7 +713,10 @@
     <string name="ui_check_running">Comprobando</string>
     <string name="ui_check_ok">Todo está entero</string>
     <string name="ui_check_bad">La comprobación ha encontrado un problema</string>
+    <string name="ui_check_unfinished">La comprobación no ha terminado</string>
     <string name="ui_check_start_fail">No he podido iniciar la comprobación.</string>
+    <string name="ui_check_auto">Comprobar una vez al mes</string>
+    <string name="ui_check_auto_tip">Después de una copia, el móvil comprueba por su cuenta mientras carga y está en una Wi-Fi sin límite de datos. Solo te enteras si hay algo dañado.</string>
     <string name="ui_yes">Sí</string>
     <string name="ui_no">No</string>
     <string name="ui_add">Añadir</string>

@@ -461,6 +461,7 @@
     <string name="ui_look_density">Þéttleiki</string>
     <string name="ui_look_notices">Tilkynningar</string>
     <string name="ui_notice_overdue_tip">Lætur þig vita þegar áætluð afritun er meira en tveimur dögum of sein.</string>
+    <string name="ui_notice_damaged_tip">Lætur þig vita þegar athugun finnur skemmd afrit.</string>
     <string name="ui_notice_comeback_tip">Lætur þig vita þegar þú setur upp forrit sem BombVault á enn gögn frá.</string>
     <string name="ui_look_quiet">Hljóðlátar tilkynningar</string>
     <string name="ui_look_quiet_tip">Felur tilkynningar um árangur, eins og staðfestingar á vistun og afritun. Villur, og allt annað sem þarfnast þín, koma áfram.</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">Athuga núna</string>
     <string name="ui_check_ok">Allt er heilt</string>
     <string name="ui_check_bad">Athugunin fann vandamál</string>
+    <string name="ui_check_unfinished">Athugunin kláraðist ekki</string>
     <string name="ui_check_start_fail">Ég gat ekki byrjað athugunina.</string>
+    <string name="ui_check_auto">Athuga einu sinni í mánuði</string>
+    <string name="ui_check_auto_tip">Eftir afritun athugar síminn sjálfur, svo lengi sem hann er í hleðslu og á Wi-Fi án gagnatakmarkana. Þú heyrir bara af því ef eitthvað er skemmt.</string>
     <string name="ui_yes">Já</string>
     <string name="ui_no">Nei</string>
     <string name="ui_add">Bæta við</string>

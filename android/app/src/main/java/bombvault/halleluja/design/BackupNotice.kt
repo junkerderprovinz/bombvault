@@ -4,24 +4,28 @@ import android.content.Context
 import android.text.format.DateUtils
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
+import bombvault.halleluja.design.engine.LastCheck
 import bombvault.halleluja.design.engine.LoopbackTransport
 import bombvault.halleluja.design.model.BackupAlarm
 import bombvault.halleluja.design.model.BackupWatch
+import bombvault.halleluja.design.model.DamageWatch
 import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.PrefsValues
 import kotlinx.coroutines.runBlocking
 
-/** The notification that says a backup failed or stays away, with a button that starts one. */
+/** The notifications that say a backup failed or stays away, with a button that starts one, and that a check found damage. */
 class BackupNotice(private val context: Context, private val notices: Notices) {
-    private val watch = BackupWatch(
-        EngineApi(LoopbackTransport()),
-        PhoneStore(PrefsValues(context.getSharedPreferences("phone", Context.MODE_PRIVATE))),
-        ::say,
-    )
+    private val api = EngineApi(LoopbackTransport())
+    private val store = PhoneStore(PrefsValues(context.getSharedPreferences("phone", Context.MODE_PRIVATE)))
+    private val watch = BackupWatch(api, store, ::say)
+    private val damage = DamageWatch(api, store, ::sayDamage)
 
     fun check() = try {
-        runBlocking { watch.check() }
+        runBlocking {
+            watch.check()
+            damage.check()
+        }
     } catch (_: EngineRefused) {
         // The next beat of the service asks again.
     }
@@ -37,11 +41,21 @@ class BackupNotice(private val context: Context, private val notices: Notices) {
         )
     }
 
+    private fun sayDamage(check: LastCheck?) = if (check == null) {
+        notices.clear(DAMAGE)
+    } else {
+        notices.show(
+            NoticeKind.Damaged, DAMAGE, context.getString(R.string.notice_damaged),
+            context.getString(R.string.notice_damaged_sub, day(context, check.at)),
+        )
+    }
+
     private fun show(kind: NoticeKind, title: Int, text: String) =
         notices.show(kind, NOTIFICATION, context.getString(title), text, R.string.ui_try_again, EngineService.backUpIntent(context))
 
     private companion object {
         const val NOTIFICATION = 8
+        const val DAMAGE = 10
     }
 }
 

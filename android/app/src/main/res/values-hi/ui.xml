@@ -461,6 +461,7 @@
     <string name="ui_look_density">घनत्व</string>
     <string name="ui_look_notices">सूचनाएँ</string>
     <string name="ui_notice_overdue_tip">जब तय बैकअप में दो दिन से ज़्यादा की देर हो, तो तुम्हें बताता है।</string>
+    <string name="ui_notice_damaged_tip">जब जाँच में ख़राब बैकअप मिलें, तो तुम्हें बताता है।</string>
     <string name="ui_notice_comeback_tip">जब तुम ऐसा ऐप इंस्टॉल करो जिसका डेटा BombVault के पास अब भी है, तो तुम्हें बताता है।</string>
     <string name="ui_look_quiet">शांत सूचनाएँ</string>
     <string name="ui_look_quiet_tip">सफलता वाले संदेश छिपाता है, जैसे सहेजने और कॉपी करने की पुष्टि। त्रुटियाँ, और बाकी सब कुछ जिसमें तुम्हारी ज़रूरत हो, फिर भी दिखता रहता है।</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">जाँच हो रही है</string>
     <string name="ui_check_ok">सब कुछ सही-सलामत है</string>
     <string name="ui_check_bad">जाँच में एक दिक्कत मिली</string>
+    <string name="ui_check_unfinished">जाँच पूरी नहीं हुई</string>
     <string name="ui_check_start_fail">मैं जाँच शुरू नहीं कर पाया।</string>
+    <string name="ui_check_auto">महीने में एक बार जाँचो</string>
+    <string name="ui_check_auto_tip">बैकअप के बाद फ़ोन ख़ुद जाँच करता है, जब तक वह चार्ज हो रहा हो और बिना डेटा सीमा वाले Wi-Fi पर हो। तुम्हें तभी पता चलेगा जब कुछ ख़राब हो।</string>
     <string name="ui_yes">हाँ</string>
     <string name="ui_no">नहीं</string>
     <string name="ui_add">जोड़ें</string>

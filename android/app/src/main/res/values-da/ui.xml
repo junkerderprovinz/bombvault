@@ -461,6 +461,7 @@
     <string name="ui_look_density">Tæthed</string>
     <string name="ui_look_notices">Notifikationer</string>
     <string name="ui_notice_overdue_tip">Siger til, når en planlagt sikkerhedskopi er mere end to dage forsinket.</string>
+    <string name="ui_notice_damaged_tip">Siger til, når et tjek finder beskadigede sikkerhedskopier.</string>
     <string name="ui_notice_comeback_tip">Siger til, når du installerer en app, som BombVault stadig har data fra.</string>
     <string name="ui_look_quiet">Stille notifikationer</string>
     <string name="ui_look_quiet_tip">Skjuler beskeder om succes, som gem- og kopibekræftelser. Fejl og alt andet, der har brug for dig, vises stadig.</string>
@@ -699,7 +700,10 @@
     <string name="ui_check_running">Tjekker</string>
     <string name="ui_check_ok">Alt er helt</string>
     <string name="ui_check_bad">Tjekket fandt et problem</string>
+    <string name="ui_check_unfinished">Tjekket blev ikke færdigt</string>
     <string name="ui_check_start_fail">Jeg kunne ikke starte tjekket.</string>
+    <string name="ui_check_auto">Tjek en gang om måneden</string>
+    <string name="ui_check_auto_tip">Efter en sikkerhedskopi tjekker telefonen selv, så længe den lader og er på Wi-Fi uden datagrænse. Du hører kun om det, hvis noget er beskadiget.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nej</string>
     <string name="ui_add">Tilføj</string>

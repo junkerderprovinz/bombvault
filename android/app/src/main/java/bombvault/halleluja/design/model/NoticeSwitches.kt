@@ -3,7 +3,7 @@ package bombvault.halleluja.design.model
 import android.app.NotificationManager
 
 /** What the phone sends notifications about, each kind through a [channel] of its own. */
-enum class NoticeKind(val channel: String) { Failed("failed"), Overdue("overdue"), Comeback("comeback") }
+enum class NoticeKind(val channel: String) { Failed("failed"), Overdue("overdue"), Damaged("damaged"), Comeback("comeback") }
 
 /** What Android holds about the app's notifications, where a person can block all of them or a single channel. */
 interface NoticeChannels {

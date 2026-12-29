@@ -461,6 +461,7 @@
     <string name="ui_look_density">Kerapatan</string>
     <string name="ui_look_notices">Notifikasi</string>
     <string name="ui_notice_overdue_tip">Memberi tahu kamu saat cadangan terjadwal terlambat lebih dari dua hari.</string>
+    <string name="ui_notice_damaged_tip">Memberi tahu kamu saat pemeriksaan menemukan cadangan yang rusak.</string>
     <string name="ui_notice_comeback_tip">Memberi tahu kamu saat kamu memasang aplikasi yang datanya masih disimpan BombVault.</string>
     <string name="ui_look_quiet">Notifikasi senyap</string>
     <string name="ui_look_quiet_tip">Menyembunyikan pesan keberhasilan seperti konfirmasi simpan dan salin. Kesalahan, dan hal lain yang membutuhkanmu, tetap muncul.</string>
@@ -686,7 +687,10 @@
     <string name="ui_check_running">Sedang memeriksa</string>
     <string name="ui_check_ok">Semuanya utuh</string>
     <string name="ui_check_bad">Pemeriksaan menemukan masalah</string>
+    <string name="ui_check_unfinished">Pemeriksaan tidak selesai</string>
     <string name="ui_check_start_fail">Aku tidak bisa memulai pemeriksaan.</string>
+    <string name="ui_check_auto">Periksa sebulan sekali</string>
+    <string name="ui_check_auto_tip">Setelah pencadangan, ponsel memeriksa sendiri selama sedang mengisi daya dan memakai Wi-Fi tanpa batas data. Kamu hanya diberi tahu kalau ada yang rusak.</string>
     <string name="ui_yes">Ya</string>
     <string name="ui_no">Tidak</string>
     <string name="ui_add">Tambah</string>
