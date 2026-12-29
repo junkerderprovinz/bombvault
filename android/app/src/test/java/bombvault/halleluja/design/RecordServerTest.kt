@@ -44,6 +44,13 @@ class RecordServerTest {
     }
 
     @Test
+    fun aFullPhoneIsAnsweredWithTheBytesThatAreMissing() {
+        val answer = JSONObject(recordAnswer { throw PhoneFull(2_500_000) })
+        assertEquals(2_500_000, answer.getLong("missing"))
+        assertTrue(answer.getString("error").isNotEmpty())
+    }
+
+    @Test
     fun aFailureIsAnsweredWithItsReasonOnOneLine() {
         val answer = recordAnswer { throw SecurityException("no\nREAD_SMS") }
         assertEquals(1, answer.lines().size)

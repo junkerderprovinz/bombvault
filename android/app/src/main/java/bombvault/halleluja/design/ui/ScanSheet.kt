@@ -37,7 +37,6 @@ import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimNotice
 import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimText
-import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.glimOutline
 import org.json.JSONObject
@@ -57,7 +56,7 @@ fun ScanSheet(c: AppController, host: HostState, close: () -> Unit) {
     LaunchedEffect(Unit) { if (!host.camera) c.host.askCamera() }
     var failed by remember { mutableStateOf(false) }
     BottomSheet(
-        stringResource(R.string.ui_scan), close,
+        stringResource(R.string.ui_scan), close, stringResource(R.string.ui_scan_tip),
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             if (!host.camera) Btn(stringResource(R.string.ui_allow), GlimGlyphs.check, c.host::askCamera, main = true)
@@ -67,7 +66,6 @@ fun ScanSheet(c: AppController, host: HostState, close: () -> Unit) {
             !host.camera -> GlimText(stringResource(R.string.ui_scan_allow), color = GlimTheme.colors.stoneTextSub)
             failed -> GlimNotice(stringResource(R.string.ui_scan_none), tone = GlimNoticeTone.Fail)
             else -> {
-                GlimText(stringResource(R.string.ui_scan_tip), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
                 // Android takes the camera away from an app that leaves the screen.
                 LifecycleEventEffect(Lifecycle.Event.ON_STOP) { close() }
                 val colors = GlimTheme.colors

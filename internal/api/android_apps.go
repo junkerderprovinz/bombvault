@@ -73,6 +73,8 @@ type androidJob struct {
 	Current  string   `json:"current,omitempty"`
 	Fresh    int      `json:"fresh"`
 	Errors   []string `json:"errors"`
+	// Failures are Errors with their codes, for the phone app to word.
+	Failures []androidFailure `json:"failures,omitempty"`
 	// Notes are what a run left out without failing, such as a permission the
 	// installed app does not declare.
 	Notes []string `json:"notes"`
@@ -149,6 +151,7 @@ func (s *Service) androidJobNow() androidJob {
 	if j.Errors == nil {
 		j.Errors = []string{}
 	}
+	j.Failures = slices.Clone(j.Failures)
 	j.Notes = slices.Clone(j.Notes)
 	if j.Notes == nil {
 		j.Notes = []string{}
@@ -446,7 +449,7 @@ func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
 	s.android.mu.Lock()
 	if s.android.job.Running {
 		s.android.mu.Unlock()
-		return nil, errors.New("another app run is going")
+		return nil, errRunGoing
 	}
 	s.android.job = androidJob{Running: true, Kind: run.kind, Template: run.template, Total: len(run.items) + len(run.folders), Fresh: run.fresh, Errors: []string{}, Notes: []string{}}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -507,7 +510,12 @@ func (s *Service) runAndroid(ctx context.Context, run androidRun) {
 	defer func() { s.planAndroidRestart(restored) }()
 	defer s.setAndroidJob(func(j *androidJob) { j.Running, j.Current, j.EndedAt = false, "", time.Now().Unix() })
 	rec := s.noteAndroidRun(run)
-	defer func() { s.finishAndroidRun(rec) }()
+	defer func() {
+		s.finishAndroidRun(rec)
+		if run.kind == "backup" && rec.Failed == 0 && rec.Status != androidRunCancelled {
+			s.samples.Go(func() { s.checkAfterBackup(s.placesOf(run)) })
+		}
+	}()
 	if len(run.items) > 0 {
 		restored = s.runAndroidItems(ctx, run, &rec)
 	}
@@ -539,7 +547,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 			place = &androidPlace{}
 			places[it.repoID] = place
 			if place.eng, place.repo, place.err = s.androidEngine(ctx, it.repoID); place.err != nil {
-				s.failAndroidItem(rec, "", place.err)
+				s.failAndroidItem(rec, "", "", place.err)
 			} else {
 				place.eng.RestoreSSAID = run.ssaid && s.androidRoot()
 				place.eng.Accounts = run.accounts
@@ -561,7 +569,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 			err = place.eng.RestoreApp(ctx, it.app, it.parts)
 		}
 		if err != nil {
-			s.failAndroidItem(rec, cmp.Or(it.app.Label, it.app.Package), err)
+			s.failAndroidItem(rec, androidItemName(it.app), cmp.Or(it.app.Label, it.app.Package), err)
 		} else if !androidapps.OfPhone(it.app.Package) {
 			rec.Apps++
 		}
@@ -672,7 +680,7 @@ func (s *Service) backupAndroidApp(ctx context.Context, place androidPlace, it a
 		}
 		rec.Bytes += row.Bytes
 		if p.Unread > 0 {
-			s.noteMissingAttachments(rec, it.app.Label, p.Unread)
+			s.noteMissingAttachments(rec, it.app, p.Unread)
 		}
 		if rErr := s.store.RecordAndroidAppBackup(row); rErr != nil {
 			err = errors.Join(err, rErr)
@@ -1284,8 +1292,8 @@ func (s *Service) saveAndroidTemplate(t androidapps.Template) error {
 	return err
 }
 
-// runningJobs counts the backups, restores, app runs, clean-ups and moves going
-// now, which the phone's app reads to hold a wake lock.
+// runningJobs counts the backups, restores, app runs, clean-ups, moves and
+// checks going now, which the phone's app reads to hold a wake lock.
 func (s *Service) runningJobs() int {
 	s.cancelMu.Lock()
 	n := len(s.backupCancels) + len(s.runCancels)
@@ -1297,6 +1305,9 @@ func (s *Service) runningJobs() int {
 		n++
 	}
 	if s.androidMoveNow().Running {
+		n++
+	}
+	if s.androidCheckNow().Running {
 		n++
 	}
 	// A job holds batchActive before it can be cancelled and between its items.

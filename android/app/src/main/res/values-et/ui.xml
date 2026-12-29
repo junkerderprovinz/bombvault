@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Ainult sellesse telefoni salvestatud sündmused</string>
     <string name="ui_accounts">Ka kontodelt</string>
-    <string name="ui_accounts_sub">Taastatud kirjed salvestatakse ainult telefoni, mitte kontole. Uues telefonis logi enne kontole sisse, muidu ilmuvad mõned kaks korda.</string>
+    <string name="ui_accounts_tip">Taastatud kirjed salvestatakse ainult telefoni, mitte kontole. Uues telefonis logi enne kontole sisse, muidu ilmuvad mõned kaks korda.</string>
     <string name="ui_not_allowed">Android ei luba seda</string>
     <string name="ui_wifi_fail">Wi-Fi võrke ei õnnestunud salvestada.</string>
     <string name="ui_selected">%1$d valitud</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Tihedus</string>
     <string name="ui_look_notices">Teavitused</string>
     <string name="ui_notice_overdue_tip">Annab teada, kui plaanitud varundus on üle kahe päeva hiljaks jäänud.</string>
+    <string name="ui_notice_damaged_tip">Annab teada, kui kontroll leiab rikutud varukoopiaid.</string>
     <string name="ui_notice_comeback_tip">Annab teada, kui paigaldad rakenduse, mille andmed on BombVaultil veel alles.</string>
     <string name="ui_look_quiet">Vaiksed teavitused</string>
     <string name="ui_look_quiet_tip">Peidab õnnestumise teated, nagu salvestamise ja kopeerimise kinnitused. Vead ja kõik muu, mis sind vajab, tulevad ikka läbi.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Loend oli aegunud. Palun ava see uuesti.</string>
     <string name="ui_clean_locked">Selles salvestuskohas ei saa midagi kustutada.</string>
     <string name="ui_busy">Midagi muud veel töötab. Proovi hetke pärast uuesti.</string>
+    <string name="why_unreachable">Ma ei pääse salvestuskohale ligi. Palun kontrolli ühendust.</string>
+    <string name="why_sign_in">Salvestuskoht keeldus sisselogimisest. Palun logi uuesti sisse.</string>
+    <string name="why_full">Vaba ruumi pole enam. Tee veidi ruumi ja proovi uuesti.</string>
+    <string name="why_denied">BombVault ei tohi seal lugeda ega kirjutada. Palun kontrolli failide ligipääsu.</string>
+    <string name="why_folder">Ma ei leia kausta.</string>
+    <string name="why_key">Võti ei sobi salvestuskohas olevate varukoopiatega.</string>
+    <string name="why_root">BombVault vajab selleks root-õigust ja praegu seda pole.</string>
+    <string name="why_interrupted">See katkes enne, kui valmis sai.</string>
+    <string name="why_locked">Teine seade kasutab praegu salvestuskohta. Palun proovi hiljem uuesti.</string>
+    <string name="why_no_backups">Ma ei leia salvestuskohast varukoopiaid.</string>
+    <string name="why_unknown_place">Ma ei tunne salvestuskohta enam ära. Kui muutsid seal midagi, seadista see uuesti.</string>
+    <string name="why_attachments">Puuduvad manused, mida telefon ei saanud lugeda: %1$d</string>
+    <string name="why_phone_full">Telefon on sinu sõnumite piltide jaoks liiga täis. Puudu on veel %1$s.</string>
     <string name="ui_quick_gone">Kustuta eemaldatud rakenduste varundused</string>
     <string name="ui_quick_gone_tip">Neid rakendusi pole enam telefonis. Nende varundused kustutatakse ja alles jäävad vaid kaitstud.</string>
     <string name="ui_tile">Paan „Varunda kohe“</string>
@@ -700,7 +714,10 @@
     <string name="ui_check_running">Kontrollimine käib</string>
     <string name="ui_check_ok">Kõik on terve</string>
     <string name="ui_check_bad">Kontroll leidis probleemi</string>
+    <string name="ui_check_unfinished">Kontroll ei jõudnud lõpuni</string>
     <string name="ui_check_start_fail">Ma ei saanud kontrolli alustada.</string>
+    <string name="ui_check_auto">Kontrolli kord kuus</string>
+    <string name="ui_check_auto_tip">Pärast varundamist kontrollib telefon ise, kuni see laeb ja on andmemahu piiranguta Wi-Fi-võrgus. Kuuled sellest ainult siis, kui midagi on rikutud.</string>
     <string name="ui_yes">Jah</string>
     <string name="ui_no">Ei</string>
     <string name="ui_add">Lisa</string>

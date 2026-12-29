@@ -16,13 +16,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.R
+import bombvault.halleluja.design.engine.Failure
 import bombvault.halleluja.design.model.BackupRun
-import bombvault.halleluja.design.model.PhoneRecord
-import bombvault.halleluja.design.model.RestoreUi
 import bombvault.halleluja.design.model.Rhythm
 import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.Timing
 import bombvault.halleluja.design.model.sizeText
+import bombvault.halleluja.design.nameOf
+import bombvault.halleluja.design.reason
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -133,10 +134,11 @@ fun contentsOf(run: BackupRun): String {
     return listOfNotNull(what, sizeOf(run.bytes)).joinToString(" · ")
 }
 
-/** The name of what a run was about, where the engine calls a part of the phone by its key. */
 @Composable
-fun subjectText(subject: String): String =
-    if (subject == RestoreUi.WIFI) stringResource(R.string.ui_wifi_name) else PhoneRecord.of(listOf(subject)).firstOrNull()?.let { stringResource(it.label) } ?: subject
+fun subjectText(subject: String): String = LocalContext.current.nameOf(subject)
+
+@Composable
+fun reasonOf(failure: Failure): String = LocalContext.current.reason(failure)
 
 /** What a backup put away itself, or the state it left when nothing was noted about it. */
 @Composable

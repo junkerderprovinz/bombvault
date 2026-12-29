@@ -88,6 +88,9 @@ func TestTheHistoryTellsWhichAttachmentsAreMissing(t *testing.T) {
 	if run["status"] != "success" || run["error"] != "SMS: attachments the phone could not read, missing in the backup: 2" {
 		t.Fatalf("run %v", run)
 	}
+	if run["errorCode"] != "attachments-missing" || run["errorItem"] != "sms" || run["errorCount"] != 2.0 {
+		t.Fatalf("run %v", run)
+	}
 }
 
 func TestAFailureCountsMoreThanAMissingAttachment(t *testing.T) {
@@ -97,6 +100,19 @@ func TestAFailureCountsMoreThanAMissingAttachment(t *testing.T) {
 	run := p.call(t, http.MethodGet, "/api/android/runs", "")["runs"].([]any)[0].(map[string]any)
 	if run["status"] != "failed" || strings.Contains(run["error"].(string), "attachments") {
 		t.Fatalf("run %v", run)
+	}
+}
+
+func TestAPhoneTooFullForItsPicturesTellsTheHistoryWhatIsMissing(t *testing.T) {
+	p := phoneAnswering(t, `{"error":"too full","missing":2500000}`)
+	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["sms"]}`)
+	failure := p.finish(t)["failures"].([]any)[0].(map[string]any)
+	if failure["code"] != "phone-full" || failure["item"] != "sms" || failure["count"] != 2500000.0 {
+		t.Errorf("failure %v", failure)
+	}
+	run := p.call(t, http.MethodGet, "/api/android/runs", "")["runs"].([]any)[0].(map[string]any)
+	if run["errorCode"] != "phone-full" || run["errorItem"] != "sms" || run["errorCount"] != 2500000.0 {
+		t.Errorf("run %v", run)
 	}
 }
 

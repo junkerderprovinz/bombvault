@@ -1,11 +1,12 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.Failure
 
 /** What is wrong with the backups of this phone while nobody looks at the app. */
 sealed interface BackupAlarm {
     /** The last backup came to nothing, or left something out. */
-    data class Failed(val run: String, val reason: String) : BackupAlarm
+    data class Failed(val run: String, val reason: Failure?) : BackupAlarm
 
     /** The plan has not brought a backup for days. [last] is when one worked last, or 0 when none ever did. */
     data class Overdue(val last: Long) : BackupAlarm
@@ -24,7 +25,7 @@ class BackupWatch(
         val runs = api.phoneRuns().filter { it.kind == "backup" }
         if (runs.any { it.running }) return
         val last = runs.filter { it.status != "cancelled" }.maxByOrNull { it.startedAt }
-        val alarm = if (last != null && !last.ok) BackupAlarm.Failed(last.id, last.error) else overdue(last?.finishedAt ?: 0)
+        val alarm = if (last != null && !last.ok) BackupAlarm.Failed(last.id, last.failure) else overdue(last?.finishedAt ?: 0)
         val key = alarm?.key.orEmpty()
         if (key == store.warned) return
         say(alarm)

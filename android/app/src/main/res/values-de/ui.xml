@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Termine, die nur auf diesem Handy gespeichert sind</string>
     <string name="ui_accounts">Auch aus Konten</string>
-    <string name="ui_accounts_sub">Wiederhergestellte Einträge landen nur auf dem Handy, nicht im Konto. Melde dich auf einem neuen Handy zuerst beim Konto an, sonst erscheinen manche doppelt.</string>
+    <string name="ui_accounts_tip">Wiederhergestellte Einträge landen nur auf dem Handy, nicht im Konto. Melde dich auf einem neuen Handy zuerst beim Konto an, sonst erscheinen manche doppelt.</string>
     <string name="ui_not_allowed">Von Android nicht erlaubt</string>
     <string name="ui_wifi_fail">Die WLAN-Netze konnten nicht gesichert werden.</string>
     <string name="ui_selected">%1$d markiert</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Dichte</string>
     <string name="ui_look_notices">Benachrichtigungen</string>
     <string name="ui_notice_overdue_tip">Sagt dir Bescheid, wenn eine geplante Sicherung mehr als zwei Tage zu spät ist.</string>
+    <string name="ui_notice_damaged_tip">Sagt dir Bescheid, wenn eine Prüfung beschädigte Sicherungen findet.</string>
     <string name="ui_notice_comeback_tip">Sagt dir Bescheid, wenn du eine App installierst, von der BombVault noch Daten hat.</string>
     <string name="ui_look_quiet">Leise Benachrichtigungen</string>
     <string name="ui_look_quiet_tip">Blendet Meldungen bei Erfolg aus, etwa Speicher- und Kopierbestätigungen. Fehler und alles andere, das dich braucht, kommen weiter.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Die Liste war nicht mehr aktuell. Öffne sie bitte noch einmal.</string>
     <string name="ui_clean_locked">An diesem Speicherort lässt sich nichts löschen.</string>
     <string name="ui_busy">Gerade läuft noch etwas anderes. Versuch es gleich noch einmal.</string>
+    <string name="why_unreachable">Ich erreiche den Speicherort nicht. Prüfe bitte deine Verbindung.</string>
+    <string name="why_sign_in">Der Speicherort hat die Anmeldung abgelehnt. Melde dich bitte neu an.</string>
+    <string name="why_full">Es ist kein Platz mehr frei. Schaffe etwas Platz und versuch es noch einmal.</string>
+    <string name="why_denied">BombVault darf dort nicht lesen oder schreiben. Prüfe bitte den Dateizugriff.</string>
+    <string name="why_folder">Ich finde den Ordner nicht.</string>
+    <string name="why_key">Der Schlüssel passt nicht zu den Sicherungen am Speicherort.</string>
+    <string name="why_root">BombVault braucht dafür Root und hat es gerade nicht.</string>
+    <string name="why_interrupted">Das wurde unterbrochen, bevor es fertig war.</string>
+    <string name="why_locked">Ein anderes Gerät nutzt den Speicherort gerade. Versuch es bitte später noch einmal.</string>
+    <string name="why_no_backups">Ich finde die Sicherungen am Speicherort nicht.</string>
+    <string name="why_unknown_place">Ich erkenne den Speicherort nicht wieder. Falls du dort etwas geändert hast, richte ihn neu ein.</string>
+    <string name="why_attachments">Fehlende Anhänge, die das Handy nicht lesen konnte: %1$d</string>
+    <string name="why_phone_full">Das Handy ist zu voll für die Bilder aus deinen Nachrichten. Es fehlen noch %1$s.</string>
     <string name="ui_quick_gone">Sicherungen entfernter Apps löschen</string>
     <string name="ui_quick_gone_tip">Diese Apps sind nicht mehr auf dem Handy. Ihre Sicherungen werden gelöscht, nur geschützte bleiben.</string>
     <string name="ui_tile">Kachel „Jetzt sichern“</string>
@@ -700,7 +714,10 @@
     <string name="ui_check_running">Wird geprüft</string>
     <string name="ui_check_ok">Alles ist heil</string>
     <string name="ui_check_bad">Die Prüfung hat ein Problem gefunden</string>
+    <string name="ui_check_unfinished">Die Prüfung wurde nicht fertig</string>
     <string name="ui_check_start_fail">Ich konnte die Prüfung nicht starten.</string>
+    <string name="ui_check_auto">Einmal im Monat prüfen</string>
+    <string name="ui_check_auto_tip">Nach einer Sicherung prüft das Handy von selbst, solange es lädt und in einem WLAN ohne Datenlimit ist. Du hörst nur davon, wenn etwas beschädigt ist.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nein</string>
     <string name="ui_add">Hinzufügen</string>

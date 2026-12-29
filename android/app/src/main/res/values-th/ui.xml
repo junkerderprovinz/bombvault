@@ -68,7 +68,7 @@
     <string name="ui_calendar">ปฏิทิน</string>
     <string name="ui_calendar_sub">กิจกรรมที่บันทึกไว้ในโทรศัพท์เครื่องนี้เท่านั้น</string>
     <string name="ui_accounts">จากบัญชีด้วย</string>
-    <string name="ui_accounts_sub">รายการที่กู้คืนจะบันทึกไว้ในโทรศัพท์เท่านั้น ไม่ได้อยู่ในบัญชี เมื่อใช้โทรศัพท์เครื่องใหม่ ให้ลงชื่อเข้าใช้บัญชีก่อน ไม่เช่นนั้นบางรายการจะแสดงซ้ำ</string>
+    <string name="ui_accounts_tip">รายการที่กู้คืนจะบันทึกไว้ในโทรศัพท์เท่านั้น ไม่ได้อยู่ในบัญชี เมื่อใช้โทรศัพท์เครื่องใหม่ ให้ลงชื่อเข้าใช้บัญชีก่อน ไม่เช่นนั้นบางรายการจะแสดงซ้ำ</string>
     <string name="ui_not_allowed">Android ไม่อนุญาต</string>
     <string name="ui_wifi_fail">บันทึกเครือข่าย Wi-Fi ไม่สำเร็จ</string>
     <string name="ui_selected">เลือกแล้ว %1$d</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">ความหนาแน่น</string>
     <string name="ui_look_notices">การแจ้งเตือน</string>
     <string name="ui_notice_overdue_tip">บอกให้รู้เมื่อการสำรองข้อมูลตามกำหนดช้าไปเกินสองวัน</string>
+    <string name="ui_notice_damaged_tip">บอกให้รู้เมื่อการตรวจสอบพบข้อมูลสำรองที่เสียหาย</string>
     <string name="ui_notice_comeback_tip">บอกให้รู้เมื่อติดตั้งแอปที่ BombVault ยังมีข้อมูลอยู่</string>
     <string name="ui_look_quiet">การแจ้งเตือนแบบเงียบ</string>
     <string name="ui_look_quiet_tip">ซ่อนข้อความเมื่อทำสำเร็จ เช่น การยืนยันการบันทึกและคัดลอก ข้อผิดพลาดและสิ่งอื่นที่ต้องให้คุณจัดการยังคงแสดงอยู่</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">รายการนี้เก่าแล้ว กรุณาเปิดใหม่อีกครั้ง</string>
     <string name="ui_clean_locked">ลบอะไรในที่เก็บข้อมูลนี้ไม่ได้</string>
     <string name="ui_busy">ยังมีงานอื่นทำอยู่ ลองใหม่อีกครั้งในอีกสักครู่</string>
+    <string name="why_unreachable">เข้าถึงที่เก็บข้อมูลไม่ได้ โปรดตรวจสอบการเชื่อมต่อ</string>
+    <string name="why_sign_in">ที่เก็บข้อมูลปฏิเสธการลงชื่อเข้าใช้ โปรดลงชื่อเข้าใช้อีกครั้ง</string>
+    <string name="why_full">ไม่มีพื้นที่ว่างเหลือแล้ว เพิ่มพื้นที่ว่างแล้วลองใหม่อีกครั้ง</string>
+    <string name="why_denied">BombVault ไม่ได้รับอนุญาตให้อ่านหรือเขียนที่นั่น โปรดตรวจสอบการเข้าถึงไฟล์</string>
+    <string name="why_folder">หาโฟลเดอร์ไม่พบ</string>
+    <string name="why_key">คีย์ไม่ตรงกับข้อมูลสำรองในที่เก็บข้อมูล</string>
+    <string name="why_root">BombVault ต้องใช้ root สำหรับเรื่องนี้ และตอนนี้ยังไม่มี</string>
+    <string name="why_interrupted">งานนี้ถูกขัดจังหวะก่อนเสร็จ</string>
+    <string name="why_locked">อุปกรณ์อื่นกำลังใช้ที่เก็บข้อมูลอยู่ โปรดลองใหม่ภายหลัง</string>
+    <string name="why_no_backups">หาข้อมูลสำรองในที่เก็บข้อมูลไม่พบ</string>
+    <string name="why_unknown_place">จำที่เก็บข้อมูลนี้ไม่ได้แล้ว หากคุณเปลี่ยนอะไรที่นั่น ให้ตั้งค่าใหม่อีกครั้ง</string>
+    <string name="why_attachments">ไฟล์แนบที่ขาดไปเพราะโทรศัพท์อ่านไม่ได้: %1$d</string>
+    <string name="why_phone_full">โทรศัพท์เต็มเกินไปสำหรับรูปในข้อความของคุณ ต้องการพื้นที่อีก %1$s</string>
     <string name="ui_quick_gone">ลบข้อมูลสำรองของแอปที่ถอนแล้ว</string>
     <string name="ui_quick_gone_tip">แอปเหล่านี้ไม่อยู่ในโทรศัพท์แล้ว ข้อมูลสำรองจะถูกลบและเหลือเฉพาะที่ป้องกันไว้</string>
     <string name="ui_tile">ไทล์ “สำรองข้อมูลตอนนี้”</string>
@@ -687,7 +701,10 @@
     <string name="ui_check_running">กำลังตรวจสอบ</string>
     <string name="ui_check_ok">ทุกอย่างสมบูรณ์ดี</string>
     <string name="ui_check_bad">ตรวจพบปัญหา</string>
+    <string name="ui_check_unfinished">การตรวจสอบยังไม่เสร็จ</string>
     <string name="ui_check_start_fail">เริ่มการตรวจสอบไม่ได้</string>
+    <string name="ui_check_auto">ตรวจสอบเดือนละครั้ง</string>
+    <string name="ui_check_auto_tip">หลังสำรองข้อมูล โทรศัพท์จะตรวจสอบเองขณะที่กำลังชาร์จและใช้ Wi-Fi ที่ไม่จำกัดข้อมูล คุณจะได้รับแจ้งเฉพาะเมื่อมีบางอย่างเสียหาย</string>
     <string name="ui_yes">ใช่</string>
     <string name="ui_no">ไม่</string>
     <string name="ui_add">เพิ่ม</string>

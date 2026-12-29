@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalendarz</string>
     <string name="ui_calendar_sub">Wydarzenia zapisane tylko w tym telefonie</string>
     <string name="ui_accounts">Także z kont</string>
-    <string name="ui_accounts_sub">Przywrócone wpisy zapisują się tylko w telefonie, nie na koncie. Na nowym telefonie najpierw zaloguj się na konto, inaczej niektóre pojawią się dwa razy.</string>
+    <string name="ui_accounts_tip">Przywrócone wpisy zapisują się tylko w telefonie, nie na koncie. Na nowym telefonie najpierw zaloguj się na konto, inaczej niektóre pojawią się dwa razy.</string>
     <string name="ui_not_allowed">Android na to nie pozwala</string>
     <string name="ui_wifi_fail">Nie udało się zapisać sieci Wi-Fi.</string>
     <string name="ui_selected">Zaznaczono: %1$d</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Gęstość</string>
     <string name="ui_look_notices">Powiadomienia</string>
     <string name="ui_notice_overdue_tip">Daje znać, gdy zaplanowana kopia spóźnia się o więcej niż dwa dni.</string>
+    <string name="ui_notice_damaged_tip">Daje znać, gdy sprawdzanie wykryje uszkodzone kopie.</string>
     <string name="ui_notice_comeback_tip">Daje znać, gdy instalujesz aplikację, której dane BombVault nadal ma.</string>
     <string name="ui_look_quiet">Ciche powiadomienia</string>
     <string name="ui_look_quiet_tip">Ukrywa komunikaty o powodzeniu, takie jak potwierdzenia zapisu i kopiowania. Błędy i wszystko inne, co wymaga twojej uwagi, nadal się pojawiają.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Lista była nieaktualna. Otwórz ją jeszcze raz.</string>
     <string name="ui_clean_locked">W tym miejscu zapisu nie można niczego usunąć.</string>
     <string name="ui_busy">Coś innego jeszcze działa. Spróbuj ponownie za chwilę.</string>
+    <string name="why_unreachable">Nie mogę dotrzeć do miejsca zapisu. Sprawdź połączenie.</string>
+    <string name="why_sign_in">Miejsce zapisu odrzuciło logowanie. Zaloguj się ponownie.</string>
+    <string name="why_full">Nie ma już wolnego miejsca. Zwolnij trochę i spróbuj ponownie.</string>
+    <string name="why_denied">BombVault nie może tam czytać ani pisać. Sprawdź dostęp do plików.</string>
+    <string name="why_folder">Nie mogę znaleźć folderu.</string>
+    <string name="why_key">Klucz nie pasuje do kopii w miejscu zapisu.</string>
+    <string name="why_root">BombVault potrzebuje do tego roota, a teraz go nie ma.</string>
+    <string name="why_interrupted">To zostało przerwane przed końcem.</string>
+    <string name="why_locked">Inne urządzenie używa teraz miejsca zapisu. Spróbuj ponownie później.</string>
+    <string name="why_no_backups">Nie mogę znaleźć kopii w miejscu zapisu.</string>
+    <string name="why_unknown_place">Nie rozpoznaję już miejsca zapisu. Jeśli coś się tam zmieniło, skonfiguruj je ponownie.</string>
+    <string name="why_attachments">Brakujące załączniki, których telefon nie mógł odczytać: %1$d</string>
+    <string name="why_phone_full">Telefon jest zbyt pełny na zdjęcia z twoich wiadomości. Brakuje jeszcze %1$s.</string>
     <string name="ui_quick_gone">Usuń kopie odinstalowanych aplikacji</string>
     <string name="ui_quick_gone_tip">Tych aplikacji nie ma już w telefonie. Ich kopie zostaną usunięte, zostaną tylko chronione.</string>
     <string name="ui_tile">Kafelek „Zrób kopię teraz”</string>
@@ -726,7 +740,10 @@
     <string name="ui_check_running">Sprawdzanie</string>
     <string name="ui_check_ok">Wszystko jest całe</string>
     <string name="ui_check_bad">Sprawdzanie wykryło problem</string>
+    <string name="ui_check_unfinished">Sprawdzanie nie dobiegło końca</string>
     <string name="ui_check_start_fail">Nie udało mi się rozpocząć sprawdzania.</string>
+    <string name="ui_check_auto">Sprawdzaj raz w miesiącu</string>
+    <string name="ui_check_auto_tip">Po kopii telefon sprawdza sam, dopóki się ładuje i jest w sieci Wi-Fi bez limitu danych. Dowiesz się o tym tylko wtedy, gdy coś jest uszkodzone.</string>
     <string name="ui_yes">Tak</string>
     <string name="ui_no">Nie</string>
     <string name="ui_add">Dodaj</string>

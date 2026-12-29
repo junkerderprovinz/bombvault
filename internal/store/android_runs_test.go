@@ -14,6 +14,7 @@ func TestAPhoneRunKeepsWhoStartedItAndWhatItDid(t *testing.T) {
 	}
 	run.Status, run.Apps, run.Folders, run.Bytes = "success", 12, 2, 4096
 	run.FilesNew, run.FilesChanged, run.FilesRemoved = 38, 112, 4
+	run.Error, run.ErrorCode, run.ErrorItem, run.ErrorCount = "SMS: no room", "phone-full", "SMS", 512
 	if err := r.FinishAndroidRun(run); err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +57,7 @@ func TestAPhoneRunCutOffByARestartCountsAsFailed(t *testing.T) {
 		t.Fatalf("reaped %d: %v", n, err)
 	}
 	all, _ := r.ListAndroidRuns(10)
-	if all[0].Status != "failed" || all[0].Error != store.ReasonInterrupted || all[0].FinishedAt == 0 {
+	if all[0].Status != "failed" || all[0].Error != store.ReasonInterrupted || all[0].ErrorCode != "interrupted" || all[0].FinishedAt == 0 {
 		t.Fatalf("got %+v", all[0])
 	}
 }

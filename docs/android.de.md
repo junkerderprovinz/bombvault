@@ -39,6 +39,8 @@ Danach sichert die App von selbst, ab Werk täglich um 02:00, wenn das Handy im 
 
 Ist der Speicherort voll, listet **Platz schaffen** Sicherungen auf, die du löschen kannst. Geschützte Sicherungen und die neueste bleiben.
 
+Einmal im Monat liest das Handy einen Teil deiner Sicherungen zurück und prüft, ob alles heil ist. Das passiert nach einer Sicherung, wenn es lädt und in einem WLAN ohne Datenlimit ist. Du hörst nur davon, wenn etwas beschädigt ist. Abschalten kannst du das mit **Einmal im Monat prüfen** unter **Einstellungen > Speicherort**.
+
 ## Was gesichert wird {#plans}
 
 - **Apps, die du installiert hast.** Mit Root auch ihre Daten und Berechtigungen. Root ist der volle Zugriff auf das Handy. Hast du ihn nie selbst freigeschaltet, hast du ihn nicht. Apps, die schon beim Handy dabei waren, werden nicht gesichert.

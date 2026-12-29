@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalendārs</string>
     <string name="ui_calendar_sub">Notikumi, kas saglabāti tikai šajā tālrunī</string>
     <string name="ui_accounts">Arī no kontiem</string>
-    <string name="ui_accounts_sub">Atjaunotie ieraksti tiek saglabāti tikai tālrunī, nevis kontā. Jaunā tālrunī vispirms pieraksties kontā, citādi daži parādīsies divreiz.</string>
+    <string name="ui_accounts_tip">Atjaunotie ieraksti tiek saglabāti tikai tālrunī, nevis kontā. Jaunā tālrunī vispirms pieraksties kontā, citādi daži parādīsies divreiz.</string>
     <string name="ui_not_allowed">Android to neatļauj</string>
     <string name="ui_wifi_fail">Wi-Fi tīklus neizdevās dublēt.</string>
     <string name="ui_selected">Atlasīts: %1$d</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Blīvums</string>
     <string name="ui_look_notices">Paziņojumi</string>
     <string name="ui_notice_overdue_tip">Paziņo, kad plānots dublējums kavējas vairāk nekā divas dienas.</string>
+    <string name="ui_notice_damaged_tip">Paziņo, kad pārbaudē atrasti bojāti dublējumi.</string>
     <string name="ui_notice_comeback_tip">Paziņo, kad instalē lietotni, kuras datus BombVault joprojām glabā.</string>
     <string name="ui_look_quiet">Klusi paziņojumi</string>
     <string name="ui_look_quiet_tip">Slēpj veiksmes paziņojumus, piemēram, saglabāšanas un kopēšanas apstiprinājumus. Kļūdas un viss cits, kam vajag tevi, joprojām tiek rādīts.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Saraksts bija novecojis. Lūdzu, atver to vēlreiz.</string>
     <string name="ui_clean_locked">Šajā glabāšanas vietā neko nevar dzēst.</string>
     <string name="ui_busy">Vēl darbojas kas cits. Mēģini vēlreiz pēc brīža.</string>
+    <string name="why_unreachable">Es nevaru sasniegt glabāšanas vietu. Lūdzu, pārbaudi savienojumu.</string>
+    <string name="why_sign_in">Glabāšanas vieta noraidīja pierakstīšanos. Lūdzu, pieraksties vēlreiz.</string>
+    <string name="why_full">Vairs nav brīvas vietas. Atbrīvo mazliet vietas un mēģini vēlreiz.</string>
+    <string name="why_denied">BombVault tur nedrīkst lasīt vai rakstīt. Lūdzu, pārbaudi piekļuvi failiem.</string>
+    <string name="why_folder">Es nevaru atrast mapi.</string>
+    <string name="why_key">Atslēga neder dublējumiem glabāšanas vietā.</string>
+    <string name="why_root">BombVault tam vajag root, un pašlaik tā nav.</string>
+    <string name="why_interrupted">Tas tika pārtraukts, pirms bija pabeigts.</string>
+    <string name="why_locked">Glabāšanas vietu pašlaik izmanto cita ierīce. Lūdzu, mēģini vēlāk.</string>
+    <string name="why_no_backups">Es nevaru atrast dublējumus glabāšanas vietā.</string>
+    <string name="why_unknown_place">Es vairs neatpazīstu glabāšanas vietu. Ja tur kaut ko mainīji, iestati to no jauna.</string>
+    <string name="why_attachments">Trūkstošie pielikumi, ko tālrunis nevarēja nolasīt: %1$d</string>
+    <string name="why_phone_full">Tālrunis ir pārāk pilns tavu ziņu attēliem. Vēl trūkst %1$s.</string>
     <string name="ui_quick_gone">Dzēst noņemto lietotņu dublējumus</string>
     <string name="ui_quick_gone_tip">Šo lietotņu tālrunī vairs nav. To dublējumi tiek dzēsti, un paliek tikai aizsargātie.</string>
     <string name="ui_tile">Flīze „Dublēt tūlīt“</string>
@@ -713,7 +727,10 @@
     <string name="ui_check_running">Notiek pārbaude</string>
     <string name="ui_check_ok">Viss ir vesels</string>
     <string name="ui_check_bad">Pārbaudē atrasta problēma</string>
+    <string name="ui_check_unfinished">Pārbaude netika pabeigta</string>
     <string name="ui_check_start_fail">Neizdevās sākt pārbaudi.</string>
+    <string name="ui_check_auto">Pārbaudīt reizi mēnesī</string>
+    <string name="ui_check_auto_tip">Pēc dublēšanas tālrunis pārbauda pats, kamēr tas lādējas un ir Wi-Fi tīklā bez datu ierobežojuma. Tu par to uzzināsi tikai tad, ja kaut kas ir bojāts.</string>
     <string name="ui_yes">Jā</string>
     <string name="ui_no">Nē</string>
     <string name="ui_add">Pievienot</string>

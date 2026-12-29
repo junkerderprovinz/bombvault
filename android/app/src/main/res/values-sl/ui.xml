@@ -68,7 +68,7 @@
     <string name="ui_calendar">Koledar</string>
     <string name="ui_calendar_sub">Dogodki, ki so shranjeni samo v tem telefonu</string>
     <string name="ui_accounts">Tudi iz računov</string>
-    <string name="ui_accounts_sub">Obnovljeni vnosi se shranijo samo v telefon, ne v račun. Na novem telefonu se najprej prijavi v račun, sicer se nekateri prikažejo dvakrat.</string>
+    <string name="ui_accounts_tip">Obnovljeni vnosi se shranijo samo v telefon, ne v račun. Na novem telefonu se najprej prijavi v račun, sicer se nekateri prikažejo dvakrat.</string>
     <string name="ui_not_allowed">Android tega ne dovoli</string>
     <string name="ui_wifi_fail">Omrežij Wi-Fi ni bilo mogoče shraniti.</string>
     <string name="ui_selected">Izbrano: %1$d</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Gostota</string>
     <string name="ui_look_notices">Obvestila</string>
     <string name="ui_notice_overdue_tip">Sporoči ti, ko načrtovana varnostna kopija zamuja več kot dva dni.</string>
+    <string name="ui_notice_damaged_tip">Sporoči ti, ko preverjanje najde poškodovane kopije.</string>
     <string name="ui_notice_comeback_tip">Sporoči ti, ko namestiš aplikacijo, katere podatke BombVault še hrani.</string>
     <string name="ui_look_quiet">Tiha obvestila</string>
     <string name="ui_look_quiet_tip">Skrije obvestila o uspehu, kot so potrditve shranjevanja in kopiranja. Napake in vse drugo, kar potrebuje tebe, se še vedno prikažejo.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Seznam ni bil več aktualen. Odpri ga znova.</string>
     <string name="ui_clean_locked">Na tem mestu shranjevanja ni mogoče ničesar izbrisati.</string>
     <string name="ui_busy">Nekaj drugega še teče. Poskusi znova čez trenutek.</string>
+    <string name="why_unreachable">Mesta shranjevanja ne dosežem. Preveri povezavo.</string>
+    <string name="why_sign_in">Mesto shranjevanja je zavrnilo prijavo. Prijavi se znova.</string>
+    <string name="why_full">Prostora ni več. Sprosti ga nekaj in poskusi znova.</string>
+    <string name="why_denied">BombVault tam ne sme brati ali pisati. Preveri dostop do datotek.</string>
+    <string name="why_folder">Mape ne najdem.</string>
+    <string name="why_key">Ključ se ne ujema s kopijami na mestu shranjevanja.</string>
+    <string name="why_root">BombVault za to potrebuje root, ki ga trenutno nima.</string>
+    <string name="why_interrupted">To je bilo prekinjeno, preden je bilo končano.</string>
+    <string name="why_locked">Mesto shranjevanja zdaj uporablja druga naprava. Poskusi znova pozneje.</string>
+    <string name="why_no_backups">Na mestu shranjevanja ne najdem kopij.</string>
+    <string name="why_unknown_place">Mesta shranjevanja ne prepoznam več. Če se je tam kaj spremenilo, ga nastavi znova.</string>
+    <string name="why_attachments">Manjkajoče priloge, ki jih telefon ni mogel prebrati: %1$d</string>
+    <string name="why_phone_full">Telefon je preveč poln za slike iz tvojih sporočil. Manjka še %1$s.</string>
     <string name="ui_quick_gone">Izbriši kopije odstranjenih aplikacij</string>
     <string name="ui_quick_gone_tip">Teh aplikacij ni več v telefonu. Njihove kopije se izbrišejo, ostanejo samo zaščitene.</string>
     <string name="ui_tile">Ploščica „Varnostno kopiraj zdaj“</string>
@@ -726,7 +740,10 @@
     <string name="ui_check_running">Preverjanje poteka</string>
     <string name="ui_check_ok">Vse je celo</string>
     <string name="ui_check_bad">Preverjanje je našlo težavo</string>
+    <string name="ui_check_unfinished">Preverjanje se ni končalo</string>
     <string name="ui_check_start_fail">Preverjanja ni bilo mogoče začeti.</string>
+    <string name="ui_check_auto">Preveri enkrat na mesec</string>
+    <string name="ui_check_auto_tip">Po varnostni kopiji telefon preverja sam, dokler se polni in je v omrežju Wi-Fi brez omejitve podatkov. O tem izveš samo, če je kaj poškodovano.</string>
     <string name="ui_yes">Da</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Dodaj</string>

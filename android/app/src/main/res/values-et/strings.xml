@@ -15,6 +15,7 @@
     <string name="engine_stop">Lülita välja</string>
     <string name="notice_kind_failed">Varundus ebaõnnestus</string>
     <string name="notice_kind_overdue">Varundus hilineb</string>
+    <string name="notice_kind_damaged">Rikutud varukoopiad</string>
     <string name="notice_kind_comeback">Rakenduste andmed, mida tagasi tuua</string>
     <string name="notice_failed">Viimase varundusega oli probleem</string>
     <string name="notice_overdue">Sinu varundus on hiljaks jäänud</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVaultil on selle rakenduse andmed veel alles, kuupäev: %1$s. Kas soovid need tagasi?</string>
     <string name="notice_comeback_btn">Too tagasi</string>
     <string name="notice_never">Sellel telefonil pole veel varukoopiat.</string>
+    <string name="notice_damaged">Osa sinu varukoopiatest on rikutud</string>
+    <string name="notice_damaged_sub">Kontroll kuupäeval %1$s leidis kahjustusi. Tee järgmine varukoopia parem uude kohta.</string>
     <string name="tile_running">Töötab, %1$d%%</string>
     <string name="tile_just_now">Äsja</string>
     <string name="tile_not_set_up">Veel seadistamata</string>

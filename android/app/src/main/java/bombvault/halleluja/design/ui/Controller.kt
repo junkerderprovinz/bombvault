@@ -56,6 +56,8 @@ import bombvault.halleluja.design.model.recordsToBringBack
 import bombvault.halleluja.design.model.releasesToShow
 import bombvault.halleluja.design.moveModel
 import bombvault.halleluja.design.phoneName
+import bombvault.halleluja.design.reason
+import bombvault.halleluja.design.reasonText
 import bombvault.halleluja.design.recoveryModel
 import bombvault.halleluja.design.signInModel
 import bombvault.halleluja.design.rootModel
@@ -157,7 +159,7 @@ class AppController(
 ) {
     private val device = phoneName(context)
     val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()), BackupNow(api, store, device)) { host.state.value.access.files }
-    val restore = RestoreModel(api, store, thisPhone(), ApkInstaller.installs(context))
+    val restore = RestoreModel(api, store, thisPhone(), ApkInstaller.installs(context), context::reason)
     val storage = StorageModel(api, store)
     private val schedule = ScheduleModel(api, store)
     val battery = BatteryModel({ PhoneAccess.battery(context) }, host::openBattery)
@@ -316,12 +318,13 @@ class AppController(
 
     private fun many(@PluralsRes text: Int, count: Int) = context.resources.getQuantityString(text, count, count)
 
-    /** Runs [work] and tells with [failure] when the engine does not go along. */
+    /** Runs [work] and tells with [failure] when the engine does not go along, and why where the app has words for it. */
     private fun attempt(@StringRes failure: Int, work: suspend () -> Unit) = scope.launch {
         try {
             work()
-        } catch (_: EngineRefused) {
-            warn(failure)
+        } catch (e: EngineRefused) {
+            val why = reasonText(e.code)?.let { context.getString(it) }
+            toasts.show(listOfNotNull(context.getString(failure), why).joinToString(" "), GlimToastSeverity.Fail)
         }
     }
 
@@ -693,6 +696,7 @@ class AppController(
     }
 
     fun checkBackups() = attempt(R.string.ui_check_start_fail) { check.start() }
+    fun setAutoCheck(on: Boolean) = attempt(R.string.ui_sched_fail) { check.setAuto(on) }
 
     /** The person's own plans beside the main one. */
     var plans by mutableStateOf<List<Plan>>(emptyList())

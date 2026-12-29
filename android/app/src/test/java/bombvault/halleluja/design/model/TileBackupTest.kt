@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.Failure
 import bombvault.halleluja.design.engine.Run
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -29,8 +30,8 @@ class TileBackupTest {
         assertEquals(TileFace.Running(null), face(starting = true, last = 9_990))
         assertEquals(TileFace.Running(null), face(files = true))
         assertEquals(TileFace.Failed, face(failed = true, last = 9_990))
-        assertEquals(TileFace.Failed, face(run = Run(kind = "backup", errors = listOf("x")), last = 9_990))
-        assertEquals(TileFace.JustNow, face(run = Run(kind = "restore", errors = listOf("x")), last = 9_990))
+        assertEquals(TileFace.Failed, face(run = Run(kind = "backup", failures = listOf(Failure("x"))), last = 9_990))
+        assertEquals(TileFace.JustNow, face(run = Run(kind = "restore", failures = listOf(Failure("x"))), last = 9_990))
         assertEquals(TileFace.Last(5_000), face(last = 5_000))
         assertEquals(TileFace.Never, face())
     }

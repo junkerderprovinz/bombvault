@@ -15,6 +15,7 @@
     <string name="engine_stop">Apagar</string>
     <string name="notice_kind_failed">Copia fallida</string>
     <string name="notice_kind_overdue">Copia con retraso</string>
+    <string name="notice_kind_damaged">Copias dañadas</string>
     <string name="notice_kind_comeback">Datos de apps por recuperar</string>
     <string name="notice_failed">La última copia tuvo un problema</string>
     <string name="notice_overdue">Tu copia va con retraso</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVault todavía guarda sus datos con fecha %1$s. ¿Quieres recuperarlos?</string>
     <string name="notice_comeback_btn">Recuperarlos</string>
     <string name="notice_never">Este móvil aún no tiene ninguna copia.</string>
+    <string name="notice_damaged">Parte de tus copias está dañada</string>
+    <string name="notice_damaged_sub">La comprobación del %1$s encontró daños. Es mejor que hagas la próxima copia en un lugar nuevo.</string>
     <string name="tile_running">En marcha, %1$d %%</string>
     <string name="tile_just_now">Ahora mismo</string>
     <string name="tile_not_set_up">Aún sin configurar</string>

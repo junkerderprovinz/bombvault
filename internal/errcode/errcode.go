@@ -63,7 +63,7 @@ var rules = []rule{
 	{SourceUnreachable, []string{"backup folders are not reachable right now", "data folders that could not be found"}},
 	{DBDumpLogin, []string{"database dump failed: the database refused the login", "database dump failed: the database user lacks a privilege", "database dump failed: no usable credentials", "database dump failed: a password file could not be read"}},
 	{DBDumpFailed, []string{"database dump failed"}},
-	{DiskFull, []string{"no space left on device", "disk quota exceeded", "not enough space on the disk"}},
+	{DiskFull, []string{"no space left on device", "disk quota exceeded", "not enough space on the disk", "storagequotaexceeded", "quotalimitreached", "insufficient_space", "insufficient storage"}},
 	{SSHHostKey, []string{"host key verification failed", "remote host identification has changed", "host key differs from the one pinned"}},
 	{SSHAuth, []string{"permission denied (publickey", "ssh: unable to authenticate", "server refused the password", "no supported methods remain"}},
 	{CloudSignIn, []string{"invalid_grant", "couldn't fetch token", "token has been expired or revoked", "the provider refused the sign-in"}},

@@ -68,7 +68,7 @@
     <string name="ui_calendar">Egutegia</string>
     <string name="ui_calendar_sub">Telefono honetan bakarrik gordetako hitzorduak</string>
     <string name="ui_accounts">Kontuetatik ere bai</string>
-    <string name="ui_accounts_sub">Berreskuratutako sarrerak telefonoan bakarrik gordetzen dira, ez kontuan. Telefono berri batean, hasi saioa lehenik kontuan, bestela batzuk bi aldiz agertuko dira.</string>
+    <string name="ui_accounts_tip">Berreskuratutako sarrerak telefonoan bakarrik gordetzen dira, ez kontuan. Telefono berri batean, hasi saioa lehenik kontuan, bestela batzuk bi aldiz agertuko dira.</string>
     <string name="ui_not_allowed">Android-ek ez du baimendu</string>
     <string name="ui_wifi_fail">Ezin izan dira Wi-Fi sareak gorde.</string>
     <string name="ui_selected">%1$d hautatuta</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Dentsitatea</string>
     <string name="ui_look_notices">Jakinarazpenak</string>
     <string name="ui_notice_overdue_tip">Programatutako babeskopia bat bi egun baino gehiago atzeratzen denean abisatzen dizu.</string>
+    <string name="ui_notice_damaged_tip">Egiaztapen batek hondatutako babeskopiak aurkitzen dituenean abisatzen dizu.</string>
     <string name="ui_notice_comeback_tip">BombVaultek oraindik datuak dituen aplikazio bat instalatzen duzunean abisatzen dizu.</string>
     <string name="ui_look_quiet">Jakinarazpen isilak</string>
     <string name="ui_look_quiet_tip">Arrakasta-mezuak ezkutatzen ditu, gorde eta kopiatze-baieztapenak adibidez. Erroreak, eta zure beharra duen beste edozer, agertzen jarraitzen dute.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Zerrenda zaharkituta zegoen. Ireki berriro, mesedez.</string>
     <string name="ui_clean_locked">Biltegiratze leku honetan ezin da ezer ezabatu.</string>
     <string name="ui_busy">Beste zerbait martxan dago oraindik. Saiatu berriro une batean.</string>
+    <string name="why_unreachable">Ezin naiz biltegiratze lekura iritsi. Egiaztatu konexioa, mesedez.</string>
+    <string name="why_sign_in">Biltegiratze lekuak saio-hasiera ukatu du. Hasi saioa berriro, mesedez.</string>
+    <string name="why_full">Ez dago leku librerik. Egin leku pixka bat eta saiatu berriro.</string>
+    <string name="why_denied">BombVaultek ezin du hor irakurri edo idatzi. Egiaztatu fitxategien sarbidea, mesedez.</string>
+    <string name="why_folder">Ez dut karpeta aurkitzen.</string>
+    <string name="why_key">Gakoa ez dator bat biltegiratze lekuko babeskopiekin.</string>
+    <string name="why_root">BombVaultek root behar du horretarako eta orain ez dauka.</string>
+    <string name="why_interrupted">Hau amaitu aurretik eten da.</string>
+    <string name="why_locked">Beste gailu bat biltegiratze lekua erabiltzen ari da orain. Saiatu berriro geroago, mesedez.</string>
+    <string name="why_no_backups">Ez ditut babeskopiak biltegiratze lekuan aurkitzen.</string>
+    <string name="why_unknown_place">Ez dut biltegiratze lekua ezagutzen dagoeneko. Hor zerbait aldatu baduzu, konfiguratu berriro.</string>
+    <string name="why_attachments">Telefonoak irakurri ezin izan dituen eranskinak falta dira: %1$d</string>
+    <string name="why_phone_full">Telefonoa beteegi dago zure mezuetako irudientzat. Oraindik %1$s falta dira.</string>
     <string name="ui_quick_gone">Ezabatu kendutako aplikazioen babeskopiak</string>
     <string name="ui_quick_gone_tip">Aplikazio hauek ez daude jada telefonoan. Haien babeskopiak ezabatzen dira eta babestuak bakarrik geratzen dira.</string>
     <string name="ui_tile">«Egin babeskopia orain» lauza</string>
@@ -700,7 +714,10 @@
     <string name="ui_check_running">Egiaztatzen</string>
     <string name="ui_check_ok">Dena osorik dago</string>
     <string name="ui_check_bad">Egiaztapenak arazo bat aurkitu du</string>
+    <string name="ui_check_unfinished">Egiaztapena ez da amaitu</string>
     <string name="ui_check_start_fail">Ezin izan dut egiaztapena hasi.</string>
+    <string name="ui_check_auto">Egiaztatu hilean behin</string>
+    <string name="ui_check_auto_tip">Babeskopia baten ondoren telefonoak bere kabuz egiaztatzen du, kargatzen eta datu-mugarik gabeko Wi-Fi batean dagoen bitartean. Zerbait hondatuta badago bakarrik jakingo duzu.</string>
     <string name="ui_yes">Bai</string>
     <string name="ui_no">Ez</string>
     <string name="ui_add">Gehitu</string>

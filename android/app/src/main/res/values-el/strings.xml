@@ -15,6 +15,7 @@
     <string name="engine_stop">Απενεργοποίηση</string>
     <string name="notice_kind_failed">Το αντίγραφο απέτυχε</string>
     <string name="notice_kind_overdue">Το αντίγραφο καθυστερεί</string>
+    <string name="notice_kind_damaged">Κατεστραμμένα αντίγραφα</string>
     <string name="notice_kind_comeback">Δεδομένα εφαρμογών για επαναφορά</string>
     <string name="notice_failed">Το τελευταίο αντίγραφο είχε πρόβλημα</string>
     <string name="notice_overdue">Το αντίγραφό σου έχει καθυστερήσει</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">Το BombVault έχει ακόμα τα δεδομένα της εφαρμογής, με ημερομηνία %1$s. Θέλεις να τα πάρεις πίσω;</string>
     <string name="notice_comeback_btn">Φέρ\' τα πίσω</string>
     <string name="notice_never">Αυτό το κινητό δεν έχει ακόμα αντίγραφο.</string>
+    <string name="notice_damaged">Κάποια από τα αντίγραφά σου είναι κατεστραμμένα</string>
+    <string name="notice_damaged_sub">Ο έλεγχος στις %1$s βρήκε φθορές. Καλύτερα κράτα το επόμενο αντίγραφο σε νέα θέση.</string>
     <string name="tile_running">Τρέχει, %1$d%%</string>
     <string name="tile_just_now">Μόλις τώρα</string>
     <string name="tile_not_set_up">Δεν έχει ρυθμιστεί ακόμα</string>

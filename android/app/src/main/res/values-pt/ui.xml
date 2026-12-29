@@ -68,7 +68,7 @@
     <string name="ui_calendar">Agenda</string>
     <string name="ui_calendar_sub">Eventos salvos só neste celular</string>
     <string name="ui_accounts">Também das contas</string>
-    <string name="ui_accounts_sub">As entradas restauradas são salvas só no celular, não na conta. Em um celular novo, entre primeiro na conta, senão algumas aparecem duas vezes.</string>
+    <string name="ui_accounts_tip">As entradas restauradas são salvas só no celular, não na conta. Em um celular novo, entre primeiro na conta, senão algumas aparecem duas vezes.</string>
     <string name="ui_not_allowed">Não permitido pelo Android</string>
     <string name="ui_wifi_fail">Não foi possível salvar as redes Wi-Fi.</string>
     <string name="ui_selected">%1$d selecionados</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Densidade</string>
     <string name="ui_look_notices">Notificações</string>
     <string name="ui_notice_overdue_tip">Avisa você quando um backup planejado está mais de dois dias atrasado.</string>
+    <string name="ui_notice_damaged_tip">Avisa você quando uma verificação encontra backups danificados.</string>
     <string name="ui_notice_comeback_tip">Avisa quando você instala um app que ainda tem dados no BombVault.</string>
     <string name="ui_look_quiet">Notificações discretas</string>
     <string name="ui_look_quiet_tip">Oculta avisos de sucesso, como as confirmações de salvar e copiar. Erros, e tudo o mais que precise de você, continuam aparecendo.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">A lista estava desatualizada. Abra de novo, por favor.</string>
     <string name="ui_clean_locked">Nada pode ser excluído neste local de armazenamento.</string>
     <string name="ui_busy">Outra coisa ainda está em andamento. Tente de novo daqui a pouco.</string>
+    <string name="why_unreachable">Não consigo acessar o local de armazenamento. Verifique sua conexão.</string>
+    <string name="why_sign_in">O local de armazenamento recusou o login. Entre de novo.</string>
+    <string name="why_full">Não há mais espaço livre. Libere um pouco de espaço e tente de novo.</string>
+    <string name="why_denied">O BombVault não tem permissão para ler ou gravar ali. Verifique o acesso aos arquivos.</string>
+    <string name="why_folder">Não encontro a pasta.</string>
+    <string name="why_key">A chave não serve para os backups do local de armazenamento.</string>
+    <string name="why_root">O BombVault precisa de root para isso e não tem no momento.</string>
+    <string name="why_interrupted">Isso foi interrompido antes de terminar.</string>
+    <string name="why_locked">Outro dispositivo está usando o local de armazenamento agora. Tente de novo mais tarde.</string>
+    <string name="why_no_backups">Não encontro os backups no local de armazenamento.</string>
+    <string name="why_unknown_place">Não reconheço mais o local de armazenamento. Se você mudou algo lá, configure-o de novo.</string>
+    <string name="why_attachments">Anexos que faltam porque o celular não conseguiu ler: %1$d</string>
+    <string name="why_phone_full">O celular está cheio demais para as imagens das suas mensagens. Ainda faltam %1$s.</string>
     <string name="ui_quick_gone">Excluir backups de apps removidos</string>
     <string name="ui_quick_gone_tip">Esses apps não estão mais no celular. Os backups deles são excluídos e só os protegidos ficam.</string>
     <string name="ui_tile">Bloco “Fazer backup agora”</string>
@@ -714,7 +728,10 @@
     <string name="ui_check_running">Verificando</string>
     <string name="ui_check_ok">Está tudo inteiro</string>
     <string name="ui_check_bad">A verificação encontrou um problema</string>
+    <string name="ui_check_unfinished">A verificação não terminou</string>
     <string name="ui_check_start_fail">Não consegui iniciar a verificação.</string>
+    <string name="ui_check_auto">Verificar uma vez por mês</string>
+    <string name="ui_check_auto_tip">Depois de um backup, o celular verifica sozinho enquanto está carregando e em um Wi-Fi sem limite de dados. Você só fica sabendo se algo estiver danificado.</string>
     <string name="ui_yes">Sim</string>
     <string name="ui_no">Não</string>
     <string name="ui_add">Adicionar</string>

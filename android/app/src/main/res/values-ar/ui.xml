@@ -68,7 +68,7 @@
     <string name="ui_calendar">التقويم</string>
     <string name="ui_calendar_sub">المواعيد المحفوظة على هذا الهاتف فقط</string>
     <string name="ui_accounts">من الحسابات أيضًا</string>
-    <string name="ui_accounts_sub">تُحفظ العناصر المستعادة على الهاتف فقط، وليس في الحساب. على هاتف جديد، سجّل الدخول إلى الحساب أولًا، وإلا سيظهر بعضها مرتين.</string>
+    <string name="ui_accounts_tip">تُحفظ العناصر المستعادة على الهاتف فقط، وليس في الحساب. على هاتف جديد، سجّل الدخول إلى الحساب أولًا، وإلا سيظهر بعضها مرتين.</string>
     <string name="ui_not_allowed">غير مسموح به من أندرويد</string>
     <string name="ui_wifi_fail">تعذر حفظ شبكات Wi-Fi.</string>
     <string name="ui_selected">تم تحديد %1$d</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">الكثافة</string>
     <string name="ui_look_notices">الإشعارات</string>
     <string name="ui_notice_overdue_tip">يخبرك عندما تتأخر نسخة مجدولة أكثر من يومين.</string>
+    <string name="ui_notice_damaged_tip">يخبرك عندما يجد الفحص نسخًا تالفة.</string>
     <string name="ui_notice_comeback_tip">يخبرك عندما تثبّت تطبيقًا ما زال BombVault يحتفظ ببياناته.</string>
     <string name="ui_look_quiet">إشعارات هادئة</string>
     <string name="ui_look_quiet_tip">يُخفي رسائل النجاح، مثل تأكيدات الحفظ والنسخ. الأخطاء وكل ما يحتاج إليك يظل يظهر.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">لم تعد القائمة محدّثة. افتحها مرة أخرى من فضلك.</string>
     <string name="ui_clean_locked">لا يمكن حذف شيء في مكان التخزين هذا.</string>
     <string name="ui_busy">ما زالت هناك مهمة أخرى قيد التشغيل. حاول مرة أخرى بعد قليل.</string>
+    <string name="why_unreachable">لا أستطيع الوصول إلى مكان التخزين. تحقق من اتصالك من فضلك.</string>
+    <string name="why_sign_in">رفض مكان التخزين تسجيل الدخول. سجّل الدخول من جديد من فضلك.</string>
+    <string name="why_full">لم تبقَ مساحة خالية. وفّر بعض المساحة وحاول مرة أخرى.</string>
+    <string name="why_denied">لا يُسمح لـ BombVault بالقراءة أو الكتابة هناك. تحقق من الوصول إلى الملفات من فضلك.</string>
+    <string name="why_folder">لا أجد المجلد.</string>
+    <string name="why_key">المفتاح لا يناسب النسخ الموجودة في مكان التخزين.</string>
+    <string name="why_root">يحتاج BombVault إلى الروت لهذا وهو غير متاح له الآن.</string>
+    <string name="why_interrupted">انقطع هذا قبل أن يكتمل.</string>
+    <string name="why_locked">يستخدم جهاز آخر مكان التخزين الآن. حاول مرة أخرى لاحقًا من فضلك.</string>
+    <string name="why_no_backups">لا أجد النسخ في مكان التخزين.</string>
+    <string name="why_unknown_place">لم أعد أتعرف على مكان التخزين. إذا غيّرت شيئًا هناك فأعد إعداده.</string>
+    <string name="why_attachments">مرفقات ناقصة لم يستطع الهاتف قراءتها: %1$d</string>
+    <string name="why_phone_full">الهاتف ممتلئ ولا يتسع للصور التي في رسائلك. ينقصه %1$s.</string>
     <string name="ui_quick_gone">حذف نسخ التطبيقات المزالة</string>
     <string name="ui_quick_gone_tip">لم تعد هذه التطبيقات على الهاتف. تُحذف نسخها وتبقى المحمية فقط.</string>
     <string name="ui_tile">مربع «انسخ الآن»</string>
@@ -752,7 +766,10 @@
     <string name="ui_check_running">جارٍ الفحص</string>
     <string name="ui_check_ok">كل شيء سليم</string>
     <string name="ui_check_bad">وجد الفحص مشكلة</string>
+    <string name="ui_check_unfinished">لم يكتمل الفحص</string>
     <string name="ui_check_start_fail">لم أستطع بدء الفحص.</string>
+    <string name="ui_check_auto">الفحص مرة في الشهر</string>
+    <string name="ui_check_auto_tip">بعد النسخ الاحتياطي يفحص الهاتف من تلقاء نفسه ما دام يُشحن ومتصلًا بشبكة Wi-Fi بلا حد للبيانات. لن تسمع عنه إلا إذا كان هناك تلف.</string>
     <string name="ui_yes">نعم</string>
     <string name="ui_no">لا</string>
     <string name="ui_add">إضافة</string>

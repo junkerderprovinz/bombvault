@@ -107,8 +107,31 @@ type movedRecords struct {
 	Count *int `json:"count"`
 	// Unread is how many attachments of them the phone could not read when
 	// they were backed up.
-	Unread int    `json:"unread"`
-	Error  string `json:"error"`
+	Unread int `json:"unread"`
+	// Missing is how many bytes the phone has too few for the attachments.
+	Missing int64  `json:"missing"`
+	Error   string `json:"error"`
+}
+
+// NoRoomError is a phone without the space to lay down the attachments of its
+// messages for the backup.
+type NoRoomError struct {
+	// Missing is how many bytes more it takes.
+	Missing int64
+}
+
+func (e NoRoomError) Error() string {
+	return fmt.Sprintf("the phone has no room for the attachments of the messages, %d MB more is needed", (e.Missing+999_999)/1_000_000)
+}
+
+func (m movedRecords) err() error {
+	if m.Missing > 0 {
+		return NoRoomError{m.Missing}
+	}
+	if m.Error != "" {
+		return errors.New(m.Error)
+	}
+	return nil
 }
 
 // records exports records to file or imports them from it. The helper answers
@@ -127,7 +150,11 @@ func (e *Engine) records(ctx context.Context, verb string, part Part, file strin
 	}
 	lines := strings.Split(strings.TrimSpace(out), "\n")
 	var moved movedRecords
-	if err := json.Unmarshal([]byte(lines[len(lines)-1]), &moved); err != nil || moved.Count == nil {
+	err = json.Unmarshal([]byte(lines[len(lines)-1]), &moved)
+	if failed := moved.err(); failed != nil {
+		return movedRecords{}, failed
+	}
+	if err != nil || moved.Count == nil {
 		return movedRecords{}, fmt.Errorf("the helper did not say how many %s it found", phoneLabels[part])
 	}
 	return moved, nil
@@ -154,8 +181,8 @@ func (e *Engine) askApp(ctx context.Context, verb string, part Part, file string
 		return movedRecords{}, ctx.Err()
 	case err != nil:
 		return movedRecords{}, fmt.Errorf("the app did not answer: %w", err)
-	case moved.Error != "":
-		return movedRecords{}, errors.New(moved.Error)
+	case moved.err() != nil:
+		return movedRecords{}, moved.err()
 	case moved.Count == nil:
 		return movedRecords{}, fmt.Errorf("the app did not say how many %s it found", phoneLabels[part])
 	}

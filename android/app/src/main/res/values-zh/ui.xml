@@ -68,7 +68,7 @@
     <string name="ui_calendar">日历</string>
     <string name="ui_calendar_sub">仅保存在这部手机上的日程</string>
     <string name="ui_accounts">也包括账号中的</string>
-    <string name="ui_accounts_sub">恢复的条目只保存在手机上，不会进入账号。在新手机上请先登录账号，否则有些会出现两次。</string>
+    <string name="ui_accounts_tip">恢复的条目只保存在手机上，不会进入账号。在新手机上请先登录账号，否则有些会出现两次。</string>
     <string name="ui_not_allowed">Android 不允许</string>
     <string name="ui_wifi_fail">Wi-Fi 网络保存失败。</string>
     <string name="ui_selected">已选 %1$d 项</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">疏密</string>
     <string name="ui_look_notices">通知</string>
     <string name="ui_notice_overdue_tip">计划的备份晚了两天以上时告诉你。</string>
+    <string name="ui_notice_damaged_tip">检查发现损坏的备份时告诉你。</string>
     <string name="ui_notice_comeback_tip">你安装的应用在 BombVault 里还有数据时告诉你。</string>
     <string name="ui_look_quiet">安静的通知</string>
     <string name="ui_look_quiet_tip">隐藏保存和复制确认等成功提示。错误以及其他需要你处理的内容仍会显示。</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">列表已过期，请重新打开。</string>
     <string name="ui_clean_locked">这个存储位置上无法删除任何内容。</string>
     <string name="ui_busy">还有其他任务在运行，请稍后再试。</string>
+    <string name="why_unreachable">我无法访问存储位置，请检查你的网络连接。</string>
+    <string name="why_sign_in">存储位置拒绝了登录，请重新登录。</string>
+    <string name="why_full">没有剩余空间了。腾出一些空间后再试一次。</string>
+    <string name="why_denied">BombVault 无权在那里读取或写入，请检查文件访问权限。</string>
+    <string name="why_folder">我找不到这个文件夹。</string>
+    <string name="why_key">密钥与存储位置中的备份不匹配。</string>
+    <string name="why_root">这需要 root 权限，而 BombVault 现在没有。</string>
+    <string name="why_interrupted">这项操作没做完就中断了。</string>
+    <string name="why_locked">另一台设备正在使用这个存储位置，请稍后再试。</string>
+    <string name="why_no_backups">我在存储位置找不到备份。</string>
+    <string name="why_unknown_place">我认不出这个存储位置了。如果你在那里改过什么，请重新设置。</string>
+    <string name="why_attachments">手机无法读取而缺少的附件：%1$d</string>
+    <string name="why_phone_full">手机空间不足，放不下你消息里的图片，还需要 %1$s。</string>
     <string name="ui_quick_gone">删除已卸载应用的备份</string>
     <string name="ui_quick_gone_tip">这些应用已不在手机上。它们的备份会被删除，只保留受保护的。</string>
     <string name="ui_tile">“立即备份”磁贴</string>
@@ -687,7 +701,10 @@
     <string name="ui_check_running">正在检查</string>
     <string name="ui_check_ok">一切完好</string>
     <string name="ui_check_bad">检查发现了问题</string>
+    <string name="ui_check_unfinished">检查没有完成</string>
     <string name="ui_check_start_fail">我没能开始检查。</string>
+    <string name="ui_check_auto">每月检查一次</string>
+    <string name="ui_check_auto_tip">备份后，只要手机正在充电并连着不限流量的 Wi-Fi，就会自动检查。只有发现损坏时才会告诉你。</string>
     <string name="ui_yes">是</string>
     <string name="ui_no">否</string>
     <string name="ui_add">添加</string>

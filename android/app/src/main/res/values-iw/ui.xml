@@ -68,7 +68,7 @@
     <string name="ui_calendar">יומן</string>
     <string name="ui_calendar_sub">אירועים ששמורים רק בטלפון הזה</string>
     <string name="ui_accounts">גם מחשבונות</string>
-    <string name="ui_accounts_sub">פריטים משוחזרים נשמרים רק בטלפון, לא בחשבון. בטלפון חדש צריך להתחבר קודם לחשבון, אחרת חלקם יופיעו פעמיים.</string>
+    <string name="ui_accounts_tip">פריטים משוחזרים נשמרים רק בטלפון, לא בחשבון. בטלפון חדש צריך להתחבר קודם לחשבון, אחרת חלקם יופיעו פעמיים.</string>
     <string name="ui_not_allowed">Android לא מאפשר</string>
     <string name="ui_wifi_fail">לא הצלחתי לגבות את רשתות ה Wi-Fi.</string>
     <string name="ui_selected">%1$d נבחרו</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">צפיפות</string>
     <string name="ui_look_notices">התראות</string>
     <string name="ui_notice_overdue_tip">מודיע לך כשגיבוי מתוזמן מאחר ביותר מיומיים.</string>
+    <string name="ui_notice_damaged_tip">מודיע לך כשבדיקה מוצאת גיבויים פגומים.</string>
     <string name="ui_notice_comeback_tip">מודיע לך כשמותקנת אפליקציה שהנתונים שלה עדיין שמורים ב BombVault.</string>
     <string name="ui_look_quiet">התראות שקטות</string>
     <string name="ui_look_quiet_tip">מסתיר הודעות הצלחה, כמו אישורי שמירה והעתקה. שגיאות וכל דבר אחר שצריך אותך ממשיכים להופיע.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">הרשימה כבר לא הייתה עדכנית. פתח אותה שוב בבקשה.</string>
     <string name="ui_clean_locked">במקום האחסון הזה אי אפשר למחוק.</string>
     <string name="ui_busy">משהו אחר עדיין פועל. נסה שוב בעוד רגע.</string>
+    <string name="why_unreachable">אני לא מצליח להגיע למקום האחסון. בדוק בבקשה את החיבור.</string>
+    <string name="why_sign_in">מקום האחסון דחה את הכניסה. התחבר שוב בבקשה.</string>
+    <string name="why_full">לא נשאר מקום פנוי. פנה קצת מקום ונסה שוב.</string>
+    <string name="why_denied">ל BombVault אין הרשאה לקרוא או לכתוב שם. בדוק בבקשה את הגישה לקבצים.</string>
+    <string name="why_folder">אני לא מוצא את התיקייה.</string>
+    <string name="why_key">המפתח לא מתאים לגיבויים שבמקום האחסון.</string>
+    <string name="why_root">BombVault צריך לזה רוט, וכרגע אין לו.</string>
+    <string name="why_interrupted">זה נקטע לפני שהסתיים.</string>
+    <string name="why_locked">מכשיר אחר משתמש עכשיו במקום האחסון. נסה שוב מאוחר יותר בבקשה.</string>
+    <string name="why_no_backups">אני לא מוצא את הגיבויים במקום האחסון.</string>
+    <string name="why_unknown_place">אני כבר לא מזהה את מקום האחסון. אם שינית שם משהו, הגדר אותו מחדש.</string>
+    <string name="why_attachments">קבצים מצורפים חסרים שהטלפון לא הצליח לקרוא: %1$d</string>
+    <string name="why_phone_full">הטלפון מלא מדי בשביל התמונות שבהודעות שלך. חסרים עוד %1$s.</string>
     <string name="ui_quick_gone">למחוק גיבויים של אפליקציות שהוסרו</string>
     <string name="ui_quick_gone_tip">האפליקציות האלה כבר לא בטלפון. הגיבויים שלהן נמחקים ורק המוגנים נשארים.</string>
     <string name="ui_tile">האריח ״לגבות עכשיו״</string>
@@ -713,7 +727,10 @@
     <string name="ui_check_running">בודק</string>
     <string name="ui_check_ok">הכול שלם</string>
     <string name="ui_check_bad">הבדיקה מצאה בעיה</string>
+    <string name="ui_check_unfinished">הבדיקה לא הסתיימה</string>
     <string name="ui_check_start_fail">לא הצלחתי להתחיל את הבדיקה.</string>
+    <string name="ui_check_auto">בדיקה פעם בחודש</string>
+    <string name="ui_check_auto_tip">אחרי גיבוי הטלפון בודק בעצמו, כל עוד הוא נטען ומחובר ל Wi-Fi בלי הגבלת נתונים. תשמע על זה רק אם משהו פגום.</string>
     <string name="ui_yes">כן</string>
     <string name="ui_no">לא</string>
     <string name="ui_add">הוספה</string>

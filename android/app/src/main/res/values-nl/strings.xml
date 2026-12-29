@@ -15,6 +15,7 @@
     <string name="engine_stop">Uitzetten</string>
     <string name="notice_kind_failed">Back-up mislukt</string>
     <string name="notice_kind_overdue">Back-up te laat</string>
+    <string name="notice_kind_damaged">Back-ups beschadigd</string>
     <string name="notice_kind_comeback">App-gegevens om terug te halen</string>
     <string name="notice_failed">Er was een probleem met de laatste back-up</string>
     <string name="notice_overdue">Je back-up is te laat</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVault heeft nog de gegevens van %1$s. Wil je ze terug?</string>
     <string name="notice_comeback_btn">Terughalen</string>
     <string name="notice_never">Van deze telefoon is er nog geen back-up.</string>
+    <string name="notice_damaged">Een deel van je back-ups is beschadigd</string>
+    <string name="notice_damaged_sub">De controle van %1$s vond schade. Maak je volgende back-up liever op een nieuwe plek.</string>
     <string name="tile_running">Bezig, %1$d%%</string>
     <string name="tile_just_now">Zojuist</string>
     <string name="tile_not_set_up">Nog niet ingesteld</string>

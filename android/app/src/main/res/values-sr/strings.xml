@@ -15,6 +15,7 @@
     <string name="engine_stop">Искључи</string>
     <string name="notice_kind_failed">Бекап није успео</string>
     <string name="notice_kind_overdue">Бекап касни</string>
+    <string name="notice_kind_damaged">Оштећени бекапи</string>
     <string name="notice_kind_comeback">Подаци апликација за враћање</string>
     <string name="notice_failed">Било је проблема са последњим бекапом</string>
     <string name="notice_overdue">Време је за бекап</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVault и даље има податке ове апликације, датум бекапа: %1$s. Желиш ли да ти се врате?</string>
     <string name="notice_comeback_btn">Врати их</string>
     <string name="notice_never">Овај телефон још нема бекап.</string>
+    <string name="notice_damaged">Део твојих бекапа је оштећен</string>
+    <string name="notice_damaged_sub">Провера је нашла оштећења. Датум: %1$s. Следећи бекап радије направи на новом месту.</string>
     <string name="tile_running">Radi, %1$d%%</string>
     <string name="tile_just_now">Upravo sada</string>
     <string name="tile_not_set_up">Još nije podešeno</string>

@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Acara yang hanya tersimpan di ponsel ini</string>
     <string name="ui_accounts">Juga dari akun</string>
-    <string name="ui_accounts_sub">Entri yang dipulihkan hanya tersimpan di ponsel, bukan di akun. Di ponsel baru, masuk ke akun dulu, kalau tidak sebagian akan muncul dua kali.</string>
+    <string name="ui_accounts_tip">Entri yang dipulihkan hanya tersimpan di ponsel, bukan di akun. Di ponsel baru, masuk ke akun dulu, kalau tidak sebagian akan muncul dua kali.</string>
     <string name="ui_not_allowed">Tidak diizinkan oleh Android</string>
     <string name="ui_wifi_fail">Jaringan Wi-Fi tidak bisa dicadangkan.</string>
     <string name="ui_selected">%1$d dipilih</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Kerapatan</string>
     <string name="ui_look_notices">Notifikasi</string>
     <string name="ui_notice_overdue_tip">Memberi tahu kamu saat cadangan terjadwal terlambat lebih dari dua hari.</string>
+    <string name="ui_notice_damaged_tip">Memberi tahu kamu saat pemeriksaan menemukan cadangan yang rusak.</string>
     <string name="ui_notice_comeback_tip">Memberi tahu kamu saat kamu memasang aplikasi yang datanya masih disimpan BombVault.</string>
     <string name="ui_look_quiet">Notifikasi senyap</string>
     <string name="ui_look_quiet_tip">Menyembunyikan pesan keberhasilan seperti konfirmasi simpan dan salin. Kesalahan, dan hal lain yang membutuhkanmu, tetap muncul.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Daftarnya sudah usang. Silakan buka lagi.</string>
     <string name="ui_clean_locked">Tidak ada yang bisa dihapus di tempat penyimpanan ini.</string>
     <string name="ui_busy">Masih ada hal lain yang berjalan. Coba lagi sebentar lagi.</string>
+    <string name="why_unreachable">Aku tidak bisa menjangkau tempat penyimpanan. Periksa koneksimu, ya.</string>
+    <string name="why_sign_in">Tempat penyimpanan menolak proses masuk. Silakan masuk lagi.</string>
+    <string name="why_full">Tidak ada ruang tersisa. Kosongkan sedikit ruang lalu coba lagi.</string>
+    <string name="why_denied">BombVault tidak boleh membaca atau menulis di sana. Periksa akses filenya, ya.</string>
+    <string name="why_folder">Aku tidak menemukan foldernya.</string>
+    <string name="why_key">Kunci ini tidak cocok dengan cadangan di tempat penyimpanan.</string>
+    <string name="why_root">BombVault butuh root untuk ini dan sekarang tidak memilikinya.</string>
+    <string name="why_interrupted">Ini terputus sebelum selesai.</string>
+    <string name="why_locked">Perangkat lain sedang memakai tempat penyimpanan. Coba lagi nanti, ya.</string>
+    <string name="why_no_backups">Aku tidak menemukan cadangan di tempat penyimpanan.</string>
+    <string name="why_unknown_place">Aku tidak mengenali tempat penyimpanan ini lagi. Kalau ada yang kamu ubah di sana, atur ulang tempatnya.</string>
+    <string name="why_attachments">Lampiran yang hilang karena tidak bisa dibaca ponsel: %1$d</string>
+    <string name="why_phone_full">Ponsel terlalu penuh untuk gambar di pesanmu. Masih kurang %1$s.</string>
     <string name="ui_quick_gone">Hapus cadangan aplikasi yang sudah dicopot</string>
     <string name="ui_quick_gone_tip">Aplikasi ini sudah tidak ada di ponsel. Cadangannya dihapus dan hanya yang dilindungi tetap ada.</string>
     <string name="ui_tile">Ubin “Cadangkan sekarang”</string>
@@ -687,7 +701,10 @@
     <string name="ui_check_running">Sedang memeriksa</string>
     <string name="ui_check_ok">Semuanya utuh</string>
     <string name="ui_check_bad">Pemeriksaan menemukan masalah</string>
+    <string name="ui_check_unfinished">Pemeriksaan tidak selesai</string>
     <string name="ui_check_start_fail">Aku tidak bisa memulai pemeriksaan.</string>
+    <string name="ui_check_auto">Periksa sebulan sekali</string>
+    <string name="ui_check_auto_tip">Setelah pencadangan, ponsel memeriksa sendiri selama sedang mengisi daya dan memakai Wi-Fi tanpa batas data. Kamu hanya diberi tahu kalau ada yang rusak.</string>
     <string name="ui_yes">Ya</string>
     <string name="ui_no">Tidak</string>
     <string name="ui_add">Tambah</string>

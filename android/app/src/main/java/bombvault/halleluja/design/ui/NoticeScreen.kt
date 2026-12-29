@@ -13,6 +13,7 @@ fun NoticePage(c: AppController, host: HostState) = SubPage(c, stringResource(R.
             val tip = when (kind) {
                 NoticeKind.Failed -> null
                 NoticeKind.Overdue -> stringResource(R.string.ui_notice_overdue_tip)
+                NoticeKind.Damaged -> stringResource(R.string.ui_notice_damaged_tip)
                 NoticeKind.Comeback -> stringResource(R.string.ui_notice_comeback_tip)
             }
             SwitchRow(stringResource(kind.title), kind in host.notices, { c.host.useNotice(kind, it) }, tip)

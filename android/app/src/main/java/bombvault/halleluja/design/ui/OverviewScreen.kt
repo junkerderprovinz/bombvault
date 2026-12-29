@@ -114,7 +114,7 @@ private fun HeroCard(c: AppController, host: HostState, ui: BackupUi) {
                     GlimRowTone.Active, stringResource(R.string.ui_hero_running),
                     ui.going?.let { stringResource(R.string.ui_started, timeAgoInText(it.startedAt)) }.orEmpty(), nextLine(c),
                 )
-                Hero.Failed -> StatusCard(GlimRowTone.Fail, stringResource(R.string.ui_hero_failed), ui.run.errors.firstOrNull() ?: stringResource(R.string.ui_hero_failed_sub), nextLine(c)) {
+                Hero.Failed -> StatusCard(GlimRowTone.Fail, stringResource(R.string.ui_hero_failed), (ui.run.failures.firstOrNull() ?: ui.last?.failure)?.let { reasonOf(it) } ?: stringResource(R.string.ui_hero_failed_sub), nextLine(c)) {
                     CardActions { Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, c::backupNow, main = true, key = true) }
                 }
                 Hero.Empty -> GlimCard {

@@ -68,7 +68,7 @@
     <string name="ui_calendar">Календар</string>
     <string name="ui_calendar_sub">Догађаји сачувани само на овом телефону</string>
     <string name="ui_accounts">И са налога</string>
-    <string name="ui_accounts_sub">Враћени уноси чувају се само на телефону, не на налогу. На новом телефону прво се пријави на налог, иначе ће се неки појавити двапут.</string>
+    <string name="ui_accounts_tip">Враћени уноси чувају се само на телефону, не на налогу. На новом телефону прво се пријави на налог, иначе ће се неки појавити двапут.</string>
     <string name="ui_not_allowed">Android не дозвољава</string>
     <string name="ui_wifi_fail">Wi-Fi мреже нису могле да се сачувају.</string>
     <string name="ui_selected">Изабрано: %1$d</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Густина</string>
     <string name="ui_look_notices">Обавештења</string>
     <string name="ui_notice_overdue_tip">Јавља ти кад планирани бекап касни више од два дана.</string>
+    <string name="ui_notice_damaged_tip">Јавља ти кад провера нађе оштећене бекапе.</string>
     <string name="ui_notice_comeback_tip">Јавља ти кад инсталираш апликацију чије податке BombVault и даље има.</string>
     <string name="ui_look_quiet">Тиха обавештења</string>
     <string name="ui_look_quiet_tip">Сакрива поруке о успеху, попут потврда чувања и копирања. Грешке и све остало што тражи твоју пажњу и даље стижу.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Листа више није била ажурна. Отвори је поново.</string>
     <string name="ui_clean_locked">На овом месту чувања ништа не може да се обрише.</string>
     <string name="ui_busy">Још нешто друго ради. Пробај поново за који тренутак.</string>
+    <string name="why_unreachable">Не могу да дођем до места чувања. Провери везу.</string>
+    <string name="why_sign_in">Место чувања је одбило пријаву. Пријави се поново.</string>
+    <string name="why_full">Нема више слободног простора. Ослободи мало места и пробај поново.</string>
+    <string name="why_denied">BombVault тамо не сме да чита ни да пише. Провери приступ датотекама.</string>
+    <string name="why_folder">Не могу да нађем фасциклу.</string>
+    <string name="why_key">Кључ не одговара бекапима на месту чувања.</string>
+    <string name="why_root">BombVault за ово треба root, а тренутно га нема.</string>
+    <string name="why_interrupted">Ово је прекинуто пре него што је завршено.</string>
+    <string name="why_locked">Други уређај тренутно користи место чувања. Пробај поново касније.</string>
+    <string name="why_no_backups">Не могу да нађем бекапе на месту чувања.</string>
+    <string name="why_unknown_place">Више не препознајем место чувања. Ако се тамо нешто променило, подеси га поново.</string>
+    <string name="why_attachments">Прилози који недостају јер телефон није могао да их прочита: %1$d</string>
+    <string name="why_phone_full">Телефон је препун за слике из твојих порука. Недостаје још %1$s.</string>
     <string name="ui_quick_gone">Обриши бекапе уклоњених апликација</string>
     <string name="ui_quick_gone_tip">Ове апликације више нису на телефону. Њихови бекапи се бришу, а остају само заштићени.</string>
     <string name="ui_tile">Плочица „Направи бекап сада“</string>
@@ -713,7 +727,10 @@
     <string name="ui_check_running">Провера је у току</string>
     <string name="ui_check_ok">Све је цело</string>
     <string name="ui_check_bad">Провера је нашла проблем</string>
+    <string name="ui_check_unfinished">Провера није завршена</string>
     <string name="ui_check_start_fail">Провера није могла да се покрене.</string>
+    <string name="ui_check_auto">Провери једном месечно</string>
+    <string name="ui_check_auto_tip">После бекапа телефон проверава сам, док се пуни и док је на Wi-Fi мрежи без ограничења података. Чућеш за то само ако је нешто оштећено.</string>
     <string name="ui_yes">Да</string>
     <string name="ui_no">Не</string>
     <string name="ui_add">Додај</string>

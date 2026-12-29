@@ -68,7 +68,7 @@
     <string name="ui_calendar">Календарь</string>
     <string name="ui_calendar_sub">События, сохранённые только на этом телефоне</string>
     <string name="ui_accounts">Также из аккаунтов</string>
-    <string name="ui_accounts_sub">Восстановленные записи сохраняются только на телефоне, а не в аккаунте. На новом телефоне сначала войди в аккаунт, иначе некоторые появятся дважды.</string>
+    <string name="ui_accounts_tip">Восстановленные записи сохраняются только на телефоне, а не в аккаунте. На новом телефоне сначала войди в аккаунт, иначе некоторые появятся дважды.</string>
     <string name="ui_not_allowed">Android не разрешает</string>
     <string name="ui_wifi_fail">Не удалось сохранить сети Wi-Fi.</string>
     <string name="ui_selected">Выбрано: %1$d</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Плотность</string>
     <string name="ui_look_notices">Уведомления</string>
     <string name="ui_notice_overdue_tip">Сообщает, когда копия по расписанию запаздывает больше чем на два дня.</string>
+    <string name="ui_notice_damaged_tip">Сообщает, когда проверка находит повреждённые копии.</string>
     <string name="ui_notice_comeback_tip">Сообщает, когда ты устанавливаешь приложение, данные которого ещё есть у BombVault.</string>
     <string name="ui_look_quiet">Тихие уведомления</string>
     <string name="ui_look_quiet_tip">Скрывает сообщения об успехе, например подтверждения сохранения и копирования. Ошибки и всё остальное, что требует тебя, по-прежнему показываются.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Список устарел. Открой его ещё раз.</string>
     <string name="ui_clean_locked">В этом месте хранения ничего нельзя удалить.</string>
     <string name="ui_busy">Сейчас выполняется что-то другое. Попробуй ещё раз чуть позже.</string>
+    <string name="why_unreachable">Я не могу добраться до места хранения. Проверь соединение.</string>
+    <string name="why_sign_in">Место хранения отклонило вход. Войди, пожалуйста, заново.</string>
+    <string name="why_full">Свободного места больше нет. Освободи немного и попробуй ещё раз.</string>
+    <string name="why_denied">BombVault нельзя там читать и записывать. Проверь доступ к файлам.</string>
+    <string name="why_folder">Я не нахожу папку.</string>
+    <string name="why_key">Ключ не подходит к копиям в месте хранения.</string>
+    <string name="why_root">Для этого BombVault нужен root, а сейчас его нет.</string>
+    <string name="why_interrupted">Это прервалось, не дойдя до конца.</string>
+    <string name="why_locked">Сейчас местом хранения пользуется другое устройство. Попробуй ещё раз позже.</string>
+    <string name="why_no_backups">Я не нахожу копии в месте хранения.</string>
+    <string name="why_unknown_place">Я больше не узнаю место хранения. Если там что-то изменилось, настрой его заново.</string>
+    <string name="why_attachments">Недостающие вложения, которые телефон не смог прочитать: %1$d</string>
+    <string name="why_phone_full">Телефон слишком заполнен для картинок из твоих сообщений. Не хватает ещё %1$s.</string>
     <string name="ui_quick_gone">Удалить копии удалённых приложений</string>
     <string name="ui_quick_gone_tip">Этих приложений больше нет на телефоне. Их копии удаляются, остаются только защищённые.</string>
     <string name="ui_tile">Плитка «Сделать копию сейчас»</string>
@@ -726,7 +740,10 @@
     <string name="ui_check_running">Идёт проверка</string>
     <string name="ui_check_ok">Всё цело</string>
     <string name="ui_check_bad">Проверка нашла проблему</string>
+    <string name="ui_check_unfinished">Проверка не завершилась</string>
     <string name="ui_check_start_fail">Не удалось запустить проверку.</string>
+    <string name="ui_check_auto">Проверять раз в месяц</string>
+    <string name="ui_check_auto_tip">После копирования телефон проверяет сам, пока заряжается и подключён к Wi-Fi без лимита трафика. Ты узнаешь об этом, только если что-то повреждено.</string>
     <string name="ui_yes">Да</string>
     <string name="ui_no">Нет</string>
     <string name="ui_add">Добавить</string>

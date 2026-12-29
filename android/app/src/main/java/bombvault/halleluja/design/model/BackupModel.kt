@@ -71,7 +71,7 @@ class BackupModel(
                 accessAllowed = status.root || status.shizuku || status.storageAccess && filesAllowed(),
                 run = status.run,
                 lastBackup = last,
-                lastFailed = !status.run.running && (status.run.errors.isNotEmpty() || phoneRuns.lastBackupFailed()),
+                lastFailed = !status.run.running && (status.run.failures.isNotEmpty() || phoneRuns.lastBackupFailed()),
                 filesRunning = filesRunning.isNotEmpty(),
             )
             ui.update {

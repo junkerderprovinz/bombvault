@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.Failure
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -26,7 +27,7 @@ class BackupWatchTest {
         val engine = engine(run("2", "failed", 0, error = "DCIM: no room"), run("1", "success", 1))
         watch(engine, store).check()
         watch(engine, store).check()
-        assertEquals(listOf(BackupAlarm.Failed("2", "DCIM: no room")), said)
+        assertEquals(listOf(BackupAlarm.Failed("2", Failure("DCIM: no room"))), said)
     }
 
     @Test

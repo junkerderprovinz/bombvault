@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineRun
+import bombvault.halleluja.design.engine.Failure
 import bombvault.halleluja.design.engine.PhoneRun
 import java.time.Instant
 import java.time.LocalDate
@@ -13,7 +14,7 @@ sealed interface Happened {
     data class Backup(override val at: Long, val run: BackupRun) : Happened
 
     /** A backup that left nothing behind. [target] is empty when it was about more than one thing. */
-    data class BackupFailed(override val at: Long, val target: String, val error: String) : Happened
+    data class BackupFailed(override val at: Long, val target: String, val failure: Failure?) : Happened
 
     /** A backup that worked and found nothing to save, such as the calls of a phone without any. */
     data class BackupEmpty(override val at: Long, val run: PhoneRun) : Happened
@@ -37,10 +38,10 @@ fun history(
     val all = backups.map { Happened.Backup(it.at, it) } +
         own.filter { it.kind == "restore" }.map { Happened.Restore(it.startedAt, it.subject, it.bytes, it.ok, it.apps) } +
         own.filter { p -> p.kind == "backup" && p.status == "failed" && backups.none { it.by?.id == p.id } }
-            .map { Happened.BackupFailed(it.startedAt, it.subject, it.error) } +
+            .map { Happened.BackupFailed(it.startedAt, it.subject, it.failure) } +
         own.filter { p -> p.kind == "backup" && p.ok && p.bytes == 0L && backups.none { it.by?.id == p.id } }.map { Happened.BackupEmpty(it.startedAt, it) } +
         done.filter { it.kind == "restore" }.map { Happened.Restore(it.startedAt, it.target, it.bytes, it.ok) } +
-        done.filter { it.kind == "backup" && !it.ok }.map { Happened.BackupFailed(it.startedAt, it.target, it.error) } +
+        done.filter { it.kind == "backup" && !it.ok }.map { Happened.BackupFailed(it.startedAt, it.target, it.failure) } +
         servers.flatMap { (name, view) -> view.runs.filter { !it.ok }.map { Happened.ServerFailed(it.at, name, it.name) } }
     return all.sortedByDescending { it.at }.groupBy { Instant.ofEpochSecond(it.at).atZone(zone).toLocalDate() }
 }

@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalendar</string>
     <string name="ui_calendar_sub">Događaji spremljeni samo na ovom mobitelu</string>
     <string name="ui_accounts">I s računa</string>
-    <string name="ui_accounts_sub">Vraćeni unosi spremaju se samo na mobitel, ne na račun. Na novom mobitelu prvo se prijavi na račun, inače će se neki pojaviti dvaput.</string>
+    <string name="ui_accounts_tip">Vraćeni unosi spremaju se samo na mobitel, ne na račun. Na novom mobitelu prvo se prijavi na račun, inače će se neki pojaviti dvaput.</string>
     <string name="ui_not_allowed">Android ne dopušta</string>
     <string name="ui_wifi_fail">Wi-Fi mreže nisu se mogle spremiti.</string>
     <string name="ui_selected">Odabrano: %1$d</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Gustoća</string>
     <string name="ui_look_notices">Obavijesti</string>
     <string name="ui_notice_overdue_tip">Javlja ti kad planirana sigurnosna kopija kasni više od dva dana.</string>
+    <string name="ui_notice_damaged_tip">Javlja ti kad provjera pronađe oštećene kopije.</string>
     <string name="ui_notice_comeback_tip">Javlja ti kad instaliraš aplikaciju čije podatke BombVault još ima.</string>
     <string name="ui_look_quiet">Tihe obavijesti</string>
     <string name="ui_look_quiet_tip">Skriva poruke o uspjehu, poput potvrda spremanja i kopiranja. Greške, i sve ostalo što te treba, i dalje se prikazuju.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Popis više nije bio aktualan. Otvori ga ponovno.</string>
     <string name="ui_clean_locked">Na ovom mjestu pohrane ništa se ne može izbrisati.</string>
     <string name="ui_busy">Još nešto drugo radi. Pokušaj ponovno za trenutak.</string>
+    <string name="why_unreachable">Ne mogu doći do mjesta pohrane. Provjeri vezu.</string>
+    <string name="why_sign_in">Mjesto pohrane odbilo je prijavu. Prijavi se ponovno.</string>
+    <string name="why_full">Nema više slobodnog prostora. Oslobodi malo mjesta i pokušaj ponovno.</string>
+    <string name="why_denied">BombVault ondje ne smije čitati ni pisati. Provjeri pristup datotekama.</string>
+    <string name="why_folder">Ne mogu pronaći mapu.</string>
+    <string name="why_key">Ključ ne odgovara kopijama na mjestu pohrane.</string>
+    <string name="why_root">BombVault za ovo treba root, a trenutačno ga nema.</string>
+    <string name="why_interrupted">Ovo je prekinuto prije nego što je završilo.</string>
+    <string name="why_locked">Drugi uređaj trenutačno koristi mjesto pohrane. Pokušaj ponovno kasnije.</string>
+    <string name="why_no_backups">Ne mogu pronaći kopije na mjestu pohrane.</string>
+    <string name="why_unknown_place">Više ne prepoznajem mjesto pohrane. Ako je ondje nešto promijenjeno, postavi ga ponovno.</string>
+    <string name="why_attachments">Privici koji nedostaju jer ih telefon nije mogao pročitati: %1$d</string>
+    <string name="why_phone_full">Telefon je prepun za slike iz tvojih poruka. Nedostaje još %1$s.</string>
     <string name="ui_quick_gone">Izbriši kopije uklonjenih aplikacija</string>
     <string name="ui_quick_gone_tip">Ove aplikacije više nisu na mobitelu. Njihove kopije se brišu, a ostaju samo zaštićene.</string>
     <string name="ui_tile">Pločica „Kopiraj sada“</string>
@@ -713,7 +727,10 @@
     <string name="ui_check_running">Provjera u tijeku</string>
     <string name="ui_check_ok">Sve je cijelo</string>
     <string name="ui_check_bad">Provjera je pronašla problem</string>
+    <string name="ui_check_unfinished">Provjera nije završila</string>
     <string name="ui_check_start_fail">Provjera se nije mogla pokrenuti.</string>
+    <string name="ui_check_auto">Provjeri jednom mjesečno</string>
+    <string name="ui_check_auto_tip">Nakon sigurnosne kopije telefon provjerava sam, dok se puni i dok je na Wi-Fi mreži bez ograničenja podataka. Javit će ti se samo ako je nešto oštećeno.</string>
     <string name="ui_yes">Da</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Dodaj</string>

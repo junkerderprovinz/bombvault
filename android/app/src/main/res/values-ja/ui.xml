@@ -68,7 +68,7 @@
     <string name="ui_calendar">カレンダー</string>
     <string name="ui_calendar_sub">このスマホだけに保存されている予定</string>
     <string name="ui_accounts">アカウントの分も</string>
-    <string name="ui_accounts_sub">復元した項目はスマホだけに保存され、アカウントには入りません。新しいスマホでは先にアカウントにサインインしてください。そうしないと一部が二重に表示されます。</string>
+    <string name="ui_accounts_tip">復元した項目はスマホだけに保存され、アカウントには入りません。新しいスマホでは先にアカウントにサインインしてください。そうしないと一部が二重に表示されます。</string>
     <string name="ui_not_allowed">Android が許可していません</string>
     <string name="ui_wifi_fail">Wi-Fiネットワークを保存できませんでした。</string>
     <string name="ui_selected">%1$d件選択中</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">行の間隔</string>
     <string name="ui_look_notices">通知</string>
     <string name="ui_notice_overdue_tip">予定のバックアップが2日を超えて遅れたときにお知らせします。</string>
+    <string name="ui_notice_damaged_tip">確認で壊れたバックアップが見つかったときにお知らせします。</string>
     <string name="ui_notice_comeback_tip">BombVaultにデータが残っているアプリをインストールしたときにお知らせします。</string>
     <string name="ui_look_quiet">控えめな通知</string>
     <string name="ui_look_quiet_tip">保存やコピーの完了など、成功のお知らせを表示しません。エラーや対応が必要なことは、これまでどおり表示されます。</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">一覧が古くなっていました。もう一度開いてください。</string>
     <string name="ui_clean_locked">この保存先では何も削除できません。</string>
     <string name="ui_busy">別の処理がまだ動いています。少ししてからもう一度お試しください。</string>
+    <string name="why_unreachable">保存先に接続できません。接続を確認してください。</string>
+    <string name="why_sign_in">保存先でサインインが拒否されました。もう一度サインインしてください。</string>
+    <string name="why_full">空き容量がありません。少し空けてから、もう一度お試しください。</string>
+    <string name="why_denied">BombVaultはそこで読み書きする許可がありません。ファイルへのアクセスを確認してください。</string>
+    <string name="why_folder">フォルダーが見つかりません。</string>
+    <string name="why_key">このキーは保存先のバックアップに合いません。</string>
+    <string name="why_root">これにはrootが必要ですが、今はBombVaultにありません。</string>
+    <string name="why_interrupted">終わる前に中断されました。</string>
+    <string name="why_locked">別の端末が今この保存先を使っています。あとでもう一度お試しください。</string>
+    <string name="why_no_backups">保存先にバックアップが見つかりません。</string>
+    <string name="why_unknown_place">保存先が前と違うようです。保存先で何か変更した場合は、もう一度設定してください。</string>
+    <string name="why_attachments">スマホが読み取れず、入っていない添付ファイル: %1$d</string>
+    <string name="why_phone_full">メッセージの画像を保存するにはスマホの空き容量が足りません。あと%1$s必要です。</string>
     <string name="ui_quick_gone">削除済みアプリのバックアップを消す</string>
     <string name="ui_quick_gone_tip">これらのアプリはもうスマホにありません。バックアップは削除され、保護されたものだけが残ります。</string>
     <string name="ui_tile">タイル「今すぐバックアップ」</string>
@@ -687,7 +701,10 @@
     <string name="ui_check_running">確認中</string>
     <string name="ui_check_ok">すべて無事です</string>
     <string name="ui_check_bad">確認で問題が見つかりました</string>
+    <string name="ui_check_unfinished">確認は最後まで終わりませんでした</string>
     <string name="ui_check_start_fail">確認を開始できませんでした。</string>
+    <string name="ui_check_auto">月に1回確認する</string>
+    <string name="ui_check_auto_tip">バックアップのあと、充電中でデータ制限のないWi-Fiにつながっていれば、スマホが自動で確認します。お知らせするのは、壊れたものが見つかったときだけです。</string>
     <string name="ui_yes">はい</string>
     <string name="ui_no">いいえ</string>
     <string name="ui_add">追加</string>

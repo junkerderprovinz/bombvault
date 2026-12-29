@@ -82,13 +82,15 @@ internal fun recordRequest(line: String?): RecordRequest {
     return RecordRequest(asked.getString("verb"), asked.getString("kind"), File(asked.getString("file")), asked.optBoolean("accounts"))
 }
 
-internal fun movedAnswer(moved: List<JSONObject>): JSONObject = JSONObject()
+private fun movedAnswer(moved: List<JSONObject>): JSONObject = JSONObject()
     .put("count", moved.size)
     .put("unread", moved.sumOf { record -> record.optJSONArray("parts")?.objects.orEmpty().count { it.has(UNREAD) } })
 
 /** The line that tells the engine how many records [work] moved and how many of their attachments are missing, or why it did not. */
 internal fun recordAnswer(work: () -> List<JSONObject>): String = try {
     movedAnswer(work())
+} catch (e: PhoneFull) {
+    JSONObject().put("error", e.message).put("missing", e.missing)
 } catch (e: Exception) {
     JSONObject().put("error", e.message ?: e.toString())
 }.toString()

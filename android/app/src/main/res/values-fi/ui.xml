@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalenteri</string>
     <string name="ui_calendar_sub">Vain tähän puhelimeen tallennetut tapahtumat</string>
     <string name="ui_accounts">Myös tileiltä</string>
-    <string name="ui_accounts_sub">Palautetut merkinnät tallentuvat vain puhelimeen, eivät tilille. Kirjaudu uudessa puhelimessa ensin tilille, tai osa näkyy kahdesti.</string>
+    <string name="ui_accounts_tip">Palautetut merkinnät tallentuvat vain puhelimeen, eivät tilille. Kirjaudu uudessa puhelimessa ensin tilille, tai osa näkyy kahdesti.</string>
     <string name="ui_not_allowed">Android ei salli tätä</string>
     <string name="ui_wifi_fail">Wi-Fi-verkkoja ei voitu tallentaa.</string>
     <string name="ui_selected">%1$d valittu</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Tiheys</string>
     <string name="ui_look_notices">Ilmoitukset</string>
     <string name="ui_notice_overdue_tip">Kertoo, kun ajastettu varmuuskopio on yli kaksi päivää myöhässä.</string>
+    <string name="ui_notice_damaged_tip">Kertoo, kun tarkistus löytää vioittuneita varmuuskopioita.</string>
     <string name="ui_notice_comeback_tip">Kertoo, kun asennat sovelluksen, jonka tiedot ovat yhä BombVaultissa.</string>
     <string name="ui_look_quiet">Hiljaiset ilmoitukset</string>
     <string name="ui_look_quiet_tip">Piilottaa onnistumisilmoitukset, kuten tallennus- ja kopiointivahvistukset. Virheet ja kaikki muu, mikä tarvitsee sinua, näkyvät edelleen.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Luettelo oli vanhentunut. Avaa se uudelleen.</string>
     <string name="ui_clean_locked">Tästä tallennuspaikasta ei voi poistaa mitään.</string>
     <string name="ui_busy">Jokin muu on vielä käynnissä. Yritä hetken päästä uudelleen.</string>
+    <string name="why_unreachable">En pääse tallennuspaikkaan. Tarkista yhteytesi.</string>
+    <string name="why_sign_in">Tallennuspaikka hylkäsi kirjautumisen. Kirjaudu uudelleen.</string>
+    <string name="why_full">Vapaata tilaa ei ole. Tee vähän tilaa ja yritä uudelleen.</string>
+    <string name="why_denied">BombVault ei saa lukea tai kirjoittaa sinne. Tarkista tiedostojen käyttöoikeus.</string>
+    <string name="why_folder">En löydä kansiota.</string>
+    <string name="why_key">Avain ei sovi tallennuspaikan varmuuskopioihin.</string>
+    <string name="why_root">BombVault tarvitsee tähän rootin, eikä sillä ole sitä juuri nyt.</string>
+    <string name="why_interrupted">Tämä keskeytyi ennen kuin se oli valmis.</string>
+    <string name="why_locked">Toinen laite käyttää tallennuspaikkaa juuri nyt. Yritä myöhemmin uudelleen.</string>
+    <string name="why_no_backups">En löydä varmuuskopioita tallennuspaikasta.</string>
+    <string name="why_unknown_place">En enää tunnista tallennuspaikkaa. Jos muutit siellä jotain, määritä se uudelleen.</string>
+    <string name="why_attachments">Puuttuvat liitteet, joita puhelin ei pystynyt lukemaan: %1$d</string>
+    <string name="why_phone_full">Puhelin on liian täynnä viestiesi kuville. Tilaa puuttuu vielä %1$s.</string>
     <string name="ui_quick_gone">Poista poistettujen sovellusten varmuuskopiot</string>
     <string name="ui_quick_gone_tip">Näitä sovelluksia ei enää ole puhelimessa. Niiden varmuuskopiot poistetaan ja vain suojatut säilyvät.</string>
     <string name="ui_tile">Ruutu ”Varmuuskopioi nyt”</string>
@@ -700,7 +714,10 @@
     <string name="ui_check_running">Tarkistetaan</string>
     <string name="ui_check_ok">Kaikki on ehjää</string>
     <string name="ui_check_bad">Tarkistus löysi ongelman</string>
+    <string name="ui_check_unfinished">Tarkistus jäi kesken</string>
     <string name="ui_check_start_fail">En voinut aloittaa tarkistusta.</string>
+    <string name="ui_check_auto">Tarkista kerran kuussa</string>
+    <string name="ui_check_auto_tip">Varmuuskopion jälkeen puhelin tarkistaa itse, kun se latautuu ja on Wi-Fi-verkossa ilman datarajaa. Kuulet siitä vain, jos jokin on vioittunut.</string>
     <string name="ui_yes">Kyllä</string>
     <string name="ui_no">Ei</string>
     <string name="ui_add">Lisää</string>

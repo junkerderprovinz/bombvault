@@ -34,6 +34,8 @@ An account brings its own contacts and events back when it syncs. To save them t
 
 If the phone cannot read a picture, BombVault saves the message without it. The history then says how many are missing.
 
+While BombVault backs up your messages, copies of the pictures lie on the phone. If the phone is too full for that, the backup of your messages fails and says how much space is missing.
+
 If a switch says **Not allowed by Android**, turn it on again. Android then asks once more, or opens the settings page of the app, where you allow it under **Permissions**. If you take a permission away later, the backup fails and says which one is missing.
 
 ## Restoring an app {#restore}

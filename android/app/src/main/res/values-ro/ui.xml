@@ -68,7 +68,7 @@
     <string name="ui_calendar">Calendar</string>
     <string name="ui_calendar_sub">Evenimente salvate doar pe acest telefon</string>
     <string name="ui_accounts">Și din conturi</string>
-    <string name="ui_accounts_sub">Intrările restaurate se salvează doar pe telefon, nu în cont. Pe un telefon nou, autentifică-te mai întâi în cont, altfel unele apar de două ori.</string>
+    <string name="ui_accounts_tip">Intrările restaurate se salvează doar pe telefon, nu în cont. Pe un telefon nou, autentifică-te mai întâi în cont, altfel unele apar de două ori.</string>
     <string name="ui_not_allowed">Nepermis de Android</string>
     <string name="ui_wifi_fail">Rețelele Wi-Fi nu au putut fi salvate.</string>
     <string name="ui_selected">%1$d selectate</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Densitate</string>
     <string name="ui_look_notices">Notificări</string>
     <string name="ui_notice_overdue_tip">Îți spune când o copie programată întârzie mai mult de două zile.</string>
+    <string name="ui_notice_damaged_tip">Îți spune când o verificare găsește copii deteriorate.</string>
     <string name="ui_notice_comeback_tip">Îți spune când instalezi o aplicație ale cărei date BombVault încă le are.</string>
     <string name="ui_look_quiet">Notificări discrete</string>
     <string name="ui_look_quiet_tip">Ascunde mesajele de succes, cum ar fi confirmările de salvare și copiere. Erorile și orice altceva are nevoie de tine apar în continuare.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">Lista nu mai era actuală. Deschide-o din nou, te rog.</string>
     <string name="ui_clean_locked">În acest loc de stocare nu se poate șterge nimic.</string>
     <string name="ui_busy">Încă rulează altceva. Încearcă din nou imediat.</string>
+    <string name="why_unreachable">Nu pot ajunge la locul de stocare. Verifică-ți conexiunea.</string>
+    <string name="why_sign_in">Locul de stocare a refuzat conectarea. Conectează-te din nou.</string>
+    <string name="why_full">Nu mai este spațiu liber. Eliberează puțin loc și încearcă din nou.</string>
+    <string name="why_denied">BombVault nu are voie să citească sau să scrie acolo. Verifică accesul la fișiere.</string>
+    <string name="why_folder">Nu găsesc dosarul.</string>
+    <string name="why_key">Cheia nu se potrivește cu copiile din locul de stocare.</string>
+    <string name="why_root">BombVault are nevoie de root pentru asta și acum nu îl are.</string>
+    <string name="why_interrupted">Asta s-a întrerupt înainte să se termine.</string>
+    <string name="why_locked">Alt dispozitiv folosește acum locul de stocare. Încearcă din nou mai târziu.</string>
+    <string name="why_no_backups">Nu găsesc copiile în locul de stocare.</string>
+    <string name="why_unknown_place">Nu mai recunosc locul de stocare. Dacă ai schimbat ceva acolo, configurează-l din nou.</string>
+    <string name="why_attachments">Atașamente lipsă pe care telefonul nu le-a putut citi: %1$d</string>
+    <string name="why_phone_full">Telefonul este prea plin pentru imaginile din mesajele tale. Mai lipsesc %1$s.</string>
     <string name="ui_quick_gone">Șterge copiile aplicațiilor eliminate</string>
     <string name="ui_quick_gone_tip">Aceste aplicații nu mai sunt pe telefon. Copiile lor se șterg și rămân doar cele protejate.</string>
     <string name="ui_tile">Dala „Fă copie acum”</string>
@@ -713,7 +727,10 @@
     <string name="ui_check_running">Se verifică</string>
     <string name="ui_check_ok">Totul este întreg</string>
     <string name="ui_check_bad">Verificarea a găsit o problemă</string>
+    <string name="ui_check_unfinished">Verificarea nu s-a terminat</string>
     <string name="ui_check_start_fail">Nu am putut porni verificarea.</string>
+    <string name="ui_check_auto">Verifică o dată pe lună</string>
+    <string name="ui_check_auto_tip">După o copie, telefonul verifică singur cât timp se încarcă și este pe un Wi-Fi fără limită de date. Afli de asta doar dacă ceva este deteriorat.</string>
     <string name="ui_yes">Da</string>
     <string name="ui_no">Nu</string>
     <string name="ui_add">Adaugă</string>

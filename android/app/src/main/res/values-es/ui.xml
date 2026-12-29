@@ -68,7 +68,7 @@
     <string name="ui_calendar">Calendario</string>
     <string name="ui_calendar_sub">Eventos guardados solo en este móvil</string>
     <string name="ui_accounts">También de las cuentas</string>
-    <string name="ui_accounts_sub">Las entradas restauradas se guardan solo en el móvil, no en la cuenta. En un móvil nuevo, inicia sesión primero en la cuenta o algunas saldrán dos veces.</string>
+    <string name="ui_accounts_tip">Las entradas restauradas se guardan solo en el móvil, no en la cuenta. En un móvil nuevo, inicia sesión primero en la cuenta o algunas saldrán dos veces.</string>
     <string name="ui_not_allowed">No permitido por Android</string>
     <string name="ui_wifi_fail">No se han podido guardar las redes Wi-Fi.</string>
     <string name="ui_selected">%1$d seleccionados</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Densidad</string>
     <string name="ui_look_notices">Notificaciones</string>
     <string name="ui_notice_overdue_tip">Te avisa cuando una copia programada lleva más de dos días de retraso.</string>
+    <string name="ui_notice_damaged_tip">Te avisa cuando una comprobación encuentra copias dañadas.</string>
     <string name="ui_notice_comeback_tip">Te avisa cuando instalas una app de la que BombVault todavía guarda datos.</string>
     <string name="ui_look_quiet">Notificaciones discretas</string>
     <string name="ui_look_quiet_tip">Oculta los avisos de éxito, como las confirmaciones de guardado y copia. Los errores y todo lo demás que te necesite siguen apareciendo.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">La lista ya no estaba al día. Ábrela otra vez, por favor.</string>
     <string name="ui_clean_locked">En este lugar de almacenamiento no se puede borrar nada.</string>
     <string name="ui_busy">Todavía hay otra cosa en marcha. Inténtalo de nuevo en un momento.</string>
+    <string name="why_unreachable">No puedo acceder al lugar de almacenamiento. Comprueba tu conexión.</string>
+    <string name="why_sign_in">El lugar de almacenamiento ha rechazado el inicio de sesión. Vuelve a iniciar sesión.</string>
+    <string name="why_full">No queda espacio libre. Haz un poco de sitio e inténtalo de nuevo.</string>
+    <string name="why_denied">BombVault no puede leer ni escribir ahí. Comprueba el acceso a los archivos.</string>
+    <string name="why_folder">No encuentro la carpeta.</string>
+    <string name="why_key">La clave no encaja con las copias del lugar de almacenamiento.</string>
+    <string name="why_root">BombVault necesita root para esto y ahora mismo no lo tiene.</string>
+    <string name="why_interrupted">Esto se interrumpió antes de terminar.</string>
+    <string name="why_locked">Otro dispositivo está usando ahora el lugar de almacenamiento. Inténtalo de nuevo más tarde.</string>
+    <string name="why_no_backups">No encuentro las copias en el lugar de almacenamiento.</string>
+    <string name="why_unknown_place">Ya no reconozco el lugar de almacenamiento. Si has cambiado algo allí, vuelve a configurarlo.</string>
+    <string name="why_attachments">Archivos adjuntos que faltan porque el móvil no pudo leerlos: %1$d</string>
+    <string name="why_phone_full">El móvil está demasiado lleno para las imágenes de tus mensajes. Faltan %1$s.</string>
     <string name="ui_quick_gone">Borrar copias de apps desinstaladas</string>
     <string name="ui_quick_gone_tip">Estas apps ya no están en el móvil. Se borran sus copias y solo se quedan las protegidas.</string>
     <string name="ui_tile">Mosaico «Copiar ahora»</string>
@@ -713,7 +727,10 @@
     <string name="ui_check_running">Comprobando</string>
     <string name="ui_check_ok">Todo está entero</string>
     <string name="ui_check_bad">La comprobación ha encontrado un problema</string>
+    <string name="ui_check_unfinished">La comprobación no ha terminado</string>
     <string name="ui_check_start_fail">No he podido iniciar la comprobación.</string>
+    <string name="ui_check_auto">Comprobar una vez al mes</string>
+    <string name="ui_check_auto_tip">Después de una copia, el móvil comprueba por su cuenta mientras carga y está en una Wi-Fi sin límite de datos. Solo te enteras si hay algo dañado.</string>
     <string name="ui_yes">Sí</string>
     <string name="ui_no">No</string>
     <string name="ui_add">Añadir</string>

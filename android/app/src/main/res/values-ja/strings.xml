@@ -15,6 +15,7 @@
     <string name="engine_stop">オフにする</string>
     <string name="notice_kind_failed">バックアップの失敗</string>
     <string name="notice_kind_overdue">バックアップの遅れ</string>
+    <string name="notice_kind_damaged">壊れたバックアップ</string>
     <string name="notice_kind_comeback">元に戻せるアプリのデータ</string>
     <string name="notice_failed">前回のバックアップで問題がありました</string>
     <string name="notice_overdue">バックアップの期限が過ぎています</string>
@@ -23,6 +24,8 @@
     <string name="notice_comeback_sub">BombVaultには %1$s 時点のこのアプリのデータが残っています。元に戻しますか？</string>
     <string name="notice_comeback_btn">元に戻す</string>
     <string name="notice_never">このスマホのバックアップはまだありません。</string>
+    <string name="notice_damaged">バックアップの一部が壊れています</string>
+    <string name="notice_damaged_sub">%1$sの確認で破損が見つかりました。次のバックアップは新しい場所に保存するのがおすすめです。</string>
     <string name="tile_running">実行中、%1$d%%</string>
     <string name="tile_just_now">たった今</string>
     <string name="tile_not_set_up">まだ設定されていません</string>

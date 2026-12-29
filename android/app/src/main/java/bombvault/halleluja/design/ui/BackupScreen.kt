@@ -71,7 +71,7 @@ fun BackupScreen(c: AppController, host: HostState) = TabPage(c, stringResource(
             }
             if (r.inAccounts && switch.on) {
                 val also = stringResource(R.string.ui_accounts)
-                ListRow(also, glyph = GlimGlyphs.cloud, sub = stringResource(R.string.ui_accounts_sub)) {
+                TipRow(also, stringResource(R.string.ui_accounts_tip), GlimGlyphs.cloud) {
                     GlimSwitch("$name, $also", r in c.accounts, { c.setAccounts(r, it) }, hideLabel = true)
                 }
             }

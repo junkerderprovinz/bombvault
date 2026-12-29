@@ -68,7 +68,7 @@
     <string name="ui_calendar">Calendar</string>
     <string name="ui_calendar_sub">Events saved only on this phone</string>
     <string name="ui_accounts">Also from accounts</string>
-    <string name="ui_accounts_sub">Restored entries are saved on the phone only, not in the account. On a new phone, sign in to the account first, or some show up twice.</string>
+    <string name="ui_accounts_tip">Restored entries are saved on the phone only, not in the account. On a new phone, sign in to the account first, or some show up twice.</string>
     <string name="ui_not_allowed">Not allowed by Android</string>
     <string name="ui_wifi_fail">The Wi-Fi networks could not be saved.</string>
     <string name="ui_selected">%1$d selected</string>
@@ -462,6 +462,7 @@
     <string name="ui_look_density">Density</string>
     <string name="ui_look_notices">Notifications</string>
     <string name="ui_notice_overdue_tip">Tells you when a planned backup is more than two days late.</string>
+    <string name="ui_notice_damaged_tip">Tells you when a check finds damaged backups.</string>
     <string name="ui_notice_comeback_tip">Tells you when you install an app that BombVault still has data for.</string>
     <string name="ui_look_quiet">Quiet notifications</string>
     <string name="ui_look_quiet_tip">Hides success notices like save and copy confirmations. Errors, and anything else that needs you, still come through.</string>
@@ -513,6 +514,19 @@
     <string name="ui_clean_old">The list was out of date. Please open it again.</string>
     <string name="ui_clean_locked">Nothing can be deleted at this storage place.</string>
     <string name="ui_busy">Something else is still running. Try again in a moment.</string>
+    <string name="why_unreachable">I can\'t reach the storage place. Please check your connection.</string>
+    <string name="why_sign_in">The storage place refused the sign-in. Please sign in again.</string>
+    <string name="why_full">There\'s no space left. Make some room and try again.</string>
+    <string name="why_denied">BombVault isn\'t allowed to read or write there. Please check the file access.</string>
+    <string name="why_folder">I can\'t find the folder.</string>
+    <string name="why_key">The key doesn\'t fit the backups at the storage place.</string>
+    <string name="why_root">BombVault needs root for this and doesn\'t have it right now.</string>
+    <string name="why_interrupted">This was interrupted before it was done.</string>
+    <string name="why_locked">Another device is using the storage place right now. Please try again later.</string>
+    <string name="why_no_backups">I can\'t find the backups at the storage place.</string>
+    <string name="why_unknown_place">I don\'t recognise the storage place any more. If you changed something there, set it up again.</string>
+    <string name="why_attachments">Missing attachments the phone couldn\'t read: %1$d</string>
+    <string name="why_phone_full">The phone is too full for the pictures in your messages. %1$s more is needed.</string>
     <string name="ui_quick_gone">Delete backups of removed apps</string>
     <string name="ui_quick_gone_tip">These apps are no longer on the phone. Their backups are deleted and only protected ones stay.</string>
     <string name="ui_tile">“Back up now” tile</string>
@@ -730,5 +744,8 @@
     <string name="ui_check_running">Checking</string>
     <string name="ui_check_ok">Everything is whole</string>
     <string name="ui_check_bad">The check found a problem</string>
+    <string name="ui_check_unfinished">The check didn\'t finish</string>
     <string name="ui_check_start_fail">I couldn\'t start the check.</string>
+    <string name="ui_check_auto">Check once a month</string>
+    <string name="ui_check_auto_tip">After a backup the phone checks by itself, as long as it charges and is on Wi-Fi without a data limit. You only hear about it when something is damaged.</string>
 </resources>
