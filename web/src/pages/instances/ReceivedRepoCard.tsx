@@ -243,7 +243,7 @@ export function ReceivedRepoCard({
       style={{ ...hueVars(index), "--row-i": String(index) } as CSSProperties}
       // No glim-active: a check is a quick request, not a
       // tracked backup or restore job.
-      className="relative overflow-hidden bg-stone-ground rounded-card p-4 flex flex-col gap-3 glim-hue glim-stagger-row"
+      className="flex flex-col gap-3 glim-hue glim-stagger-row"
     >
       <div className="flex items-start gap-3 flex-wrap">
         <div className="flex-1 min-w-0 max-md:basis-full">

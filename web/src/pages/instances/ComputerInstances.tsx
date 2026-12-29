@@ -84,7 +84,7 @@ export function ComputerInstances({ name }: { name: string }) {
   return (
     <>
       <div className="glim-content-fade">
-        <CardGrid title={t("instances.title")} hueIndex={0}>
+        <CardGrid wide title={t("instances.title")} hueIndex={0}>
           <InstanceCard
             cardKey="self"
             name={name || t("instances.thisInstance")}

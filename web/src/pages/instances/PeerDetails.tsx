@@ -20,7 +20,7 @@ import { usePlacementDefaults } from "../../lib/usePlacementDefaults";
 import { useStorageLocations } from "../../lib/useStorageLocations";
 import { hueCounter, ToggleRow } from "../settings/shared";
 import { Facts } from "./InstanceCard";
-import { InstanceWindow, WindowCard } from "./InstanceWindow";
+import { ENTRY_LIST, InstanceWindow, WindowSection } from "./InstanceWindow";
 import { depositHelp } from "./KeyDepositWindow";
 import { MeshOffers, ProposeMeshDialog } from "./MeshOffers";
 import { domainLabelKey, PeerScorecard } from "./PeerScorecard";
@@ -256,8 +256,10 @@ export function PeerDetails({
       }
     >
       {paired && (
-        <WindowCard title={named("instances.doesForServer")} hint={t("instances.role.diff")} hueIndex={nextHue()}>
-          <MeshOffers offers={instance.offers} onChanged={() => void state.reloadOffers()} />
+        <WindowSection title={named("instances.doesForServer")} hint={t("instances.role.diff")} hueIndex={nextHue()}>
+          <div className={ENTRY_LIST}>
+            <MeshOffers offers={instance.offers} onChanged={() => void state.reloadOffers()} />
+          </div>
           <ul className="flex flex-col gap-4">
             {shownRoles.map((k) => (
               <RoleRow
@@ -315,35 +317,37 @@ export function PeerDetails({
               </RoleRow>
             ))}
           </ul>
-        </WindowCard>
+        </WindowSection>
       )}
 
       {paired && (
-        <WindowCard title={named("instances.serverDoesFor")} hueIndex={nextHue()}>
-          <RoleRequests instance={instance} part="asked" state={state} onFetcherAllowed={() => setDialog({ kind: "pull", row: null })} />
-          {modules.receiver && <ZFSReceiveRequests peer={memberId} only="asked" />}
-          <RoleRequests instance={instance} part="allowed" state={state} onFetcherAllowed={() => undefined} />
-          {modules.receiver && <ZFSReceiveRequests peer={memberId} only="allowed" />}
-          {instance.received.map((r, i) => (
-            <ReceivedRepoCard
-              key={r.id}
-              repo={r}
-              t={t}
-              index={i}
-              onRefresh={() => void state.reloadReceived()}
-              onEdit={() => setDialog({ kind: "received", row: r })}
-            />
-          ))}
-          {instance.pulls.map((s, i) => (
-            <PullSourceCard
-              key={s.id}
-              source={s}
-              t={t}
-              index={instance.received.length + i}
-              onRefresh={() => void state.reloadPulls()}
-              onEdit={() => setDialog({ kind: "pull", row: s })}
-            />
-          ))}
+        <WindowSection title={named("instances.serverDoesFor")} hueIndex={nextHue()}>
+          <div className={ENTRY_LIST}>
+            <RoleRequests instance={instance} part="asked" state={state} onFetcherAllowed={() => setDialog({ kind: "pull", row: null })} />
+            {modules.receiver && <ZFSReceiveRequests peer={memberId} only="asked" />}
+            <RoleRequests instance={instance} part="allowed" state={state} onFetcherAllowed={() => undefined} />
+            {modules.receiver && <ZFSReceiveRequests peer={memberId} only="allowed" />}
+            {instance.received.map((r, i) => (
+              <ReceivedRepoCard
+                key={r.id}
+                repo={r}
+                t={t}
+                index={i}
+                onRefresh={() => void state.reloadReceived()}
+                onEdit={() => setDialog({ kind: "received", row: r })}
+              />
+            ))}
+            {instance.pulls.map((s, i) => (
+              <PullSourceCard
+                key={s.id}
+                source={s}
+                t={t}
+                index={instance.received.length + i}
+                onRefresh={() => void state.reloadPulls()}
+                onEdit={() => setDialog({ kind: "pull", row: s })}
+              />
+            ))}
+          </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
             {canOffer && (
               <Button
@@ -370,25 +374,25 @@ export function PeerDetails({
               />
             )}
           </div>
-        </WindowCard>
+        </WindowSection>
       )}
 
       {modules.fleet && peer && paired && (
         <>
-          <WindowCard title={t("instances.protection")} hueIndex={nextHue()}>
+          <WindowSection title={t("instances.protection")} hueIndex={nextHue()}>
             <PeerScorecard domains={peer.lastPollDomains} onCheck={(domain) => void check(domain)} />
             {peer.lastPollOk === false && peer.lastPollError && (
               <p className="text-xs text-statusFail wrap-break-word">{peer.lastPollError}</p>
             )}
-          </WindowCard>
-          <WindowCard title={t("instances.monitoring")} hueIndex={nextHue()}>
+          </WindowSection>
+          <WindowSection title={t("instances.monitoring")} hueIndex={nextHue()}>
             <ToggleRow
               label={t("fleet.enabledLabel")}
               hint={t("instances.pollHint")}
               checked={peer.enabled}
               onChange={(v) => void setPolled(v)}
             />
-          </WindowCard>
+          </WindowSection>
         </>
       )}
 

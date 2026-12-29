@@ -139,9 +139,9 @@ export function InstanceWindow({
   );
 }
 
-/** WindowCard is a card inside a window. It sits one step up from the
- *  window's surface, so its rows and buttons keep a ground of their own. */
-export function WindowCard({
+/** WindowSection is one part of a window, under a plain title. The window is
+ *  the card, so the section draws no surface of its own. */
+export function WindowSection({
   title,
   hint,
   hueIndex,
@@ -153,18 +153,16 @@ export function WindowCard({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-label={title}
-      className="relative glim-notch-card glim-hue flex flex-col gap-3 rounded-card bg-stone-surface2 p-3 pt-6 md:p-5 md:pt-7"
-      style={hueVars(hueIndex) as CSSProperties}
-    >
-      <h3 className="flex items-center">
-        <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
-          {title}
-          {hint && <InfoBubble tip={hint} onAccent />}
-        </Badge>
+    <section aria-label={title} className="glim-hue flex flex-col gap-4 [&+section]:mt-2" style={hueVars(hueIndex) as CSSProperties}>
+      <h3 className="glim-subcard-title">
+        {title}
+        {hint && <InfoBubble tip={hint} />}
       </h3>
       {children}
     </section>
   );
 }
+
+/** The entries of a section, with a line between them. */
+export const ENTRY_LIST =
+  "flex flex-col divide-y divide-stone-border/60 empty:hidden *:py-4 *:first:pt-0 *:last:pb-0";

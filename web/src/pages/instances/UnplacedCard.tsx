@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { PullSourceView, ReceivedRepoStatus } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { Card } from "../settings/shared";
+import { ENTRY_LIST } from "./InstanceWindow";
 import { MeshOffers } from "./MeshOffers";
 import { PullDialog, PullSourceCard } from "./PullSourceCard";
 import { ReceivedRepoCard, ReceiverDialog } from "./ReceivedRepoCard";
@@ -28,27 +29,29 @@ export function UnplacedCard({
 
   return (
     <Card title={t("instances.unplaced.title")} hint={t("instances.unplaced.hint")} hueIndex={hueIndex}>
-      <MeshOffers offers={unplaced.offers} onChanged={() => void state.reloadOffers()} />
-      {unplaced.received.map((r, i) => (
-        <ReceivedRepoCard
-          key={r.id}
-          repo={r}
-          t={t}
-          index={i}
-          onRefresh={() => void state.reloadReceived()}
-          onEdit={() => setReceived(r)}
-        />
-      ))}
-      {unplaced.pulls.map((s, i) => (
-        <PullSourceCard
-          key={s.id}
-          source={s}
-          t={t}
-          index={unplaced.received.length + i}
-          onRefresh={() => void state.reloadPulls()}
-          onEdit={() => setPull(s)}
-        />
-      ))}
+      <div className={ENTRY_LIST}>
+        <MeshOffers offers={unplaced.offers} onChanged={() => void state.reloadOffers()} />
+        {unplaced.received.map((r, i) => (
+          <ReceivedRepoCard
+            key={r.id}
+            repo={r}
+            t={t}
+            index={i}
+            onRefresh={() => void state.reloadReceived()}
+            onEdit={() => setReceived(r)}
+          />
+        ))}
+        {unplaced.pulls.map((s, i) => (
+          <PullSourceCard
+            key={s.id}
+            source={s}
+            t={t}
+            index={unplaced.received.length + i}
+            onRefresh={() => void state.reloadPulls()}
+            onEdit={() => setPull(s)}
+          />
+        ))}
+      </div>
       {received && (
         <ReceiverDialog
           initial={received}

@@ -96,34 +96,46 @@ export function InstanceCard({ cardKey, kind, caption, system, mark, index, hot 
   );
 }
 
+// Where the narrow grid has an odd number of columns, spans of two would leave a
+// hole in every row, so the wide cards share the room evenly from 37rem on.
+const WIDE_GRID =
+  "auto-rows-auto grid-cols-[repeat(auto-fill,minmax(min(100%,37rem),1fr))] @min-[75rem]/instance-room:auto-rows-fr";
+
 /** CardGrid holds the cards of a page, each for itself beside the sidebar and
  *  together on one card on a phone. Cards side by side share the height of the
  *  tallest, and in a single column each is as tall as what it holds. With
  *  several groups on the page `headed` shows the title over the cards, which
- *  beside the sidebar is otherwise there for a screen reader alone. */
+ *  beside the sidebar is otherwise there for a screen reader alone. The cards
+ *  of instances hold the most and are `wide`: each takes two columns. */
 export function CardGrid({
   title,
   hint,
   headed = false,
+  wide = false,
   hueIndex,
   children,
 }: {
   title: string;
   hint?: string;
   headed?: boolean;
+  wide?: boolean;
   hueIndex: number;
   children: ReactNode;
 }) {
   const desktop = useIsDesktop();
-  if (headed && desktop) {
+  if ((headed || wide) && desktop) {
     return (
       <section aria-label={title} className="flex min-w-0 flex-col gap-4">
-        <div className="flex items-center gap-1.5">
-          <h2 className="text-title font-semibold text-stone-text">{title}</h2>
-          {hint && <InfoBubble tip={hint} />}
-        </div>
+        {headed ? (
+          <div className="flex items-center gap-1.5">
+            <h2 className="text-title font-semibold text-stone-text">{title}</h2>
+            {hint && <InfoBubble tip={hint} />}
+          </div>
+        ) : (
+          <h2 className="glim-sr-only">{title}</h2>
+        )}
         <div className="glim-instance-room">
-          <div className="glim-instance-grid">{children}</div>
+          <div className={`glim-instance-grid ${wide ? WIDE_GRID : ""}`}>{children}</div>
         </div>
       </section>
     );

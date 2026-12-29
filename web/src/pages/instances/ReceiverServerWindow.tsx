@@ -368,7 +368,7 @@ export function ReceiverServerWindow({
           <SharedUpkeepSection t={t} />
 
           {fresh && (
-            <div className="flex flex-col gap-2 rounded-card bg-stone-surface2 p-3">
+            <div className="flex flex-col gap-2">
               <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
                 {t("receiver.server.password")}
                 <InfoBubble tip={t(alone ? "receiver.server.passwordTipNodes" : "receiver.server.passwordTip")} />

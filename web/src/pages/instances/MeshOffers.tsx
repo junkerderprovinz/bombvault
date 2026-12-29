@@ -117,7 +117,7 @@ function MeshOfferRow({ offer, t, onChanged }: { offer: MeshOffer; t: T; onChang
   const pending = offer.status === "pending";
 
   return (
-    <div className="rounded-card bg-stone-ground p-3 flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
       {dialog}
       <div className="flex items-center gap-2 flex-wrap">
         <span className="font-semibold text-stone-text text-sm truncate max-md:whitespace-normal max-md:wrap-break-word">{offer.from || t("fleet.mesh.unknownPeer")}</span>

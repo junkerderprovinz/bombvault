@@ -126,7 +126,7 @@ function AskedRequest({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card bg-stone-ground p-3">
+    <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-0.5">
         <span className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
           {t("zfs.receive.asked").replaceAll("{peer}", () => sender).replaceAll("{name}", () => request.item)}
@@ -247,9 +247,9 @@ function ReceiveSlot({ request, onChanged }: { request: ZFSReceiveRequest; onCha
     : t("zfs.receive.nothingYet");
 
   return (
-    <li className="flex flex-col gap-3 rounded-card bg-stone-ground p-3">
+    <li className="flex flex-col gap-3">
       <div className="flex items-start gap-3 flex-wrap">
-        <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+        <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
           <span className="flex items-center gap-1.5 text-sm text-stone-text">
             {t("zfs.receive.allowed").replaceAll("{peer}", () => sender).replaceAll("{name}", () => request.item)}
             <InfoBubble tip={t("zfs.receive.allowedHint").replaceAll("{peer}", () => sender)} />
@@ -263,16 +263,18 @@ function ReceiveSlot({ request, onChanged }: { request: ZFSReceiveRequest; onCha
             {t("zfs.receive.allowedAt").replace("{when}", () => relativeTime(t, unixOf(request.decidedAt)))}
           </span>
         </div>
-        <ConfirmButton
-          label={t("zfs.receive.revoke")}
-          labelKey="zfs.receive.revoke"
-          tone="neutral"
-          question={t("zfs.receive.revokeAsk")}
-          warning={t("zfs.receive.revokeWarn").replaceAll("{peer}", () => sender)}
-          onConfirm={() => void revoke()}
-          disabled={revoking}
-          busy={revoking}
-        />
+        <div className="ms-auto">
+          <ConfirmButton
+            label={t("zfs.receive.revoke")}
+            labelKey="zfs.receive.revoke"
+            tone="neutral"
+            question={t("zfs.receive.revokeAsk")}
+            warning={t("zfs.receive.revokeWarn").replaceAll("{peer}", () => sender)}
+            onConfirm={() => void revoke()}
+            disabled={revoking}
+            busy={revoking}
+          />
+        </div>
       </div>
       <Rows>
         <ReplicaKeepField label={t("zfs.receive.keep")} hint={t("zfs.receive.keepHint")} keep={keep} onChange={changeKeep} />
@@ -311,7 +313,7 @@ export function ZFSReceiveRequests({ peer, only }: { peer: string; only?: "asked
         <AskedRequest key={r.id} request={r} pools={pools} onDecided={reload} />
       ))}
       {allowed.length > 0 && (
-        <ul aria-label={t("zfs.receive.title")} className="flex flex-col gap-3">
+        <ul aria-label={t("zfs.receive.title")} className="flex flex-col divide-y divide-stone-border/60 *:py-4 *:first:pt-0 *:last:pb-0">
           {allowed.map((r) => (
             <ReceiveSlot key={r.id} request={r} onChanged={reload} />
           ))}

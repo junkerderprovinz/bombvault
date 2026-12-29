@@ -90,6 +90,16 @@ describe("the cards of a page", () => {
     expect(card().parentElement!.closest(".glim-card, .glim-notch-card, .glim-panel")).toBeNull();
   });
 
+  it("of instances share a wider grid beside the sidebar, with the title for a screen reader", () => {
+    show(
+      <CardGrid wide title={en["instances.title"]} hueIndex={0}>
+        <InstanceCard cardKey="t" name="Tower" kind="member" index={0} />
+      </CardGrid>,
+    );
+    expect(card().parentElement!.className).toContain("37rem");
+    expect(screen.getByRole("heading", { name: en["instances.title"] }).className).toBe("glim-sr-only");
+  });
+
   it("gather on one card on a phone", () => {
     desktop = false;
     grid();

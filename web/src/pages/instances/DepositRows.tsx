@@ -22,7 +22,7 @@ import { dateLocale } from "../../lib/dateLocale";
 
 type Kept = Deposits["kept"][number];
 
-const ROW = "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-ground p-3";
+const ROW = "flex flex-wrap items-center gap-x-3 gap-y-2";
 const MARK = "grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentGlyph";
 
 function ago(t: ReturnType<typeof useT>["t"], stamp: string): string {
@@ -157,17 +157,18 @@ export function KeptDeposits({ kept, state }: { kept: Kept[]; state: InstancesSt
               </span>
             </div>
             {held && (
-              <ConfirmButton
-                label={t("common.delete")}
-                labelKey="common.delete"
-                glyph={<IconTrash />}
-                tone="neutral"
-                warning={t("keeper.kept.deleteWarn").replaceAll("{owner}", () => owner)}
-                onConfirm={() => void drop(d)}
-                disabled={busy !== ""}
-                busy={busy === d.ownerId}
-                className="ms-auto"
-              />
+              <div className="ms-auto">
+                <ConfirmButton
+                  label={t("common.delete")}
+                  labelKey="common.delete"
+                  glyph={<IconTrash />}
+                  tone="neutral"
+                  warning={t("keeper.kept.deleteWarn").replaceAll("{owner}", () => owner)}
+                  onConfirm={() => void drop(d)}
+                  disabled={busy !== ""}
+                  busy={busy === d.ownerId}
+                />
+              </div>
             )}
           </div>
         );

@@ -462,7 +462,7 @@ export function Instances() {
           )}
           {hasCards && (
             <div data-new="instances-card-size">
-              <CardGrid headed={others.apps.length > 0 || ownsShared || inShared} title={t("instances.title")} hueIndex={0}>
+              <CardGrid wide headed={others.apps.length > 0 || ownsShared || inShared} title={t("instances.title")} hueIndex={0}>
                 {(grouped || ownNodes.length > 0) && state.self && (
                   <SelfCard
                     self={state.self}

@@ -373,7 +373,7 @@ function SharedRepoWindow({ shared, server, onClose }: { shared: SharedRepoState
           <div
             key={ask.memberId}
             data-join={ask.memberId}
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-surface2 p-3"
+            className="flex flex-wrap items-center gap-x-3 gap-y-2"
           >
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentGlyph">
               <IconLink />
@@ -501,7 +501,7 @@ function SharedRepoWindow({ shared, server, onClose }: { shared: SharedRepoState
           </div>
         )}
 
-        <div data-new="shared-repo-own" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-surface2 p-3">
+        <div data-new="shared-repo-own" className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="min-w-0 flex-[1_1_16rem] text-sm text-stone-text">
             {t(server.copiesIn ? "shared.own.on" : "shared.own.offer")}
           </p>

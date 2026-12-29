@@ -109,7 +109,7 @@ export function PullSourceCard({
 
   return (
     <div
-      className="relative glim-notch-card glim-hue bg-stone-ground rounded-card p-4 flex flex-col gap-3"
+      className="glim-hue flex flex-col gap-3"
       style={hueVars(index) as CSSProperties}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap">

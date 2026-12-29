@@ -233,7 +233,7 @@ export function AddNodeWindow({ onClose, onChanged, onZfs }: { onClose: () => vo
       {step === 2 && (
         <>
           <JoinPhrase kind={kind} />
-          <div role="status" data-testid="node-join" className="flex flex-col gap-1.5 rounded-card bg-stone-surface2 p-3">
+          <div role="status" data-testid="node-join" className="flex flex-col gap-1.5">
             {joined ? (
               <span className="inline-flex items-center gap-1.5 text-sm text-statusOk">
                 <CheckDraw />

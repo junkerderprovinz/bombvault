@@ -17,7 +17,7 @@ import { useToast } from "../../lib/toast";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { hueCounter } from "../settings/shared";
 import { KeptDeposits, ReleaseRequests } from "./DepositRows";
-import { InstanceWindow, WindowCard } from "./InstanceWindow";
+import { ENTRY_LIST, InstanceWindow, WindowSection } from "./InstanceWindow";
 import { RecoveryCodes } from "./RecoveryCodes";
 import { depositStateLabel } from "./RoleTile";
 import type { InstancesState } from "./useInstances";
@@ -99,7 +99,7 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
       onClose={onClose}
       footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onClose} />}
     >
-      <WindowCard title={t("keeper.own.title")} hueIndex={nextHue()}>
+      <WindowSection title={t("keeper.own.title")} hueIndex={nextHue()}>
         {sent.length === 0 ? (
           <EmptyState nested glyph={<EmptyArt name="keys" />} title={t("keeper.own.none")} />
         ) : (
@@ -107,7 +107,7 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
         )}
         {codesNeeded && <p className="text-sm text-statusWarn">{t("keeper.codesUsedUp")}</p>}
         {sent.length > 0 && (
-          <ul className="flex flex-col gap-2">
+          <ul className={ENTRY_LIST}>
             {sent.map((d) => {
               const name = d.name || d.memberId;
               const help = d.singleCode ? "keeper.singleCode" : depositHelp(d.state);
@@ -115,7 +115,7 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
                 <li
                   key={d.memberId}
                   data-keeper={d.memberId}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-ground p-3"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-2"
                 >
                   <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
                     <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-text">
@@ -133,13 +133,15 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
             })}
           </ul>
         )}
-      </WindowCard>
+      </WindowSection>
 
-      <WindowCard title={t("keeper.kept.title")} hueIndex={nextHue()}>
+      <WindowSection title={t("keeper.kept.title")} hueIndex={nextHue()}>
         {kept.length === 0 && !waiting && <EmptyState nested glyph={<EmptyArt name="keys" />} title={t("keeper.kept.none")} />}
-        <ReleaseRequests releases={releases} state={state} />
-        <KeptDeposits kept={kept} state={state} />
-      </WindowCard>
+        <div className={ENTRY_LIST}>
+          <ReleaseRequests releases={releases} state={state} />
+          <KeptDeposits kept={kept} state={state} />
+        </div>
+      </WindowSection>
 
       {ownLogin.dialog}
     </InstanceWindow>
