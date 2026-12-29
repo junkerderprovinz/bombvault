@@ -514,8 +514,8 @@ const RECOVERY_CODE = "ABCDE-FGHJK-MNPQR-STVWX";
 async function pickDeposit(page: Page): Promise<void> {
   await wizard(page).getByRole("button", { name: "Meine Gruppe fragen" }).click();
   await page.getByTestId("emergency-deposit").getByRole("button", { name: "Diese nehmen" }).click();
-  await wizard(page).getByLabel("Wiederherstellungscode").fill("abcde fghjk mnpqr stvwx");
-  await expect(wizard(page).getByLabel("Wiederherstellungscode")).toHaveValue(RECOVERY_CODE);
+  await wizard(page).getByRole("textbox", { name: "Wiederherstellungscode" }).fill("abcde fghjk mnpqr stvwx");
+  await expect(wizard(page).getByRole("textbox", { name: "Wiederherstellungscode" })).toHaveValue(RECOVERY_CODE);
 }
 
 /** Shows the wizard a sealed kit and opens it with its identity. The wizard
@@ -862,8 +862,8 @@ test("the emergency through the group waits for the instance that keeps the key 
 
   await page.getByTestId("emergency-deposit").getByRole("button", { name: "Diese nehmen" }).click();
   await expect(wizard(page).getByRole("button", { name: "Hinterlegung anfordern" })).toBeDisabled();
-  await wizard(page).getByLabel("Wiederherstellungscode").fill("abcde fghjk mnpqr stvwx");
-  await expect(wizard(page).getByLabel("Wiederherstellungscode")).toHaveValue(RECOVERY_CODE);
+  await wizard(page).getByRole("textbox", { name: "Wiederherstellungscode" }).fill("abcde fghjk mnpqr stvwx");
+  await expect(wizard(page).getByRole("textbox", { name: "Wiederherstellungscode" })).toHaveValue(RECOVERY_CODE);
   await wizard(page).getByRole("button", { name: "Hinterlegung anfordern" }).click();
   await expect(wizard(page).getByRole("status")).toContainText("Wartet auf nas.");
   expect(asked).toEqual([`group ask ${RECOVERY_CODE}`]);
@@ -871,8 +871,8 @@ test("the emergency through the group waits for the instance that keeps the key 
   // The request stays with the keeper while the window is gone. The code does not.
   await page.goto("/restore?emergency=access");
   await expect(wizard(page).getByText(/^Deine Anfrage wartet bei nas\./)).toBeVisible();
-  await expect(wizard(page).getByLabel("Wiederherstellungscode")).toHaveValue("");
-  await wizard(page).getByLabel("Wiederherstellungscode").fill(RECOVERY_CODE);
+  await expect(wizard(page).getByRole("textbox", { name: "Wiederherstellungscode" })).toHaveValue("");
+  await wizard(page).getByRole("textbox", { name: "Wiederherstellungscode" }).fill(RECOVERY_CODE);
   await wizard(page).getByRole("button", { name: "Antwort abholen" }).click();
   await expect(wizard(page).getByRole("status")).toContainText("Wartet auf nas.");
   expect(asked[asked.length - 1]).toBe(`group look ${RECOVERY_CODE}`);
@@ -969,7 +969,7 @@ for (const width of [320, 360]) {
     expect(listed.clipped, "the deposits clip the edge").toEqual([]);
 
     await page.getByTestId("emergency-deposit").getByRole("button", { name: "Diese nehmen" }).click();
-    await wizard(page).getByLabel("Wiederherstellungscode").fill(RECOVERY_CODE);
+    await wizard(page).getByRole("textbox", { name: "Wiederherstellungscode" }).fill(RECOVERY_CODE);
     await settle(page);
     expect((await edges(page)).clipped, "the recovery code clips the edge").toEqual([]);
 

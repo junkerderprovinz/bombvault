@@ -586,7 +586,8 @@ async function expectDialogFits(page: Page, title: string | Locator, options?: {
 }
 
 /** The cards and the picture above them stand on the page: none has a card
- *  around it, and each is as wide as the page's own column lets it be. */
+ *  around it, and each is as wide as the page's own column lets it be. On a
+ *  phone the instances and the other apps are gathered on a card each. */
 async function expectOnPage(page: Page, { gathered = false } = {}): Promise<void> {
   const found = await page.evaluate(() => {
     const title = document.querySelector("#bv-main h1")!;
@@ -602,7 +603,7 @@ async function expectOnPage(page: Page, { gathered = false } = {}): Promise<void
       pictureInset: picture ? Math.round(picture.getBoundingClientRect().left - page.left) : 0,
     };
   });
-  expect(found, "the cards that stand around the cards or the picture").toMatchObject({ frames: gathered ? 1 : 0, pictureFramed: false });
+  expect(found, "the cards that stand around the cards or the picture").toMatchObject({ frames: gathered ? 2 : 0, pictureFramed: false });
   expect(Math.abs(found.inset), "the cards are set in from the page's edge").toBeLessThanOrEqual(1);
   expect(Math.abs(found.pictureInset), "the picture is set in from the page's edge").toBeLessThanOrEqual(1);
 }
@@ -854,10 +855,13 @@ for (const width of [1000, 1600]) {
   });
 }
 
+/** The cards of the paired instances, without the groups for other apps and shared repositories. */
+const instanceCards = (page: Page) => page.locator('#bv-main section[aria-label="Instanzen"] [data-instance]');
+
 test("cards side by side @ 1600px are as tall as the tallest, with their actions along the foot", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1280", "a desktop width, set by the test");
   await openPage(page, 1600, { away: true });
-  const boxes = await page.locator("#bv-main [data-instance]").evaluateAll((cards) =>
+  const boxes = await instanceCards(page).evaluateAll((cards) =>
     cards.map((el) => {
       const r = el.getBoundingClientRect();
       const foot = Math.max(...[...el.querySelectorAll(".glim-instance-acts button")].map((b) => b.getBoundingClientRect().bottom));
@@ -879,7 +883,7 @@ test("the grid on the desktop keeps the 40px rhythm and cards of one size", asyn
   await expectFits(page, "#bv-main", { desktop: true });
   await expectOnPage(page);
 
-  const boxes = await page.locator("#bv-main [data-instance]").evaluateAll((els) =>
+  const boxes = await instanceCards(page).evaluateAll((els) =>
     els.map((el) => {
       const r = el.getBoundingClientRect();
       return { top: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) };
