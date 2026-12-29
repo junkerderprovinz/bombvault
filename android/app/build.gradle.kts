@@ -125,7 +125,7 @@ dependencies {
     // Ed25519, which the members of a group sign with, from Android 10 on.
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     // age, so the file matches the one ArrowLoop writes.
-    implementation("com.github.android-password-store:kage:0.2.0") {
+    implementation("com.github.android-password-store:kage:0.8.0") {
         // bcprov-jdk18on above carries the same classes.
         exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
     }
