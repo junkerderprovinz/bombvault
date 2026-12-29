@@ -5444,7 +5444,7 @@ const ca: Partial<Translations> = {
   "shared.proofKeys": "one=Al repositori encara queda {n} clau d'una comprovació d'un altre servidor. Aquest servidor la suprimirà la propera vegada que en faci el manteniment.|many=Al repositori encara queden {n} de claus de comprovacions d'altres servidors. Aquest servidor les suprimirà la propera vegada que en faci el manteniment.|other=Al repositori encara queden {n} claus de comprovacions d'altres servidors. Aquest servidor les suprimirà la propera vegada que en faci el manteniment.",
   "shared.removed": "{name} ja no és al repositori compartit.",
   "shared.own.offer": "Aquest servidor també hi pot desar les seves pròpies còpies i estalviar espai igualment.",
-  "shared.own.start": "Desa-hi també les còpies d'aquest servidor",
+  "shared.own.start": "Desa-hi també",
   "shared.own.tip": "Aquest servidor arriba a la carpeta directament, sense inici de sessió, i allà res li impedeix esborrar. Per a aquest servidor la còpia és als seus propis discos, així que no és una còpia externa.",
   "shared.own.on": "Aquest servidor també hi copia. Activa a Destinacions les seccions que hi han d'anar.",
   "shared.own.self": "Aquest servidor",

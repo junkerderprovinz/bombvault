@@ -5434,7 +5434,7 @@ const sv: Partial<Translations> = {
   "shared.proofKeys": "one={n} nyckel från en kontroll av en annan server finns kvar i arkivet. Den här servern tar bort den nästa gång den städar.|other={n} nycklar från kontroller av andra servrar finns kvar i arkivet. Den här servern tar bort dem nästa gång den städar.",
   "shared.removed": "{name} är inte längre med i det gemensamma arkivet.",
   "shared.own.offer": "Den här servern kan också kopiera in sina egna säkerhetskopior och spara utrymme den med.",
-  "shared.own.start": "Kopiera in den här serverns säkerhetskopior också",
+  "shared.own.start": "Kopiera in hit också",
   "shared.own.tip": "Den här servern når mappen direkt, utan inloggning, och där hindrar ingenting den från att radera. För den här servern ligger kopian på dess egna diskar, så det är ingen off-site-kopia.",
   "shared.own.on": "Den här servern kopierar också in. Slå på de avsnitt som ska dit under Mål.",
   "shared.own.self": "Den här servern",

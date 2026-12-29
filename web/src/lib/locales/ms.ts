@@ -5444,7 +5444,7 @@ const ms: Partial<Translations> = {
   "shared.proofKeys": "{n} kunci yang tinggal daripada semakan pelayan lain masih ada dalam repositori. Pelayan ini akan membuangnya pada penyelenggaraan seterusnya.",
   "shared.removed": "{name} sudah keluar dari repositori bersama.",
   "shared.own.offer": "Pelayan ini juga boleh menyalin sandarannya sendiri ke sini dan turut menjimatkan ruang.",
-  "shared.own.start": "Salin juga sandaran pelayan ini ke sini",
+  "shared.own.start": "Salin juga ke sini",
   "shared.own.tip": "Pelayan ini mencapai folder itu secara terus, tanpa log masuk, dan tiada apa-apa di sana yang menghalangnya daripada memadam. Bagi pelayan ini, salinan itu berada pada cakeranya sendiri, jadi ia bukan salinan luar tapak.",
   "shared.own.on": "Pelayan ini turut menyalin ke sini. Hidupkan bahagian yang perlu ke sini di bawah Destinasi.",
   "shared.own.self": "Pelayan ini",

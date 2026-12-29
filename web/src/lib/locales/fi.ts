@@ -5435,7 +5435,7 @@ const fi: Partial<Translations> = {
   "shared.proofKeys": "one=Arkistossa on vielä {n} avain toisen palvelimen tarkistuksesta. Tämä palvelin poistaa sen, kun se seuraavan kerran siivoaa.|other=Arkistossa on vielä {n} avainta muiden palvelinten tarkistuksista. Tämä palvelin poistaa ne, kun se seuraavan kerran siivoaa.",
   "shared.removed": "{name} ei ole enää jaetussa arkistossa.",
   "shared.own.offer": "Tämä palvelin voi kopioida tänne myös omat varmuuskopionsa ja säästää näin tilaa sekin.",
-  "shared.own.start": "Kopioi myös tämän palvelimen varmuuskopiot",
+  "shared.own.start": "Kopioi myös tänne",
   "shared.own.tip": "Tämä palvelin pääsee kansioon suoraan, ilman tunnusta, eikä mikään estä sitä poistamasta siellä. Sille kopio on sen omilla levyillä, joten se ei ole etäkopio.",
   "shared.own.on": "Tämä palvelin kopioi myös tänne. Kytke kohdassa Kohteet päälle osiot, joiden kuuluu mennä tänne.",
   "shared.own.self": "Tämä palvelin",

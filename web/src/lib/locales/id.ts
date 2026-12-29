@@ -5443,7 +5443,7 @@ const id: Partial<Translations> = {
   "shared.proofKeys": "Masih ada {n} kunci dari pemeriksaan server lain di repositori. Server ini akan menghapusnya saat merapikan berikutnya.",
   "shared.removed": "{name} sudah keluar dari repositori bersama.",
   "shared.own.offer": "Server ini juga bisa menyalin cadangannya sendiri ke sini, jadi ia ikut menghemat ruang.",
-  "shared.own.start": "Salin juga cadangan server ini",
+  "shared.own.start": "Salin juga ke sini",
   "shared.own.tip": "Server ini menjangkau folder itu secara langsung, tanpa login, dan tidak ada yang mencegahnya menghapus di sana. Bagi server ini, salinannya ada di disknya sendiri, jadi itu bukan salinan off-site.",
   "shared.own.on": "Server ini juga ikut menyalin. Aktifkan bagian yang perlu ke sana di Tujuan.",
   "shared.own.self": "Server ini",

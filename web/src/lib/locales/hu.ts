@@ -5433,7 +5433,7 @@ const hu: Partial<Translations> = {
   "shared.proofKeys": "one=A tárolóban még ott van {n} kulcs egy másik szerver ellenőrzéséből. Ez a szerver a következő rendrakáskor eltávolítja.|other=A tárolóban még ott van {n} kulcs más szerverek ellenőrzéseiből. Ez a szerver a következő rendrakáskor eltávolítja őket.",
   "shared.removed": "A(z) {name} már nincs a közös tárolóban.",
   "shared.own.offer": "Ez a szerver a saját mentéseit is bemásolhatja, így ő is helyet takarít meg.",
-  "shared.own.start": "Saját mentések bemásolása is",
+  "shared.own.start": "Bemásolás ide is",
   "shared.own.tip": "Ez a szerver közvetlenül, bejelentkezés nélkül éri el a mappát, és ott semmi sem akadályozza meg a törlésben. Számára a másolat a saját lemezein van, tehát nem telephelyen kívüli másolat.",
   "shared.own.on": "Ez a szerver is bemásol. A Célok alatt kapcsold be azokat a szakaszokat, amelyeknek oda kell kerülniük.",
   "shared.own.self": "Ez a szerver",

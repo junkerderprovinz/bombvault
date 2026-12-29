@@ -5444,7 +5444,7 @@ const sk: Partial<Translations> = {
   "shared.proofKeys": "one={n} kľúč z kontroly iného servera je ešte v repozitári. Tento server ho odstráni pri najbližšom upratovaní.|few={n} kľúče z kontrol iných serverov sú ešte v repozitári. Tento server ich odstráni pri najbližšom upratovaní.|many={n} kľúča z kontrol iných serverov je ešte v repozitári. Tento server ich odstráni pri najbližšom upratovaní.|other={n} kľúčov z kontrol iných serverov je ešte v repozitári. Tento server ich odstráni pri najbližšom upratovaní.",
   "shared.removed": "{name} už nie je v spoločnom repozitári.",
   "shared.own.offer": "Aj tento server sem môže kopírovať svoje zálohy a ušetriť tak miesto.",
-  "shared.own.start": "Kopírovať sem aj zálohy tohto servera",
+  "shared.own.start": "Kopírovať aj sem",
   "shared.own.tip": "Tento server sa k priečinku dostane priamo, bez prihlásenia, a nič mu tam nebráni mazať. Pre neho leží kópia na jeho vlastných diskoch, takže to nie je externá kópia.",
   "shared.own.on": "Tento server sem tiež kopíruje. V časti Ciele zapni sekcie, ktoré sem majú ísť.",
   "shared.own.self": "Tento server",

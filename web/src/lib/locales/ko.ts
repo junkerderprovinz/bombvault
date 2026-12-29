@@ -5425,7 +5425,7 @@ const ko: Partial<Translations> = {
   "shared.proofKeys": "다른 서버를 확인할 때 생긴 키 {n}개가 아직 저장소에 남아 있습니다. 이 서버가 다음에 정리할 때 삭제합니다.",
   "shared.removed": "{name}이(가) 공유 저장소에서 빠졌습니다.",
   "shared.own.offer": "이 서버도 자기 백업을 여기로 복사해 함께 공간을 아낄 수 있습니다.",
-  "shared.own.start": "이 서버의 백업도 복사하기",
+  "shared.own.start": "여기로도 복사하기",
   "shared.own.tip": "이 서버는 로그인 없이 폴더에 바로 접근하며, 그곳에서는 삭제를 막는 것이 없습니다. 이 서버 입장에서는 복사본이 자기 디스크에 있으므로 오프사이트 복사본이 아닙니다.",
   "shared.own.on": "이 서버도 함께 복사합니다. 저장 위치에서 이곳으로 보낼 섹션을 켜세요.",
   "shared.own.self": "이 서버",

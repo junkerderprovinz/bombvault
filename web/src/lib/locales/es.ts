@@ -5433,7 +5433,7 @@ const es: Partial<Translations> = {
   "shared.proofKeys": "one=En el repositorio aún queda {n} clave de la comprobación de otro servidor. Este servidor la eliminará la próxima vez que haga limpieza.|many=En el repositorio aún quedan {n} de claves de comprobaciones de otros servidores. Este servidor las eliminará la próxima vez que haga limpieza.|other=En el repositorio aún quedan {n} claves de comprobaciones de otros servidores. Este servidor las eliminará la próxima vez que haga limpieza.",
   "shared.removed": "{name} ya no está en el repositorio compartido.",
   "shared.own.offer": "Este servidor también puede guardar aquí sus propias copias y ahorrar espacio como los demás.",
-  "shared.own.start": "Guardar aquí también las copias de este servidor",
+  "shared.own.start": "Guardar aquí también",
   "shared.own.tip": "Este servidor llega a la carpeta directamente, sin iniciar sesión, y allí nada le impide borrar. Para él, la copia está en sus propios discos, así que no es una copia externa.",
   "shared.own.on": "Este servidor también copia aquí. Activa en Destinos las secciones que deben ir allí.",
   "shared.own.self": "Este servidor",

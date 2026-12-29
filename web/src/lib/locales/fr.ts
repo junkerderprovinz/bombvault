@@ -5435,7 +5435,7 @@ const fr: Partial<Translations> = {
   "shared.proofKeys": "one=Il reste {n} clé dans le dépôt, issue de la vérification d'un autre serveur. Ce serveur la supprimera la prochaine fois qu'il fera le ménage.|many=Il reste {n} clés dans le dépôt, issues de vérifications d'autres serveurs. Ce serveur les supprimera la prochaine fois qu'il fera le ménage.|other=Il reste {n} clés dans le dépôt, issues de vérifications d'autres serveurs. Ce serveur les supprimera la prochaine fois qu'il fera le ménage.",
   "shared.removed": "{name} ne fait plus partie du dépôt partagé.",
   "shared.own.offer": "Ce serveur peut aussi y copier ses propres sauvegardes et gagner de la place lui aussi.",
-  "shared.own.start": "Copier aussi les sauvegardes de ce serveur",
+  "shared.own.start": "Y copier aussi",
   "shared.own.tip": "Ce serveur accède au dossier directement, sans identifiant, et là-bas rien ne l'empêche de supprimer. Pour lui, la copie se trouve sur ses propres disques, ce n'est donc pas une copie hors site.",
   "shared.own.on": "Ce serveur y copie aussi. Sous Destinations, activez les sections qui doivent y aller.",
   "shared.own.self": "Ce serveur",

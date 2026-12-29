@@ -5443,7 +5443,7 @@ const lt: Partial<Translations> = {
   "shared.proofKeys": "one={n} raktas, likęs po kito serverio patikros, dar yra saugykloje. Šis serveris jį pašalins, kai kitą kartą tvarkys saugyklą.|few={n} raktai, likę po kitų serverių patikrų, dar yra saugykloje. Šis serveris juos pašalins, kai kitą kartą tvarkys saugyklą.|other={n} raktų, likusių po kitų serverių patikrų, dar yra saugykloje. Šis serveris juos pašalins, kai kitą kartą tvarkys saugyklą.",
   "shared.removed": "Egzemplioriaus {name} nebėra bendroje saugykloje.",
   "shared.own.offer": "Šis serveris taip pat gali čia kopijuoti savo atsargines kopijas ir taip sutaupyti vietos.",
-  "shared.own.start": "Kopijuoti čia ir šio serverio atsargines kopijas",
+  "shared.own.start": "Kopijuoti ir čia",
   "shared.own.tip": "Šis serveris pasiekia aplanką tiesiogiai, be prisijungimo, ir ten niekas netrukdo jam trinti. Šiam serveriui kopija yra jo paties diskuose, todėl tai nėra nuotolinė kopija.",
   "shared.own.on": "Šis serveris taip pat čia kopijuoja. Skiltyje Paskirties vietos įjunk sritis, kurios turi patekti čia.",
   "shared.own.self": "Šis serveris",

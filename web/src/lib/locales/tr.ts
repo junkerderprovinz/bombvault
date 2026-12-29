@@ -5434,7 +5434,7 @@ const tr: Partial<Translations> = {
   "shared.proofKeys": "one=Başka bir sunucunun denetiminden kalan {n} anahtar hâlâ depoda. Bu sunucu onu bir sonraki temizlikte kaldırır.|other=Başka sunucuların denetiminden kalan {n} anahtar hâlâ depoda. Bu sunucu onları bir sonraki temizlikte kaldırır.",
   "shared.removed": "{name} örneği artık ortak depoda değil.",
   "shared.own.offer": "Bu sunucu kendi yedeklerini de içeri kopyalayabilir, böylece o da yer kazanır.",
-  "shared.own.start": "Bu sunucunun yedeklerini de içeri kopyala",
+  "shared.own.start": "Buraya da kopyala",
   "shared.own.tip": "Bu sunucu klasöre oturum bilgisi olmadan doğrudan ulaşır ve orada onu silmekten alıkoyan hiçbir şey yok. Bu sunucu için kopya kendi disklerinde durur, yani site dışı bir kopya sayılmaz.",
   "shared.own.on": "Bu sunucu da içeri kopyalıyor. Oraya gidecek bölümleri Hedefler altında aç.",
   "shared.own.self": "Bu sunucu",

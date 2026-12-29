@@ -5435,7 +5435,7 @@ const no: Partial<Translations> = {
   "shared.proofKeys": "one={n} nøkkel fra en kontroll av en annen server ligger fortsatt i repositoriet. Denne serveren fjerner den neste gang den rydder opp.|other={n} nøkler fra kontroller av andre servere ligger fortsatt i repositoriet. Denne serveren fjerner dem neste gang den rydder opp.",
   "shared.removed": "{name} er ikke lenger med i det felles repositoriet.",
   "shared.own.offer": "Denne serveren kan også kopiere inn sine egne sikkerhetskopier og spare plass den også.",
-  "shared.own.start": "Kopier også denne serverens sikkerhetskopier inn",
+  "shared.own.start": "Kopier også inn hit",
   "shared.own.tip": "Denne serveren når mappen direkte, uten pålogging, og der hindrer ingenting den i å slette. For denne serveren ligger kopien på dens egne disker, så den er ingen kopi utenfor huset.",
   "shared.own.on": "Denne serveren kopierer også inn. Slå på seksjonene som skal dit, under Mål.",
   "shared.own.self": "Denne serveren",

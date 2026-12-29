@@ -5444,7 +5444,7 @@ const eu: Partial<Translations> = {
   "shared.proofKeys": "one=Beste zerbitzari baten egiaztapeneko gako {n} dago oraindik biltegian. Zerbitzari honek hurrengo aldiz garbitzen duenean kenduko du.|other=Beste zerbitzari batzuen egiaztapenetako {n} gako daude oraindik biltegian. Zerbitzari honek hurrengo aldiz garbitzen duenean kenduko ditu.",
   "shared.removed": "{name} ez dago jada biltegi partekatuan.",
   "shared.own.offer": "Zerbitzari honek bere babeskopiak ere kopia ditzake hona, eta horrela berak ere lekua aurreztu.",
-  "shared.own.start": "Kopiatu zerbitzari honen babeskopiak ere hona",
+  "shared.own.start": "Kopiatu hona ere",
   "shared.own.tip": "Zerbitzari hau zuzenean iristen da karpetara, saio-hasierarik gabe, eta han ez dago ezabatzea eragozten dion ezer. Zerbitzari honentzat kopia bere diskoetan dago, beraz ez da kanpoko kopia.",
   "shared.own.on": "Zerbitzari honek ere hona kopiatzen du. Piztu Helmugak atalean hara joan behar diren atalak.",
   "shared.own.self": "Zerbitzari hau",

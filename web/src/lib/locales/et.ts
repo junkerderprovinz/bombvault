@@ -5444,7 +5444,7 @@ const et: Partial<Translations> = {
   "shared.proofKeys": "one=Hoidlas on veel {n} võti teise serveri kontrollist. See server eemaldab selle järgmisel korrastamisel.|other=Hoidlas on veel {n} võtit teiste serverite kontrollidest. See server eemaldab need järgmisel korrastamisel.",
   "shared.removed": "Eksemplar {name} ei ole enam ühises hoidlas.",
   "shared.own.offer": "See server saab ka oma varundused siia kopeerida ja nii samuti ruumi säästa.",
-  "shared.own.start": "Kopeeri ka selle serveri varundused siia",
+  "shared.own.start": "Kopeeri samuti siia",
   "shared.own.tip": "See server jõuab kaustani otse, ilma sisselogimiseta, ja seal ei takista miski tal kustutamast. Selle serveri jaoks on koopia tema enda ketastel, nii et see pole väline koopia.",
   "shared.own.on": "See server kopeerib samuti siia. Lülita jaotises Sihtkohad sisse need osad, mis peavad sinna minema.",
   "shared.own.self": "See server",

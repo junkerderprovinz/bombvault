@@ -5444,7 +5444,7 @@ const hr: Partial<Translations> = {
   "shared.proofKeys": "one=U repozitoriju je još {n} ključ preostao od provjere drugog poslužitelja. Ovaj poslužitelj uklonit će ga kad sljedeći put bude pospremao.|few=U repozitoriju su još {n} ključa preostala od provjera drugih poslužitelja. Ovaj poslužitelj uklonit će ih kad sljedeći put bude pospremao.|other=U repozitoriju je još {n} ključeva preostalo od provjera drugih poslužitelja. Ovaj poslužitelj uklonit će ih kad sljedeći put bude pospremao.",
   "shared.removed": "Instanca {name} više nije u zajedničkom repozitoriju.",
   "shared.own.offer": "Ovaj poslužitelj može i svoje sigurnosne kopije kopirati ovamo i tako također uštedjeti prostor.",
-  "shared.own.start": "Kopiraj ovamo i sigurnosne kopije ovog poslužitelja",
+  "shared.own.start": "Kopiraj i ovamo",
   "shared.own.tip": "Ovaj poslužitelj mapi pristupa izravno, bez prijave, i ondje ga ništa ne sprječava u brisanju. Za njega kopija leži na vlastitim diskovima, pa to nije kopija izvan lokacije.",
   "shared.own.on": "Ovaj poslužitelj također kopira ovamo. Pod Odredišta uključite odjeljke koji trebaju ići onamo.",
   "shared.own.self": "Ovaj poslužitelj",

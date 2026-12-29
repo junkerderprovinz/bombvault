@@ -5434,7 +5434,7 @@ const it: Partial<Translations> = {
   "shared.proofKeys": "one=Nel repository c'è ancora {n} chiave rimasta dal controllo di un altro server. Questo server la rimuoverà la prossima volta che fa pulizia.|many=Nel repository ci sono ancora {n} di chiavi rimaste dai controlli di altri server. Questo server le rimuoverà la prossima volta che fa pulizia.|other=Nel repository ci sono ancora {n} chiavi rimaste dai controlli di altri server. Questo server le rimuoverà la prossima volta che fa pulizia.",
   "shared.removed": "{name} non fa più parte del repository condiviso.",
   "shared.own.offer": "Anche questo server può copiarci dentro i propri backup, e risparmiare spazio a sua volta.",
-  "shared.own.start": "Copia dentro anche i backup di questo server",
+  "shared.own.start": "Copia anche qui",
   "shared.own.tip": "Questo server raggiunge la cartella direttamente, senza bisogno di un accesso, e lì niente gli impedisce di eliminare. Per lui la copia sta sui suoi stessi dischi, quindi non è una copia off-site.",
   "shared.own.on": "Anche questo server ci copia dentro. Attiva in Destinazioni le sezioni che devono finire lì.",
   "shared.own.self": "Questo server",

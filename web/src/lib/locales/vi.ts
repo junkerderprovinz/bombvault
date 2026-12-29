@@ -5425,7 +5425,7 @@ const vi: Partial<Translations> = {
   "shared.proofKeys": "Kho vẫn còn {n} khóa sót lại từ việc kiểm tra máy chủ khác. Máy chủ này sẽ xóa chúng ở lần dọn dẹp tới.",
   "shared.removed": "{name} không còn trong kho chung.",
   "shared.own.offer": "Máy chủ này cũng có thể sao chép bản sao lưu của chính nó vào, để cũng tiết kiệm dung lượng.",
-  "shared.own.start": "Sao chép cả bản sao lưu của máy chủ này vào",
+  "shared.own.start": "Sao chép vào đây luôn",
   "shared.own.tip": "Máy chủ này truy cập thư mục trực tiếp, không cần đăng nhập, và ở đó không có gì ngăn nó xóa. Với máy chủ này, bản sao nằm trên chính ổ đĩa của nó, nên đó không phải bản sao ngoài site.",
   "shared.own.on": "Máy chủ này cũng đang sao chép vào. Hãy bật các phần cần đưa vào đó trong Đích sao lưu.",
   "shared.own.self": "Máy chủ này",

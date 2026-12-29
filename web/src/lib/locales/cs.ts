@@ -5433,7 +5433,7 @@ const cs: Partial<Translations> = {
   "shared.proofKeys": "one=V repozitáři je ještě {n} klíč z kontroly jiného serveru. Tento server ho odstraní, až bude příště uklízet.|few=V repozitáři jsou ještě {n} klíče z kontrol jiných serverů. Tento server je odstraní, až bude příště uklízet.|many=V repozitáři je ještě {n} klíče z kontrol jiných serverů. Tento server je odstraní, až bude příště uklízet.|other=V repozitáři je ještě {n} klíčů z kontrol jiných serverů. Tento server je odstraní, až bude příště uklízet.",
   "shared.removed": "Instance {name} už ve sdíleném repozitáři není.",
   "shared.own.offer": "Tento server do něj může kopírovat i vlastní zálohy a ušetřit tak místo i on.",
-  "shared.own.start": "Kopírovat sem i zálohy tohoto serveru",
+  "shared.own.start": "Kopírovat sem také",
   "shared.own.tip": "Tento server se ke složce dostane přímo, bez přihlášení, a nic mu tam nebrání mazat. Pro tento server leží kopie na jeho vlastních discích, takže to není kopie mimo lokalitu.",
   "shared.own.on": "Tento server sem kopíruje také. V části Cíle zapni sekce, které tam mají jít.",
   "shared.own.self": "Tento server",

@@ -5443,7 +5443,7 @@ const is: Partial<Translations> = {
   "shared.proofKeys": "one={n} lykill frá athugun á öðrum þjóni er enn í geymslusafninu. Þessi þjónn fjarlægir hann næst þegar hann tekur til.|other={n} lyklar frá athugunum á öðrum þjónum eru enn í geymslusafninu. Þessi þjónn fjarlægir þá næst þegar hann tekur til.",
   "shared.removed": "Tilvikið {name} er ekki lengur í sameiginlega geymslusafninu.",
   "shared.own.offer": "Þessi þjónn getur líka sett sín eigin afrit hingað inn og sparað þannig pláss sjálfur.",
-  "shared.own.start": "Setja afrit þessa þjóns hingað líka",
+  "shared.own.start": "Afrita líka hingað",
   "shared.own.tip": "Þessi þjónn nær beint í möppuna, án innskráningar, og ekkert hindrar hann þar í að eyða. Fyrir hann liggur afritið á hans eigin diskum, svo það er ekki fjarlægt afrit.",
   "shared.own.on": "Þessi þjónn afritar líka hingað inn. Kveiktu undir Áfangastaðir á svæðunum sem eiga að fara þangað.",
   "shared.own.self": "Þessi þjónn",

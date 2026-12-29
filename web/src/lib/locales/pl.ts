@@ -5434,7 +5434,7 @@ const pl: Partial<Translations> = {
   "shared.proofKeys": "one={n} klucz pozostały po sprawdzeniu innego serwera wciąż jest w repozytorium. Ten serwer usunie go przy najbliższych porządkach.|few={n} klucze pozostałe po sprawdzeniu innych serwerów wciąż są w repozytorium. Ten serwer usunie je przy najbliższych porządkach.|many={n} kluczy pozostałych po sprawdzeniu innych serwerów wciąż jest w repozytorium. Ten serwer usunie je przy najbliższych porządkach.|other={n} klucza pozostałego po sprawdzeniu innych serwerów wciąż jest w repozytorium. Ten serwer usunie je przy najbliższych porządkach.",
   "shared.removed": "{name} nie należy już do wspólnego repozytorium.",
   "shared.own.offer": "Ten serwer też może kopiować tu własne kopie zapasowe i w ten sposób oszczędzać miejsce.",
-  "shared.own.start": "Kopiuj tu też kopie zapasowe tego serwera",
+  "shared.own.start": "Kopiuj też tutaj",
   "shared.own.tip": "Ten serwer sięga do folderu bezpośrednio, bez loginu, i nic go tam nie powstrzymuje przed usuwaniem. Dla niego kopia leży na jego własnych dyskach, więc nie jest to kopia poza domem.",
   "shared.own.on": "Ten serwer też tu kopiuje. W sekcji Miejsca docelowe włącz te sekcje, które mają tu trafiać.",
   "shared.own.self": "Ten serwer",

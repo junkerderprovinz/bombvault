@@ -22,7 +22,7 @@ Du brauchst eine [Gruppe](pairing.md), einen laufenden Empfangsserver und auf je
 2. Wähle einen **Ordner für das gemeinsame Repository** mit viel Platz. Lass Port 8001, außer er ist belegt.
 3. Klicke auf **Einrichten und starten**. BombVault startet den Container `rest-server-shared` und testet ihn.
 
-Soll auch der Halter dort sichern, klicke danach in der Karte **Gemeinsames Repository** auf **Eigene Sicherungen auch hineinkopieren** und schalte dann unter **Speicherorte** die Bereiche ein. Eine Kopie außer Haus ersetzt das nicht, denn das Repository liegt auf seinen eigenen Platten.
+Soll auch der Halter dort sichern, klicke danach in der Karte **Gemeinsames Repository** auf **Auch hineinkopieren** und schalte dann unter **Speicherorte** die Bereiche ein. Eine Kopie außer Haus ersetzt das nicht, denn das Repository liegt auf seinen eigenen Platten.
 
 ## Als Mitglied beitreten {#shared-join}
 

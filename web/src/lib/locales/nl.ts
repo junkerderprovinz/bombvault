@@ -5436,7 +5436,7 @@ const nl: Partial<Translations> = {
   "shared.proofKeys": "one={n} sleutel van een controle van een andere server staat nog in de repository. Deze server verwijdert hem de volgende keer dat hij opruimt.|other={n} sleutels van controles van andere servers staan nog in de repository. Deze server verwijdert ze de volgende keer dat hij opruimt.",
   "shared.removed": "{name} zit niet meer in de gedeelde repository.",
   "shared.own.offer": "Deze server kan zijn eigen back-ups er ook in kopiëren en zo ook ruimte besparen.",
-  "shared.own.start": "Ook de back-ups van deze server erin kopiëren",
+  "shared.own.start": "Ook hierin kopiëren",
   "shared.own.tip": "Deze server komt rechtstreeks bij de map, zonder login, en daar houdt niets hem tegen om te wissen. Voor deze server staat de kopie op zijn eigen schijven, dus het is geen kopie buiten de deur.",
   "shared.own.on": "Deze server kopieert er ook in. Zet onder Bestemmingen de onderdelen aan die erheen moeten.",
   "shared.own.self": "Deze server",

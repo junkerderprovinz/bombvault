@@ -5443,7 +5443,7 @@ const lv: Partial<Translations> = {
   "shared.proofKeys": "zero={n} atslēgu no citu serveru pārbaudēm vēl ir repozitorijā. Šis serveris tās noņems nākamajā sakopšanā.|one={n} atslēga no cita servera pārbaudes vēl ir repozitorijā. Šis serveris to noņems nākamajā sakopšanā.|other={n} atslēgas no citu serveru pārbaudēm vēl ir repozitorijā. Šis serveris tās noņems nākamajā sakopšanā.",
   "shared.removed": "Instance {name} vairs nav kopīgajā repozitorijā.",
   "shared.own.offer": "Šis serveris var šeit kopēt arī savas rezerves kopijas un tā arī ietaupīt vietu.",
-  "shared.own.start": "Kopēt šeit arī šī servera rezerves kopijas",
+  "shared.own.start": "Kopēt arī šeit",
   "shared.own.tip": "Šis serveris piekļūst mapei tieši, bez pierakstīšanās, un tur nekas tam neliedz dzēst. Šim serverim kopija atrodas tā paša diskos, tāpēc tā nav attālināta kopija.",
   "shared.own.on": "Šis serveris arī kopē šeit. Lapā Mērķi ieslēdziet sadaļas, kas jākopē šeit.",
   "shared.own.self": "Šis serveris",

@@ -22,7 +22,7 @@ You need a [group](pairing.md), a running receiving server, and **Encrypt backup
 2. Pick a **Folder for the shared repository** with plenty of room. Keep port 8001 unless it is taken.
 3. Click **Set up and start**. BombVault starts the container `rest-server-shared` and tests it.
 
-If the holder should back up there too, click **Copy this server's backups in too** in the **Shared repository** card afterwards, then switch on the sections under **Storage locations**. This does not replace a copy outside the house, because the repository lies on the holder's own disks.
+If the holder should back up there too, click **Copy in as well** in the **Shared repository** card afterwards, then switch on the sections under **Storage locations**. This does not replace a copy outside the house, because the repository lies on the holder's own disks.
 
 ## Join as a member {#shared-join}
 

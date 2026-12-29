@@ -5435,7 +5435,7 @@ const da: Partial<Translations> = {
   "shared.proofKeys": "one={n} nøgle fra en kontrol af en anden server ligger stadig i arkivet. Denne server fjerner den, næste gang den rydder op.|other={n} nøgler fra kontroller af andre servere ligger stadig i arkivet. Denne server fjerner dem, næste gang den rydder op.",
   "shared.removed": "{name} er ikke længere med i det delte arkiv.",
   "shared.own.offer": "Denne server kan også kopiere sine egne sikkerhedskopier herind og spare plads på samme måde.",
-  "shared.own.start": "Kopiér også denne servers sikkerhedskopier herind",
+  "shared.own.start": "Kopiér også herind",
   "shared.own.tip": "Denne server når mappen direkte, uden login, og intet dér forhindrer den i at slette. For denne server ligger kopien på dens egne diske, så det er ikke en kopi ude af huset.",
   "shared.own.on": "Denne server kopierer også herind. Slå de sektioner til, der skal derhen, under Destinationer.",
   "shared.own.self": "Denne server",

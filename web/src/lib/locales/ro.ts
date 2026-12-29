@@ -5434,7 +5434,7 @@ const ro: Partial<Translations> = {
   "shared.proofKeys": "one={n} cheie de la verificarea altui server se află încă în depozit. Acest server o șterge la următoarea întreținere.|few={n} chei de la verificările altor servere se află încă în depozit. Acest server le șterge la următoarea întreținere.|other={n} de chei de la verificările altor servere se află încă în depozit. Acest server le șterge la următoarea întreținere.",
   "shared.removed": "{name} nu mai face parte din depozitul comun.",
   "shared.own.offer": "Și acest server își poate copia aici propriile copii de rezervă, ca să economisească și el spațiu.",
-  "shared.own.start": "Copiază și copiile de rezervă ale acestui server",
+  "shared.own.start": "Copiază și aici",
   "shared.own.tip": "Acest server ajunge direct la folder, fără autentificare, și acolo nimic nu îl oprește să șteargă. Pentru el, copia stă pe propriile discuri, deci nu e o copie în afara casei.",
   "shared.own.on": "Și acest server copiază aici. În Destinații, pornește secțiunile care trebuie să ajungă acolo.",
   "shared.own.self": "Acest server",

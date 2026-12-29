@@ -5444,7 +5444,7 @@ const gl: Partial<Translations> = {
   "shared.proofKeys": "one=No repositorio aínda queda {n} chave da comprobación doutro servidor. Este servidor eliminaraa a próxima vez que faga limpeza.|other=No repositorio aínda quedan {n} chaves de comprobacións doutros servidores. Este servidor eliminaraas a próxima vez que faga limpeza.",
   "shared.removed": "{name} xa non está no repositorio compartido.",
   "shared.own.offer": "Este servidor tamén pode meter alí as súas propias copias e aforrar espazo el tamén.",
-  "shared.own.start": "Meter tamén as copias deste servidor",
+  "shared.own.start": "Gardar aquí tamén",
   "shared.own.tip": "Este servidor chega ao cartafol directamente, sen inicio de sesión, e alí nada lle impide borrar. Para el, a copia está nos seus propios discos, así que non é unha copia externa.",
   "shared.own.on": "Este servidor tamén copia alí. En Destinos, activa as seccións que deben ir alí.",
   "shared.own.self": "Este servidor",

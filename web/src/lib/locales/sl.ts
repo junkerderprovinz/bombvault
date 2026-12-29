@@ -5430,7 +5430,7 @@ const sl: Partial<Translations> = {
   "shared.proofKeys": "one={n} ključ iz preverjanja drugega strežnika je še v repozitoriju. Ta strežnik ga bo odstranil ob naslednjem pospravljanju.|two={n} ključa iz preverjanj drugih strežnikov sta še v repozitoriju. Ta strežnik ju bo odstranil ob naslednjem pospravljanju.|few={n} ključi iz preverjanj drugih strežnikov so še v repozitoriju. Ta strežnik jih bo odstranil ob naslednjem pospravljanju.|other={n} ključev iz preverjanj drugih strežnikov je še v repozitoriju. Ta strežnik jih bo odstranil ob naslednjem pospravljanju.",
   "shared.removed": "Instanca {name} ni več v skupnem repozitoriju.",
   "shared.own.offer": "Tudi ta strežnik lahko sem kopira svoje varnostne kopije in tako prihrani prostor.",
-  "shared.own.start": "Kopiraj sem tudi varnostne kopije tega strežnika",
+  "shared.own.start": "Kopiraj tudi sem",
   "shared.own.tip": "Ta strežnik do mape dostopa neposredno, brez prijave, in tam mu nič ne preprečuje brisanja. Zanj kopija leži na njegovih lastnih diskih, zato ni zunanja kopija.",
   "shared.own.on": "Tudi ta strežnik kopira sem. Pod Cilji vklopi razdelke, ki naj gredo sem.",
   "shared.own.self": "Ta strežnik",

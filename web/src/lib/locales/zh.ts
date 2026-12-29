@@ -5425,7 +5425,7 @@ const zh: Partial<Translations> = {
   "shared.proofKeys": "仓库里还有 {n} 个检查其他服务器时留下的密钥。这台服务器下次整理时会把它们删除。",
   "shared.removed": "{name} 已不在共享仓库中。",
   "shared.own.offer": "这台服务器也可以把自己的备份复制进去，同样节省空间。",
-  "shared.own.start": "也把这台服务器的备份复制进去",
+  "shared.own.start": "也复制进去",
   "shared.own.tip": "这台服务器直接访问这个文件夹，不需要登录，那里也没有任何东西阻止它删除。对这台服务器来说，副本就在它自己的磁盘上，所以算不上异地副本。",
   "shared.own.on": "这台服务器也在往里复制了。请在“存储位置”下打开要复制到那里的分区。",
   "shared.own.self": "这台服务器",
