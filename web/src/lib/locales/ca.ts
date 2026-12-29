@@ -5368,7 +5368,7 @@ const ca: Partial<Translations> = {
   "verify.autoChecks": "Comprovacions automàtiques",
   "verify.trialRestore": "Restauració de prova",
   "verify.trialRestoreHint": "Llegeix periòdicament una mostra de les teves còpies locals i comprova si està malmesa. «Desactivat» ho atura.",
-  "verify.subsetPctHint": "Quant dels paquets de dades llegeix i restaura cada restauració de prova. Més vol dir més a fons i més temps.",
+  "verify.subsetPctHint": "Quant dels paquets de dades llegeix i comprova cada restauració de prova. Més vol dir més a fons i més temps.",
   "verify.tamper": "Comprova la protecció contra esborrat",
   "verify.tamperHint": "Comprova de manera periòdica que les destinacions externes amb protecció contra esborrat encara rebutgen els esborrats. «Desactivat» ho atura.",
   "verify.trialWarn": "Baixa la còpia externa més recent a un sandbox i pot trigar una estona.",

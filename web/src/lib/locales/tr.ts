@@ -5359,7 +5359,7 @@ const tr: Partial<Translations> = {
   "verify.autoChecks": "Otomatik denetimler",
   "verify.trialRestore": "Deneme geri yüklemesi",
   "verify.trialRestoreHint": "Düzenli aralıklarla yerel yedeklerinden bir örnek okur ve hasarlı olup olmadığını denetler. “Kapalı” bunu kapatır.",
-  "verify.subsetPctHint": "Her deneme geri yüklemesinin verinin ne kadarını okuyup geri yüklediği. Daha fazlası daha kapsamlıdır ve daha uzun sürer.",
+  "verify.subsetPctHint": "Her deneme geri yüklemesinin verinin ne kadarını okuyup denetlediği. Daha fazlası daha kapsamlıdır ve daha uzun sürer.",
   "verify.tamper": "Silme korumasını denetle",
   "verify.tamperHint": "Silme korumalı site dışı hedeflerin silme isteklerini hâlâ reddedip reddetmediğini düzenli olarak denetler. “Kapalı” bunu kapatır.",
   "verify.trialWarn": "En yeni site dışı yedeği bir sandbox'a indirir ve biraz sürebilir.",

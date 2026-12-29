@@ -5368,7 +5368,7 @@ const eu: Partial<Translations> = {
   "verify.autoChecks": "Egiaztapen automatikoak",
   "verify.trialRestore": "Proba-leheneratzea",
   "verify.trialRestoreHint": "Aldizka zure babeskopia lokalen lagin bat irakurtzen du eta kalterik duen egiaztatzen du. «Itzalita» aukerak desaktibatu egiten du.",
-  "verify.subsetPctHint": "Proba-leheneratze bakoitzak datu-paketeen zer zati irakurtzen eta leheneratzen duen. Zenbat eta gehiago, orduan eta zehatzagoa da eta denbora gehiago behar du.",
+  "verify.subsetPctHint": "Proba-leheneratze bakoitzak datu-paketeen zer zati irakurtzen eta egiaztatzen duen. Zenbat eta gehiago, orduan eta zehatzagoa da eta denbora gehiago behar du.",
   "verify.tamper": "Egiaztatu ezabatzearen aurkako babesa",
   "verify.tamperHint": "Aldizka egiaztatzen du ezabatzearen aurkako babesa duten kanpoko helmugek ezabatzeari oraindik uko egiten diotela. «Itzalita» aukerak desaktibatu egiten du.",
   "verify.trialWarn": "Kanpoko babeskopia berriena aisialdi babestu batera deskargatzen du eta denbora pixka bat har dezake.",

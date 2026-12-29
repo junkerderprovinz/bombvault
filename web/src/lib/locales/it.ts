@@ -5359,7 +5359,7 @@ const it: Partial<Translations> = {
   "verify.autoChecks": "Controlli automatici",
   "verify.trialRestore": "Ripristino di prova",
   "verify.trialRestoreHint": "Legge periodicamente un campione dei tuoi backup locali e controlla che non sia danneggiato. «Disattivato» lo spegne.",
-  "verify.subsetPctHint": "Quanta parte dei pacchetti di dati legge e ripristina ogni ripristino di prova. Di più significa più accurato e più lento.",
+  "verify.subsetPctHint": "Quanta parte dei pacchetti di dati legge e controlla ogni ripristino di prova. Di più significa più accurato e più lento.",
   "verify.tamper": "Controlla la protezione dall'eliminazione",
   "verify.tamperHint": "Controlla periodicamente che le destinazioni off-site con protezione dall'eliminazione rifiutino ancora le eliminazioni. «Disattivato» lo spegne.",
   "verify.trialWarn": "Scarica il backup off-site più recente in una sandbox e può richiedere un po' di tempo.",

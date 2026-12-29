@@ -5368,7 +5368,7 @@ const lt: Partial<Translations> = {
   "verify.autoChecks": "Automatinės patikros",
   "verify.trialRestore": "Bandomasis atkūrimas",
   "verify.trialRestoreHint": "Reguliariai perskaito tavo vietinių atsarginių kopijų mėginį ir tikrina, ar jis nepažeistas. „Išjungta“ viską išjungia.",
-  "verify.subsetPctHint": "Kokią duomenų paketų dalį perskaito ir atkuria kiekvienas bandomasis atkūrimas. Daugiau reiškia kruopščiau ir ilgiau.",
+  "verify.subsetPctHint": "Kokią duomenų paketų dalį perskaito ir patikrina kiekvienas bandomasis atkūrimas. Daugiau reiškia kruopščiau ir ilgiau.",
   "verify.tamper": "Tikrinti apsaugą nuo trynimo",
   "verify.tamperHint": "Reguliariai tikrina, ar nuotolinės paskirties vietos su apsauga nuo trynimo vis dar atmeta trynimus. „Išjungta“ viską išjungia.",
   "verify.trialWarn": "Naujausia nuotolinė atsarginė kopija atsiunčiama į sandbox aplinką, tai gali užtrukti.",

@@ -5359,7 +5359,7 @@ const fi: Partial<Translations> = {
   "verify.autoChecks": "Automaattiset tarkistukset",
   "verify.trialRestore": "Koepalautus",
   "verify.trialRestoreHint": "Lukee säännöllisesti näytteen paikallisista varmuuskopioistasi ja tarkistaa sen vaurioiden varalta. ”Pois” kytkee sen pois päältä.",
-  "verify.subsetPctHint": "Kuinka suuren osan datapaketeista kukin koepalautus lukee ja palauttaa. Suurempi osuus on perusteellisempi ja kestää kauemmin.",
+  "verify.subsetPctHint": "Kuinka suuren osan datapaketeista kukin koepalautus lukee ja tarkistaa. Suurempi osuus on perusteellisempi ja kestää kauemmin.",
   "verify.tamper": "Tarkista poistosuoja",
   "verify.tamperHint": "Tarkistaa säännöllisesti, että poistosuojatut etäkohteet kieltäytyvät edelleen poistoista. ”Pois” kytkee sen pois päältä.",
   "verify.trialWarn": "Se lataa uusimman etävarmuuskopion hiekkalaatikkoon ja voi kestää hetken.",

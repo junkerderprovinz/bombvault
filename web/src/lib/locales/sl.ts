@@ -5355,7 +5355,7 @@ const sl: Partial<Translations> = {
   "verify.autoChecks": "Samodejna preverjanja",
   "verify.trialRestore": "Poskusna obnova",
   "verify.trialRestoreHint": "Redno prebere vzorec tvojih lokalnih varnostnih kopij in preveri, ali je poškodovan. »Izklopljeno« to izklopi.",
-  "verify.subsetPctHint": "Koliko paketov podatkov prebere in obnovi vsaka poskusna obnova. Več pomeni temeljitejše preverjanje, ki traja dlje.",
+  "verify.subsetPctHint": "Koliko paketov podatkov prebere in preveri vsaka poskusna obnova. Več pomeni temeljitejše preverjanje, ki traja dlje.",
   "verify.tamper": "Preveri zaščito pred brisanjem",
   "verify.tamperHint": "Redno preverja, ali zunanji cilji z zaščito pred brisanjem brisanje še vedno zavračajo. »Izklopljeno« to izklopi.",
   "verify.trialWarn": "Najnovejšo zunanjo varnostno kopijo prenese v peskovnik in lahko traja nekaj časa.",

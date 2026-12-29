@@ -5359,7 +5359,7 @@ const fr: Partial<Translations> = {
   "verify.autoChecks": "Vérifications automatiques",
   "verify.trialRestore": "Restauration de test",
   "verify.trialRestoreHint": "Lit régulièrement un échantillon de vos sauvegardes locales et vérifie qu'il n'est pas endommagé. « Désactivé » le désactive.",
-  "verify.subsetPctHint": "La part des paquets de données que chaque restauration de test lit et restaure. Plus c'est élevé, plus c'est approfondi, et plus c'est long.",
+  "verify.subsetPctHint": "La part des paquets de données que chaque restauration de test lit et vérifie. Plus c'est élevé, plus c'est approfondi, et plus c'est long.",
   "verify.tamper": "Vérifier la protection contre la suppression",
   "verify.tamperHint": "Vérifie régulièrement que les destinations hors site protégées contre la suppression refusent toujours les suppressions. « Désactivé » le désactive.",
   "verify.trialWarn": "Elle télécharge la sauvegarde hors site la plus récente dans un bac à sable et peut prendre un moment.",

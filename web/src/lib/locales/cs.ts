@@ -5357,7 +5357,7 @@ const cs: Partial<Translations> = {
   "verify.autoChecks": "Automatické kontroly",
   "verify.trialRestore": "Zkušební obnova",
   "verify.trialRestoreHint": "Pravidelně čte vzorek tvých místních záloh a kontroluje, zda není poškozený. „Vypnuto“ ji vypne.",
-  "verify.subsetPctHint": "Kolik datových balíčků každá zkušební obnova přečte a obnoví. Více je důkladnější a trvá déle.",
+  "verify.subsetPctHint": "Kolik datových balíčků každá zkušební obnova přečte a zkontroluje. Více je důkladnější a trvá déle.",
   "verify.tamper": "Kontrola ochrany proti smazání",
   "verify.tamperHint": "Pravidelně kontroluje, zda cíle mimo lokalitu s ochranou proti smazání stále odmítají mazání. „Vypnuto“ ji vypne.",
   "verify.trialWarn": "Stáhne nejnovější zálohu mimo lokalitu do sandboxu a může to chvíli trvat.",

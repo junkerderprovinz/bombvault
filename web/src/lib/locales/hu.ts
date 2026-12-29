@@ -5358,7 +5358,7 @@ const hu: Partial<Translations> = {
   "verify.autoChecks": "Automatikus ellenőrzések",
   "verify.trialRestore": "Próbavisszaállítás",
   "verify.trialRestoreHint": "Rendszeresen beolvas egy mintát a helyi mentéseidből, és ellenőrzi, hogy nem sérült-e. A „Ki” kikapcsolja.",
-  "verify.subsetPctHint": "Az adatcsomagok mekkora részét olvassa be és állítja vissza az egyes próbavisszaállítások. Több alaposabb, de tovább tart.",
+  "verify.subsetPctHint": "Az adatcsomagok mekkora részét olvassa be és ellenőrzi az egyes próbavisszaállítások. Több alaposabb, de tovább tart.",
   "verify.tamper": "Törlésvédelem ellenőrzése",
   "verify.tamperHint": "Rendszeresen ellenőrzi, hogy a törlésvédelemmel ellátott, telephelyen kívüli célok még mindig elutasítják-e a törlést. A „Ki” kikapcsolja.",
   "verify.trialWarn": "Letölti a legújabb telephelyen kívüli mentést egy homokozóba, és ez eltarthat egy ideig.",

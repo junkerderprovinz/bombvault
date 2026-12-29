@@ -5368,7 +5368,7 @@ const lv: Partial<Translations> = {
   "verify.autoChecks": "Automātiskās pārbaudes",
   "verify.trialRestore": "Izmēģinājuma atjaunošana",
   "verify.trialRestoreHint": "Regulāri nolasa jūsu lokālo rezerves kopiju paraugu un pārbauda, vai tas nav bojāts. “Izslēgts” to izslēdz.",
-  "verify.subsetPctHint": "Cik daudz datu pakotņu katra izmēģinājuma atjaunošana nolasa un atjauno. Vairāk nozīmē rūpīgāk un ilgāk.",
+  "verify.subsetPctHint": "Cik daudz datu pakotņu katra izmēģinājuma atjaunošana nolasa un pārbauda. Vairāk nozīmē rūpīgāk un ilgāk.",
   "verify.tamper": "Pārbaudīt dzēšanas aizsardzību",
   "verify.tamperHint": "Regulāri pārbauda, vai attālinātie mērķi ar dzēšanas aizsardzību joprojām atsaka dzēšanu. “Izslēgts” to izslēdz.",
   "verify.trialWarn": "Tā lejupielādē jaunāko attālināto rezerves kopiju sandbox vidē un var aizņemt laiku.",

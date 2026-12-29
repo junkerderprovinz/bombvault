@@ -5368,7 +5368,7 @@ const et: Partial<Translations> = {
   "verify.autoChecks": "Automaatsed kontrollid",
   "verify.trialRestore": "Proovitaastamine",
   "verify.trialRestoreHint": "Loeb regulaarselt valimi sinu kohalikest varundustest ja kontrollib, ega see pole kahjustatud. „Väljas“ lülitab selle välja.",
-  "verify.subsetPctHint": "Kui palju andmepakette iga proovitaastamine loeb ja taastab. Rohkem on põhjalikum ja võtab kauem aega.",
+  "verify.subsetPctHint": "Kui palju andmepakette iga proovitaastamine loeb ja kontrollib. Rohkem on põhjalikum ja võtab kauem aega.",
   "verify.tamper": "Kustutuskaitse kontroll",
   "verify.tamperHint": "Kontrollib regulaarselt, et kustutuskaitsega välised sihtkohad keelduvad endiselt kustutamisest. „Väljas“ lülitab selle välja.",
   "verify.trialWarn": "See laadib uusima välise varunduse liivakasti ja võib veidi aega võtta.",

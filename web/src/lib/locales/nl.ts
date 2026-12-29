@@ -5360,7 +5360,7 @@ const nl: Partial<Translations> = {
   "verify.autoChecks": "Automatische controles",
   "verify.trialRestore": "Proefherstel",
   "verify.trialRestoreHint": "Leest regelmatig een steekproef van je lokale back-ups en controleert die op schade. “Uit” schakelt dit uit.",
-  "verify.subsetPctHint": "Hoeveel van de datapakketten elk proefherstel leest en herstelt. Meer is grondiger en duurt langer.",
+  "verify.subsetPctHint": "Hoeveel van de datapakketten elk proefherstel leest en controleert. Meer is grondiger en duurt langer.",
   "verify.tamper": "Verwijderbeveiliging controleren",
   "verify.tamperHint": "Controleert regelmatig of de off-site-bestemmingen met verwijderbeveiliging verwijderingen nog steeds weigeren. “Uit” schakelt dit uit.",
   "verify.trialWarn": "Het downloadt de nieuwste off-site back-up in een sandbox en kan even duren.",

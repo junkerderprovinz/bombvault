@@ -5359,7 +5359,7 @@ const no: Partial<Translations> = {
   "verify.autoChecks": "Automatiske kontroller",
   "verify.trialRestore": "Prøvegjenoppretting",
   "verify.trialRestoreHint": "Leser jevnlig et utvalg av de lokale sikkerhetskopiene dine og kontrollerer det for skader. «Av» slår det av.",
-  "verify.subsetPctHint": "Hvor mye av datapakkene hver prøvegjenoppretting leser og gjenoppretter. Mer er grundigere og tar lengre tid.",
+  "verify.subsetPctHint": "Hvor mye av datapakkene hver prøvegjenoppretting leser og kontrollerer. Mer er grundigere og tar lengre tid.",
   "verify.tamper": "Kontroller slettebeskyttelse",
   "verify.tamperHint": "Kontrollerer jevnlig at off-site-målene med slettebeskyttelse fortsatt avviser slettinger. «Av» slår det av.",
   "verify.trialWarn": "Den laster ned den nyeste eksterne sikkerhetskopien til en sandbox og kan ta litt tid.",

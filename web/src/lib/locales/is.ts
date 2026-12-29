@@ -5368,7 +5368,7 @@ const is: Partial<Translations> = {
   "verify.autoChecks": "Sjálfvirkar athuganir",
   "verify.trialRestore": "Prófunarendurheimt",
   "verify.trialRestoreHint": "Les reglulega sýnishorn af staðbundnu afritunum þínum og athugar hvort það er skemmt. „Slökkt“ slekkur á því.",
-  "verify.subsetPctHint": "Hversu mikið af gagnapökkunum hver prófunarendurheimt les og endurheimtir. Meira er ítarlegra og tekur lengri tíma.",
+  "verify.subsetPctHint": "Hversu mikið af gagnapökkunum hver prófunarendurheimt les og athugar. Meira er ítarlegra og tekur lengri tíma.",
   "verify.tamper": "Athuga eyðingarvörn",
   "verify.tamperHint": "Athugar reglulega að fjarlægir áfangastaðir með eyðingarvörn neiti enn eyðingum. „Slökkt“ slekkur á því.",
   "verify.trialWarn": "Hún sækir nýjasta fjarlæga afritið í sandkassa og getur tekið smá stund.",

@@ -5368,7 +5368,7 @@ const id: Partial<Translations> = {
   "verify.autoChecks": "Pemeriksaan otomatis",
   "verify.trialRestore": "Uji pemulihan",
   "verify.trialRestoreHint": "Membaca sampel cadangan lokal Anda secara berkala dan memeriksa apakah ada kerusakan. “Mati” mematikannya.",
-  "verify.subsetPctHint": "Seberapa banyak paket data yang dibaca dan dipulihkan setiap uji pemulihan. Lebih banyak berarti lebih teliti dan lebih lama.",
+  "verify.subsetPctHint": "Seberapa banyak paket data yang dibaca dan diperiksa setiap uji pemulihan. Lebih banyak berarti lebih teliti dan lebih lama.",
   "verify.tamper": "Periksa perlindungan penghapusan",
   "verify.tamperHint": "Memeriksa secara berkala bahwa tujuan off-site dengan perlindungan penghapusan masih menolak penghapusan. “Mati” mematikannya.",
   "verify.trialWarn": "Uji ini mengunduh cadangan off-site terbaru ke sandbox dan bisa memakan waktu.",

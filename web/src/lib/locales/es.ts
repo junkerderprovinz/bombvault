@@ -5357,7 +5357,7 @@ const es: Partial<Translations> = {
   "verify.autoChecks": "Comprobaciones automáticas",
   "verify.trialRestore": "Restauración de prueba",
   "verify.trialRestoreHint": "Lee con regularidad una muestra de tus copias locales y comprueba si está dañada. «Desactivado» la apaga.",
-  "verify.subsetPctHint": "Cuántos de los paquetes de datos lee y restaura cada restauración de prueba. Más es más a fondo y tarda más.",
+  "verify.subsetPctHint": "Cuántos de los paquetes de datos lee y comprueba cada restauración de prueba. Más es más a fondo y tarda más.",
   "verify.tamper": "Comprobar la protección contra borrado",
   "verify.tamperHint": "Comprueba con regularidad que los destinos externos con protección contra borrado siguen rechazando los borrados. «Desactivado» lo apaga.",
   "verify.trialWarn": "Descarga la copia externa más reciente en un sandbox y puede tardar un rato.",

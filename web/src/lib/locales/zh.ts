@@ -5350,7 +5350,7 @@ const zh: Partial<Translations> = {
   "verify.autoChecks": "自动检查",
   "verify.trialRestore": "试恢复",
   "verify.trialRestoreHint": "定期读取本地备份的一份样本，检查是否损坏。“关闭”即停用这一项。",
-  "verify.subsetPctHint": "每次试恢复读取并恢复多大比例的数据包。比例越高越彻底，耗时也越长。",
+  "verify.subsetPctHint": "每次试恢复读取并检查多大比例的数据包。比例越高越彻底，耗时也越长。",
   "verify.tamper": "检查删除保护",
   "verify.tamperHint": "定期检查带删除保护的异地存储位置是否仍然拒绝删除。“关闭”即停用这一项。",
   "verify.trialWarn": "它会把最新的异地备份下载到沙盒中，可能需要一些时间。",

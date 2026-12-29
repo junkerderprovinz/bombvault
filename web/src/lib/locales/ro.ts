@@ -5358,7 +5358,7 @@ const ro: Partial<Translations> = {
   "verify.autoChecks": "Verificări automate",
   "verify.trialRestore": "Restaurare de probă",
   "verify.trialRestoreHint": "Citește periodic un eșantion din copiile tale de rezervă locale și verifică dacă este deteriorat. „Oprit” o dezactivează.",
-  "verify.subsetPctHint": "Cât din pachetele de date citește și restaurează fiecare restaurare de probă. Mai mult înseamnă mai temeinic și durează mai mult.",
+  "verify.subsetPctHint": "Cât din pachetele de date citește și verifică fiecare restaurare de probă. Mai mult înseamnă mai temeinic și durează mai mult.",
   "verify.tamper": "Verifică protecția la ștergere",
   "verify.tamperHint": "Verifică periodic dacă destinațiile externe cu protecție la ștergere refuză în continuare ștergerile. „Oprit” o dezactivează.",
   "verify.trialWarn": "Descarcă cea mai nouă copie externă într-un sandbox și poate dura puțin.",

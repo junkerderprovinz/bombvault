@@ -5368,7 +5368,7 @@ const ms: Partial<Translations> = {
   "verify.autoChecks": "Semakan automatik",
   "verify.trialRestore": "Pemulihan percubaan",
   "verify.trialRestoreHint": "Membaca sampel sandaran tempatan anda secara berkala dan menyemak sama ada terdapat kerosakan. “Mati” mematikannya.",
-  "verify.subsetPctHint": "Berapa banyak pek data yang dibaca dan dipulihkan oleh setiap pemulihan percubaan. Lebih banyak bermakna lebih teliti dan lebih lama.",
+  "verify.subsetPctHint": "Berapa banyak pek data yang dibaca dan diperiksa oleh setiap pemulihan percubaan. Lebih banyak bermakna lebih teliti dan lebih lama.",
   "verify.tamper": "Semak perlindungan pemadaman",
   "verify.tamperHint": "Menyemak secara berkala bahawa destinasi luar tapak yang dilindungi daripada pemadaman masih menolak pemadaman. “Mati” mematikannya.",
   "verify.trialWarn": "Ia memuat turun sandaran luar tapak terbaharu ke dalam sandbox dan mungkin mengambil masa.",

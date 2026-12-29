@@ -5358,7 +5358,7 @@ const pl: Partial<Translations> = {
   "verify.autoChecks": "Automatyczne kontrole",
   "verify.trialRestore": "Próbne przywracanie",
   "verify.trialRestoreHint": "Regularnie odczytuje próbkę twoich lokalnych kopii zapasowych i sprawdza, czy nie jest uszkodzona. „Wyłączone” wyłącza to.",
-  "verify.subsetPctHint": "Jaką część paczek danych odczytuje i przywraca każde próbne przywracanie. Więcej oznacza dokładniej i dłużej.",
+  "verify.subsetPctHint": "Jaką część paczek danych odczytuje i sprawdza każde próbne przywracanie. Więcej oznacza dokładniej i dłużej.",
   "verify.tamper": "Sprawdzaj ochronę przed usunięciem",
   "verify.tamperHint": "Regularnie sprawdza, czy miejsca docelowe poza siedzibą z ochroną przed usunięciem nadal odrzucają usuwanie. „Wyłączone” wyłącza to.",
   "verify.trialWarn": "Pobiera najnowszą kopię poza siedzibą do sandboxa i może chwilę potrwać.",

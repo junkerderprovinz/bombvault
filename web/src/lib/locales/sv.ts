@@ -5359,7 +5359,7 @@ const sv: Partial<Translations> = {
   "verify.autoChecks": "Automatiska kontroller",
   "verify.trialRestore": "Teståterställning",
   "verify.trialRestoreHint": "Läser regelbundet ett stickprov av dina lokala säkerhetskopior och kontrollerar om det är skadat. ”Av” stänger av det.",
-  "verify.subsetPctHint": "Hur stor del av datapaketen varje teståterställning läser och återställer. Mer ger en grundligare kontroll och tar längre tid.",
+  "verify.subsetPctHint": "Hur stor del av datapaketen varje teståterställning läser och kontrollerar. Mer ger en grundligare kontroll och tar längre tid.",
   "verify.tamper": "Kontrollera raderingsskydd",
   "verify.tamperHint": "Kontrollerar regelbundet att de externa målen med raderingsskydd fortfarande vägrar radering. ”Av” stänger av det.",
   "verify.trialWarn": "Den laddar ner den senaste externa säkerhetskopian till en sandbox och kan ta en stund.",

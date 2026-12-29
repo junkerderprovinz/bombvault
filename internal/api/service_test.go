@@ -6521,6 +6521,37 @@ func TestRunRestoreDrillRecordsResult(t *testing.T) {
 	}
 }
 
+func TestTheScheduledCheckReadsARemoteRepositoryOnlyWithTheOffsiteTrialRestore(t *testing.T) {
+	const repo = "s3:s3.example.com/bucket/containers"
+	for _, tc := range []struct {
+		name           string
+		scheduled, dr  bool
+		looked, readIn int
+	}{
+		{"scheduled without the off-site trial restore", true, false, 1, 0},
+		{"scheduled with it", true, true, 0, 1},
+		{"started by hand", false, false, 0, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			eng := &fakeResticEngine{snaps: []restic.Snapshot{{ID: "aaaa1111bbbb2222"}}}
+			svc, st := initRepoSvcWithStore(t, eng)
+			s := mustSettings(t, st)
+			s.ContainersPath = repo
+			s.OffsiteDrillsEnabled = tc.dr
+			if err := st.UpdateSettings(s); err != nil {
+				t.Fatal(err)
+			}
+			drill, err := svc.RunRestoreDrill(context.Background(), "containers", "local", "subset", tc.scheduled)
+			if err != nil || !drill.OK {
+				t.Fatalf("drill = %+v, %v", drill, err)
+			}
+			if len(eng.checked) != tc.looked || len(eng.checkDataRepos) != tc.readIn {
+				t.Fatalf("checked %v and read %v", eng.checked, eng.checkDataRepos)
+			}
+		})
+	}
+}
+
 // TestRunRestoreDrillNoBackups pins that a repo with no snapshots yields a clear
 // "no backups" error and records NOTHING (no misleading failure), and that
 // CheckData is never run.

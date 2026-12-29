@@ -5359,7 +5359,7 @@ const da: Partial<Translations> = {
   "verify.autoChecks": "Automatiske tjek",
   "verify.trialRestore": "Prøvegendannelse",
   "verify.trialRestoreHint": "Læser med jævne mellemrum en stikprøve af dine lokale sikkerhedskopier og tjekker den for skader. “Fra” slår det fra.",
-  "verify.subsetPctHint": "Hvor mange af datapakkerne hver prøvegendannelse læser og gendanner. Mere er grundigere og tager længere tid.",
+  "verify.subsetPctHint": "Hvor mange af datapakkerne hver prøvegendannelse læser og kontrollerer. Mere er grundigere og tager længere tid.",
   "verify.tamper": "Tjek sletningsbeskyttelse",
   "verify.tamperHint": "Tjekker jævnligt, at off-site-destinationerne med sletningsbeskyttelse stadig afviser sletninger. “Fra” slår det fra.",
   "verify.trialWarn": "Den henter den nyeste off-site-sikkerhedskopi ned i en sandbox og kan tage lidt tid.",

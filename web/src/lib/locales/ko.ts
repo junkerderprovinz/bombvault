@@ -5350,7 +5350,7 @@ const ko: Partial<Translations> = {
   "verify.autoChecks": "자동 검사",
   "verify.trialRestore": "시험 복원",
   "verify.trialRestoreHint": "로컬 백업의 일부를 정기적으로 읽어 손상이 없는지 검사합니다. “끄기”를 고르면 꺼집니다.",
-  "verify.subsetPctHint": "시험 복원할 때마다 데이터 팩의 얼마만큼을 읽고 복원할지 정합니다. 많을수록 더 꼼꼼하지만 오래 걸립니다.",
+  "verify.subsetPctHint": "시험 복원할 때마다 데이터 팩의 얼마만큼을 읽고 검사할지 정합니다. 많을수록 더 꼼꼼하지만 오래 걸립니다.",
   "verify.tamper": "삭제 보호 확인",
   "verify.tamperHint": "삭제 보호가 걸린 오프사이트 저장 위치가 여전히 삭제를 거부하는지 정기적으로 확인합니다. “끄기”를 고르면 꺼집니다.",
   "verify.trialWarn": "가장 최근 오프사이트 백업을 샌드박스로 내려받으므로 시간이 좀 걸릴 수 있습니다.",

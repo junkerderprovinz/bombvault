@@ -5368,7 +5368,7 @@ const sk: Partial<Translations> = {
   "verify.autoChecks": "Automatické kontroly",
   "verify.trialRestore": "Skúšobná obnova",
   "verify.trialRestoreHint": "Pravidelne číta vzorku tvojich lokálnych záloh a kontroluje, či nie je poškodená. „Vypnuté“ ju vypne.",
-  "verify.subsetPctHint": "Koľko dátových balíkov každá skúšobná obnova prečíta a obnoví. Viac znamená dôkladnejšie a dlhšie.",
+  "verify.subsetPctHint": "Koľko dátových balíkov každá skúšobná obnova prečíta a skontroluje. Viac znamená dôkladnejšie a dlhšie.",
   "verify.tamper": "Kontrolovať ochranu pred odstránením",
   "verify.tamperHint": "Pravidelne kontroluje, či externé ciele s ochranou pred odstránením stále odmietajú odstraňovanie. „Vypnuté“ ju vypne.",
   "verify.trialWarn": "Stiahne najnovšiu externú zálohu do sandboxu a môže chvíľu trvať.",

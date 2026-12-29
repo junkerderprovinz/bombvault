@@ -5359,7 +5359,7 @@ const pt: Partial<Translations> = {
   "verify.autoChecks": "Verificações automáticas",
   "verify.trialRestore": "Restauração de teste",
   "verify.trialRestoreHint": "Lê regularmente uma amostra dos teus backups locais e verifica se está danificada. “Desligado” desativa-o.",
-  "verify.subsetPctHint": "Quanto dos pacotes de dados cada restauração de teste lê e restaura. Mais é mais minucioso e demora mais.",
+  "verify.subsetPctHint": "Quanto dos pacotes de dados cada restauração de teste lê e verifica. Mais é mais minucioso e demora mais.",
   "verify.tamper": "Verificar proteção contra eliminação",
   "verify.tamperHint": "Verifica regularmente se os destinos externos com proteção contra eliminação continuam a recusar eliminações. “Desligado” desativa-o.",
   "verify.trialWarn": "Descarrega o backup externo mais recente para uma sandbox e pode demorar um pouco.",

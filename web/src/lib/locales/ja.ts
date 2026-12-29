@@ -5350,7 +5350,7 @@ const ja: Partial<Translations> = {
   "verify.autoChecks": "自動チェック",
   "verify.trialRestore": "試験復元",
   "verify.trialRestoreHint": "ローカルのバックアップの一部を定期的に読み取り、破損がないか確認します。「オフ」にすると無効になります。",
-  "verify.subsetPctHint": "試験復元のたびに、データパックのどれだけを読み取って復元するかを指定します。多いほど徹底的になり、時間もかかります。",
+  "verify.subsetPctHint": "試験復元のたびに、データパックのどれだけを読み取って検査するかを指定します。多いほど徹底的になり、時間もかかります。",
   "verify.tamper": "削除保護のチェック",
   "verify.tamperHint": "削除保護付きのオフサイト保存先が、今も削除を拒否することを定期的に確認します。「オフ」にすると無効になります。",
   "verify.trialWarn": "最新のオフサイトバックアップをサンドボックスにダウンロードするので、時間がかかることがあります。",

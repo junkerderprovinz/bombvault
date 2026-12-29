@@ -5350,7 +5350,7 @@ const vi: Partial<Translations> = {
   "verify.autoChecks": "Kiểm tra tự động",
   "verify.trialRestore": "Khôi phục thử",
   "verify.trialRestoreHint": "Định kỳ đọc một mẫu từ các bản sao lưu cục bộ của bạn và kiểm tra xem có bị hỏng không. “Tắt” sẽ tắt phần này.",
-  "verify.subsetPctHint": "Mỗi lần khôi phục thử đọc và khôi phục bao nhiêu phần của các gói dữ liệu. Nhiều hơn thì kỹ hơn và mất nhiều thời gian hơn.",
+  "verify.subsetPctHint": "Mỗi lần khôi phục thử đọc và kiểm tra bao nhiêu phần của các gói dữ liệu. Nhiều hơn thì kỹ hơn và mất nhiều thời gian hơn.",
   "verify.tamper": "Kiểm tra bảo vệ chống xóa",
   "verify.tamperHint": "Định kỳ kiểm tra xem các đích ngoài site có bảo vệ chống xóa còn từ chối việc xóa hay không. “Tắt” sẽ tắt phần này.",
   "verify.trialWarn": "Việc này tải bản sao lưu ngoài site mới nhất vào một sandbox và có thể mất một lúc.",

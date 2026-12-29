@@ -5368,7 +5368,7 @@ const gl: Partial<Translations> = {
   "verify.autoChecks": "Comprobacións automáticas",
   "verify.trialRestore": "Restauración de proba",
   "verify.trialRestoreHint": "Le con regularidade unha mostra das túas copias locais e comproba se está danada. «Desactivado» desactívaa.",
-  "verify.subsetPctHint": "Que parte dos paquetes de datos le e restaura cada restauración de proba. Canto máis, máis a fondo e máis tempo leva.",
+  "verify.subsetPctHint": "Que parte dos paquetes de datos le e comproba cada restauración de proba. Canto máis, máis a fondo e máis tempo leva.",
   "verify.tamper": "Comprobar a protección contra a eliminación",
   "verify.tamperHint": "Comproba con regularidade que os destinos externos con protección contra a eliminación seguen rexeitando as eliminacións. «Desactivado» desactívaa.",
   "verify.trialWarn": "Descarga a copia externa máis recente nun espazo illado e pode levar un tempo.",
