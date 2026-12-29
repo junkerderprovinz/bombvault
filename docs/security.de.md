@@ -17,7 +17,7 @@ Ohne Passwort darf jeder in deinem Netzwerk alles, auch wiederherstellen und lö
 Ist ein Passwort gesetzt, geht Folgendes nur im Browser, wenn du dich an der Weboberfläche dieses Servers angemeldet hast. Ein gekoppeltes Handy oder ein API-Token reicht dafür nicht:
 
 - Sicherungen löschen
-- das Recovery-Kit herunterladen, es bei einem [Schlüsselhüter](key-keeper.md) hinterlegen und einen neuen Wiederherstellungscode dafür erstellen
+- das Recovery-Kit herunterladen, es bei einem [Schlüsselhüter](key-keeper.md) hinterlegen und neue Wiederherstellungscodes erstellen
 - Exporte des Flash-Sticks oder der Selbstsicherung, und den Fehlerbericht
 - Einstellungsdateien mit Zugangsdaten
 - [Knoten](nodes.md) und [Rollen](roles.md) für andere Server

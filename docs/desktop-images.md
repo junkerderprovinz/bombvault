@@ -16,7 +16,7 @@ On Windows, only an administrator can set up the helper.
 
 Under **Backup > Images**, click **BombVault Rescue** in the **Rescue stick** card. The app downloads it and writes it to a USB stick or saves it as an ISO file. Everything on the stick is erased. Do this before you need it.
 
-A computer started from the stick can write an image back to its own system disk, or copy single files out. It finds your backups with your [recovery kit](recovery-kit.md) file. With a [key keeper](key-keeper.md), the twelve words of your [group](pairing.md) and the recovery code work too. You can also point it at a local disk, SMB, a rest-server or S3.
+A computer started from the stick can write an image back to its own system disk, or copy single files out. It finds your backups with your [recovery kit](recovery-kit.md) file. With a [key keeper](key-keeper.md), the twelve words of your [group](pairing.md) and a recovery code of the server work too. You can also point it at a local disk, SMB, a rest-server or S3.
 
 Secure Boot can stay on. Turn it off only to restore a ZFS pool, and on again afterwards.
 

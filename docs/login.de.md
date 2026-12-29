@@ -14,7 +14,7 @@ Das Passwort [verschlüsselt auch die Dateien von BombVault](encryption.md) und 
 
 ## Zwei-Faktor-Authentifizierung {#two-factor}
 
-Schalte sie ein und scanne den Code mit deiner Authenticator-App. Sichere die zehn Wiederherstellungscodes. Jeder gilt einmal.
+Schalte sie ein und scanne den Code mit deiner Authenticator-App. Hast du noch keine [Wiederherstellungscodes](encryption.md#one-password), bekommst du fünf. Sichere sie. Ohne die App meldest du dich mit einem davon an, und jeder gilt einmal.
 
 ## Passkeys {#passkeys}
 

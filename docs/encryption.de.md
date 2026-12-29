@@ -12,8 +12,7 @@ BombVault verschlüsselt deine Sicherungen mit restic. Das ist ab Werk eingescha
 | Das Anmeldepasswort | BombVault, seine Dateien und die Sicherungen |
 | Das [Recovery-Kit](recovery-kit.md) | Alle Sicherungen, auch ohne BombVault |
 | Den `APP_KEY`, den Schlüssel dieses Servers | Alle Sicherungen dieses Servers |
-| Einen der fünf Codes aus der Karte **Verschlüsselung** | Nur die Dateien von BombVault auf einem anderen Rechner, nicht die Sicherungen |
-| Den Code, den du beim Einrichten eines [Schlüsselhüters](key-keeper.md) bekommst | Das dort verwahrte Recovery-Kit und damit alle Sicherungen |
+| Einen der fünf Wiederherstellungscodes aus der Karte **Verschlüsselung** | Die Dateien von BombVault auf einem anderen Rechner. Gibt es einen [Schlüsselhüter](key-keeper.md), auch das dort verwahrte Recovery-Kit und damit alle Sicherungen |
 
 Der `APP_KEY` steht im Recovery-Kit und in der Datei `/config/app.key`. Hast du ein Anmeldepasswort gesetzt, ist diese Datei verschlüsselt, und du kannst ihn dort nicht ablesen. Nimm dann das Kit.
 
@@ -22,7 +21,7 @@ Der `APP_KEY` steht im Recovery-Kit und in der Datei `/config/app.key`. Hast du 
 Einstellungen, Zugangsdaten, Verlauf und Vorlagen in `/config` werden verschlüsselt, sobald du ein Anmeldepasswort setzt.
 
 - **Nach einem Umzug auf andere Hardware** fragt BombVault einmal nach dem Passwort oder einem Wiederherstellungscode. Bis dahin läuft keine Sicherung.
-- **Wiederherstellungscodes:** Klicke in der Karte **Verschlüsselung** auf **Codes erstellen**. Du bekommst fünf, und jeder gilt einmal.
+- **Wiederherstellungscodes:** Klicke in der Karte **Verschlüsselung** auf **Codes erstellen**. Du bekommst fünf, und jeder gilt einmal. Sie öffnen auch die Kopie bei einem [Schlüsselhüter](key-keeper.md) und ersetzen den Code aus deiner [Authenticator-App](login.md#two-factor).
 - **Zurück auf eine ältere Version:** Entferne zuerst das Passwort und warte, bis auf der Karte **Nicht verschlüsselt** steht. Ältere Versionen können die verschlüsselten Dateien nicht lesen.
 
 Zwei Schlüssel bleiben lesbar, weil BombVault sie vor deiner Anmeldung braucht: den des Zertifikats in `certs/` und den für ZFS-Repliken in `ssh-replica/`.
