@@ -435,6 +435,7 @@ var pairedRefused = []string{
 	"DELETE /api/cloud/creds-sets/{id}",
 	"DELETE /api/offsite/destinations/{id}",
 	"DELETE /api/offsite/targets/{id}",
+	"DELETE /api/rclone/{name}",
 	"DELETE /api/repos/{id}",
 	"DELETE /api/settings/primary-remote/{domain}",
 	"GET /api/cloud",

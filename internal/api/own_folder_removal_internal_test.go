@@ -43,7 +43,9 @@ func TestARemoteASectionPathUsesIsKept(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	f.svc.removeRcloneRemote("vault")
+	if err := f.svc.RemoveRcloneRemote("vault"); err == nil {
+		t.Error("the removal was not refused")
+	}
 
 	if got := parseRcloneRemotes(f.storedRcloneConf()); len(got) != 1 {
 		t.Fatalf("remotes = %v, want vault kept for the containers folder", got)

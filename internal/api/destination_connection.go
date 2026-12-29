@@ -306,7 +306,7 @@ func (s *Service) replaceRemote(remote, backend string, stored, options map[stri
 	}); err != nil {
 		return err
 	}
-	defer s.removeRcloneRemote(check)
+	defer func() { _ = s.RemoveRcloneRemote(check) }()
 
 	// The check may have refreshed the sign-in under its own name, and Box or
 	// Jottacloud void the token it refreshed from. A refused change keeps that

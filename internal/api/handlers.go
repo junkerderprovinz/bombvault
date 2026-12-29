@@ -4172,8 +4172,8 @@ func (h *Handler) handleTamperTest(w http.ResponseWriter, r *http.Request) {
 	}))
 }
 
-// handleRcloneInfo returns the names of the configured rclone remotes and each
-// one's section of the config without its secrets.
+// handleRcloneInfo returns the names of the configured rclone remotes, who uses
+// each one and its section of the config without its secrets.
 // GET /api/rclone
 func (h *Handler) handleRcloneInfo(w http.ResponseWriter, r *http.Request) {
 	remotes, err := h.svc.RcloneRemotes()
@@ -4184,12 +4184,17 @@ func (h *Handler) handleRcloneInfo(w http.ResponseWriter, r *http.Request) {
 	if remotes == nil {
 		remotes = []string{}
 	}
+	usedBy, err := h.svc.RcloneUsers()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
 	sections, err := h.svc.RcloneSections(r.Context())
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"remotes": remotes, "sections": sections}))
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"remotes": remotes, "usedBy": usedBy, "sections": sections}))
 }
 
 // handleSetRclone adds the remotes of a pasted config to the stored one and

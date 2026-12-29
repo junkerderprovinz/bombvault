@@ -765,7 +765,7 @@ func (s *Service) SaveNewDestination(ctx context.Context, req draftRequest) (sto
 			return store.OffsiteTarget{}, err
 		}
 		d.Repo = "rclone:" + remotes.Join(remote, dir)
-		undo = func() { s.removeRcloneRemote(remote) }
+		undo = func() { _ = s.RemoveRcloneRemote(remote) }
 	case remotes.RouteS3:
 		if dir == "" {
 			return store.OffsiteTarget{}, errors.New("choose a bucket first")
@@ -875,33 +875,6 @@ func (s *Service) removeCredSet(id string) {
 	}
 	_ = s.editCloudCredSets(func(sets []CloudCredSet) []CloudCredSet {
 		return slices.DeleteFunc(sets, func(c CloudCredSet) bool { return c.ID == id && !c.Default })
-	})
-}
-
-// removeRcloneRemote drops a remote no stored location refers to any more,
-// a section's own folder included.
-func (s *Service) removeRcloneRemote(remote string) {
-	prefix := "rclone:" + remote + ":"
-	settings, err := s.store.GetSettings()
-	if err != nil {
-		return
-	}
-	for _, domain := range offsiteConfigDomains {
-		if strings.HasPrefix(strings.TrimSpace(domainPathRaw(domain, settings)), prefix) {
-			return
-		}
-	}
-	for _, list := range []func() ([]store.OffsiteTarget, error){s.store.ListOffsiteTargets, s.store.ListNamedRepos, s.store.ListDestinations} {
-		rows, err := list()
-		if err != nil {
-			return
-		}
-		if slices.ContainsFunc(rows, func(t store.OffsiteTarget) bool { return strings.HasPrefix(t.Repo, prefix) }) {
-			return
-		}
-	}
-	_ = s.editRcloneConf(func(conf string) (string, error) {
-		return replaceRcloneSection(conf, remote, ""), nil
 	})
 }
 
