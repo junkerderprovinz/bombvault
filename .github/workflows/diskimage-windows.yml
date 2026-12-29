@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with: { go-version-file: go.mod }
       - run: go vet ./internal/diskimage ./internal/winsvc
-      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+      - uses: golangci/golangci-lint-action@cc093231b8ee9ab1ca0dcfd8cd421bed99bc4d2d # v10
         with: { version: v2.16.0, args: ./internal/diskimage/... ./internal/winsvc/... }
       - run: go test -count=1 -v ./internal/diskimage ./internal/winsvc
         env: { BOMBVAULT_VHD_TESTS: "1", BOMBVAULT_CLONE_TESTS: "1" }

@@ -115,9 +115,9 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.core:core-ktx:1.19.1")
-    implementation("androidx.activity:activity-ktx:1.13.0")
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("androidx.activity:activity-ktx:1.13.1")
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // The relay is a WebSocket, which the platform has no client for.
@@ -125,7 +125,7 @@ dependencies {
     // Ed25519, which the members of a group sign with, from Android 10 on.
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     // age, so the file matches the one ArrowLoop writes.
-    implementation("com.github.android-password-store:kage:0.2.0") {
+    implementation("com.github.android-password-store:kage:0.8.0") {
         // bcprov-jdk18on above carries the same classes.
         exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
     }
