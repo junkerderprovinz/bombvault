@@ -12,7 +12,7 @@ require (
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/google/pprof v0.0.0-20261228195408-5a52a5d4ca5e
 	github.com/hanwen/go-fuse/v2 v2.12.1
-	github.com/junkerderprovinz/parleyport v1.6.5
+	github.com/junkerderprovinz/parleyport v1.6.6
 	github.com/klauspost/compress v1.21.0
 	github.com/moby/moby/api v1.57.1
 	github.com/moby/moby/client v0.6.4

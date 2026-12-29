@@ -821,12 +821,6 @@
     },
     {
         "type": "inline",
-        "contents": "{\"Version\":\"v0.0.0-20261229022021-8bfdf893998a\",\"Time\":\"2026-12-29T02:20:21Z\"}",
-        "dest": "gomod/github.com/junkerderprovinz/bombvault/desktop/@v",
-        "dest-filename": "v0.0.0-20261229022021-8bfdf893998a.info"
-    },
-    {
-        "type": "inline",
         "contents": "{\"Version\":\"v0.0.0-20261205173028-d719156ed138\",\"Time\":\"2026-12-05T17:30:28Z\"}",
         "dest": "gomod/github.com/junkerderprovinz/ironwood/@v",
         "dest-filename": "v0.0.0-20261205173028-d719156ed138.info"
@@ -847,23 +841,23 @@
     },
     {
         "type": "inline",
-        "contents": "{\"Version\":\"v1.6.5\",\"Time\":\"2026-12-28T16:10:52Z\"}",
+        "contents": "{\"Version\":\"v1.6.6\",\"Time\":\"2026-12-29T08:21:34Z\"}",
         "dest": "gomod/github.com/junkerderprovinz/parleyport/@v",
-        "dest-filename": "v1.6.5.info"
+        "dest-filename": "v1.6.6.info"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.6.5.mod",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.6.6.mod",
         "sha256": "b924235e552cda98e2b30fd5603d4791863df01c2dd348ac833bb15968cd9871",
         "dest": "gomod/github.com/junkerderprovinz/parleyport/@v",
-        "dest-filename": "v1.6.5.mod"
+        "dest-filename": "v1.6.6.mod"
     },
     {
         "type": "file",
-        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.6.5.zip",
-        "sha256": "110c503bdaeb5f29757d46a53e4ffd0d1852fb0daaa65bc853127d60674066a5",
+        "url": "https://proxy.golang.org/github.com/junkerderprovinz/parleyport/@v/v1.6.6.zip",
+        "sha256": "e30d1c4be61772a7f8b7fd219ae289b87a027077d0b318e727cc9dbef6f4f813",
         "dest": "gomod/github.com/junkerderprovinz/parleyport/@v",
-        "dest-filename": "v1.6.5.zip"
+        "dest-filename": "v1.6.6.zip"
     },
     {
         "type": "inline",
