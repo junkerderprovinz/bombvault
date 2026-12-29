@@ -104,7 +104,7 @@ func (s *Service) checkPhoneFolder(repo string) error {
 		return fmt.Errorf("the folder of this place cannot be written: %w", err)
 	}
 	_ = probe.Close()
-	return os.Remove(probe.Name())
+	return os.Remove(probe.Name()) //nolint:gosec // G703: the probe made above
 }
 
 // nearestFolder is path, or the closest folder above it that exists. A place
