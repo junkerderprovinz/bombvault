@@ -315,8 +315,8 @@ export const RELEASES: Release[] = [
         text: "whatsNew.sharedUpkeep",
       },
       { id: "restore-other-servers", page: "/restore", where: ["nav.restore"], way: ["/restore"], text: "whatsNew.restoreOtherServers" },
-      { id: "shared-member-space", page: "/instances", where: ["instances.title"], way: TO_INSTANCES, text: "whatsNew.sharedMemberSpace" },
-      { id: "shared-repo-own", page: "/instances", where: ["instances.title"], way: TO_INSTANCES, text: "whatsNew.sharedOwnCopies" },
+      { id: "shared-member-space", page: "/instances", where: ["instances.title"], way: [...TO_INSTANCES, "shared-membership-details"], text: "whatsNew.sharedMemberSpace" },
+      { id: "shared-repo-own", page: "/instances", where: ["instances.title"], way: [...TO_INSTANCES, "shared-repo-details"], text: "whatsNew.sharedOwnCopies" },
       // A copy waits, a join runs out of time and a server leaves only now
       // and then, so what shows them has no element that is always there.
       { id: "shared-copy-deferred", text: "whatsNew.sharedCopyDeferred" },

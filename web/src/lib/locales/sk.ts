@@ -902,7 +902,7 @@ const sk: Partial<Translations> = {
   "whatsNew.giveBack": "Aplikácia môže dostať späť zálohu, ktorú urobila sama zo seba, zo zoznamu záloh svojho kontajnera.",
   "whatsNew.fortressAsks": "FireSquire, ShipLog a TowerTorch sa môžu BombVault opýtať, kedy sa naposledy podarila záloha, a pred zmenou si vyžiadať novú.",
   "whatsNew.pairingCard": "Jedna karta obsahuje názov inštancie, frázu a odchod a ostatné aplikácie nasledujú v kartách ako na karte Inštancie.",
-  "whatsNew.fortressRemove": "Karta každej inej aplikácie na stránke Párovanie má Odstrániť a hneď potom BombVault ponúkne novú frázu, lebo stará by aplikáciu pustila späť.",
+  "whatsNew.fortressRemove": "Karta každej inej aplikácie na stránke Inštancie má Odstrániť a hneď potom BombVault ponúkne novú frázu, lebo stará by aplikáciu pustila späť.",
   "whatsNew.fortressOpen": "Otvoriť na karte inej aplikácie ukáže jej vlastné stránky, doma aj na cestách, za jej vlastným prihlásením. Doplnok namiesto toho ukáže svoj stav a posledné riadky denníka.",
   "whatsNew.oled": "OLED pod Motívom dáva obrazovkám OLED a AMOLED skutočnú čiernu vždy, keď je vidieť tmavý motív, aj keď sa riadi zariadením. Každé zariadenie si pamätá vlastnú voľbu.",
 

@@ -1,9 +1,10 @@
 // Instances shows the pairing group: a picture of who does what for whom,
 // then a grid of cards with this server first, every paired instance and
-// every ZFS server reached over SSH. The picture and the cards stand on the
-// page itself, since a card around them would frame each of them twice. A
-// card's tiles switch what the instance does for this server, and its Details
-// window holds everything else.
+// every ZFS server reached over SSH, and below it the other apps of the group
+// and its shared repositories in grids of their own. The picture and the cards
+// stand on the page itself, since a card around them would frame each of them
+// twice. A card's tiles switch what the instance does for this server, and its
+// Details window holds everything else.
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
@@ -27,7 +28,7 @@ import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { relativeTime } from "../lib/reltime";
 import { useLoudAnomalies } from "../lib/useAnomalies";
 import { ForgetKeyButton } from "./instances/ForgetKeyButton";
-import { FortressAppsSection } from "./settings/pairing/FortressApps";
+import { FortressApps, useOtherApps } from "./settings/pairing/FortressApps";
 import { CardGrid, InstanceCard, InstanceMark, ThisInstanceBadge, useProtectionFigures } from "./instances/InstanceCard";
 import { NetPicture, useNetHover } from "./instances/NetPicture";
 import { kindWord, useAbout, useSelfAbout } from "./instances/about";
@@ -42,7 +43,7 @@ import { RemoveInstanceButton } from "./instances/RemoveInstanceButton";
 import { RouteBadge } from "./instances/route";
 import { useRoleSwitch } from "./instances/RoleDialogs";
 import { depositStateLabel, RoleTiles } from "./instances/RoleTile";
-import { SharedMembershipsCard } from "./instances/SharedMembershipsCard";
+import { SharedMembershipCard } from "./instances/SharedMembershipCard";
 import { SharedRepoCard } from "./instances/SharedRepoCard";
 import { UnplacedCard } from "./instances/UnplacedCard";
 import { ZFSServerCards } from "./instances/ZFSServerCards";
@@ -368,6 +369,7 @@ export function Instances() {
   // nodes, since their receiving server is opened from it.
   const grouped = modules !== null && (modules.fleet || modules.receiver || modules.pull);
   const shared = useSharedRepo(grouped && !state.loading);
+  const others = useOtherApps();
   const shown = grouped ? instances : [];
   const servers = shown.filter((i) => !i.app);
   const phones = shown.filter((i) => i.app);
@@ -402,8 +404,9 @@ export function Instances() {
   // The hue goes on from the last card of the grid.
   const nodeIndex = 1 + servers.length + zfsCards;
   const hueAfterGrid = nodeIndex + ownNodes.length + phones.length;
-  const memberHue = hueAfterGrid + (ownsShared ? 1 : 0);
-  const unplacedHue = memberHue + (inShared ? 1 : 0);
+  const sharedHue = hueAfterGrid + others.apps.length;
+  const memberHue = sharedHue + (ownsShared ? 1 : 0);
+  const unplacedHue = memberHue + (inShared ? shared.memberships.length : 0);
 
   const peerCard = (inst: Instance, index: number) =>
     modules && (
@@ -420,9 +423,15 @@ export function Instances() {
       />
     );
 
-  // Nothing is connected, so the picture stands alone, centred in what the page leaves free.
-  const empty = shown.length === 0 && ownNodes.length === 0;
-  const hasCards = grouped || !empty || zfsCards > 0;
+  // Nothing is connected, so the picture stands alone, centred in what the
+  // page leaves free. It waits until every list has answered.
+  const settled = others.loaded && (!below || shared.loaded || shared.error !== null);
+  const empty =
+    settled &&
+    !ownsShared &&
+    !inShared &&
+    shown.length + ownNodes.length + zfsCards + others.apps.length === 0;
+  const hasCards = grouped || ownNodes.length + zfsCards > 0;
 
   if (desktop) {
     return (
@@ -453,7 +462,7 @@ export function Instances() {
           )}
           {hasCards && (
             <div data-new="instances-card-size">
-              <CardGrid title={t("instances.title")} hueIndex={0}>
+              <CardGrid headed={others.apps.length > 0 || ownsShared || inShared} title={t("instances.title")} hueIndex={0}>
                 {(grouped || ownNodes.length > 0) && state.self && (
                   <SelfCard
                     self={state.self}
@@ -471,7 +480,6 @@ export function Instances() {
               </CardGrid>
             </div>
           )}
-          <FortressAppsSection hueStart={hueAfterGrid} />
           {empty && (
             <div className="flex flex-1 items-center justify-center">
               <EmptyState nested art="empty-connections" title={t("instances.emptyTitle")} />
@@ -480,8 +488,17 @@ export function Instances() {
         </div>
       )}
 
-      {ownsShared && <SharedRepoCard shared={shared} hueIndex={hueAfterGrid} />}
-      {inShared && <SharedMembershipsCard shared={shared} hueIndex={memberHue} />}
+      {others.view && modules && !state.loading && (
+        <FortressApps view={others.view} apps={others.apps} hueStart={hueAfterGrid} onChanged={others.reload} />
+      )}
+      {(ownsShared || inShared) && (
+        <CardGrid headed title={t("shared.member.title")} hint={t(ownsShared ? "shared.hint" : "shared.member.hint")} hueIndex={sharedHue}>
+          {ownsShared && <SharedRepoCard shared={shared} name={state.self?.name || t("instances.thisInstance")} index={sharedHue} />}
+          {shared.memberships.map((m, i) => (
+            <SharedMembershipCard key={m.ownerId} membership={m} onChanged={shared.reload} index={memberHue + i} />
+          ))}
+        </CardGrid>
+      )}
       {below && hasUnplaced && <UnplacedCard unplaced={unplaced} state={state} hueIndex={unplacedHue} />}
 
       {opened && modules && (

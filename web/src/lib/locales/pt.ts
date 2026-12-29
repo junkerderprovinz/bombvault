@@ -1204,7 +1204,7 @@ const pt: Partial<Translations> = {
   "whatsNew.giveBack": "Uma app pode recuperar o backup que fez de si própria, a partir da lista de backups do seu contentor.",
   "whatsNew.fortressAsks": "O FireSquire, o ShipLog e o TowerTorch podem perguntar ao BombVault quando resultou o último backup e pedir um novo antes de mudarem alguma coisa.",
   "whatsNew.pairingCard": "Um só cartão reúne o nome da instância, a frase e a saída, e as outras apps seguem em cartões como os do separador Instâncias.",
-  "whatsNew.fortressRemove": "O cartão de cada outra app na página Emparelhamento tem Remover e, logo a seguir, o BombVault propõe uma frase nova, porque a antiga deixaria a app voltar a entrar.",
+  "whatsNew.fortressRemove": "O cartão de cada outra app na página Instâncias tem Remover e, logo a seguir, o BombVault propõe uma frase nova, porque a antiga deixaria a app voltar a entrar.",
   "whatsNew.fortressOpen": "Abrir no cartão de outra app mostra as páginas dela, em casa e fora, por trás do seu próprio início de sessão. Um plugin mostra em vez disso o seu estado e as últimas linhas do registo.",
   "whatsNew.oled": "OLED, por baixo de Tema, dá preto verdadeiro aos ecrãs OLED e AMOLED sempre que o tema escuro está visível, também quando segue o dispositivo. Cada dispositivo guarda a sua própria escolha.",
 

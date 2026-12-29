@@ -1206,7 +1206,7 @@ const hu: Partial<Translations> = {
   "whatsNew.giveBack": "Egy alkalmazás visszakaphatja a saját magáról készített mentést a konténere mentéseinek listájából.",
   "whatsNew.fortressAsks": "A FireSquire, a ShipLog és a TowerTorch megkérdezheti a BombVaultot, mikor sikerült az utolsó mentés, és új mentést kérhet, mielőtt bármit megváltoztat.",
   "whatsNew.pairingCard": "Egy kártyán van a példány neve, a jelmondat és a kilépés, a többi app pedig a Példányok fülhöz hasonló kártyákon következik.",
-  "whatsNew.fortressRemove": "A Párosítás oldalon minden más app kártyáján ott az Eltávolítás, és rögtön utána a BombVault új jelmondatot ajánl, mert a régivel az app visszajutna.",
+  "whatsNew.fortressRemove": "A Példányok oldalon minden más app kártyáján ott az Eltávolítás, és rögtön utána a BombVault új jelmondatot ajánl, mert a régivel az app visszajutna.",
   "whatsNew.fortressOpen": "A Megnyitás egy másik alkalmazás kártyáján annak saját oldalait mutatja, otthon és útközben is, a saját bejelentkezése mögött. Egy bővítmény helyette az állapotát és a naplója utolsó sorait mutatja.",
   "whatsNew.oled": "A Téma alatti OLED valódi feketét ad az OLED és AMOLED kijelzőknek, valahányszor a sötét téma látszik, akkor is, ha az eszközt követi. Minden eszköz a saját választását jegyzi meg.",
 

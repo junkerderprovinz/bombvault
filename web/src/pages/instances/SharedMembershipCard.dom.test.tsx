@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-// The shared repositories this instance copies into or asked to join: each
-// says where it stands, that its owner prunes it and who else is in, points a
-// new member to Storage locations, and leaves only after a question.
+// The shared repositories this instance copies into or asked to join: the card
+// says where each stands. Its window names the owner that prunes it and who
+// else is in, points a new member to Storage locations, and leaves only after
+// a question.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -25,12 +26,12 @@ vi.mock("../../lib/api", async (importOriginal) => {
   };
 });
 
-const { SharedMembershipsCard } = await import("./SharedMembershipsCard");
+const { SharedMembershipCard } = await import("./SharedMembershipCard");
 const { useSharedRepo } = await import("./useSharedRepo");
 
 function Member() {
   const shared = useSharedRepo(true);
-  return shared.memberships.length > 0 ? <SharedMembershipsCard shared={shared} hueIndex={2} /> : null;
+  return shared.memberships.map((m) => <SharedMembershipCard key={m.ownerId} membership={m} onChanged={shared.reload} index={2} />);
 }
 
 function Where() {
@@ -53,6 +54,14 @@ async function renderCard() {
     );
   });
 }
+
+async function renderWindow() {
+  await renderCard();
+  fireEvent.click(screen.getByRole("button", { name: en["fleet.details"] }));
+}
+
+const win = () => within(screen.getByRole("dialog"));
+const card = () => within(document.querySelector<HTMLElement>('[data-instance="shared:m-tower"]')!);
 
 const named = (key: keyof typeof en, name: string) => en[key].replaceAll("{name}", name);
 
@@ -78,22 +87,39 @@ afterEach(() => {
   left.length = 0;
 });
 
-describe("SharedMembershipsCard", () => {
+describe("SharedMembershipCard", () => {
+  it("looks like the card of an instance, with its state, its members and the last copy", async () => {
+    memberships = [membership({ lastCopyAt: Math.floor(Date.now() / 1000) - 7200 })];
+    await renderCard();
+    expect(card().getByRole("heading", { level: 3, name: "tower" })).toBeTruthy();
+    expect(card().getByText(en["shared.title"])).toBeTruthy();
+    expect(card().getByText(en["shared.member.joined"])).toBeTruthy();
+    expect(card().getByText(en["shared.members"]).nextElementSibling?.textContent).toBe("3");
+    expect(card().getByText(en["shared.member.lastCopy"]).nextElementSibling?.textContent).toBe("2 hours ago");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("gives no figures while this server is not in", async () => {
+    memberships = [membership({ state: "asked", repo: undefined, together: [] })];
+    await renderCard();
+    expect(card().getByText(en["shared.member.asked"])).toBeTruthy();
+    expect(card().queryByText(en["shared.members"])).toBeNull();
+  });
+
   it("names the owner as the one who prunes and the other members it shares with", async () => {
     memberships = [membership()];
-    await renderCard();
-    const card = screen.getByRole("region", { name: "tower" });
-    expect(within(card).getByText(named("shared.offer.tile", "tower"))).toBeTruthy();
-    expect(within(card).getByText(en["shared.member.joined"])).toBeTruthy();
-    expect(within(card).getByText(named("shared.member.prunesValue", "tower"))).toBeTruthy();
-    expect(within(card).getByText("attic, barn")).toBeTruthy();
-    expect(within(card).getByText(en["shared.member.readable"])).toBeTruthy();
+    await renderWindow();
+    expect(screen.getByRole("dialog", { name: named("shared.offer.tile", "tower") })).toBeTruthy();
+    expect(win().getByText(en["shared.member.joined"])).toBeTruthy();
+    expect(win().getByText(named("shared.member.prunesValue", "tower"))).toBeTruthy();
+    expect(win().getByText("attic, barn")).toBeTruthy();
+    expect(win().getByText(en["shared.member.readable"])).toBeTruthy();
   });
 
   it("asks a new member to switch its sections on and leads it to Storage locations", async () => {
     memberships = [membership()];
-    await renderCard();
-    expect(screen.getByText(en["shared.member.switchOn"])).toBeTruthy();
+    await renderWindow();
+    expect(win().getByText(en["shared.member.switchOn"])).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["shared.member.openStorage"] }));
     });
@@ -102,54 +128,53 @@ describe("SharedMembershipsCard", () => {
 
   it("says where an ask stands and that nobody else is in yet", async () => {
     memberships = [membership({ state: "asked", repo: undefined, together: [] })];
-    await renderCard();
-    expect(screen.getByText(en["shared.member.asked"])).toBeTruthy();
-    expect(screen.getByText(named("shared.member.askedNote", "tower"))).toBeTruthy();
-    expect(screen.getByText(en["shared.member.alone"])).toBeTruthy();
-    expect(screen.queryByText(en["shared.member.switchOn"])).toBeNull();
+    await renderWindow();
+    expect(win().getByText(en["shared.member.asked"])).toBeTruthy();
+    expect(win().getByText(named("shared.member.askedNote", "tower"))).toBeTruthy();
+    expect(win().getByText(en["shared.member.alone"])).toBeTruthy();
+    expect(win().queryByText(en["shared.member.switchOn"])).toBeNull();
   });
 
   it("offers no way out of a repository this server is not in", async () => {
     memberships = [membership({ state: "refused", together: [] })];
-    await renderCard();
-    expect(screen.getByText(named("shared.member.refusedNote", "tower"))).toBeTruthy();
+    await renderWindow();
+    expect(win().getByText(named("shared.member.refusedNote", "tower"))).toBeTruthy();
     expect(screen.queryByRole("button", { name: en["shared.member.leave"] })).toBeNull();
   });
 
   it("says a join expired and that this server may ask again", async () => {
     memberships = [membership({ state: "expired", repo: undefined, together: [] })];
-    await renderCard();
-    expect(screen.getByText(en["shared.member.expired"])).toBeTruthy();
-    expect(screen.getByText(named("shared.member.expiredNote", "tower"))).toBeTruthy();
+    await renderWindow();
+    expect(win().getByText(en["shared.member.expired"])).toBeTruthy();
+    expect(win().getByText(named("shared.member.expiredNote", "tower"))).toBeTruthy();
     expect(screen.queryByRole("button", { name: en["shared.member.leave"] })).toBeNull();
   });
 
   it("leaves on the second press, after saying the backups there stay, and then shows the repository as left", async () => {
     memberships = [membership()];
-    await renderCard();
+    await renderWindow();
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["shared.member.leave"] }));
     });
     expect(left).toEqual([]);
-    expect(screen.getByText(named("shared.member.leaveWarn", "tower"))).toBeTruthy();
+    expect(win().getByText(named("shared.member.leaveWarn", "tower"))).toBeTruthy();
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: new RegExp(en["shared.member.leaveAsk"]) }));
     });
     expect(left).toEqual(["m-tower"]);
     expect(await screen.findByText(named("shared.member.left", "tower"))).toBeTruthy();
-    expect(screen.getByText(en["shared.member.removed"])).toBeTruthy();
+    expect(win().getByText(en["shared.member.removed"])).toBeTruthy();
     expect(screen.queryByRole("button", { name: en["shared.member.leave"] })).toBeNull();
   });
 
   it("says when the last copy went through and that a later one waited for the owner", async () => {
     const now = Math.floor(Date.now() / 1000);
     memberships = [membership({ lastCopyAt: now - 7200, deferredAt: now - 60 })];
-    await renderCard();
-    const card = screen.getByRole("region", { name: "tower" });
-    expect(within(card).getByText(en["shared.member.lastCopy"])).toBeTruthy();
-    expect(within(card).getByText(named("shared.member.copyWaited", "tower"))).toBeTruthy();
+    await renderWindow();
+    expect(win().getByText(en["shared.member.lastCopy"])).toBeTruthy();
+    expect(win().getByText(named("shared.member.copyWaited", "tower"))).toBeTruthy();
   });
 
   it("shows what the owner measured and when it tidies up next", async () => {
@@ -159,18 +184,17 @@ describe("SharedMembershipsCard", () => {
         nextWindow: 1_900_000_000,
       }),
     ];
-    await renderCard();
-    const card = screen.getByRole("region", { name: "tower" });
-    expect(within(card).getByText(/^Holds 1\.2 KB\./)).toBeTruthy();
-    expect(within(card).getByText(en["shared.member.window"])).toBeTruthy();
-    expect(within(card).queryByText(en["shared.member.windowUnknown"])).toBeNull();
+    await renderWindow();
+    expect(win().getByText(/^Holds 1\.2 KB\./)).toBeTruthy();
+    expect(win().getByText(en["shared.member.window"])).toBeTruthy();
+    expect(win().queryByText(en["shared.member.windowUnknown"])).toBeNull();
   });
 
   it("says the owner has not measured nor named its window yet", async () => {
     memberships = [membership()];
-    await renderCard();
-    expect(screen.getByText(en["sharedUpkeep.notMeasured"])).toBeTruthy();
-    expect(screen.getByText(en["shared.member.windowUnknown"])).toBeTruthy();
+    await renderWindow();
+    expect(win().getByText(en["sharedUpkeep.notMeasured"])).toBeTruthy();
+    expect(win().getByText(en["shared.member.windowUnknown"])).toBeTruthy();
   });
 
   it("says the new holder named an address this server has not followed, and why", async () => {
@@ -179,32 +203,31 @@ describe("SharedMembershipsCard", () => {
         move: { holder: "cube", repo: "rest:http://192.168.1.30:8001/shared", reason: "the repository at the new address is another one", at: 3 },
       }),
     ];
-    await renderCard();
-    const card = screen.getByRole("region", { name: "tower" });
-    expect(within(card).getByText(named("shared.member.moveHeld", "cube"))).toBeTruthy();
-    expect(within(card).getByText(en["shared.member.moveAddress"])).toBeTruthy();
-    expect(within(card).getByText("rest:http://192.168.1.30:8001/shared")).toBeTruthy();
-    expect(within(card).getByText("the repository at the new address is another one")).toBeTruthy();
+    await renderWindow();
+    expect(win().getByText(named("shared.member.moveHeld", "cube"))).toBeTruthy();
+    expect(win().getByText(en["shared.member.moveAddress"])).toBeTruthy();
+    expect(win().getByText("rest:http://192.168.1.30:8001/shared")).toBeTruthy();
+    expect(win().getByText("the repository at the new address is another one")).toBeTruthy();
   });
 
   it("names no new address while the holder named none it could use", async () => {
     memberships = [membership({ move: { holder: "cube", repo: "", reason: "no usable address", at: 3 } })];
-    await renderCard();
-    expect(screen.getByText(named("shared.member.moveHeld", "cube"))).toBeTruthy();
-    expect(screen.queryByText(en["shared.member.moveAddress"])).toBeNull();
+    await renderWindow();
+    expect(win().getByText(named("shared.member.moveHeld", "cube"))).toBeTruthy();
+    expect(win().queryByText(en["shared.member.moveAddress"])).toBeNull();
   });
 
   it("says no copy went through yet", async () => {
     memberships = [membership()];
-    await renderCard();
-    expect(screen.getByText(en["shared.member.noCopy"])).toBeTruthy();
-    expect(screen.queryByText(named("shared.member.copyWaited", "tower"))).toBeNull();
-    expect(screen.queryByText(named("shared.member.moveHeld", "tower"))).toBeNull();
+    await renderWindow();
+    expect(win().getByText(en["shared.member.noCopy"])).toBeTruthy();
+    expect(win().queryByText(named("shared.member.copyWaited", "tower"))).toBeNull();
+    expect(win().queryByText(named("shared.member.moveHeld", "tower"))).toBeNull();
   });
 
   it("stays in when Escape takes the question back", async () => {
     memberships = [membership()];
-    await renderCard();
+    await renderWindow();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["shared.member.leave"] }));
     });
@@ -213,6 +236,6 @@ describe("SharedMembershipsCard", () => {
     });
     expect(screen.getByRole("button", { name: en["shared.member.leave"] })).toBeTruthy();
     expect(left).toEqual([]);
-    expect(screen.getByText(en["shared.member.joined"])).toBeTruthy();
+    expect(win().getByText(en["shared.member.joined"])).toBeTruthy();
   });
 });

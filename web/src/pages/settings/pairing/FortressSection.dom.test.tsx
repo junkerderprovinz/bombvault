@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
-// The other apps of the group on the Pairing page: the rows for the card of
+// The other apps of the group. On the Pairing page the rows for the card of
 // this instance show and change the one phrase, bring an instance back that
 // stepped away from the other apps, and leave the group, and the section below
-// draws the other apps with their logos and what they may do.
+// says what the other apps may do. Their cards stand on the Instances page.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { fortressText, listOf } from "@glimstone/core";
+import { MemoryRouter } from "react-router-dom";
 import jsQR from "jsqr";
 import { I18nProvider, en } from "../../../lib/i18n";
 import type { FortressMember, FortressState, GroupState } from "../../../lib/api";
 import { fortressApps } from "./fortressModel";
+import { FortressApps } from "./FortressApps";
 import { FortressSection, LeaveRow, NewWords, PhraseRow, RejoinRow } from "./FortressSection";
 
 const PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
@@ -124,8 +126,18 @@ function renderSection(g: GroupState = group()) {
     <I18nProvider>
       <PhraseRow view={view} group={g} onChanged={() => changed++} />
       <LeaveRow onChanged={() => changed++} />
-      <FortressSection view={view} apps={fortressApps(view.members, String)} group={g} showOthers hueStart={3} onChanged={() => changed++} />
+      <FortressSection view={view} apps={fortressApps(view.members, String)} hueIndex={3} onChanged={() => changed++} />
     </I18nProvider>,
+  );
+}
+
+function renderApps() {
+  return render(
+    <MemoryRouter>
+      <I18nProvider>
+        <FortressApps view={view} apps={fortressApps(view.members, String)} hueStart={3} onChanged={() => changed++} />
+      </I18nProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -323,24 +335,22 @@ describe("the other apps", () => {
     expect([...row.querySelectorAll("img")].map((img) => img.getAttribute("src"))).toEqual(["/logo.svg", LOGO]);
   });
 
-  it("stand in GlimStone's app cards with their logos, and the corner holds no second Show phrase", () => {
+  it("stand in GlimStone's app cards with their logos", () => {
     view = state({
       members: [member({ logo: LOGO }), member({ id: "t1", app: "tollroll", name: "TollRoll", deployment: "plugin", online: false })],
     });
-    renderSection();
+    renderApps();
     const knight = document.querySelector('[data-fortress-app="knightloader"]')!;
     expect(knight.querySelector<HTMLElement>(".glim-instance-logo")?.style.maskImage).toContain(LOGO);
     expect(knight.textContent).toContain("Connected");
     const toll = document.querySelector('[data-fortress-app="tollroll"]')!;
     expect(toll.querySelector(".glim-instance-logo")).toBeNull();
     expect(toll.textContent).toContain("Not reachable");
-    expect(document.querySelector(".glim-fortress-actions")).toBeNull();
-    expect(document.querySelectorAll('[data-fortress="show"]')).toHaveLength(1);
   });
 
   it("show a member whose app is unknown by its device, away, with nothing to open", () => {
     view = state({ members: [member({ id: "u1", app: "", name: "", version: "", device: "Attic", deployment: "plugin", online: false })] });
-    renderSection();
+    renderApps();
     const card = document.querySelector('[data-fortress-app="member:u1"]')!;
     expect(card.textContent).toContain("Attic");
     expect(card.textContent).toContain("Not reachable");
@@ -354,7 +364,7 @@ describe("the other apps", () => {
       tabs.push(args);
       return null;
     });
-    renderSection();
+    renderApps();
     const foot = document.querySelector('[data-fortress-app="knightloader"]')!;
     await act(async () => fireEvent.click(within(foot).getByRole("button", { name: en["instances.open"] })));
     expect(calls).toEqual(["open k1"]);
@@ -365,7 +375,7 @@ describe("the other apps", () => {
   it("say why an app did not open", async () => {
     view = state({ members: [member({})] });
     opened = { ok: false, code: "ui_no_login" };
-    renderSection();
+    renderApps();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: en["instances.open"] })));
     expect(toasts).toEqual([fortressText("en").openRefused.ui_no_login]);
   });
@@ -373,14 +383,14 @@ describe("the other apps", () => {
   it("ask for an update of an app that still wants a login before it opens", async () => {
     view = state({ members: [member({})] });
     opened = { ok: false, code: "ui_no_login" };
-    renderSection();
+    renderApps();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: en["instances.open"] })));
     expect(toasts).toEqual(["This app needs an update before you can open it from here."]);
   });
 
   it("show the state of an app without pages of its own, such as a plugin", async () => {
     view = state({ members: [member({ id: "s1", app: "shiplog", name: "ShipLog", deployment: "plugin", opens: false })] });
-    renderSection();
+    renderApps();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: en["instances.open"] })));
     expect(calls).toEqual(["status s1 en"]);
     const status = document.querySelector('[data-glim="FortressStatusWindow"]')!;
@@ -390,7 +400,7 @@ describe("the other apps", () => {
 
   it("ask before opening one of two members that claim the same app on the same server", async () => {
     view = state({ members: [member({ host: "Bottich" }), member({ id: "k2", device: "Bottich", host: "Bottich" })] });
-    renderSection();
+    renderApps();
     const card = document.querySelector('[data-fortress-app="knightloader"]')!;
     const [first] = within(card).getAllByRole("button", { name: en["instances.open"] });
     await act(async () => fireEvent.click(first));
@@ -423,7 +433,7 @@ describe("the other apps", () => {
 describe("removing another app from the group", () => {
   it("asks first from the app's own card, then offers the new phrase", async () => {
     view = state({ members: [member({ id: "fs1", app: "firesquire", name: "FireSquire", device: "Tower", deployment: "plugin" })] });
-    renderSection();
+    renderApps();
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(screen.getByRole("dialog", { name: "Remove FireSquire on Tower?" })).toBeTruthy();
     expect(calls).toEqual([]);
@@ -433,6 +443,22 @@ describe("removing another app from the group", () => {
     expect(screen.getByRole("dialog", { name: "Change the phrase now?" })).toBeTruthy();
     await act(async () => fireEvent.click(button("change")));
     expect(calls).toEqual(["remove fs1", "change"]);
+    expect(button("words").textContent).toContain("wrong");
+  });
+
+  it("still shows the new phrase after the last app is gone and the list of removed ones is empty", async () => {
+    view = state({ removed: [{ app: "firesquire", name: "FireSquire", device: "Tower" }] });
+    const section = () => (
+      <I18nProvider>
+        <FortressSection view={view} apps={[]} hueIndex={3} onChanged={() => changed++} />
+      </I18nProvider>
+    );
+    const { rerender } = render(section());
+    fireEvent.click(button("open-change"));
+    await act(async () => fireEvent.click(button("change")));
+    view = state();
+    rerender(section());
+    expect(button("removed")).toBeNull();
     expect(button("words").textContent).toContain("wrong");
   });
 

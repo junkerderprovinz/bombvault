@@ -4,6 +4,7 @@ import { InstanceCard as GlimInstanceCard, type InstanceCardProps, type Instance
 import { InstanceGroup } from "@glimstone/react/InstanceGroup";
 
 import { Badge } from "../../components/Badge";
+import { InfoBubble } from "../../components/InfoBubble";
 import type { DomainStatus } from "../../lib/api";
 import { withinBase } from "../../lib/base";
 import { useT, type TranslationKey } from "../../lib/i18n";
@@ -44,12 +45,13 @@ const CARD_KIND = {
   phone: "fleet.kindAndroid",
   zfs: "instances.kindZfs",
   node: "nodes.kindServer",
+  shared: "shared.title",
 } as const satisfies Record<string, TranslationKey>;
 
 export type CardKind = keyof typeof CARD_KIND;
 
 interface CardProps extends Pick<InstanceCardProps, "name" | "system" | "badges" | "facts" | "figures" | "problem" | "actions" | "onOpen" | "children"> {
-  /** What the card stands for: "self", a member id or a ZFS server's id. */
+  /** What the card stands for: "self", a member id, a ZFS server's id or a shared repository. */
   cardKey: string;
   kind: CardKind;
   /** What an instance says it is, in place of the kind's own word. */
@@ -61,6 +63,7 @@ interface CardProps extends Pick<InstanceCardProps, "name" | "system" | "badges"
   hot?: boolean;
   /** Marks the card as a way to a change. */
   "data-new-way"?: string;
+  "data-new"?: string;
 }
 
 /** InstanceCard is one card of the instances grid. On a phone the whole card
@@ -70,10 +73,10 @@ export function InstanceCard({ cardKey, kind, caption, system, mark, index, hot 
   const phone = !useIsDesktop();
   return (
     <GlimInstanceCard
+      data-new="instances-full-names"
       {...card}
       data-instance={cardKey}
       data-net={cardKey}
-      data-new="instances-full-names"
       logo={
         <span data-new="instances-card-logo" className="flex">
           {mark ?? <InstanceMark />}
@@ -95,10 +98,38 @@ export function InstanceCard({ cardKey, kind, caption, system, mark, index, hot 
 
 /** CardGrid holds the cards of a page, each for itself beside the sidebar and
  *  together on one card on a phone. Cards side by side share the height of the
- *  tallest, and in a single column each is as tall as what it holds. */
-export function CardGrid({ title, hueIndex, children }: { title: string; hueIndex: number; children: ReactNode }) {
+ *  tallest, and in a single column each is as tall as what it holds. With
+ *  several groups on the page `headed` shows the title over the cards, which
+ *  beside the sidebar is otherwise there for a screen reader alone. */
+export function CardGrid({
+  title,
+  hint,
+  headed = false,
+  hueIndex,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  headed?: boolean;
+  hueIndex: number;
+  children: ReactNode;
+}) {
+  const desktop = useIsDesktop();
+  if (headed && desktop) {
+    return (
+      <section aria-label={title} className="flex min-w-0 flex-col gap-4">
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-title font-semibold text-stone-text">{title}</h2>
+          {hint && <InfoBubble tip={hint} />}
+        </div>
+        <div className="glim-instance-room">
+          <div className="glim-instance-grid">{children}</div>
+        </div>
+      </section>
+    );
+  }
   return (
-    <InstanceGroup title={title} hueIndex={hueIndex} sidebar={useIsDesktop()}>
+    <InstanceGroup title={title} hint={hint} hueIndex={hueIndex} sidebar={desktop}>
       {children}
     </InstanceGroup>
   );
