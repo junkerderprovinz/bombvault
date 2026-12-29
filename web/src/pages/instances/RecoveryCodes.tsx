@@ -5,6 +5,7 @@ import {
   componentText,
   createEncryptionCardFlow,
   encryptionCodesLeft,
+  encryptionCodesWords,
   encryptionPasswordError,
   showTileRefusal,
   type EncryptionCardOptions,
@@ -119,7 +120,7 @@ export function RecoveryCodes({ count, onMade }: { count: number; onMade: () => 
           ]}
         >
           <div className="glim-signin-tile-body">
-            <p className="glim-signin-tile-text">{text.codesText}</p>
+            <p className="glim-signin-tile-text">{encryptionCodesWords(text, true).text}</p>
             <ul className="glim-signin-tile-codes glim-signin-tile-codes--long">
               {s.codes.map((code) => (
                 <li key={code}>{code}</li>

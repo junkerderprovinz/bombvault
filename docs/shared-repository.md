@@ -62,7 +62,7 @@ Your own backups are on the **Backups** tab of each entry. For those of the othe
 
 ## Leave {#shared-leave}
 
-On the member, open **Details** and click **Leave**. You can also do it on the holder: open **Details** and click **Remove** next to the server. The backups stay and age. **Forget backups** under **Servers that left** deletes them all.
+On the member, open **Details** and click **Leave**. You can also do it on the holder: open **Details** and click **Remove** next to the server. The backups stay, and the holder's rules keep clearing out the old ones. **Forget backups** under **Servers that left** deletes them all.
 
 ## Give it up {#shared-give-up}
 

@@ -10,7 +10,7 @@ Du brauchst eine [Gruppe](pairing.md), ein Anmeldepasswort und einen unbenutzten
 2. Hast du noch keine Wiederherstellungscodes, klicke in dem Fenster auf **Codes erstellen** und sichere alle fünf.
 3. Klicke auf **Hinterlegen**.
 
-Die Hinterlegung aktualisiert sich selbst, wenn sich dein Kit ändert. Ein verbrauchter Code öffnet sie nach der nächsten Aktualisierung nicht mehr. Wie viele Codes noch übrig sind, siehst du auf deinem eigenen Server unter **Instanzen > Hinterlegung**. Dort erstellst du auch neue. Die fünf neuen ersetzen die alten, und deine Schlüsselhüter bekommen eine frische Kopie.
+Die Hinterlegung aktualisiert sich selbst, wenn sich dein Kit ändert. Jeder Code gilt einmal. Hast du einen benutzt, öffnen die übrigen die Kopie weiter. Wie viele Codes noch übrig sind, siehst du auf deinem eigenen Server unter **Instanzen > Hinterlegung**. Dort erstellst du auch neue. Die fünf neuen ersetzen die alten, und deine Schlüsselhüter bekommen eine frische Kopie.
 
 !!! warning "Zwei Dinge gut aufheben"
     Du brauchst die zwölf Wörter der Gruppe und einen Wiederherstellungscode. Ohne Code kann niemand die Kopie öffnen.

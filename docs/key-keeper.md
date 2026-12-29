@@ -10,7 +10,7 @@ You need a [group](pairing.md), a login password and an unused [recovery code](e
 2. If you have no recovery codes yet, click **Create codes** in the window that opens and save all five.
 3. Click **Make deposit**.
 
-The deposit updates itself when your kit changes. A code you use up no longer opens it after the next update. **Instances > Key deposit** on your own server shows how many codes are left and makes new ones. The five new codes replace the old ones, and your key keepers get a fresh copy.
+The deposit updates itself when your kit changes. Each code works once. When you have used one, the others still open the copy. **Instances > Key deposit** on your own server shows how many codes are left and makes new ones. The five new codes replace the old ones, and your key keepers get a fresh copy.
 
 !!! warning "Keep two things safe"
     You need the twelve words of the group and a recovery code. Without a code, nobody can open the copy.
