@@ -69,6 +69,10 @@ func (s *Service) FitSections() error {
 	_, err := s.store.MutateSettings(func(cur *store.Settings) error {
 		s.fitSections(cur)
 		s.fitSectionPaths(cur)
+		if s.onAndroid() && !cur.ChecksDecided {
+			// A phone checks its backups when somebody asks it to.
+			cur.DrillsEnabled, cur.ChecksDecided = false, true
+		}
 		return nil
 	})
 	return err

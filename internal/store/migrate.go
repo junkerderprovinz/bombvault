@@ -13,6 +13,10 @@ type migration struct {
 	name    string
 	sql     string
 
+	// newInstall, when set, runs after sql on a database this run creates. It
+	// gives a new installation a default an existing one is only asked about.
+	newInstall string
+
 	// alreadySatisfied, when non-nil, is asked BEFORE the body runs whether this
 	// database already has what the body would create. On true, Migrate skips the
 	// body and records the version as applied anyway — the version's intent is
@@ -4481,6 +4485,16 @@ ALTER TABLE deferred_backups ADD COLUMN leader TEXT NOT NULL DEFAULT '';`,
   UNIQUE (domain, source, kind)
 );`,
 	},
+	{
+		// Reading a sample of the local backups costs nothing but time, so a
+		// new installation does it. The off-site trial restore downloads whole
+		// backups and waits for somebody to switch it on.
+		version:          checksDecidedMigration,
+		name:             "settings_checks_decided",
+		alreadySatisfied: columnPresent("settings", "checks_decided"),
+		sql:              `ALTER TABLE settings ADD COLUMN checks_decided INTEGER NOT NULL DEFAULT 0;`,
+		newInstall:       `UPDATE settings SET drills_enabled = 1, drills_schedule = '` + ChecksSchedule + `', offsite_drills_enabled = 0;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -5399,7 +5413,11 @@ func migrateSteps(db *sql.DB) error {
 			}
 		}
 		if run {
-			if _, err := tx.Exec(m.sql); err != nil {
+			body := m.sql
+			if fresh {
+				body += m.newInstall
+			}
+			if _, err := tx.Exec(body); err != nil {
 				tx.Rollback() //nolint:errcheck,gosec // best-effort rollback; original error takes priority
 				return fmt.Errorf("migrate: apply v%d (%s): %w", m.version, m.name, err)
 			}
@@ -5511,3 +5529,7 @@ const trafficKiBMigration = androidMigrationBase + 10
 
 // passwordKeysMigration is where the login password starts to open the backups.
 const passwordKeysMigration = androidMigrationBase + 12
+
+// checksDecidedMigration numbers the weekly check of a new installation and
+// whether somebody decided about the checks of an existing one.
+const checksDecidedMigration = passwordKeysMigration + 2

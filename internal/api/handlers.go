@@ -2615,14 +2615,18 @@ type settingsView struct {
 	DrillsEnabled   bool   `json:"drillsEnabled"`
 	DrillsSchedule  string `json:"drillsSchedule"`
 	DrillsSubsetPct int    `json:"drillsSubsetPct"`
-	// OffsiteDrillsEnabled gates ONLY the scheduled off-site DR drill (#37); the
-	// local subset check + the manual DR button are unaffected. Default on.
+	// OffsiteDrillsEnabled gates the scheduled off-site DR drill. The local
+	// subset check and the manual DR button run without it.
 	OffsiteDrillsEnabled bool `json:"offsiteDrillsEnabled"`
 	// StartTestEnabled adds a container start test to the scheduled drills.
 	StartTestEnabled bool `json:"startTestEnabled"`
 	// RecoveryKitAck dismisses the dashboard nag once the user has downloaded +
 	// safely stored the encryption-key recovery kit.
 	RecoveryKitAck bool `json:"recoveryKitAck"`
+	// ChecksDecided says somebody decided whether the backups are checked on a
+	// schedule. A save can only set it, and nil comes from an older client or
+	// settings file.
+	ChecksDecided *bool `json:"checksDecided"`
 	// Per-domain "off-site repo is append-only (immutable)" flags: BombVault then
 	// skips its own off-site prune and refuses off-site deletes.
 	ContainersOffsiteImmutable bool `json:"containersOffsiteImmutable"`
@@ -2849,6 +2853,7 @@ func toView(s store.Settings) settingsView {
 		OffsiteDrillsEnabled:        s.OffsiteDrillsEnabled,
 		StartTestEnabled:            s.StartTestEnabled,
 		RecoveryKitAck:              s.RecoveryKitAck,
+		ChecksDecided:               &s.ChecksDecided,
 		ContainersOffsiteImmutable:  s.ContainersOffsiteImmutable,
 		VMsOffsiteImmutable:         s.VMsOffsiteImmutable,
 		FlashOffsiteImmutable:       s.FlashOffsiteImmutable,
@@ -3542,11 +3547,15 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		cur.BackupCores = min(max(0, v.BackupCores), runtime.NumCPU())
 		cur.BackupMemoryMB = min(max(0, v.BackupMemoryMB), maxBackupMemoryMB)
 		cur.MetricsEnabled = v.MetricsEnabled
+		plan := drillPlanOf(*cur)
 		cur.DrillsEnabled = v.DrillsEnabled
 		cur.DrillsSchedule = v.DrillsSchedule
 		cur.DrillsSubsetPct = max(1, min(100, v.DrillsSubsetPct))
 		cur.OffsiteDrillsEnabled = v.OffsiteDrillsEnabled
 		cur.StartTestEnabled = v.StartTestEnabled
+		if drillPlanOf(*cur) != plan || (v.ChecksDecided != nil && *v.ChecksDecided) {
+			cur.ChecksDecided = true
+		}
 		cur.RecoveryKitAck = v.RecoveryKitAck
 		cur.TamperTestSchedule = v.TamperTestSchedule
 		cur.DRDrillTarget = strings.TrimSpace(v.DRDrillTarget)
