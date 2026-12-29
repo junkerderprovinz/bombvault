@@ -516,7 +516,7 @@
     <string name="ui_busy">Jokin muu on vielä käynnissä. Yritä hetken päästä uudelleen.</string>
     <string name="why_unreachable">En pääse tallennuspaikkaan. Tarkista yhteytesi.</string>
     <string name="why_sign_in">Tallennuspaikka hylkäsi kirjautumisen. Kirjaudu uudelleen.</string>
-    <string name="why_full">Vapaata tilaa ei ole. Tee vähän tilaa ja yritä uudelleen.</string>
+    <string name="why_full">Tallennuspaikassa tai puhelimessa ei ole vapaata tilaa. Tee vähän tilaa ja yritä uudelleen.</string>
     <string name="why_denied">BombVault ei saa lukea tai kirjoittaa sinne. Tarkista tiedostojen käyttöoikeus.</string>
     <string name="why_folder">En löydä kansiota.</string>
     <string name="why_key">Avain ei sovi tallennuspaikan varmuuskopioihin.</string>

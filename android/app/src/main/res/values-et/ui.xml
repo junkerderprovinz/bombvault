@@ -516,7 +516,7 @@
     <string name="ui_busy">Midagi muud veel töötab. Proovi hetke pärast uuesti.</string>
     <string name="why_unreachable">Ma ei pääse salvestuskohale ligi. Palun kontrolli ühendust.</string>
     <string name="why_sign_in">Salvestuskoht keeldus sisselogimisest. Palun logi uuesti sisse.</string>
-    <string name="why_full">Vaba ruumi pole enam. Tee veidi ruumi ja proovi uuesti.</string>
+    <string name="why_full">Salvestuskohas või telefonis pole enam vaba ruumi. Tee veidi ruumi ja proovi uuesti.</string>
     <string name="why_denied">BombVault ei tohi seal lugeda ega kirjutada. Palun kontrolli failide ligipääsu.</string>
     <string name="why_folder">Ma ei leia kausta.</string>
     <string name="why_key">Võti ei sobi salvestuskohas olevate varukoopiatega.</string>

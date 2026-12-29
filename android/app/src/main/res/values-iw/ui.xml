@@ -516,7 +516,7 @@
     <string name="ui_busy">משהו אחר עדיין פועל. נסה שוב בעוד רגע.</string>
     <string name="why_unreachable">אני לא מצליח להגיע למקום האחסון. בדוק בבקשה את החיבור.</string>
     <string name="why_sign_in">מקום האחסון דחה את הכניסה. התחבר שוב בבקשה.</string>
-    <string name="why_full">לא נשאר מקום פנוי. פנה קצת מקום ונסה שוב.</string>
+    <string name="why_full">לא נשאר מקום פנוי במקום האחסון או בטלפון. פנה קצת מקום ונסה שוב.</string>
     <string name="why_denied">ל BombVault אין הרשאה לקרוא או לכתוב שם. בדוק בבקשה את הגישה לקבצים.</string>
     <string name="why_folder">אני לא מוצא את התיקייה.</string>
     <string name="why_key">המפתח לא מתאים לגיבויים שבמקום האחסון.</string>

@@ -516,7 +516,7 @@
     <string name="ui_busy">还有其他任务在运行，请稍后再试。</string>
     <string name="why_unreachable">我无法访问存储位置，请检查你的网络连接。</string>
     <string name="why_sign_in">存储位置拒绝了登录，请重新登录。</string>
-    <string name="why_full">没有剩余空间了。腾出一些空间后再试一次。</string>
+    <string name="why_full">存储位置或手机上没有剩余空间了。腾出一些空间后再试一次。</string>
     <string name="why_denied">BombVault 无权在那里读取或写入，请检查文件访问权限。</string>
     <string name="why_folder">我找不到这个文件夹。</string>
     <string name="why_key">密钥与存储位置中的备份不匹配。</string>

@@ -516,7 +516,7 @@
     <string name="ui_busy">Có việc khác vẫn đang chạy. Hãy thử lại sau giây lát.</string>
     <string name="why_unreachable">Mình không kết nối được với nơi lưu trữ. Hãy kiểm tra kết nối của bạn.</string>
     <string name="why_sign_in">Nơi lưu trữ từ chối đăng nhập. Hãy đăng nhập lại.</string>
-    <string name="why_full">Không còn chỗ trống. Hãy dọn bớt một chút rồi thử lại.</string>
+    <string name="why_full">Nơi lưu trữ hoặc điện thoại không còn chỗ trống. Hãy dọn bớt một chút rồi thử lại.</string>
     <string name="why_denied">BombVault không được phép đọc hoặc ghi ở đó. Hãy kiểm tra quyền truy cập tệp.</string>
     <string name="why_folder">Mình không tìm thấy thư mục.</string>
     <string name="why_key">Khóa này không khớp với các bản sao lưu ở nơi lưu trữ.</string>

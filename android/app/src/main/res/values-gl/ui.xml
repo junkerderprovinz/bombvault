@@ -516,7 +516,7 @@
     <string name="ui_busy">Aínda hai outra cousa en marcha. Téntao de novo nun momento.</string>
     <string name="why_unreachable">Non podo acceder ao lugar de almacenamento. Comproba a túa conexión.</string>
     <string name="why_sign_in">O lugar de almacenamento rexeitou o inicio de sesión. Volve iniciar sesión.</string>
-    <string name="why_full">Non queda espazo libre. Fai un pouco de sitio e téntao de novo.</string>
+    <string name="why_full">Non queda espazo libre no lugar de almacenamento ou no móbil. Fai un pouco de sitio e téntao de novo.</string>
     <string name="why_denied">BombVault non pode ler nin escribir aí. Comproba o acceso aos ficheiros.</string>
     <string name="why_folder">Non atopo o cartafol.</string>
     <string name="why_key">A chave non encaixa coas copias do lugar de almacenamento.</string>

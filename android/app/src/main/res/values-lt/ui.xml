@@ -516,7 +516,7 @@
     <string name="ui_busy">Dar vyksta kažkas kita. Pabandyk po akimirkos.</string>
     <string name="why_unreachable">Negaliu pasiekti saugojimo vietos. Patikrink ryšį.</string>
     <string name="why_sign_in">Saugojimo vieta atmetė prisijungimą. Prisijunk iš naujo.</string>
-    <string name="why_full">Nebeliko laisvos vietos. Atlaisvink šiek tiek ir pabandyk dar kartą.</string>
+    <string name="why_full">Saugojimo vietoje arba telefone nebeliko laisvos vietos. Atlaisvink šiek tiek ir pabandyk dar kartą.</string>
     <string name="why_denied">BombVault ten negali skaityti ar rašyti. Patikrink prieigą prie failų.</string>
     <string name="why_folder">Nerandu aplanko.</string>
     <string name="why_key">Raktas netinka kopijoms saugojimo vietoje.</string>

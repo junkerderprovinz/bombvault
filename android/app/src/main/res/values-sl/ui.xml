@@ -516,7 +516,7 @@
     <string name="ui_busy">Nekaj drugega še teče. Poskusi znova čez trenutek.</string>
     <string name="why_unreachable">Mesta shranjevanja ne dosežem. Preveri povezavo.</string>
     <string name="why_sign_in">Mesto shranjevanja je zavrnilo prijavo. Prijavi se znova.</string>
-    <string name="why_full">Prostora ni več. Sprosti ga nekaj in poskusi znova.</string>
+    <string name="why_full">Na mestu shranjevanja ali v telefonu ni več prostora. Sprosti ga nekaj in poskusi znova.</string>
     <string name="why_denied">BombVault tam ne sme brati ali pisati. Preveri dostop do datotek.</string>
     <string name="why_folder">Mape ne najdem.</string>
     <string name="why_key">Ključ se ne ujema s kopijami na mestu shranjevanja.</string>

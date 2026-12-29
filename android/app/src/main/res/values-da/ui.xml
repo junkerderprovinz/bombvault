@@ -516,7 +516,7 @@
     <string name="ui_busy">Noget andet kører stadig. Prøv igen om et øjeblik.</string>
     <string name="why_unreachable">Jeg kan ikke nå lagringsstedet. Tjek venligst din forbindelse.</string>
     <string name="why_sign_in">Lagringsstedet afviste login. Log venligst ind igen.</string>
-    <string name="why_full">Der er ikke mere plads. Skaf lidt plads, og prøv igen.</string>
+    <string name="why_full">Der er ikke mere plads på lagringsstedet eller telefonen. Skaf lidt plads, og prøv igen.</string>
     <string name="why_denied">BombVault må ikke læse eller skrive der. Tjek venligst filadgangen.</string>
     <string name="why_folder">Jeg kan ikke finde mappen.</string>
     <string name="why_key">Nøglen passer ikke til sikkerhedskopierne på lagringsstedet.</string>

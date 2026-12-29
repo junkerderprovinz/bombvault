@@ -516,7 +516,7 @@
     <string name="ui_busy">Încă rulează altceva. Încearcă din nou imediat.</string>
     <string name="why_unreachable">Nu pot ajunge la locul de stocare. Verifică-ți conexiunea.</string>
     <string name="why_sign_in">Locul de stocare a refuzat conectarea. Conectează-te din nou.</string>
-    <string name="why_full">Nu mai este spațiu liber. Eliberează puțin loc și încearcă din nou.</string>
+    <string name="why_full">Nu mai este spațiu liber în locul de stocare sau pe telefon. Eliberează puțin loc și încearcă din nou.</string>
     <string name="why_denied">BombVault nu are voie să citească sau să scrie acolo. Verifică accesul la fișiere.</string>
     <string name="why_folder">Nu găsesc dosarul.</string>
     <string name="why_key">Cheia nu se potrivește cu copiile din locul de stocare.</string>

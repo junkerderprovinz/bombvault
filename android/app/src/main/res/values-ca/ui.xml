@@ -516,7 +516,7 @@
     <string name="ui_busy">Encara hi ha una altra cosa en marxa. Torna-ho a provar d\'aquí a un moment.</string>
     <string name="why_unreachable">No puc arribar al lloc d\'emmagatzematge. Comprova la connexió.</string>
     <string name="why_sign_in">El lloc d\'emmagatzematge ha rebutjat l\'inici de sessió. Torna a iniciar la sessió.</string>
-    <string name="why_full">No queda espai lliure. Fes una mica de lloc i torna-ho a provar.</string>
+    <string name="why_full">No queda espai lliure al lloc d\'emmagatzematge o al telèfon. Fes una mica de lloc i torna-ho a provar.</string>
     <string name="why_denied">El BombVault no pot llegir ni escriure allà. Comprova l\'accés als fitxers.</string>
     <string name="why_folder">No trobo la carpeta.</string>
     <string name="why_key">La clau no encaixa amb les còpies del lloc d\'emmagatzematge.</string>

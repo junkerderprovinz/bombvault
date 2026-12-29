@@ -516,7 +516,7 @@
     <string name="ui_busy">Başka bir işlem hâlâ sürüyor. Birazdan yeniden dene.</string>
     <string name="why_unreachable">Depolama yerine ulaşamıyorum. Lütfen bağlantını kontrol et.</string>
     <string name="why_sign_in">Depolama yeri oturum açmayı reddetti. Lütfen yeniden oturum aç.</string>
-    <string name="why_full">Hiç boş yer kalmadı. Biraz yer aç ve yeniden dene.</string>
+    <string name="why_full">Depolama yerinde ya da telefonda hiç boş yer kalmadı. Biraz yer aç ve yeniden dene.</string>
     <string name="why_denied">BombVault\'un orada okuma veya yazma izni yok. Lütfen dosya erişimini kontrol et.</string>
     <string name="why_folder">Klasörü bulamıyorum.</string>
     <string name="why_key">Anahtar, depolama yerindeki yedeklere uymuyor.</string>

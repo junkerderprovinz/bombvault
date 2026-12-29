@@ -516,7 +516,7 @@
     <string name="ui_busy">Eitthvað annað er enn í gangi. Reyndu aftur eftir augnablik.</string>
     <string name="why_unreachable">Ég næ ekki í geymslustaðinn. Athugaðu tenginguna þína.</string>
     <string name="why_sign_in">Geymslustaðurinn hafnaði innskráningunni. Skráðu þig aftur inn.</string>
-    <string name="why_full">Ekkert laust pláss er eftir. Losaðu smá pláss og reyndu aftur.</string>
+    <string name="why_full">Ekkert laust pláss er eftir á geymslustaðnum eða í símanum. Losaðu smá pláss og reyndu aftur.</string>
     <string name="why_denied">BombVault má ekki lesa eða skrifa þar. Athugaðu skráaaðganginn.</string>
     <string name="why_folder">Ég finn ekki möppuna.</string>
     <string name="why_key">Lykillinn passar ekki við afritin á geymslustaðnum.</string>

@@ -516,7 +516,7 @@
     <string name="ui_busy">Er loopt nog iets anders. Probeer het zo nog eens.</string>
     <string name="why_unreachable">Ik kan de opslaglocatie niet bereiken. Controleer je verbinding even.</string>
     <string name="why_sign_in">De opslaglocatie weigerde de aanmelding. Meld je opnieuw aan.</string>
-    <string name="why_full">Er is geen ruimte meer vrij. Maak wat ruimte en probeer het opnieuw.</string>
+    <string name="why_full">Er is geen ruimte meer vrij op de opslaglocatie of op de telefoon. Maak wat ruimte en probeer het opnieuw.</string>
     <string name="why_denied">BombVault mag daar niet lezen of schrijven. Controleer de bestandstoegang even.</string>
     <string name="why_folder">Ik kan de map niet vinden.</string>
     <string name="why_key">De sleutel past niet bij de back-ups op de opslaglocatie.</string>

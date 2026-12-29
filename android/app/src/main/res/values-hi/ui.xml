@@ -516,7 +516,7 @@
     <string name="ui_busy">अभी कुछ और चल रहा है। थोड़ी देर में फिर कोशिश करो।</string>
     <string name="why_unreachable">मैं स्टोरेज की जगह तक नहीं पहुँच पा रहा। कृपया अपना कनेक्शन जाँचो।</string>
     <string name="why_sign_in">स्टोरेज की जगह ने साइन इन को मना कर दिया। कृपया फिर से साइन इन करो।</string>
-    <string name="why_full">अब कोई जगह ख़ाली नहीं है। थोड़ी जगह बनाओ और फिर कोशिश करो।</string>
+    <string name="why_full">स्टोरेज की जगह पर या फ़ोन में अब कोई जगह ख़ाली नहीं है। थोड़ी जगह बनाओ और फिर कोशिश करो।</string>
     <string name="why_denied">BombVault को वहाँ पढ़ने या लिखने की अनुमति नहीं है। कृपया फ़ाइल एक्सेस जाँचो।</string>
     <string name="why_folder">मुझे फ़ोल्डर नहीं मिल रहा।</string>
     <string name="why_key">यह कुंजी स्टोरेज की जगह के बैकअप से मेल नहीं खाती।</string>

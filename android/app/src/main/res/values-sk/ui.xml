@@ -516,7 +516,7 @@
     <string name="ui_busy">Ešte beží niečo iné. Skús to o chvíľu znova.</string>
     <string name="why_unreachable">K úložisku sa neviem dostať. Skontroluj, prosím, pripojenie.</string>
     <string name="why_sign_in">Úložisko odmietlo prihlásenie. Prihlás sa, prosím, znova.</string>
-    <string name="why_full">Nie je už žiadne voľné miesto. Trochu ho uvoľni a skús to znova.</string>
+    <string name="why_full">Na úložisku alebo v telefóne už nie je voľné miesto. Trochu ho uvoľni a skús to znova.</string>
     <string name="why_denied">BombVault tam nesmie čítať ani zapisovať. Skontroluj, prosím, prístup k súborom.</string>
     <string name="why_folder">Neviem nájsť priečinok.</string>
     <string name="why_key">Kľúč nepasuje k zálohám v úložisku.</string>

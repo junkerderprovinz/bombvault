@@ -516,7 +516,7 @@
     <string name="ui_busy">C\'è ancora qualcos\'altro in corso. Riprova tra un momento.</string>
     <string name="why_unreachable">Non riesco a raggiungere la posizione di archiviazione. Controlla la connessione.</string>
     <string name="why_sign_in">La posizione di archiviazione ha rifiutato l\'accesso. Accedi di nuovo.</string>
-    <string name="why_full">Non c\'è più spazio libero. Fai un po\' di posto e riprova.</string>
+    <string name="why_full">Non c\'è più spazio libero nella posizione di archiviazione o sul telefono. Fai un po\' di posto e riprova.</string>
     <string name="why_denied">BombVault non può leggere o scrivere lì. Controlla l\'accesso ai file.</string>
     <string name="why_folder">Non trovo la cartella.</string>
     <string name="why_key">La chiave non corrisponde ai backup nella posizione di archiviazione.</string>

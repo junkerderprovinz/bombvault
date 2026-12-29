@@ -516,7 +516,7 @@
     <string name="ui_busy">Todavía hay otra cosa en marcha. Inténtalo de nuevo en un momento.</string>
     <string name="why_unreachable">No puedo acceder al lugar de almacenamiento. Comprueba tu conexión.</string>
     <string name="why_sign_in">El lugar de almacenamiento ha rechazado el inicio de sesión. Vuelve a iniciar sesión.</string>
-    <string name="why_full">No queda espacio libre. Haz un poco de sitio e inténtalo de nuevo.</string>
+    <string name="why_full">No queda espacio libre en el lugar de almacenamiento o en el móvil. Haz un poco de sitio e inténtalo de nuevo.</string>
     <string name="why_denied">BombVault no puede leer ni escribir ahí. Comprueba el acceso a los archivos.</string>
     <string name="why_folder">No encuentro la carpeta.</string>
     <string name="why_key">La clave no encaja con las copias del lugar de almacenamiento.</string>

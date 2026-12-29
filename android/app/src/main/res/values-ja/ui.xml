@@ -516,7 +516,7 @@
     <string name="ui_busy">別の処理がまだ動いています。少ししてからもう一度お試しください。</string>
     <string name="why_unreachable">保存先に接続できません。接続を確認してください。</string>
     <string name="why_sign_in">保存先でサインインが拒否されました。もう一度サインインしてください。</string>
-    <string name="why_full">空き容量がありません。少し空けてから、もう一度お試しください。</string>
+    <string name="why_full">保存先またはスマホに空き容量がありません。少し空けてから、もう一度お試しください。</string>
     <string name="why_denied">BombVaultはそこで読み書きする許可がありません。ファイルへのアクセスを確認してください。</string>
     <string name="why_folder">フォルダーが見つかりません。</string>
     <string name="why_key">このキーは保存先のバックアップに合いません。</string>

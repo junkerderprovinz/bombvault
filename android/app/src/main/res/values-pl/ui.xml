@@ -516,7 +516,7 @@
     <string name="ui_busy">Coś innego jeszcze działa. Spróbuj ponownie za chwilę.</string>
     <string name="why_unreachable">Nie mogę dotrzeć do miejsca zapisu. Sprawdź połączenie.</string>
     <string name="why_sign_in">Miejsce zapisu odrzuciło logowanie. Zaloguj się ponownie.</string>
-    <string name="why_full">Nie ma już wolnego miejsca. Zwolnij trochę i spróbuj ponownie.</string>
+    <string name="why_full">W miejscu zapisu lub na telefonie nie ma już wolnego miejsca. Zwolnij trochę i spróbuj ponownie.</string>
     <string name="why_denied">BombVault nie może tam czytać ani pisać. Sprawdź dostęp do plików.</string>
     <string name="why_folder">Nie mogę znaleźć folderu.</string>
     <string name="why_key">Klucz nie pasuje do kopii w miejscu zapisu.</string>

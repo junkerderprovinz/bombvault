@@ -516,7 +516,7 @@
     <string name="ui_busy">Vēl darbojas kas cits. Mēģini vēlreiz pēc brīža.</string>
     <string name="why_unreachable">Es nevaru sasniegt glabāšanas vietu. Lūdzu, pārbaudi savienojumu.</string>
     <string name="why_sign_in">Glabāšanas vieta noraidīja pierakstīšanos. Lūdzu, pieraksties vēlreiz.</string>
-    <string name="why_full">Vairs nav brīvas vietas. Atbrīvo mazliet vietas un mēģini vēlreiz.</string>
+    <string name="why_full">Glabāšanas vietā vai tālrunī vairs nav brīvas vietas. Atbrīvo mazliet vietas un mēģini vēlreiz.</string>
     <string name="why_denied">BombVault tur nedrīkst lasīt vai rakstīt. Lūdzu, pārbaudi piekļuvi failiem.</string>
     <string name="why_folder">Es nevaru atrast mapi.</string>
     <string name="why_key">Atslēga neder dublējumiem glabāšanas vietā.</string>

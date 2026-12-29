@@ -516,7 +516,7 @@
     <string name="ui_busy">Something else is still running. Try again in a moment.</string>
     <string name="why_unreachable">I can\'t reach the storage place. Please check your connection.</string>
     <string name="why_sign_in">The storage place refused the sign-in. Please sign in again.</string>
-    <string name="why_full">There\'s no space left. Make some room and try again.</string>
+    <string name="why_full">There\'s no space left at the storage place or on the phone. Make some room and try again.</string>
     <string name="why_denied">BombVault isn\'t allowed to read or write there. Please check the file access.</string>
     <string name="why_folder">I can\'t find the folder.</string>
     <string name="why_key">The key doesn\'t fit the backups at the storage place.</string>

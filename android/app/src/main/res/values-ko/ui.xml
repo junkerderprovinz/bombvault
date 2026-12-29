@@ -516,7 +516,7 @@
     <string name="ui_busy">다른 작업이 아직 실행 중이에요. 잠시 후 다시 시도해 주세요.</string>
     <string name="why_unreachable">저장 위치에 연결할 수 없어요. 연결 상태를 확인해 주세요.</string>
     <string name="why_sign_in">저장 위치에서 로그인을 거부했어요. 다시 로그인해 주세요.</string>
-    <string name="why_full">남은 공간이 없어요. 공간을 조금 비우고 다시 시도해 주세요.</string>
+    <string name="why_full">저장 위치나 휴대폰에 남은 공간이 없어요. 공간을 조금 비우고 다시 시도해 주세요.</string>
     <string name="why_denied">BombVault가 그곳에서 읽거나 쓸 수 없어요. 파일 접근 권한을 확인해 주세요.</string>
     <string name="why_folder">폴더를 찾을 수 없어요.</string>
     <string name="why_key">키가 저장 위치의 백업과 맞지 않아요.</string>

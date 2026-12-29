@@ -516,7 +516,7 @@
     <string name="ui_busy">Masih ada hal lain yang berjalan. Coba lagi sebentar lagi.</string>
     <string name="why_unreachable">Aku tidak bisa menjangkau tempat penyimpanan. Periksa koneksimu, ya.</string>
     <string name="why_sign_in">Tempat penyimpanan menolak proses masuk. Silakan masuk lagi.</string>
-    <string name="why_full">Tidak ada ruang tersisa. Kosongkan sedikit ruang lalu coba lagi.</string>
+    <string name="why_full">Tidak ada ruang tersisa di tempat penyimpanan atau di ponsel. Kosongkan sedikit ruang lalu coba lagi.</string>
     <string name="why_denied">BombVault tidak boleh membaca atau menulis di sana. Periksa akses filenya, ya.</string>
     <string name="why_folder">Aku tidak menemukan foldernya.</string>
     <string name="why_key">Kunci ini tidak cocok dengan cadangan di tempat penyimpanan.</string>

@@ -516,7 +516,7 @@
     <string name="ui_busy">Outra coisa ainda está em andamento. Tente de novo daqui a pouco.</string>
     <string name="why_unreachable">Não consigo acessar o local de armazenamento. Verifique sua conexão.</string>
     <string name="why_sign_in">O local de armazenamento recusou o login. Entre de novo.</string>
-    <string name="why_full">Não há mais espaço livre. Libere um pouco de espaço e tente de novo.</string>
+    <string name="why_full">Não há mais espaço livre no local de armazenamento ou no celular. Libere um pouco de espaço e tente de novo.</string>
     <string name="why_denied">O BombVault não tem permissão para ler ou gravar ali. Verifique o acesso aos arquivos.</string>
     <string name="why_folder">Não encontro a pasta.</string>
     <string name="why_key">A chave não serve para os backups do local de armazenamento.</string>

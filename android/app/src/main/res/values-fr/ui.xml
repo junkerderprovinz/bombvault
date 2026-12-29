@@ -516,7 +516,7 @@
     <string name="ui_busy">Autre chose est encore en cours. Réessaie dans un instant.</string>
     <string name="why_unreachable">Je n\'arrive pas à joindre le lieu de stockage. Vérifie ta connexion.</string>
     <string name="why_sign_in">Le lieu de stockage a refusé la connexion. Connecte-toi de nouveau.</string>
-    <string name="why_full">Il n\'y a plus de place. Libère un peu d\'espace et réessaie.</string>
+    <string name="why_full">Il n\'y a plus de place dans le lieu de stockage ou sur le téléphone. Libère un peu d\'espace et réessaie.</string>
     <string name="why_denied">BombVault n\'a pas le droit de lire ou d\'écrire à cet endroit. Vérifie l\'accès aux fichiers.</string>
     <string name="why_folder">Je ne trouve pas le dossier.</string>
     <string name="why_key">La clé ne correspond pas aux sauvegardes du lieu de stockage.</string>

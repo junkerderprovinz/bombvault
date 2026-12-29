@@ -516,7 +516,7 @@
     <string name="ui_busy">Ještě běží něco jiného. Zkus to za chvíli znovu.</string>
     <string name="why_unreachable">K místu uložení se nedostanu. Zkontroluj prosím připojení.</string>
     <string name="why_sign_in">Místo uložení odmítlo přihlášení. Přihlas se prosím znovu.</string>
-    <string name="why_full">Už není žádné volné místo. Trochu ho uvolni a zkus to znovu.</string>
+    <string name="why_full">V místě uložení nebo v telefonu už není volné místo. Trochu ho uvolni a zkus to znovu.</string>
     <string name="why_denied">BombVault tam nesmí číst ani zapisovat. Zkontroluj prosím přístup k souborům.</string>
     <string name="why_folder">Nemůžu najít složku.</string>
     <string name="why_key">Klíč nepasuje k zálohám na místě uložení.</string>

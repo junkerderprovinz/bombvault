@@ -516,7 +516,7 @@
     <string name="ui_busy">Gerade läuft noch etwas anderes. Versuch es gleich noch einmal.</string>
     <string name="why_unreachable">Ich erreiche den Speicherort nicht. Prüfe bitte deine Verbindung.</string>
     <string name="why_sign_in">Der Speicherort hat die Anmeldung abgelehnt. Melde dich bitte neu an.</string>
-    <string name="why_full">Es ist kein Platz mehr frei. Schaffe etwas Platz und versuch es noch einmal.</string>
+    <string name="why_full">Am Speicherort oder auf dem Handy ist kein Platz mehr frei. Schaffe etwas Platz und versuch es noch einmal.</string>
     <string name="why_denied">BombVault darf dort nicht lesen oder schreiben. Prüfe bitte den Dateizugriff.</string>
     <string name="why_folder">Ich finde den Ordner nicht.</string>
     <string name="why_key">Der Schlüssel passt nicht zu den Sicherungen am Speicherort.</string>

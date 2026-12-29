@@ -516,7 +516,7 @@
     <string name="ui_busy">Valami más még fut. Próbáld újra egy kicsit később.</string>
     <string name="why_unreachable">Nem érem el a tárhelyet. Kérlek, ellenőrizd a kapcsolatot.</string>
     <string name="why_sign_in">A tárhely elutasította a bejelentkezést. Kérlek, jelentkezz be újra.</string>
-    <string name="why_full">Nincs több szabad hely. Szabadíts fel egy kicsit, és próbáld újra.</string>
+    <string name="why_full">Nincs több szabad hely a tárhelyen vagy a telefonon. Szabadíts fel egy kicsit, és próbáld újra.</string>
     <string name="why_denied">A BombVault ott nem olvashat és nem írhat. Kérlek, ellenőrizd a fájlhozzáférést.</string>
     <string name="why_folder">Nem találom a mappát.</string>
     <string name="why_key">A kulcs nem illik a tárhelyen lévő mentésekhez.</string>

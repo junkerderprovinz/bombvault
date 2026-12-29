@@ -516,7 +516,7 @@
     <string name="ui_busy">یه کار دیگه هنوز در حال اجراست. چند لحظه دیگه دوباره امتحان کن.</string>
     <string name="why_unreachable">به محل ذخیره دسترسی ندارم. لطفاً اتصالت را بررسی کن.</string>
     <string name="why_sign_in">محل ذخیره ورود را رد کرد. لطفاً دوباره وارد شو.</string>
-    <string name="why_full">دیگه جای خالی نیست. کمی جا باز کن و دوباره امتحان کن.</string>
+    <string name="why_full">توی محل ذخیره یا گوشی دیگه جای خالی نیست. کمی جا باز کن و دوباره امتحان کن.</string>
     <string name="why_denied">BombVault اجازه خواندن یا نوشتن در اونجا را نداره. لطفاً دسترسی به فایل‌ها را بررسی کن.</string>
     <string name="why_folder">پوشه را پیدا نمی‌کنم.</string>
     <string name="why_key">کلید به پشتیبان‌های این محل ذخیره نمی‌خوره.</string>

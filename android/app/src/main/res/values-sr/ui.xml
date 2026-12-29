@@ -516,7 +516,7 @@
     <string name="ui_busy">Још нешто друго ради. Пробај поново за који тренутак.</string>
     <string name="why_unreachable">Не могу да дођем до места чувања. Провери везу.</string>
     <string name="why_sign_in">Место чувања је одбило пријаву. Пријави се поново.</string>
-    <string name="why_full">Нема више слободног простора. Ослободи мало места и пробај поново.</string>
+    <string name="why_full">На месту чувања или на телефону нема више слободног простора. Ослободи мало места и пробај поново.</string>
     <string name="why_denied">BombVault тамо не сме да чита ни да пише. Провери приступ датотекама.</string>
     <string name="why_folder">Не могу да нађем фасциклу.</string>
     <string name="why_key">Кључ не одговара бекапима на месту чувања.</string>

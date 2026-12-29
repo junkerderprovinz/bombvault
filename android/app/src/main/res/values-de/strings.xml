@@ -25,7 +25,7 @@
     <string name="notice_comeback_btn">Zurückholen</string>
     <string name="notice_never">Von diesem Handy gibt es noch keine Sicherung.</string>
     <string name="notice_damaged">Ein Teil deiner Sicherungen ist beschädigt</string>
-    <string name="notice_damaged_sub">Die Prüfung vom %1$s hat Schäden gefunden. Sichere am besten an einen neuen Ort.</string>
+    <string name="notice_damaged_sub">Die Prüfung vom %1$s hat Schäden gefunden. Mach die nächste Sicherung am besten an einem neuen Speicherort.</string>
     <string name="tile_running">Läuft, %1$d %%</string>
     <string name="tile_just_now">Gerade eben</string>
     <string name="tile_not_set_up">Noch nicht eingerichtet</string>

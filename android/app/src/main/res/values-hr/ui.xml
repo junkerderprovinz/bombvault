@@ -516,7 +516,7 @@
     <string name="ui_busy">Još nešto drugo radi. Pokušaj ponovno za trenutak.</string>
     <string name="why_unreachable">Ne mogu doći do mjesta pohrane. Provjeri vezu.</string>
     <string name="why_sign_in">Mjesto pohrane odbilo je prijavu. Prijavi se ponovno.</string>
-    <string name="why_full">Nema više slobodnog prostora. Oslobodi malo mjesta i pokušaj ponovno.</string>
+    <string name="why_full">Na mjestu pohrane ili na telefonu nema više slobodnog prostora. Oslobodi malo mjesta i pokušaj ponovno.</string>
     <string name="why_denied">BombVault ondje ne smije čitati ni pisati. Provjeri pristup datotekama.</string>
     <string name="why_folder">Ne mogu pronaći mapu.</string>
     <string name="why_key">Ključ ne odgovara kopijama na mjestu pohrane.</string>
