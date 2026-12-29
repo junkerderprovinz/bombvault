@@ -344,6 +344,17 @@ func (s *Service) openAndroidRepo(ctx context.Context, repoID string) (androidap
 	return &resticAppRepo{engine: s.engine, repo: repo, mode: mode}, nil
 }
 
+// androidScratch holds what a backup or restore of apps has on the phone only
+// while it runs, such as the messages of a restore in the clear.
+func (s *Service) androidScratch() string { return filepath.Join(s.cfg.DataDir, "android", "scratch") }
+
+// SweepAndroidScratch removes what a run left behind that Android ended halfway.
+func (s *Service) SweepAndroidScratch() {
+	if err := os.RemoveAll(s.androidScratch()); err != nil {
+		log.Printf("android: removing what an earlier run left: %v", err)
+	}
+}
+
 func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapps.Engine, androidapps.Repo, error) {
 	repo, err := s.openAndroidRepo(ctx, repoID)
 	if err != nil {
@@ -355,7 +366,7 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 	if runner == nil {
 		runner = androidapps.ExecRunner{}
 	}
-	scratch := filepath.Join(s.cfg.DataDir, "android", "scratch")
+	scratch := s.androidScratch()
 	if err := os.MkdirAll(scratch, 0o700); err != nil {
 		return nil, nil, err
 	}

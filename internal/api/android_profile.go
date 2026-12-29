@@ -156,7 +156,10 @@ func (s *Service) keepPhoneProfileWithSets(ctx context.Context, ids []string) {
 
 // readPhoneProfile reads the profile out of one snapshot.
 func (s *Service) readPhoneProfile(ctx context.Context, repo, snapshot string, mode restic.Mode) (phoneProfile, error) {
-	dir, err := os.MkdirTemp(s.cfg.DataDir, "profile-")
+	if err := os.MkdirAll(s.androidScratch(), 0o700); err != nil {
+		return phoneProfile{}, err
+	}
+	dir, err := os.MkdirTemp(s.androidScratch(), "profile-")
 	if err != nil {
 		return phoneProfile{}, err
 	}

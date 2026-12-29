@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io/fs"
 	"net/http"
@@ -178,6 +179,19 @@ func TestAnOldPhoneDoesNotOfferBombVaultItself(t *testing.T) {
 	}
 }
 
+func TestABackupUnderANameNoAppCanHaveIsLeftOut(t *testing.T) {
+	for _, name := range []string{"../../bombvault", "org.example/../..", "org..example", ".hidden", "org.example.", `org\example`} {
+		if pkg, part := appOfTags(androidapps.Tags(name, androidapps.PartData)); pkg != "" || part != "" {
+			t.Errorf("%q was read as the app %q", name, pkg)
+		}
+	}
+	for _, name := range []string{"org.example.notes", "com.Example_2.app", "android", string(androidapps.PartMessages)} {
+		if pkg, _ := appOfTags(androidapps.Tags(name, androidapps.PartData)); pkg != name {
+			t.Errorf("%q was read as %q", name, pkg)
+		}
+	}
+}
+
 func TestLookingAtAnOldPhoneTellsTheFailuresApart(t *testing.T) {
 	f := phoneWithKey(t, strings.Repeat("b", 64))
 	id := oldPhoneIn(t, f)
@@ -308,6 +322,33 @@ func TestAMoveTakesTheRecordsThisPhoneCanAdd(t *testing.T) {
 		}
 		if !slices.Equal(items, c.items) || !slices.Equal(problems, c.refused) {
 			t.Errorf("%s: items %v, problems %v", name, items, problems)
+		}
+	}
+}
+
+func TestAStartClearsWhatAnEndedRunLeftOnThePhone(t *testing.T) {
+	data := t.TempDir()
+	put := func(name string) string {
+		p := filepath.Join(data, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	left := []string{put("android/scratch/restore-1/messages.json"), put("android/scratch/wifi/wifi.json"), put("android/scratch/profile-7/profile.json")}
+	kept := []string{put("android/install/org.example.notes/request.json"), put("profile-pictures/notes.jpg")}
+	(&Service{cfg: config.Config{DataDir: data}}).SweepAndroidScratch()
+	for _, p := range left {
+		if _, err := os.Stat(p); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("%s is still there", p)
+		}
+	}
+	for _, p := range kept {
+		if _, err := os.Stat(p); err != nil {
+			t.Error(err)
 		}
 	}
 }

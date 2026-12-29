@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -70,10 +71,14 @@ type phoneBackup struct {
 
 func (b phoneBackup) item() string { return b.Package + "\n" + b.Part + "\n" + b.Set }
 
+// packageRe is what Android takes as the name of an app. A tag can hold
+// anything, and the name becomes part of the folders a restore writes to.
+var packageRe = regexp.MustCompile(`^\w+(\.\w+)*$`)
+
 func appOfTags(tags []string) (pkg, part string) {
 	for _, t := range tags {
 		if rest, ok := strings.CutPrefix(t, "app:"); ok {
-			if p, q, found := strings.Cut(rest, ":"); found {
+			if p, q, found := strings.Cut(rest, ":"); found && packageRe.MatchString(p) {
 				return p, q
 			}
 		}

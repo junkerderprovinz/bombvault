@@ -319,6 +319,7 @@ func run() error {
 	svc.SweepDrillSandboxes()
 	svc.SweepAppdataImportLeftovers()
 	svc.SweepFlashZipScratch()
+	svc.SweepAndroidScratch()
 	if node {
 		defer joinGroup(true, svc, nodeRouter(cfg, st, dc, svc, scheduler, prog))()
 		return serveNode(cfg, core)
