@@ -245,6 +245,7 @@ func TestTheAppsRefusalComesBackAsItsReason(t *testing.T) {
 		{&fortress.Refusal{Status: 409, Code: "version_too_new"}, appImportVersionTooNew},
 		{&fortress.Refusal{Status: 409, Code: "wrong_app"}, appImportWrongApp},
 		{&fortress.Refusal{Status: 409, Code: "key_missing"}, appImportKeyMissing},
+		{&fortress.Refusal{Status: 409, Code: "bad_backup"}, appImportUnreadable},
 		{&fortress.Refusal{Status: 400, Code: "stream_broken"}, appImportBroken},
 		{&fortress.Refusal{Status: 409, Code: "something_else"}, appImportByApp},
 		{fortress.ErrPermissionOff, appImportPermissionOff},

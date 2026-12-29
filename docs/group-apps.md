@@ -24,7 +24,7 @@ Before BombVault backs up such an app's container, it also fetches the app's own
 To give it back, for example to ShipLog:
 
 1. In ShipLog, switch on the permission that lets BombVault give it backups back. BombVault can only switch it off again.
-2. In BombVault, open the container under **Backups** and click **Give back to ShipLog** in the backup's menu. It replaces what the app holds.
+2. In BombVault, open the container under **Backups** and click **Give back to ShipLog** in the backup's menu. It replaces what the app holds. If the app then asks for a password, enter the one the backup was made with.
 
 ## Change the phrase {#change}
 

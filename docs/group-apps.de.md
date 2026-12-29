@@ -24,7 +24,7 @@ Bevor BombVault den Container so einer App sichert, holt es auch die Sicherung, 
 So gibst du sie zurück, etwa an ShipLog:
 
 1. Schalte in ShipLog die Berechtigung ein, mit der BombVault der App ihre Sicherungen zurückgeben darf. In BombVault kannst du sie nur wieder ausschalten.
-2. Öffne in BombVault den Container unter **Sicherungen** und klicke im Menü der Sicherung auf **An ShipLog zurückgeben**. Das ersetzt, was die App gerade hat.
+2. Öffne in BombVault den Container unter **Sicherungen** und klicke im Menü der Sicherung auf **An ShipLog zurückgeben**. Das ersetzt, was die App gerade hat. Fragt die App danach nach einem Passwort, gib das ein, mit dem die Sicherung gemacht wurde.
 
 ## Die Phrase ändern {#change}
 

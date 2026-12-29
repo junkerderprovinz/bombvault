@@ -24,6 +24,7 @@ const REFUSALS: Record<string, TranslationKey> = {
   versionTooNew: "appImport.versionTooNew",
   wrongApp: "appImport.wrongApp",
   keyMissing: "appImport.keyMissing",
+  unreadable: "appImport.unreadable",
   broken: "appImport.broken",
 };
 

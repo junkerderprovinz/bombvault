@@ -30,6 +30,7 @@ const (
 	appImportVersionTooNew  = "versionTooNew"
 	appImportWrongApp       = "wrongApp"
 	appImportKeyMissing     = "keyMissing"
+	appImportUnreadable     = "unreadable"
 	appImportBroken         = "broken"
 	appImportByApp          = "refused"
 )
@@ -163,6 +164,7 @@ func appImportFailure(app string, err error) error {
 			"version_too_new": appImportVersionTooNew,
 			"wrong_app":       appImportWrongApp,
 			"key_missing":     appImportKeyMissing,
+			"bad_backup":      appImportUnreadable,
 			"stream_broken":   appImportBroken,
 		}[no.Code]
 		if !ok {
