@@ -26,7 +26,7 @@ jobs:
       # their own runners link.
       - run: GOOS=darwin GOARCH=arm64 go vet ./internal/desktop ./internal/rescuemedia
       - run: GOOS=windows GOARCH=arm64 go vet ./internal/desktop ./internal/rescuemedia
-      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+      - uses: golangci/golangci-lint-action@cc093231b8ee9ab1ca0dcfd8cd421bed99bc4d2d # v10
         with: { version: v2.16.0 }
   windows:
     # Path handling, the restic and node link clients, the start of an
