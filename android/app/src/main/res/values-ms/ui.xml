@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versi %1$s</string>
     <string name="ui_wifi_name">Rangkaian Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Mesej teks, tanpa gambar</string>
+    <string name="ui_sms_sub">Teks, gambar dan mesej kumpulan</string>
     <string name="ui_calls">Log panggilan</string>
     <string name="ui_calls_sub">Siapa memanggil, bila dan berapa lama</string>
     <string name="ui_contacts">Kenalan</string>
     <string name="ui_contacts_sub">Yang disimpan pada telefon ini sahaja</string>
     <string name="ui_calendar">Kalendar</string>
     <string name="ui_calendar_sub">Acara yang disimpan pada telefon ini sahaja</string>
+    <string name="ui_accounts">Juga daripada akaun</string>
+    <string name="ui_accounts_sub">Entri yang dipulihkan disimpan pada telefon sahaja, bukan dalam akaun. Pada telefon baharu, log masuk ke akaun dahulu, jika tidak sesetengahnya muncul dua kali.</string>
     <string name="ui_not_allowed">Tidak dibenarkan oleh Android</string>
     <string name="ui_wifi_fail">Rangkaian Wi-Fi tidak dapat disimpan.</string>
     <string name="ui_selected">%1$d dipilih</string>

@@ -11,7 +11,7 @@ Android ist streng: Keine App darf in die Daten einer anderen schauen. Wie viel 
 • Mit Shizuku: dieselbe Sicherung, und deine Apps kommen ohne einzelne Nachfrage zurück.
 • Mit Root, egal ob über Magisk, KernelSU, APatch oder einen anderen Manager: auch die Daten deiner Apps, etwa Einstellungen, Konten und Spielstände, dazu ihre Berechtigungen und deine gespeicherten WLANs. Dein Highscore ist also in Sicherheit.
 
-SMS, Anrufe, Kontakte und Kalender schaltest du einzeln ein, und Android fragt dich jedes Mal. Bilder in Nachrichten und die Apps, die schon auf dem Handy waren, werden nicht gesichert. Manche Apps wollen nach dem Zurückholen, dass du dich neu anmeldest.
+SMS, Anrufe, Kontakte und Kalender schaltest du einzeln ein, und Android fragt dich jedes Mal. Bilder in Nachrichten kommen mit. Die Apps, die schon auf dem Handy waren, werden nicht gesichert. Manche Apps wollen nach dem Zurückholen, dass du dich neu anmeldest.
 
 Nach deinem Zeitplan
 BombVault sichert dann, wenn du es sagst, auf Wunsch nur im WLAN oder nur beim Laden, damit Akku und Datenvolumen nicht leiden. Eine Kachel in den Schnelleinstellungen zündet sofort eine Sicherung. Zu jeder siehst du, wie lange sie gedauert hat, was sich geändert hat und wer sie gestartet hat.

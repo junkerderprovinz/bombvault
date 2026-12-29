@@ -60,13 +60,15 @@
     <string name="ui_app_version">Version %1$s</string>
     <string name="ui_wifi_name">Wi-Fi networks</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Text messages, without pictures</string>
+    <string name="ui_sms_sub">Texts, pictures and group messages</string>
     <string name="ui_calls">Call log</string>
     <string name="ui_calls_sub">Who called, when and for how long</string>
     <string name="ui_contacts">Contacts</string>
     <string name="ui_contacts_sub">Those saved only on this phone</string>
     <string name="ui_calendar">Calendar</string>
     <string name="ui_calendar_sub">Events saved only on this phone</string>
+    <string name="ui_accounts">Also from accounts</string>
+    <string name="ui_accounts_sub">Restored entries are saved on the phone only, not in the account. On a new phone, sign in to the account first, or some show up twice.</string>
     <string name="ui_not_allowed">Not allowed by Android</string>
     <string name="ui_wifi_fail">The Wi-Fi networks could not be saved.</string>
     <string name="ui_selected">%1$d selected</string>

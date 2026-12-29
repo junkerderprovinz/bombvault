@@ -105,16 +105,26 @@ func (e *Engine) backupScratchFile(ctx context.Context, dir, name string, body [
 	return PartResult{Snapshot: res.SnapshotID, Bytes: res.Bytes}, nil
 }
 
-// restoreScratchFile restores a snapshot into a scratch folder and returns the
-// content of the file called name in it.
+// restoreScratchFile returns the content of the file called name in a snapshot.
 func (e *Engine) restoreScratchFile(ctx context.Context, snapshot, name string) ([]byte, error) {
+	var body []byte
+	err := e.withRestored(ctx, snapshot, name, func(file string) (err error) {
+		body, err = os.ReadFile(file) //nolint:gosec // G304: a file this restore just wrote into its own folder
+		return err
+	})
+	return body, err
+}
+
+// withRestored restores a snapshot into a scratch folder and hands use the
+// path of the file called name in it.
+func (e *Engine) withRestored(ctx context.Context, snapshot, name string, use func(file string) error) error {
 	dir, err := os.MkdirTemp(e.Scratch, "restore-")
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer os.RemoveAll(dir) //nolint:errcheck // scratch space
 	if err := e.Repo.Restore(ctx, snapshot, dir); err != nil {
-		return nil, err
+		return err
 	}
 	var found string
 	err = filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
@@ -124,12 +134,12 @@ func (e *Engine) restoreScratchFile(ctx context.Context, snapshot, name string) 
 		return err
 	})
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if found == "" {
-		return nil, fmt.Errorf("the backup holds no %s", name)
+		return fmt.Errorf("the backup holds no %s", name)
 	}
-	return os.ReadFile(found) //nolint:gosec // G304: a file this restore just wrote into its own folder
+	return use(found)
 }
 
 // restorePermissions grants what the backup holds and the installed app

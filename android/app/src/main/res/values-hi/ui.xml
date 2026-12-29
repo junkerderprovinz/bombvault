@@ -60,13 +60,15 @@
     <string name="ui_app_version">वर्शन %1$s</string>
     <string name="ui_wifi_name">Wi-Fi नेटवर्क</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">टेक्स्ट संदेश, बिना तस्वीरों के</string>
+    <string name="ui_sms_sub">टेक्स्ट संदेश, तस्वीरें और ग्रुप संदेश</string>
     <string name="ui_calls">कॉल लॉग</string>
     <string name="ui_calls_sub">किसने कॉल किया, कब और कितनी देर</string>
     <string name="ui_contacts">संपर्क</string>
     <string name="ui_contacts_sub">जो सिर्फ़ इस फ़ोन में सहेजे हैं</string>
     <string name="ui_calendar">कैलेंडर</string>
     <string name="ui_calendar_sub">जो इवेंट सिर्फ़ इस फ़ोन में सहेजे हैं</string>
+    <string name="ui_accounts">अकाउंट से भी</string>
+    <string name="ui_accounts_sub">रीस्टोर की गई एंट्री सिर्फ़ फ़ोन में सहेजी जाती हैं, अकाउंट में नहीं। नए फ़ोन पर पहले अकाउंट में साइन इन करें, वरना कुछ दो बार दिखेंगी।</string>
     <string name="ui_not_allowed">Android ने इजाज़त नहीं दी</string>
     <string name="ui_wifi_fail">Wi-Fi नेटवर्क सहेजे नहीं जा सके।</string>
     <string name="ui_selected">%1$d चुने गए</string>

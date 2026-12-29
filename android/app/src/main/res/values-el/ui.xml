@@ -60,13 +60,15 @@
     <string name="ui_app_version">Έκδοση %1$s</string>
     <string name="ui_wifi_name">Δίκτυα Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Γραπτά μηνύματα, χωρίς εικόνες</string>
+    <string name="ui_sms_sub">Γραπτά και ομαδικά μηνύματα και εικόνες</string>
     <string name="ui_calls">Ιστορικό κλήσεων</string>
     <string name="ui_calls_sub">Ποιος κάλεσε, πότε και για πόση ώρα</string>
     <string name="ui_contacts">Επαφές</string>
     <string name="ui_contacts_sub">Όσες είναι αποθηκευμένες μόνο σε αυτό το κινητό</string>
     <string name="ui_calendar">Ημερολόγιο</string>
     <string name="ui_calendar_sub">Συμβάντα αποθηκευμένα μόνο σε αυτό το κινητό</string>
+    <string name="ui_accounts">Και από λογαριασμούς</string>
+    <string name="ui_accounts_sub">Οι εγγραφές που επαναφέρονται αποθηκεύονται μόνο στο κινητό, όχι στον λογαριασμό. Σε νέο κινητό συνδέσου πρώτα στον λογαριασμό, αλλιώς κάποιες θα εμφανιστούν δύο φορές.</string>
     <string name="ui_not_allowed">Δεν επιτρέπεται από το Android</string>
     <string name="ui_wifi_fail">Τα δίκτυα Wi-Fi δεν αποθηκεύτηκαν.</string>
     <string name="ui_selected">%1$d επιλεγμένα</string>

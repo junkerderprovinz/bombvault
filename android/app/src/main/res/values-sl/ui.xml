@@ -60,13 +60,15 @@
     <string name="ui_app_version">Različica %1$s</string>
     <string name="ui_wifi_name">Omrežja Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Besedilna sporočila, brez slik</string>
+    <string name="ui_sms_sub">Besedilna in skupinska sporočila ter slike</string>
     <string name="ui_calls">Dnevnik klicev</string>
     <string name="ui_calls_sub">Kdo je klical, kdaj in kako dolgo</string>
     <string name="ui_contacts">Stiki</string>
     <string name="ui_contacts_sub">Tisti, ki so shranjeni samo v tem telefonu</string>
     <string name="ui_calendar">Koledar</string>
     <string name="ui_calendar_sub">Dogodki, ki so shranjeni samo v tem telefonu</string>
+    <string name="ui_accounts">Tudi iz računov</string>
+    <string name="ui_accounts_sub">Obnovljeni vnosi se shranijo samo v telefon, ne v račun. Na novem telefonu se najprej prijavi v račun, sicer se nekateri prikažejo dvakrat.</string>
     <string name="ui_not_allowed">Android tega ne dovoli</string>
     <string name="ui_wifi_fail">Omrežij Wi-Fi ni bilo mogoče shraniti.</string>
     <string name="ui_selected">Izbrano: %1$d</string>

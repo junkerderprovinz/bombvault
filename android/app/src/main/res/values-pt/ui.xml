@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versão %1$s</string>
     <string name="ui_wifi_name">Redes Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Mensagens de texto, sem fotos</string>
+    <string name="ui_sms_sub">Mensagens de texto e de grupo, e fotos</string>
     <string name="ui_calls">Registro de chamadas</string>
     <string name="ui_calls_sub">Quem ligou, quando e por quanto tempo</string>
     <string name="ui_contacts">Contatos</string>
     <string name="ui_contacts_sub">Os que estão salvos só neste celular</string>
     <string name="ui_calendar">Agenda</string>
     <string name="ui_calendar_sub">Eventos salvos só neste celular</string>
+    <string name="ui_accounts">Também das contas</string>
+    <string name="ui_accounts_sub">As entradas restauradas são salvas só no celular, não na conta. Em um celular novo, entre primeiro na conta, senão algumas aparecem duas vezes.</string>
     <string name="ui_not_allowed">Não permitido pelo Android</string>
     <string name="ui_wifi_fail">Não foi possível salvar as redes Wi-Fi.</string>
     <string name="ui_selected">%1$d selecionados</string>

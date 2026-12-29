@@ -60,13 +60,15 @@
     <string name="ui_app_version">الإصدار %1$s</string>
     <string name="ui_wifi_name">شبكات Wi-Fi</string>
     <string name="ui_sms">الرسائل القصيرة SMS</string>
-    <string name="ui_sms_sub">الرسائل النصية، بدون الصور</string>
+    <string name="ui_sms_sub">الرسائل النصية والصور والرسائل الجماعية</string>
     <string name="ui_calls">سجل المكالمات</string>
     <string name="ui_calls_sub">من اتصل ومتى وكم دامت المكالمة</string>
     <string name="ui_contacts">جهات الاتصال</string>
     <string name="ui_contacts_sub">المحفوظة على هذا الهاتف فقط</string>
     <string name="ui_calendar">التقويم</string>
     <string name="ui_calendar_sub">المواعيد المحفوظة على هذا الهاتف فقط</string>
+    <string name="ui_accounts">من الحسابات أيضًا</string>
+    <string name="ui_accounts_sub">تُحفظ العناصر المستعادة على الهاتف فقط، وليس في الحساب. على هاتف جديد، سجّل الدخول إلى الحساب أولًا، وإلا سيظهر بعضها مرتين.</string>
     <string name="ui_not_allowed">غير مسموح به من أندرويد</string>
     <string name="ui_wifi_fail">تعذر حفظ شبكات Wi-Fi.</string>
     <string name="ui_selected">تم تحديد %1$d</string>

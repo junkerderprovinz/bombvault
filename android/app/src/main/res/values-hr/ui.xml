@@ -60,13 +60,15 @@
     <string name="ui_app_version">Verzija %1$s</string>
     <string name="ui_wifi_name">Wi-Fi mreže</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tekstne poruke, bez slika</string>
+    <string name="ui_sms_sub">Tekstne i grupne poruke te slike</string>
     <string name="ui_calls">Popis poziva</string>
     <string name="ui_calls_sub">Tko je zvao, kada i koliko dugo</string>
     <string name="ui_contacts">Kontakti</string>
     <string name="ui_contacts_sub">Oni spremljeni samo na ovom mobitelu</string>
     <string name="ui_calendar">Kalendar</string>
     <string name="ui_calendar_sub">Događaji spremljeni samo na ovom mobitelu</string>
+    <string name="ui_accounts">I s računa</string>
+    <string name="ui_accounts_sub">Vraćeni unosi spremaju se samo na mobitel, ne na račun. Na novom mobitelu prvo se prijavi na račun, inače će se neki pojaviti dvaput.</string>
     <string name="ui_not_allowed">Android ne dopušta</string>
     <string name="ui_wifi_fail">Wi-Fi mreže nisu se mogle spremiti.</string>
     <string name="ui_selected">Odabrano: %1$d</string>

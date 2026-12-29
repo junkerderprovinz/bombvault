@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versioon %1$s</string>
     <string name="ui_wifi_name">Wi-Fi võrgud</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tekstisõnumid, ilma piltideta</string>
+    <string name="ui_sms_sub">Tekstisõnumid, pildid ja rühmasõnumid</string>
     <string name="ui_calls">Kõnelogi</string>
     <string name="ui_calls_sub">Kes helistas, millal ja kui kaua</string>
     <string name="ui_contacts">Kontaktid</string>
     <string name="ui_contacts_sub">Ainult sellesse telefoni salvestatud</string>
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Ainult sellesse telefoni salvestatud sündmused</string>
+    <string name="ui_accounts">Ka kontodelt</string>
+    <string name="ui_accounts_sub">Taastatud kirjed salvestatakse ainult telefoni, mitte kontole. Uues telefonis logi enne kontole sisse, muidu ilmuvad mõned kaks korda.</string>
     <string name="ui_not_allowed">Android ei luba seda</string>
     <string name="ui_wifi_fail">Wi-Fi võrke ei õnnestunud salvestada.</string>
     <string name="ui_selected">%1$d valitud</string>

@@ -60,13 +60,15 @@
     <string name="ui_app_version">Version %1$s</string>
     <string name="ui_wifi_name">Wi-Fi-netværk</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tekstbeskeder, uden billeder</string>
+    <string name="ui_sms_sub">Tekster, billeder og gruppebeskeder</string>
     <string name="ui_calls">Opkaldsliste</string>
     <string name="ui_calls_sub">Hvem der ringede, hvornår og hvor længe</string>
     <string name="ui_contacts">Kontakter</string>
     <string name="ui_contacts_sub">Dem, der kun er gemt på denne telefon</string>
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Aftaler, der kun er gemt på denne telefon</string>
+    <string name="ui_accounts">Også fra konti</string>
+    <string name="ui_accounts_sub">Gendannede poster gemmes kun på telefonen, ikke på kontoen. Log først ind på kontoen på en ny telefon, ellers vises nogle to gange.</string>
     <string name="ui_not_allowed">Ikke tilladt af Android</string>
     <string name="ui_wifi_fail">Wi-Fi-netværkene kunne ikke gemmes.</string>
     <string name="ui_selected">%1$d valgt</string>

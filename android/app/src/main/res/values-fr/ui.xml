@@ -60,13 +60,15 @@
     <string name="ui_app_version">Version %1$s</string>
     <string name="ui_wifi_name">Réseaux Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Les messages texte, sans les images</string>
+    <string name="ui_sms_sub">Les messages texte et de groupe, et les images</string>
     <string name="ui_calls">Journal d\'appels</string>
     <string name="ui_calls_sub">Qui a appelé, quand et combien de temps</string>
     <string name="ui_contacts">Contacts</string>
     <string name="ui_contacts_sub">Ceux enregistrés uniquement sur ce téléphone</string>
     <string name="ui_calendar">Agenda</string>
     <string name="ui_calendar_sub">Les rendez-vous enregistrés uniquement sur ce téléphone</string>
+    <string name="ui_accounts">Aussi depuis les comptes</string>
+    <string name="ui_accounts_sub">Les entrées restaurées sont enregistrées uniquement sur le téléphone, pas dans le compte. Sur un nouveau téléphone, connecte-toi d\'abord au compte, sinon certaines apparaîtront deux fois.</string>
     <string name="ui_not_allowed">Non autorisé par Android</string>
     <string name="ui_wifi_fail">Les réseaux Wi-Fi n\'ont pas pu être sauvegardés.</string>
     <string name="ui_selected">%1$d sélectionné(s)</string>

@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versija %1$s</string>
     <string name="ui_wifi_name">Wi-Fi tinklai</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tekstinės žinutės be nuotraukų</string>
+    <string name="ui_sms_sub">Tekstinės ir grupės žinutės, nuotraukos</string>
     <string name="ui_calls">Skambučių žurnalas</string>
     <string name="ui_calls_sub">Kas skambino, kada ir kiek laiko</string>
     <string name="ui_contacts">Kontaktai</string>
     <string name="ui_contacts_sub">Tie, kurie išsaugoti tik šiame telefone</string>
     <string name="ui_calendar">Kalendorius</string>
     <string name="ui_calendar_sub">Įvykiai, išsaugoti tik šiame telefone</string>
+    <string name="ui_accounts">Ir iš paskyrų</string>
+    <string name="ui_accounts_sub">Atkurti įrašai išsaugomi tik telefone, ne paskyroje. Naujame telefone pirmiausia prisijunk prie paskyros, kitaip kai kurie bus rodomi du kartus.</string>
     <string name="ui_not_allowed">„Android“ neleidžia</string>
     <string name="ui_wifi_fail">Nepavyko nukopijuoti Wi-Fi tinklų.</string>
     <string name="ui_selected">Pasirinkta: %1$d</string>

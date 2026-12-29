@@ -30,8 +30,23 @@ internal fun contactKey(contact: JSONObject): List<String> {
     return telling.ifEmpty { rows }.map { row ->
         val type = row.optString("mimetype")
         val value = row.optString("data1")
-        type + "=" + if (type == PHONE_ROW) value.filterNot { it in " -()/." } else value.trim().lowercase()
+        type + "=" + if (type == PHONE_ROW) bareNumber(value) else value.trim().lowercase()
     }.distinct().sorted()
+}
+
+private fun bareNumber(number: String) = number.filterNot { it in " -()/." }
+
+/**
+ * Tells multimedia messages apart by the ID the network gave them, or by date, addresses and text without one. What people send to
+ * themselves carries the same ID in both boxes.
+ */
+internal fun mmsKey(record: JSONObject): List<String> {
+    val message = record.getJSONObject("message")
+    val box = message.optString("msg_box")
+    val id = message.optString("m_id")
+    if (id.isNotEmpty()) return listOf(box, id)
+    val addresses = record.getJSONArray("addresses").objects.map { it.optString("type") + "=" + bareNumber(it.optString("address")) }.sorted()
+    return listOf(box, message.optString("date")) + addresses + record.getJSONArray("parts").objects.map { it.optString("text") }
 }
 
 /** Tells events apart by their calendar, title, start, rule and length. */

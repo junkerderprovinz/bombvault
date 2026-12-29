@@ -15,10 +15,11 @@ import org.json.JSONObject
 import java.util.UUID
 
 /**
- * The events of the calendars that live on the phone alone. Each comes with its calendar, its reminders and attendees, and a series also
- * with the occurrences that were moved or cancelled.
+ * The events of the calendars that live on the phone alone, and with [accounts] those of the others too. Each comes with its calendar, its
+ * reminders and attendees, and a series also with the occurrences that were moved or cancelled. All of them come back into calendars of
+ * the phone.
  */
-internal class Appointments(private val phone: RecordAccess) : RecordSource {
+internal class Appointments(private val phone: RecordAccess, private val accounts: Boolean) : RecordSource {
     private val provider = phone.provider(CalendarContract.AUTHORITY)
 
     private class Event(val id: Long, val calendar: Long, val series: Long?, val record: JSONObject)
@@ -28,10 +29,10 @@ internal class Appointments(private val phone: RecordAccess) : RecordSource {
 
     override fun read(): List<JSONObject> {
         val synced = phone.synced(CalendarContract.AUTHORITY)
-        return events { onThePhone(it.text(Calendars.ACCOUNT_NAME), it.text(Calendars.ACCOUNT_TYPE), synced) }
+        return events { accounts || onThePhone(it.text(Calendars.ACCOUNT_NAME), it.text(Calendars.ACCOUNT_TYPE), synced) }
     }
 
-    override fun add(saved: List<JSONObject>): Int {
+    override fun add(saved: List<JSONObject>): List<JSONObject> {
         val missing = missingRecords(saved, events { true }, ::eventKey)
         val homes = HashMap<String, Home>()
         for (record in missing) {
@@ -39,7 +40,7 @@ internal class Appointments(private val phone: RecordAccess) : RecordSource {
             val name = calendar.optString(Calendars.CALENDAR_DISPLAY_NAME)
             provider.applyBatch(insertion(record, homes.getOrPut(name) { localCalendar(name) ?: newCalendar(name, calendar) }))
         }
-        return missing.size
+        return missing
     }
 
     /** The events in the calendars that [wanted] takes by their row. */
@@ -134,10 +135,6 @@ internal class Appointments(private val phone: RecordAccess) : RecordSource {
         .appendQueryParameter(Calendars.ACCOUNT_NAME, account)
         .appendQueryParameter(Calendars.ACCOUNT_TYPE, LOCAL_ACCOUNT)
         .build()
-
-    private fun Cursor.text(column: String): String? = getString(getColumnIndexOrThrow(column))
-
-    private fun Cursor.id(column: String): Long = getLong(getColumnIndexOrThrow(column))
 
     private companion object {
         val CALENDAR_COLUMNS = listOf(Calendars.NAME, Calendars.CALENDAR_DISPLAY_NAME, Calendars.CALENDAR_COLOR, Calendars.ACCOUNT_NAME, Calendars.ACCOUNT_TYPE)

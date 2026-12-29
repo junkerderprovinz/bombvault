@@ -2,7 +2,9 @@ package bombvault.halleluja.design
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -13,6 +15,12 @@ class RecordServerTest {
         assertEquals("export", request.verb)
         assertEquals("calendar", request.kind)
         assertEquals(File("/data/app/scratch/calendar.json"), request.file)
+        assertFalse(request.accounts)
+    }
+
+    @Test
+    fun aRequestCanAskForWhatTheAccountsHold() {
+        assertTrue(recordRequest("""{"verb":"export","kind":"contacts","file":"/f","accounts":true}""").accounts)
     }
 
     @Test
@@ -24,7 +32,15 @@ class RecordServerTest {
 
     @Test
     fun theAnswerIsTheNumberOfRecords() {
-        assertEquals(12, JSONObject(recordAnswer { 12 }).getInt("count"))
+        val answer = JSONObject(recordAnswer { List(12) { JSONObject() } })
+        assertEquals(12 to 0, answer.getInt("count") to answer.getInt("unread"))
+    }
+
+    @Test
+    fun theAnswerCountsTheAttachmentsThatCouldNotBeRead() {
+        val message = JSONObject("""{"parts":[{"text":"Look"},{"ct":"image/png","unread":true},{"ct":"image/png","file":"ab12"},{"ct":"image/png","unread":true}]}""")
+        val answer = JSONObject(recordAnswer { listOf(message, JSONObject()) })
+        assertEquals(2 to 2, answer.getInt("count") to answer.getInt("unread"))
     }
 
     @Test

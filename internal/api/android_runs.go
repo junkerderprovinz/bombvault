@@ -132,6 +132,14 @@ func (s *Service) finishAndroidRun(rec store.AndroidRun) {
 	}
 }
 
+// noteMissingAttachments says in a run and its history that a backup is without
+// n attachments of messages, which the phone lists and cannot read any more.
+func (s *Service) noteMissingAttachments(rec *store.AndroidRun, name string, n int) {
+	line := fmt.Sprintf("%s: attachments the phone could not read, missing in the backup: %d", name, n)
+	rec.Error = cmp.Or(rec.Error, line)
+	s.setAndroidJob(func(j *androidJob) { j.Notes = append(j.Notes, line) })
+}
+
 // failAndroidItem notes what went wrong with one app or folder of a run, which
 // goes on with the next. The history keeps the first reason.
 func (s *Service) failAndroidItem(rec *store.AndroidRun, name string, err error) {
@@ -139,8 +147,10 @@ func (s *Service) failAndroidItem(rec *store.AndroidRun, name string, err error)
 	if name != "" {
 		line = name + ": " + line
 	}
+	if rec.Failed == 0 {
+		rec.Error = line
+	}
 	rec.Failed++
-	rec.Error = cmp.Or(rec.Error, line)
 	s.setAndroidJob(func(j *androidJob) { j.Errors = append(j.Errors, line) })
 }
 

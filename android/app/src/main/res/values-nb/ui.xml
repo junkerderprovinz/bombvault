@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versjon %1$s</string>
     <string name="ui_wifi_name">Wi-Fi-nettverk</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Tekstmeldinger, uten bilder</string>
+    <string name="ui_sms_sub">Tekster, bilder og gruppemeldinger</string>
     <string name="ui_calls">Anropslogg</string>
     <string name="ui_calls_sub">Hvem som ringte, når og hvor lenge</string>
     <string name="ui_contacts">Kontakter</string>
     <string name="ui_contacts_sub">De som bare er lagret på denne telefonen</string>
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Avtaler som bare er lagret på denne telefonen</string>
+    <string name="ui_accounts">Også fra kontoer</string>
+    <string name="ui_accounts_sub">Gjenopprettede oppføringer lagres bare på telefonen, ikke i kontoen. På en ny telefon må du logge på kontoen først, ellers vises noen to ganger.</string>
     <string name="ui_not_allowed">Ikke tillatt av Android</string>
     <string name="ui_wifi_fail">Wi-Fi-nettverkene kunne ikke lagres.</string>
     <string name="ui_selected">%1$d valgt</string>

@@ -20,6 +20,9 @@ enum class PhoneRecord(val engine: String, vararg permissions: String) {
 
     val permissions: List<String> = permissions.asList()
 
+    /** Whether an account on the phone can hold some of these. */
+    val inAccounts: Boolean get() = this == Contacts || this == Calendar
+
     companion object {
         fun of(names: Collection<String>): Set<PhoneRecord> = entries.filter { it.engine in names }.toSet()
     }

@@ -60,13 +60,15 @@
     <string name="ui_app_version">%1$s verzió</string>
     <string name="ui_wifi_name">Wi-Fi hálózatok</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Szöveges üzenetek, képek nélkül</string>
+    <string name="ui_sms_sub">Szöveges és csoportos üzenetek, képek</string>
     <string name="ui_calls">Hívásnapló</string>
     <string name="ui_calls_sub">Ki hívott, mikor és mennyi ideig</string>
     <string name="ui_contacts">Névjegyek</string>
     <string name="ui_contacts_sub">Amik csak ezen a telefonon vannak mentve</string>
     <string name="ui_calendar">Naptár</string>
     <string name="ui_calendar_sub">Csak ezen a telefonon mentett események</string>
+    <string name="ui_accounts">A fiókokból is</string>
+    <string name="ui_accounts_sub">A visszaállított bejegyzések csak a telefonra kerülnek, a fiókba nem. Új telefonon előbb jelentkezz be a fiókba, különben néhány kétszer jelenik meg.</string>
     <string name="ui_not_allowed">Az Android nem engedi</string>
     <string name="ui_wifi_fail">A Wi-Fi hálózatokat nem sikerült menteni.</string>
     <string name="ui_selected">%1$d kijelölve</string>

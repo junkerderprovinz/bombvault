@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versio %1$s</string>
     <string name="ui_wifi_name">Wi-Fi-verkot</string>
     <string name="ui_sms">Tekstiviestit</string>
-    <string name="ui_sms_sub">Tekstiviestit ilman kuvia</string>
+    <string name="ui_sms_sub">Tekstiviestit, kuvat ja ryhmäviestit</string>
     <string name="ui_calls">Puheluloki</string>
     <string name="ui_calls_sub">Kuka soitti, milloin ja kuinka kauan</string>
     <string name="ui_contacts">Yhteystiedot</string>
     <string name="ui_contacts_sub">Vain tähän puhelimeen tallennetut</string>
     <string name="ui_calendar">Kalenteri</string>
     <string name="ui_calendar_sub">Vain tähän puhelimeen tallennetut tapahtumat</string>
+    <string name="ui_accounts">Myös tileiltä</string>
+    <string name="ui_accounts_sub">Palautetut merkinnät tallentuvat vain puhelimeen, eivät tilille. Kirjaudu uudessa puhelimessa ensin tilille, tai osa näkyy kahdesti.</string>
     <string name="ui_not_allowed">Android ei salli tätä</string>
     <string name="ui_wifi_fail">Wi-Fi-verkkoja ei voitu tallentaa.</string>
     <string name="ui_selected">%1$d valittu</string>

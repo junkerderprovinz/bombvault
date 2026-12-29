@@ -60,13 +60,15 @@
     <string name="ui_app_version">%1$s bertsioa</string>
     <string name="ui_wifi_name">Wi-Fi sareak</string>
     <string name="ui_sms">SMSak</string>
-    <string name="ui_sms_sub">Testu-mezuak, irudirik gabe</string>
+    <string name="ui_sms_sub">Testu-mezuak, irudiak eta taldeko mezuak</string>
     <string name="ui_calls">Deien erregistroa</string>
     <string name="ui_calls_sub">Nork deitu zuen, noiz eta zenbat denboran</string>
     <string name="ui_contacts">Kontaktuak</string>
     <string name="ui_contacts_sub">Telefono honetan bakarrik gordetakoak</string>
     <string name="ui_calendar">Egutegia</string>
     <string name="ui_calendar_sub">Telefono honetan bakarrik gordetako hitzorduak</string>
+    <string name="ui_accounts">Kontuetatik ere bai</string>
+    <string name="ui_accounts_sub">Berreskuratutako sarrerak telefonoan bakarrik gordetzen dira, ez kontuan. Telefono berri batean, hasi saioa lehenik kontuan, bestela batzuk bi aldiz agertuko dira.</string>
     <string name="ui_not_allowed">Android-ek ez du baimendu</string>
     <string name="ui_wifi_fail">Ezin izan dira Wi-Fi sareak gorde.</string>
     <string name="ui_selected">%1$d hautatuta</string>

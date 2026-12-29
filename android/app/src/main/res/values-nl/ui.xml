@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versie %1$s</string>
     <string name="ui_wifi_name">Wifi-netwerken</string>
     <string name="ui_sms">Sms</string>
-    <string name="ui_sms_sub">Tekstberichten, zonder foto\'s</string>
+    <string name="ui_sms_sub">Teksten, foto\'s en groepsberichten</string>
     <string name="ui_calls">Oproeplogboek</string>
     <string name="ui_calls_sub">Wie wanneer belde en hoe lang</string>
     <string name="ui_contacts">Contacten</string>
     <string name="ui_contacts_sub">Die alleen op deze telefoon zijn opgeslagen</string>
     <string name="ui_calendar">Agenda</string>
     <string name="ui_calendar_sub">Afspraken die alleen op deze telefoon zijn opgeslagen</string>
+    <string name="ui_accounts">Ook uit accounts</string>
+    <string name="ui_accounts_sub">Herstelde items worden alleen op de telefoon opgeslagen, niet in het account. Meld je op een nieuwe telefoon eerst aan bij het account, anders verschijnen sommige dubbel.</string>
     <string name="ui_not_allowed">Niet toegestaan door Android</string>
     <string name="ui_wifi_fail">De wifi-netwerken konden niet worden opgeslagen.</string>
     <string name="ui_selected">%1$d geselecteerd</string>

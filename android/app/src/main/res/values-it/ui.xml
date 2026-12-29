@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versione %1$s</string>
     <string name="ui_wifi_name">Reti Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Messaggi di testo, senza immagini</string>
+    <string name="ui_sms_sub">Messaggi di testo e di gruppo, e immagini</string>
     <string name="ui_calls">Registro chiamate</string>
     <string name="ui_calls_sub">Chi ha chiamato, quando e per quanto</string>
     <string name="ui_contacts">Contatti</string>
     <string name="ui_contacts_sub">Quelli salvati solo su questo telefono</string>
     <string name="ui_calendar">Calendario</string>
     <string name="ui_calendar_sub">Eventi salvati solo su questo telefono</string>
+    <string name="ui_accounts">Anche dagli account</string>
+    <string name="ui_accounts_sub">Le voci ripristinate vengono salvate solo sul telefono, non nell\'account. Su un telefono nuovo accedi prima all\'account, altrimenti alcune compaiono due volte.</string>
     <string name="ui_not_allowed">Non consentito da Android</string>
     <string name="ui_wifi_fail">Non è stato possibile salvare le reti Wi-Fi.</string>
     <string name="ui_selected">Selezionati: %1$d</string>

@@ -26,7 +26,7 @@ class BackupNow(
         api.backup(
             packages, BackupModel.partsWith(root), store.storage?.repo ?: "", store.withoutPermissions,
             folders, wifi = networks != null && networks > 0,
-            records = store.recordsFor(status).map { it.engine }, keep = store.keep,
+            records = store.recordsFor(status).map { it.engine }, accounts = store.accountsFor(status).map { it.engine }, keep = store.keep,
         )
         store.lastRun = System.currentTimeMillis() / 1000
         return networks != null

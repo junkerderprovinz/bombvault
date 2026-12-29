@@ -60,13 +60,15 @@
     <string name="ui_app_version">เวอร์ชัน %1$s</string>
     <string name="ui_wifi_name">เครือข่าย Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">ข้อความ ไม่รวมรูปภาพ</string>
+    <string name="ui_sms_sub">ข้อความ รูปภาพ และข้อความกลุ่ม</string>
     <string name="ui_calls">ประวัติการโทร</string>
     <string name="ui_calls_sub">ใครโทรมา เมื่อไร และคุยนานแค่ไหน</string>
     <string name="ui_contacts">รายชื่อติดต่อ</string>
     <string name="ui_contacts_sub">รายชื่อที่บันทึกไว้ในโทรศัพท์เครื่องนี้เท่านั้น</string>
     <string name="ui_calendar">ปฏิทิน</string>
     <string name="ui_calendar_sub">กิจกรรมที่บันทึกไว้ในโทรศัพท์เครื่องนี้เท่านั้น</string>
+    <string name="ui_accounts">จากบัญชีด้วย</string>
+    <string name="ui_accounts_sub">รายการที่กู้คืนจะบันทึกไว้ในโทรศัพท์เท่านั้น ไม่ได้อยู่ในบัญชี เมื่อใช้โทรศัพท์เครื่องใหม่ ให้ลงชื่อเข้าใช้บัญชีก่อน ไม่เช่นนั้นบางรายการจะแสดงซ้ำ</string>
     <string name="ui_not_allowed">Android ไม่อนุญาต</string>
     <string name="ui_wifi_fail">บันทึกเครือข่าย Wi-Fi ไม่สำเร็จ</string>
     <string name="ui_selected">เลือกแล้ว %1$d</string>

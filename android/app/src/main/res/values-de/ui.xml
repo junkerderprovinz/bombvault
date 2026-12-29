@@ -60,13 +60,15 @@
     <string name="ui_app_version">Version %1$s</string>
     <string name="ui_wifi_name">WLAN-Netze</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Textnachrichten, ohne Bilder</string>
+    <string name="ui_sms_sub">Texte, Bilder und Gruppennachrichten</string>
     <string name="ui_calls">Anrufliste</string>
     <string name="ui_calls_sub">Wer wann angerufen hat und wie lange</string>
     <string name="ui_contacts">Kontakte</string>
     <string name="ui_contacts_sub">Die, die nur auf diesem Handy gespeichert sind</string>
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Termine, die nur auf diesem Handy gespeichert sind</string>
+    <string name="ui_accounts">Auch aus Konten</string>
+    <string name="ui_accounts_sub">Wiederhergestellte Einträge landen nur auf dem Handy, nicht im Konto. Melde dich auf einem neuen Handy zuerst beim Konto an, sonst erscheinen manche doppelt.</string>
     <string name="ui_not_allowed">Von Android nicht erlaubt</string>
     <string name="ui_wifi_fail">Die WLAN-Netze konnten nicht gesichert werden.</string>
     <string name="ui_selected">%1$d markiert</string>

@@ -92,6 +92,26 @@ class SettingsModelsTest {
     }
 
     @Test
+    fun aPlanWithThePhoneReadsTheChosenAccounts() = runBlocking {
+        val engine = Engine().apply {
+            templates = """[{"id":"t2","name":"Phone","cadence":"daily 03:00","phone":true},{"id":"t3","name":"Photos","cadence":"daily 03:00","folders":true}]"""
+        }
+        val store = phoneStore().also { it.accounts = setOf(PhoneRecord.Calendar) }
+        ScheduleModel(EngineApi(engine), store).save()
+        val saved = engine.sent.filter { it.second.startsWith("/api/android/templates") && it.first != "GET" }.map { it.third }
+        assertEquals(listOf("""["calendar"]""", """["calendar"]""", "[]"), saved.map { it.getJSONArray("accounts").toString() })
+    }
+
+    @Test
+    fun aPlanKeepsItsAccountsWhenOnlyTheRecordsChange() = runBlocking {
+        val engine = Engine().apply {
+            templates = """[{"id":"t2","name":"Phone","cadence":"daily 03:00","phone":true,"records":["contacts"],"accounts":["contacts"]}]"""
+        }
+        ScheduleModel(EngineApi(engine), phoneStore().also { it.accounts = setOf(PhoneRecord.Contacts) }).followRecords()
+        assertEquals("""["contacts"]""", engine.sent.single { it.first == "PUT" }.third.getJSONArray("accounts").toString())
+    }
+
+    @Test
     fun theNumberOfBackupsAndTheBatteryGoIntoEveryPlan() = runBlocking {
         val engine = Engine()
         engine.templates = """[{"id":"t2","name":"Photos","cadence":"daily 03:00","folders":true}]"""
@@ -385,6 +405,7 @@ class PhoneStoreFileTest {
             it.withoutPermissions = setOf("c.d")
             it.wifi = false
             it.records = setOf(PhoneRecord.Messages)
+            it.accounts = setOf(PhoneRecord.Contacts)
             it.storage = Storage("local", "x", "r1")
             it.templateId = "t1"
         }
@@ -399,6 +420,7 @@ class PhoneStoreFileTest {
         assertEquals(setOf("c.d"), to.withoutPermissions)
         assertFalse(to.wifi)
         assertEquals(setOf(PhoneRecord.Messages), to.records)
+        assertEquals(setOf(PhoneRecord.Contacts), to.accounts)
         assertEquals(null, to.storage)
         assertEquals("", to.templateId)
     }

@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versi %1$s</string>
     <string name="ui_wifi_name">Jaringan Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Pesan teks, tanpa gambar</string>
+    <string name="ui_sms_sub">Teks, gambar, dan pesan grup</string>
     <string name="ui_calls">Log panggilan</string>
     <string name="ui_calls_sub">Siapa yang menelepon, kapan, dan berapa lama</string>
     <string name="ui_contacts">Kontak</string>
     <string name="ui_contacts_sub">Yang hanya tersimpan di ponsel ini</string>
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Acara yang hanya tersimpan di ponsel ini</string>
+    <string name="ui_accounts">Juga dari akun</string>
+    <string name="ui_accounts_sub">Entri yang dipulihkan hanya tersimpan di ponsel, bukan di akun. Di ponsel baru, masuk ke akun dulu, kalau tidak sebagian akan muncul dua kali.</string>
     <string name="ui_not_allowed">Tidak diizinkan oleh Android</string>
     <string name="ui_wifi_fail">Jaringan Wi-Fi tidak bisa dicadangkan.</string>
     <string name="ui_selected">%1$d dipilih</string>

@@ -337,6 +337,7 @@ class AppController(
     val minBattery get() = read { store.minBattery }
     val wifi get() = read { store.wifi }
     fun recordSwitch(record: PhoneRecord, root: Boolean, granted: Set<PhoneRecord>) = read { store.switchOf(record, root, granted) }
+    val accounts get() = read { store.accounts }
     val lockAfter get() = read { store.lockAfter }
     val lockBiometrics get() = read { store.lockBiometrics }
     val dismissed get() = read { store.dismissed }
@@ -356,6 +357,11 @@ class AppController(
             if (on && !root.state.value.on) askRecords(setOf(record))
             saveSchedule()
         }
+    }
+
+    fun setAccounts(record: PhoneRecord, on: Boolean) {
+        store.accounts = if (on) store.accounts + record else store.accounts - record
+        saveSchedule()
     }
 
     fun setLockAfter(l: LockAfter) = write { store.lockAfter = l }

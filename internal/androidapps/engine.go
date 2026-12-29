@@ -82,6 +82,9 @@ type Engine struct {
 	// RecordsSocket, when set, is the address where the Android app reads and
 	// adds the records in place of the helper, which needs root.
 	RecordsSocket string
+	// Accounts are the records a backup reads from the accounts on the phone
+	// too, and not only what no sync brings back.
+	Accounts []Part
 	// SSAIDFile replaces the system's file of per-app device IDs.
 	SSAIDFile string
 	// RestoreSSAID makes a restore of permissions queue the device ID the
@@ -107,6 +110,9 @@ type PartResult struct {
 	// Skipped is a part the app does not have, such as media of an app that
 	// never wrote any.
 	Skipped bool `json:"skipped,omitempty"`
+	// Unread is how many attachments of messages the phone lists and cannot
+	// read any more, so the snapshot is without them.
+	Unread int `json:"-"`
 }
 
 // Report is the outcome for one app.

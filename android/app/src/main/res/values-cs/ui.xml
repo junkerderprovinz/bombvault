@@ -60,13 +60,15 @@
     <string name="ui_app_version">Verze %1$s</string>
     <string name="ui_wifi_name">Sítě Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Textové zprávy, bez obrázků</string>
+    <string name="ui_sms_sub">Textové a skupinové zprávy i obrázky</string>
     <string name="ui_calls">Seznam hovorů</string>
     <string name="ui_calls_sub">Kdo volal, kdy a jak dlouho</string>
     <string name="ui_contacts">Kontakty</string>
     <string name="ui_contacts_sub">Ty, které jsou uložené jen v tomto telefonu</string>
     <string name="ui_calendar">Kalendář</string>
     <string name="ui_calendar_sub">Události uložené jen v tomto telefonu</string>
+    <string name="ui_accounts">Také z účtů</string>
+    <string name="ui_accounts_sub">Obnovené položky se uloží jen v telefonu, ne v účtu. Na novém telefonu se nejdřív přihlas k účtu, jinak se některé objeví dvakrát.</string>
     <string name="ui_not_allowed">Android to nepovolil</string>
     <string name="ui_wifi_fail">Sítě Wi-Fi se nepodařilo uložit.</string>
     <string name="ui_selected">Vybráno: %1$d</string>

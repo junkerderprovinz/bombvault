@@ -60,13 +60,15 @@
     <string name="ui_app_version">バージョン %1$s</string>
     <string name="ui_wifi_name">Wi-Fiネットワーク</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">テキストメッセージ（画像は含みません）</string>
+    <string name="ui_sms_sub">テキスト、画像、グループメッセージ</string>
     <string name="ui_calls">通話履歴</string>
     <string name="ui_calls_sub">誰から誰に、いつ、どのくらい通話したか</string>
     <string name="ui_contacts">連絡先</string>
     <string name="ui_contacts_sub">このスマホだけに保存されているもの</string>
     <string name="ui_calendar">カレンダー</string>
     <string name="ui_calendar_sub">このスマホだけに保存されている予定</string>
+    <string name="ui_accounts">アカウントの分も</string>
+    <string name="ui_accounts_sub">復元した項目はスマホだけに保存され、アカウントには入りません。新しいスマホでは先にアカウントにサインインしてください。そうしないと一部が二重に表示されます。</string>
     <string name="ui_not_allowed">Android が許可していません</string>
     <string name="ui_wifi_fail">Wi-Fiネットワークを保存できませんでした。</string>
     <string name="ui_selected">%1$d件選択中</string>

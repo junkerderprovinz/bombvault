@@ -60,13 +60,15 @@
     <string name="ui_app_version">Версия %1$s</string>
     <string name="ui_wifi_name">Wi-Fi мрежи</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Текстови съобщения, без снимки</string>
+    <string name="ui_sms_sub">Текстови и групови съобщения и снимки</string>
     <string name="ui_calls">Списък с обажданията</string>
     <string name="ui_calls_sub">Кой се е обаждал, кога и колко дълго</string>
     <string name="ui_contacts">Контакти</string>
     <string name="ui_contacts_sub">Запазените само на този телефон</string>
     <string name="ui_calendar">Календар</string>
     <string name="ui_calendar_sub">Събития, запазени само на този телефон</string>
+    <string name="ui_accounts">И от акаунти</string>
+    <string name="ui_accounts_sub">Възстановените записи се пазят само на телефона, не в акаунта. На нов телефон първо влез в акаунта, иначе някои ще се появят два пъти.</string>
     <string name="ui_not_allowed">Не е разрешено от Android</string>
     <string name="ui_wifi_fail">Wi-Fi мрежите не можаха да се запазят.</string>
     <string name="ui_selected">Избрани: %1$d</string>

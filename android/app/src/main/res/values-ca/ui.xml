@@ -60,13 +60,15 @@
     <string name="ui_app_version">Versió %1$s</string>
     <string name="ui_wifi_name">Xarxes Wi-Fi</string>
     <string name="ui_sms">SMS</string>
-    <string name="ui_sms_sub">Missatges de text, sense imatges</string>
+    <string name="ui_sms_sub">Missatges de text i de grup, i imatges</string>
     <string name="ui_calls">Registre de trucades</string>
     <string name="ui_calls_sub">Qui ha trucat, quan i quanta estona</string>
     <string name="ui_contacts">Contactes</string>
     <string name="ui_contacts_sub">Els desats només en aquest mòbil</string>
     <string name="ui_calendar">Calendari</string>
     <string name="ui_calendar_sub">Esdeveniments desats només en aquest mòbil</string>
+    <string name="ui_accounts">També dels comptes</string>
+    <string name="ui_accounts_sub">Les entrades restaurades es desen només al mòbil, no al compte. En un mòbil nou, inicia primer la sessió al compte, o algunes sortiran dues vegades.</string>
     <string name="ui_not_allowed">No permès per Android</string>
     <string name="ui_wifi_fail">No s\'han pogut desar les xarxes Wi-Fi.</string>
     <string name="ui_selected">%1$d seleccionats</string>
