@@ -156,7 +156,7 @@ export function ProtectionCard({
               return (
                 <span key={key} className="flex min-w-0 flex-col items-center gap-1 text-center [&_svg]:h-3.5 [&_svg]:w-3.5">
                   <Glyph />
-                  <span className="hidden max-w-full leading-tight wrap-anywhere @[37.5rem]:block">{t(CHECK_LABEL[key])}</span>
+                  <span className="hidden max-w-full leading-tight wrap-anywhere hyphens-auto @[37.5rem]:block">{t(CHECK_LABEL[key])}</span>
                 </span>
               );
             })}
