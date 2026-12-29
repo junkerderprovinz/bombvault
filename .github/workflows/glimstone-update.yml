@@ -17,7 +17,7 @@ jobs:
       contents: write
       issues: write
       actions: write
-    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-update.yml@d79fd4ca2bca015cccda679fa5fa6e0a0aa9c979 # main
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/glimstone-update.yml@77a7d8dc35435a0c1a1909ce45a3dc9b6e643c28 # main
     with:
       ci-workflow: lint.yml
     secrets: inherit
