@@ -1,15 +1,14 @@
 // KeyDepositWindow is this server's side of the key deposits: where its own
-// recovery code stands and which instances keep its deposit, and what it
+// recovery codes stand and which instances keep its deposit, and what it
 // keeps for others, with the requests to hand that out.
 import { useState } from "react";
 import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { Badge, type BadgeTone } from "../../components/Badge";
 import { Button } from "../../components/Button";
-import { ConfirmButton } from "../../components/ConfirmButton";
 import { IconKey, IconUpload } from "../../components/glyphs";
 import { unixOf } from "../../components/zfs/replica/replicaModel";
-import { askKeeper, newDepositCode, renewDeposits } from "../../lib/api";
+import { askKeeper, renewDeposits } from "../../lib/api";
 import type { DepositState, Deposits } from "../../lib/api";
 import { depositSentence } from "../../lib/depositCodes";
 import { useT, type TranslationKey } from "../../lib/i18n";
@@ -19,10 +18,9 @@ import { useOwnLogin } from "../../lib/useOwnLogin";
 import { hueCounter } from "../settings/shared";
 import { KeptDeposits, ReleaseRequests } from "./DepositRows";
 import { InstanceWindow, WindowCard } from "./InstanceWindow";
-import { RecoveryCodeDialog } from "./KeeperDialogs";
+import { RecoveryCodes } from "./RecoveryCodes";
 import { depositStateLabel } from "./RoleTile";
 import type { InstancesState } from "./useInstances";
-import { dateLocale } from "../../lib/dateLocale";
 import { EmptyArt } from "../../components/emptyArt";
 
 type Sent = Deposits["sent"][number];
@@ -47,19 +45,15 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
   const { push } = useToast();
   const ownLogin = useOwnLogin();
   const [busy, setBusy] = useState("");
-  const [code, setCode] = useState<string | null>(null);
-  const { codeSince, sent, kept, releases } = state.deposits;
+  const { codes, codesNeeded, sent, kept, releases } = state.deposits;
   const nextHue = hueCounter();
   const waiting = releases.some((r) => r.state === "asked");
 
-  /** Sends one call and shows the recovery code if it made one. */
-  async function run(key: string, call: () => Promise<{ ok: boolean; code?: string; error?: string; recoveryCode?: string }>) {
+  async function run(key: string, call: () => Promise<{ ok: boolean; code?: string; error?: string }>) {
     setBusy(key);
     try {
       const res = await call();
-      if (!res.ok) {
-        if (!ownLogin.handled(res)) push(depositSentence(t, res), "fail");
-      } else if (res.recoveryCode) setCode(res.recoveryCode);
+      if (!res.ok && !ownLogin.handled(res)) push(depositSentence(t, res), "fail");
     } catch (err) {
       push(err instanceof Error ? err.message : t("instances.role.saveError"), "fail");
     } finally {
@@ -106,31 +100,17 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
       footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onClose} />}
     >
       <WindowCard title={t("keeper.own.title")} hueIndex={nextHue()}>
-        {codeSince === "" ? (
+        {sent.length === 0 ? (
           <EmptyState nested glyph={<EmptyArt name="keys" />} title={t("keeper.own.none")} />
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <span data-testid="code-since" className="text-sm text-stone-text">
-              {t("keeper.own.codeSince").replace("{date}", () => new Date(unixOf(codeSince) * 1000).toLocaleDateString(dateLocale()))}
-            </span>
-            <ConfirmButton
-              label={t("keeper.own.newCode")}
-              labelKey="keeper.own.newCode"
-              glyph={<IconKey />}
-              tone="neutral"
-              question={t("keeper.own.newCodeAsk")}
-              warning={t("keeper.own.newCodeWarn")}
-              onConfirm={() => void run("code", newDepositCode)}
-              disabled={busy !== ""}
-              busy={busy === "code"}
-            />
-          </div>
+          <RecoveryCodes count={codes} onMade={() => void state.reloadDeposits()} />
         )}
+        {codesNeeded && <p className="text-sm text-statusWarn">{t("keeper.codesUsedUp")}</p>}
         {sent.length > 0 && (
           <ul className="flex flex-col gap-2">
             {sent.map((d) => {
               const name = d.name || d.memberId;
-              const help = depositHelp(d.state);
+              const help = d.singleCode ? "keeper.singleCode" : depositHelp(d.state);
               return (
                 <li
                   key={d.memberId}
@@ -162,7 +142,6 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
       </WindowCard>
 
       {ownLogin.dialog}
-      {code && <RecoveryCodeDialog code={code} onDone={() => setCode(null)} />}
     </InstanceWindow>
   );
 }

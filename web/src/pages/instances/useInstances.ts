@@ -82,7 +82,7 @@ export interface InstancesState {
 }
 
 const NO_ROLES: SelfRoles = { receiver: [], fetcher: [], zfs: [], keeper: [] };
-const NO_DEPOSITS: Deposits = { codeSince: "", sent: [], kept: [], releases: [] };
+const NO_DEPOSITS: Deposits = { codes: 0, codesNeeded: false, codeSince: "", sent: [], kept: [], releases: [] };
 
 function message(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;

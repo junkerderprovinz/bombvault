@@ -25,6 +25,7 @@ export const DEPOSIT_CODE_KEY: Record<DepositCode, TranslationKey> = {
   "deposit-owner": "deposit.code.deposit-owner",
   "deposit-unreadable": "deposit.code.deposit-unreadable",
   "deposit-busy": "deposit.code.deposit-busy",
+  "deposit-codes-needed": "deposit.code.deposit-codes-needed",
   "deposit-changed": "deposit.code.deposit-changed",
 };
 

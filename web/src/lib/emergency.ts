@@ -18,10 +18,11 @@ import { DOMAIN_LABEL } from "./storageLocations";
 type T = (key: TranslationKey, n?: number) => string;
 
 /** A refusal of the emergency, of the request for a deposit in the group, or
- *  of the settings restore that follows. "release-decided" is left out: only
- *  the instance that keeps a deposit is told so. The two refusals for the
- *  session are said by useOwnLogin's sentences. */
-export type EmergencyCode = EmergencyRefusal | Exclude<DepositRefusal, "release-decided"> | "settings-other-key";
+ *  of the settings restore that follows. "release-decided" and
+ *  "deposit-codes-needed" are left out: only the instance that keeps a deposit
+ *  and the one that makes it are told so. The two refusals for the session are
+ *  said by useOwnLogin's sentences. */
+export type EmergencyCode = EmergencyRefusal | Exclude<DepositRefusal, "release-decided" | "deposit-codes-needed"> | "settings-other-key";
 
 const REFUSAL: Record<EmergencyCode, TranslationKey> = {
   "kit-sealed": "emergency.code.kit-sealed",

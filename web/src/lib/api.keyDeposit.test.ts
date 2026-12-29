@@ -28,25 +28,22 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("a call that hands out or creates key material", () => {
   it("goes through as any other while the server does not refuse it", async () => {
-    answers(200, { ok: true, recoveryCode: "K7QF2-M9XRT-4HPLD-W3NVC" });
-    const { askKeeper, newDepositCode, decideRelease } = await import("./api");
-    expect(await askKeeper("m 1")).toEqual({ ok: true, recoveryCode: "K7QF2-M9XRT-4HPLD-W3NVC" });
-    await newDepositCode();
+    answers(200, { ok: true, keeper: { state: "held", at: "" } });
+    const { askKeeper, decideRelease } = await import("./api");
+    expect(await askKeeper("m 1")).toEqual({ ok: true, keeper: { state: "held", at: "" } });
     await decideRelease("rel1", "allow");
     expect(fetchMock.mock.calls.map(([url, init]) => [url, init.method, init.body])).toEqual([
       ["/api/group/members/m%201/roles/keeper", "PUT", undefined],
-      ["/api/group/deposit/code", "POST", undefined],
       ["/api/group/deposits/releases/rel1", "POST", JSON.stringify({ decision: "allow" })],
     ]);
-    expect(fetchMock.mock.calls[2][1].headers).toEqual({ "Content-Type": "application/json" });
+    expect(fetchMock.mock.calls[1][1].headers).toEqual({ "Content-Type": "application/json" });
   });
 
   it("answers with the refusal when the server asks for a sign-in of a person", async () => {
     const refused = { ok: false, error: "the server's sentence", code: "own-login-needed" };
     answers(403, refused);
-    const { askKeeper, newDepositCode, decideRelease, withdrawKeeper } = await import("./api");
+    const { askKeeper, decideRelease, withdrawKeeper } = await import("./api");
     expect(await askKeeper("m1")).toEqual(refused);
-    expect(await newDepositCode()).toEqual(refused);
     expect(await decideRelease("rel1", "allow")).toEqual(refused);
     expect(await withdrawKeeper("m1")).toEqual(refused);
   });

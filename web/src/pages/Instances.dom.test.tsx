@@ -10,6 +10,7 @@
 // is connected, and fetches a connected member's scorecard once it has gone
 // stale.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { componentText } from "@glimstone/core";
 import { relayCardText } from "@glimstone/core/relayCardTexts";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -53,7 +54,6 @@ import {
 } from "./instances/instances.testsupport";
 import { receiveRequest, replica, server } from "../components/zfs/replica/replica.testsupport";
 import { destination } from "../lib/placement.testsupport";
-import { dateLocale } from "../lib/dateLocale";
 import { splitLead } from "../lib/splitLead";
 
 const peer = (over: Partial<FleetPeer>) => fleetPeer({ name: "DXP480T", lastPollVersion: "v8.0.0+main.e3db401", ...over });
@@ -93,8 +93,8 @@ let about: { kind: string; system: string; version: string } | null;
 let ownKind: string;
 const ways = relayCardText("en");
 const switchedOff: string[] = [];
-const CODE = "K7QF2-M9XRT-4HPLD-W3NVC";
-const SINCE = new Date(2026, 2, 9, 12).toISOString();
+const words = componentText("en").encryptionCard;
+const CODES = ["aaaaa-bbbbb-ccccc-ddddd", "eeeee-fffff-ggggg-hhhhh"];
 const keeperAsked: string[] = [];
 const keeperWithdrawn: string[] = [];
 const calls: string[] = [];
@@ -109,6 +109,10 @@ function called(name: string): number {
   return calls.filter((c) => c === name).length;
 }
 
+vi.mock("../lib/signInKit", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../lib/signInKit")>();
+  return { ...actual, signIn: { ...actual.signIn, me: () => Promise.resolve({ ok: true, value: { password: true, via: "password" } }) } };
+});
 vi.mock("../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/api")>();
   const answer = <T,>(name: string, value: T) => {
@@ -183,21 +187,24 @@ vi.mock("../lib/api", async (importOriginal) => {
       if (keeperRefusal !== null) {
         return Promise.resolve({ ok: false, ...(keeperRefusal && { code: keeperRefusal }), error: "the server's own words" });
       }
-      const first = depositList.codeSince === "";
       const keeper = { state: "held" as const, at: new Date().toISOString() };
       depositList = {
         ...depositList,
-        codeSince: first ? SINCE : depositList.codeSince,
         sent: [...depositList.sent.filter((d) => d.memberId !== memberId), sentDeposit({ memberId, name: "DXP480T" })],
       };
       roles = roles.map((r) => (r.memberId === memberId ? { ...r, byMember: { ...r.byMember, keeper } } : r));
-      return Promise.resolve({ ok: true, keeper, ...(first ? { recoveryCode: CODE } : {}) });
+      return Promise.resolve({ ok: true, keeper });
+    },
+    getEncryption: () => Promise.resolve({ ok: true, offered: true, recoverable: true }),
+    newEncryptionCodes: () => {
+      depositList = { ...depositList, codes: 5 };
+      return Promise.resolve(CODES);
     },
     withdrawKeeper: (memberId: string) => {
       keeperWithdrawn.push(memberId);
       depositList = { ...depositList, sent: depositList.sent.filter((d) => d.memberId !== memberId) };
       roles = roles.map((r) => (r.memberId === memberId ? { ...r, byMember: { ...r.byMember, keeper: null } } : r));
-      return Promise.resolve({ ok: true, told: keeperTold, codeGone: depositList.sent.length === 0 });
+      return Promise.resolve({ ok: true, told: keeperTold });
     },
     listMeshOffers: () => answer("listMeshOffers", { ok: true, offers }),
     listReceivedRepos: () =>
@@ -600,13 +607,11 @@ describe("this server's own card", () => {
     await renderPage();
     expect(within(card("self")).queryByRole("button", { name: en["keeper.window.title"] })).toBeNull();
     cleanup();
-    depositList = deposits({ codeSince: SINCE, sent: [sentDeposit({ name: "DXP480T" })] });
+    depositList = deposits({ codes: 4, sent: [sentDeposit({ name: "DXP480T" })] });
     await renderPage();
     await click(within(card("self")).getByRole("button", { name: en["keeper.window.title"] }));
     const opened = screen.getByRole("dialog", { name: en["keeper.window.title"] });
-    expect(within(opened).getByTestId("code-since").textContent).toBe(
-      en["keeper.own.codeSince"].replace("{date}", new Date(SINCE).toLocaleDateString(dateLocale())),
-    );
+    expect(within(opened).getByTestId("recovery-codes").textContent).toContain("Unused: 4");
     await click(within(opened).getByRole("button", { name: en["common.done"] }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -885,43 +890,37 @@ describe("the key keeper tile", () => {
       en["keeper.need.code"],
       "Access to DXP480T's interface, where someone has to press Allow",
     ]);
-    expect(dialog().textContent).toContain("Without the code nobody can open the copy, DXP480T included.");
+    expect(dialog().textContent).toContain("Without a recovery code nobody can open the copy, DXP480T included.");
     await click(within(dialog()).getByRole("button", { name: en["common.cancel"] }));
     expect(keeperAsked).toEqual([]);
     expect(tile("m1", "keeper").getAttribute("data-state")).toBe("off");
   });
 
-  it("shows the recovery code of a first deposit once, and does not close before it is written down", async () => {
+  it("makes a deposit the recovery codes open", async () => {
     await renderPage();
     await click(tile("m1", "keeper"));
+    expect(within(dialog()).getByTestId("recovery-codes").textContent).toContain("Unused: 5");
     await click(within(dialog()).getByRole("button", { name: en["keeper.make"] }));
     expect(keeperAsked).toEqual(["m1"]);
-    const shown = screen.getByRole("dialog", { name: en["keeper.code.title"] });
-    expect([...within(shown).getByTestId("recovery-code").children].map((li) => li.textContent)).toEqual(CODE.split("-"));
-    expect(shown.textContent).toContain(en["keeper.code.lead"]);
-    expect(shown.textContent).toContain(en["keeper.code.lost"]);
-    const done = within(shown).getByRole("button", { name: en["common.done"] }) as HTMLButtonElement;
-    expect(done.disabled).toBe(true);
-    fireEvent.keyDown(document, { key: "Escape" });
-    fireEvent.mouseDown(shown.closest(".glim-modal-backdrop")!);
-    expect(screen.getByRole("dialog", { name: en["keeper.code.title"] })).toBeTruthy();
-    await click(within(shown).getByRole("switch", { name: en["keeper.code.written"] }));
-    expect(done.disabled).toBe(false);
-    await click(done);
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.body.textContent).not.toContain("K7QF2");
-    expect(tile("m1", "keeper").getAttribute("data-state")).toBe("on");
-  });
-
-  it("makes a later deposit for the code this server has, and shows none", async () => {
-    depositList = deposits({ codeSince: SINCE, sent: [sentDeposit({ memberId: "m2", name: "barn" })] });
-    await renderPage();
-    await click(tile("m1", "keeper"));
-    expect(within(dialog()).getByTestId("keeper-needs").children[1].textContent).toBe(en["keeper.need.codeHave"]);
-    await click(within(dialog()).getByRole("button", { name: en["keeper.make"] }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText("DXP480T keeps this server's key deposit now.")).toBeTruthy();
     expect(tile("m1", "keeper").getAttribute("data-state")).toBe("on");
+  });
+
+  it("lets the person make the recovery codes first where there are none", async () => {
+    depositList = deposits({ codes: 0 });
+    await renderPage();
+    await click(tile("m1", "keeper"));
+    const window = dialog();
+    const make = within(window).getByRole("button", { name: en["keeper.make"] }) as HTMLButtonElement;
+    expect(make.disabled).toBe(true);
+    await click(within(window).getByRole("button", { name: words.codesNew }));
+    const shown = screen.getByRole("dialog", { name: words.codes });
+    expect(within(shown).getAllByRole("listitem").map((li) => li.textContent)).toEqual(CODES);
+    await click(within(shown).getByRole("button", { name: words.saved }));
+    expect(make.disabled).toBe(false);
+    await click(make);
+    expect(keeperAsked).toEqual(["m1"]);
   });
 
   it("says why a deposit was refused, and stays open", async () => {
@@ -948,30 +947,17 @@ describe("the key keeper tile", () => {
     expect(tile("m1", "keeper").textContent).toBe(en["instances.role.keeper"] + "someday");
   });
 
-  it("takes the deposit back after saying that the last keeper takes the recovery code with it", async () => {
+  it("takes the deposit back on the second press", async () => {
     roles = [keeps("held")];
-    depositList = deposits({ codeSince: SINCE, sent: [sentDeposit({ name: "DXP480T" })] });
+    depositList = deposits({ sent: [sentDeposit({ name: "DXP480T" })] });
     await renderPage();
     await click(tile("m1", "keeper"));
     expect(tile("m1", "keeper").textContent).toContain(en["instances.role.offAsk"]);
-    expect(screen.getByText(en["keeper.offLast"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
+    expect(screen.getByText(en["instances.role.offKeeper"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
     expect(keeperWithdrawn).toEqual([]);
     await click(tile("m1", "keeper"));
     expect(keeperWithdrawn).toEqual(["m1"]);
     expect(tile("m1", "keeper").getAttribute("data-state")).toBe("off");
-    expect(screen.getByText(en["keeper.codeGone"])).toBeTruthy();
-  });
-
-  it("does not speak of the code while another keeper still holds a deposit", async () => {
-    roles = [keeps("held")];
-    depositList = deposits({ codeSince: SINCE, sent: [sentDeposit({ name: "DXP480T" }), sentDeposit({ memberId: "m2", name: "barn" })] });
-    await renderPage();
-    await click(tile("m1", "keeper"));
-    expect(screen.getByText(en["instances.role.offKeeper"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
-    expect(screen.queryByText(en["keeper.offLast"].replaceAll("{peer}", "DXP480T"))).toBeNull();
-    await click(tile("m1", "keeper"));
-    expect(keeperWithdrawn).toEqual(["m1"]);
-    expect(screen.queryByText(en["keeper.codeGone"])).toBeNull();
   });
 
   it("says where to delete the deposit by hand when the keeper did not hear of it", async () => {

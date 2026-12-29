@@ -7852,7 +7852,7 @@ export function decideRole(
 
 /** Where a key deposit stands. "held": the keeper has the current one.
  *  "stale": the keeper has an older one, because the kit says something else
- *  since or the recovery code is another; the next renewal sends the fresh
+ *  since or the recovery codes are others; the next renewal sends the fresh
  *  one. "changed" (on this instance's own deposits only): the keeper holds,
  *  under this instance's id, something this instance did not send. Either a
  *  fresh deposit is on its way, or somebody else made the one there and the
@@ -7901,12 +7901,16 @@ export interface DepositRelease {
   requestsLastHour: number;
 }
 
-/** Both sides of the key deposits. `codeSince` is when this instance's
- *  recovery code was made, "" while it has none. */
+/** Both sides of the key deposits. */
 export interface Deposits {
+  /** How many of this instance's recovery codes, which open its deposits, are unused. */
+  codes: number;
+  /** None is left for the deposits already sent, so they are not renewed until there are new ones. */
+  codesNeeded: boolean;
+  /** When the single code was made that some deposits still open with, "" without one. */
   codeSince: string;
-  /** `changedAt` as in KeeperRole, "" for never. */
-  sent: { memberId: string; name: string; state: DepositState; sentAt: string; changedAt: string }[];
+  /** `changedAt` as in KeeperRole, "" for never. Only the single code opens a deposit with `singleCode`. */
+  sent: { memberId: string; name: string; state: DepositState; sentAt: string; changedAt: string; singleCode: boolean }[];
   kept: { ownerId: string; ownerName: string; state: DepositState; createdAt: string; updatedAt: string }[];
   /** Newest first, answered ones included. */
   releases: DepositRelease[];
@@ -7926,8 +7930,9 @@ export type KeyRunRefusal = EmergencyRefusal | DepositRefusal | RecoveryKitRefus
  *  deposit ("deposit-unreadable"), too many codes are being tried at once
  *  ("deposit-busy", try again shortly), the deposit is of a newer version, the
  *  code is not twenty characters, the code does not open the deposit, the
- *  member is out of reach or did not answer, the backup key is locked, or the
- *  request was answered before. */
+ *  member is out of reach or did not answer, the backup key is locked, the
+ *  request was answered before, or this server has no unused recovery code
+ *  ("deposit-codes-needed"). */
 export type DepositRefusal =
   | "keeper-too-old"
   | "deposit-none"
@@ -7944,6 +7949,7 @@ export type DepositRefusal =
   | "deposit-owner"
   | "deposit-unreadable"
   | "deposit-busy"
+  | "deposit-codes-needed"
   | SecretsRefusal;
 
 type DepositAnswer<T> = Omit<OkEnvelope, "code"> & { code?: DepositRefusal } & T;
@@ -7954,26 +7960,16 @@ export function listDeposits(): Promise<DepositAnswer<{ deposits?: Deposits }>> 
 }
 
 /** PUT /api/group/members/{id}/roles/keeper: gives the member this instance's
- *  deposit. `recoveryCode` is the recovery code, in four groups of five; it comes
- *  with the first deposit only and is stored nowhere, so it has to be shown
- *  and written down then. Answers a SecretsRefusal for a paired phone's
- *  session. */
-export function askKeeper(memberId: string): Promise<DepositAnswer<{ keeper?: KeeperRole; recoveryCode?: string }>> {
+ *  deposit, which each of its recovery codes opens. Answers a SecretsRefusal
+ *  for a paired phone's session. */
+export function askKeeper(memberId: string): Promise<DepositAnswer<{ keeper?: KeeperRole }>> {
   return fetchKeyJSON(`/api/group/members/${encodeURIComponent(memberId)}/roles/keeper`, { method: "PUT" });
 }
 
 /** DELETE /api/group/members/{id}/roles/keeper: takes the deposit back.
- *  `told` is false when the member could not be reached. With the last
- *  keeper gone the recovery code is void, and `codeGone` says so. */
-export function withdrawKeeper(memberId: string): Promise<DepositAnswer<{ told?: boolean; codeGone?: boolean }>> {
+ *  `told` is false when the member could not be reached. */
+export function withdrawKeeper(memberId: string): Promise<DepositAnswer<{ told?: boolean }>> {
   return fetchKeyJSON(`/api/group/members/${encodeURIComponent(memberId)}/roles/keeper`, { method: "DELETE" });
-}
-
-/** POST /api/group/deposit/code: replaces the recovery code and seals every
- *  keeper's deposit for the new one. The answer is the one time it is shown.
- *  Answers a SecretsRefusal like askKeeper. */
-export function newDepositCode(): Promise<DepositAnswer<{ recoveryCode?: string }>> {
-  return fetchKeyJSON("/api/group/deposit/code", { method: "POST" });
 }
 
 /** POST /api/group/deposit/renew: sends the keepers a fresh deposit where the

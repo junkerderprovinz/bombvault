@@ -566,14 +566,6 @@ picture("offsite/emergency", DESKTOP, async (page) => {
   await expect(dialog(page).getByRole("radio").first()).toBeVisible();
 });
 
-picture("offsite/recovery-code", DESKTOP, async (page) => {
-  await page.goto("/instances");
-  await instance(page, "self").getByRole("button", { name: t("keeper.window.title"), exact: true }).click();
-  await dialog(page).getByRole("button", { name: t("keeper.own.newCode") }).click();
-  await dialog(page).getByRole("button", { name: t("keeper.own.newCode") }).click();
-  await expect(page.getByTestId("recovery-code")).toBeVisible();
-});
-
 picture("offsite/receiver", TALL, async (page) => {
   await page.goto("/instances");
   await instance(page, "self").getByRole("button", { name: t("receiver.server.title"), exact: true }).click();

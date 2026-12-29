@@ -1097,14 +1097,13 @@ const RECEIVED = [
 ];
 
 const DEPOSITS = {
-  codeSince: iso(NOW - 40 * DAY),
-  sent: [{ memberId: GROUP_ID.nas, name: "Offsite NAS", state: "held", sentAt: iso(NOW - 6 * HOUR) }],
+  codeSince: "",
+  codes: 5,
+  codesNeeded: false,
+  sent: [{ memberId: GROUP_ID.nas, name: "Offsite NAS", state: "held", sentAt: iso(NOW - 6 * HOUR), singleCode: false }],
   kept: [{ ownerId: GROUP_ID.office, ownerName: "office", state: "held", createdAt: iso(NOW - 30 * DAY), updatedAt: iso(NOW - DAY) }],
   releases: [],
 };
-
-/** The recovery code a new key deposit is sealed with, shown once. */
-const RECOVERY_CODE = "R4TW8-KQ2MX-7HNPD-V9CJL";
 
 const ZFS_SERVER = {
   id: "zfs-backup",
@@ -1363,7 +1362,6 @@ export async function stageDemo(page: Page, demo: Demo): Promise<void> {
   await json("/api/group", GROUP);
   await json("/api/group/roles", { ok: true, members: ROLES, self: SELF_ROLES });
   await json("/api/group/deposits", { ok: true, deposits: DEPOSITS });
-  await ok("/api/group/deposit/code", { ok: true, recoveryCode: RECOVERY_CODE });
   await json("/api/fleet/peers", { ok: true, peers: PEERS });
   await json("/api/fleet/mesh-offers", { ok: true, offers: [] });
   await json("/api/pull/sources", { ok: true, sources: [] });

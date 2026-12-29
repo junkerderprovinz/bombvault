@@ -299,13 +299,11 @@ export function useRoleSwitch({
   const uncopied = !!(reached && (reached.noDestination || reached.destinationOff));
 
   const named = (key: TranslationKey) => t(key).replaceAll("{peer}", () => instance.name);
-  // The last keeper takes the recovery code with it.
-  const lastKeeper = state.deposits.sent.every((d) => d.memberId === instance.memberId);
   const warnings: Record<RoleKind, string> = {
     receiver: named("instances.role.offReceiver"),
     fetcher: named("instances.role.offFetcher"),
     zfs: named("instances.role.offZfs"),
-    keeper: named(lastKeeper ? "keeper.offLast" : "instances.role.offKeeper"),
+    keeper: named("instances.role.offKeeper"),
   };
 
   async function switchOff(role: RoleKind) {
@@ -317,7 +315,6 @@ export function useRoleSwitch({
         }
         // A keeper that did not hear still holds the deposit.
         else if (!res.told) push(t("keeper.notTold").replaceAll("{peer}", () => instance.name), "warn");
-        if (res.ok && res.codeGone) push(t("keeper.codeGone"), "warn");
         await state.reloadDeposits();
         return;
       }
@@ -370,7 +367,13 @@ export function useRoleSwitch({
         <ZFSRoleDialog instance={instance} replicas={state.data.replicas} peers={peers} onClose={() => setAsking(null)} onSent={sent} />
       )}
       {asking === "keeper" && (
-        <KeeperDialog instance={instance} hasCode={state.deposits.codeSince !== ""} onClose={() => setAsking(null)} onDone={sent} />
+        <KeeperDialog
+          instance={instance}
+          codes={state.deposits.codes}
+          onCodes={() => void state.reloadDeposits()}
+          onClose={() => setAsking(null)}
+          onDone={sent}
+        />
       )}
       {(asking === "receiver" || asking === "fetcher") && (
         <RoleAskDialog

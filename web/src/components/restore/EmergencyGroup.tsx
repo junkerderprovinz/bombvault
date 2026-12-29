@@ -1,6 +1,6 @@
 // The way into an emergency through the group: another instance keeps the
 // sealed recovery kit of the install that is gone. This server asks for it, a
-// person at that instance allows it, and the recovery code opens it here.
+// person at that instance allows it, and a recovery code opens it here.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";

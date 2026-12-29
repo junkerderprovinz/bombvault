@@ -8,9 +8,10 @@
 // empty state, and each card as tall as what it holds. On the desktop: the
 // 40px rhythm, cards side by side of one size, the net
 // picture in the arrangement that fits, a role asked for from its tile, a key
-// deposit made with its recovery code shown once, and the addresses /receiver,
+// deposit made from its tile, and the addresses /receiver,
 // /pull and /fleet with their hash forms.
 // German, because its labels run longest.
+import { componentText } from "@glimstone/core";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expectClearOfPageActions, expectPageActionsCoverNothing } from "./pageActions";
 import { blockServerLook } from "./serverLook";
@@ -357,7 +358,8 @@ const SELF_ROLES = {
   keeper: [{ memberId: MEMBER, name: MEMBER_NAME }],
 };
 
-const CODE = "K7QF2-M9XRT-4HPLD-W3NVC";
+const CODES = ["aaaaa-bbbbb-ccccc-ddddd", "eeeee-fffff-ggggg-hhhhh", "jjjjj-kkkkk-mmmmm-nnnnn", "ppppp-qqqqq-rrrrr-sssss", "ttttt-uuuuu-vvvvv-wwwww"];
+const words = componentText("de").encryptionCard;
 
 const release = (id: string, over: Record<string, unknown>) => ({
   id,
@@ -378,11 +380,13 @@ const release = (id: string, over: Record<string, unknown>) => ({
 // Every state a keeper's line and a kept deposit can show, a request from an
 // instance this server knows and one from an instance it has never seen.
 const DEPOSITS = {
-  codeSince: iso(40 * 86400),
+  codeSince: "",
+  codes: 3,
+  codesNeeded: false,
   sent: [
-    { memberId: MEMBER, name: MEMBER_NAME, state: "held", sentAt: iso(3 * 3600) },
-    { memberId: "member-5", name: "Nachbarschafts-Tower Familie Oberhuber", state: "stale", sentAt: iso(9 * 86400) },
-    { memberId: "member-6", name: "Ferienhaus Wolfgangsee", state: "declined", sentAt: iso(70 * 86400) },
+    { memberId: MEMBER, name: MEMBER_NAME, state: "held", sentAt: iso(3 * 3600), singleCode: false },
+    { memberId: "member-5", name: "Nachbarschafts-Tower Familie Oberhuber", state: "stale", sentAt: iso(9 * 86400), singleCode: false },
+    { memberId: "member-6", name: "Ferienhaus Wolfgangsee", state: "declined", sentAt: iso(70 * 86400), singleCode: false },
   ],
   kept: [
     { ownerId: MEMBER, ownerName: MEMBER_NAME, state: "held", createdAt: iso(30 * 86400), updatedAt: iso(5 * 3600) },
@@ -402,7 +406,7 @@ const DEPOSITS = {
   ],
 };
 
-const NO_DEPOSITS = { codeSince: "", sent: [], kept: [], releases: [] };
+const NO_DEPOSITS = { codeSince: "", codes: 5, codesNeeded: false, sent: [], kept: [], releases: [] };
 
 const REPLICA = {
   target: { kind: "peer", id: MEMBER },
@@ -464,6 +468,9 @@ async function stage(page: Page, { empty = false, away = false }: Staged = {}): 
     self: empty ? { receiver: [], fetcher: [], zfs: [], keeper: [] } : SELF_ROLES,
   });
   await json("**/api/group/deposits", { ok: true, deposits: empty ? NO_DEPOSITS : DEPOSITS });
+  await json("**/api/encryption", { ok: true, offered: true, recoverable: true, encrypted: true, readable: false, codes: 3, exportLocked: true, passwordWaits: [] });
+  await json("**/api/encryption/codes", { ok: true, codes: CODES });
+  await json("**/api/signin/v1/me", { role: "admin", via: "password", owner: true, password: true, twoFactor: false, recoveryLeft: 0, fresh: true, askPassword: true });
   await json("**/api/group/members/*/repos", { ok: true, instanceName: MEMBER_NAME, repos: MEMBER_REPOS });
   await json("**/api/zfs/receive/requests", empty ? [] : ZFS_REQUESTS);
   await json("**/api/zfs/replica/local-pools", [{ name: "sicherung", sizeBytes: 8 * 1024 ** 4, freeBytes: 3.1 * 1024 ** 4 }]);
@@ -739,9 +746,8 @@ for (const width of [320, 360]) {
     await expect(page.getByRole("dialog", { name: "Empfangsserver" }).getByText("schwiegereltern-tower-gmunden-keller")).toBeVisible();
   });
 
-  test(`the key deposits @ ${width}px fit the screen, the recovery code included`, async ({ page }, testInfo) => {
+  test(`the key deposits @ ${width}px fit the screen, new recovery codes included`, async ({ page }, testInfo) => {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the phone rhythm lives below 48rem");
-    await page.route("**/api/group/deposit/code", (route) => route.fulfill({ json: { ok: true, recoveryCode: CODE } }));
     await openPage(page, width);
     await card(page, "self").getByRole("button", { name: "Hinterlegung", exact: true }).click();
     const win = page.getByRole("dialog", { name: /^Hinterlegung/ });
@@ -751,17 +757,13 @@ for (const width of [320, 360]) {
     await expect(win.locator('[data-release="rel2"]').getByText("Hier noch nie gesehen")).toBeVisible();
     await expectDialogFits(page, win);
 
-    await win.getByRole("button", { name: "Neuen Code erstellen" }).click();
-    await win.getByRole("button", { name: "Wirklich einen neuen Code erstellen?" }).click();
-    // On a phone the sheet's name carries its hint, which speaks of the code
-    // too, so only the start of the name tells the windows apart.
-    const code = page.getByRole("dialog", { name: /^Wiederherstellungscode/ });
-    await expect(code.getByTestId("recovery-code").locator("li")).toHaveText(CODE.split("-"));
-    await expectDialogFits(page, code);
-    await expect(code.getByRole("button", { name: "Fertig" })).toBeDisabled();
-    await code.getByRole("switch", { name: "Ich habe den Code aufgeschrieben" }).click();
-    await code.getByRole("button", { name: "Fertig" }).click();
-    await expect(code).toHaveCount(0);
+    await win.getByTestId("recovery-codes").getByRole("button", { name: words.codesAgain }).click();
+    await win.getByTestId("recovery-codes").getByRole("button", { name: words.confirmButton.overwrite }).click();
+    const codes = page.getByRole("dialog", { name: words.codes, exact: true });
+    await expect(codes.getByRole("listitem")).toHaveText(CODES);
+    await expectDialogFits(page, codes);
+    await codes.getByRole("button", { name: words.saved }).click();
+    await expect(codes).toHaveCount(0);
   });
 
   test(`the key keeper's dialogs @ ${width}px fit the screen`, async ({ page }, testInfo) => {
@@ -925,7 +927,7 @@ test("a Receiver is asked where it keeps the copies", async ({ page }, testInfo)
   expect(sent).toEqual([expect.objectContaining({ store: "share" })]);
 });
 
-test("a key deposit is made from its tile, and the recovery code stays until it is written down", async ({ page }, testInfo) => {
+test("a key deposit is made from its tile once there are recovery codes", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1280", "the flow runs once, on the desktop");
   const sent: string[] = [];
   let deposits: unknown = NO_DEPOSITS;
@@ -933,9 +935,9 @@ test("a key deposit is made from its tile, and the recovery code stays until it 
   await page.route("**/api/group/members/*/roles/keeper", async (route) => {
     sent.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
     const keeper = { state: "held", at: iso(0) };
-    deposits = { ...NO_DEPOSITS, codeSince: iso(0), sent: [{ memberId: MEMBER, name: MEMBER_NAME, state: "held", sentAt: iso(0) }] };
+    deposits = { ...NO_DEPOSITS, sent: [{ memberId: MEMBER, name: MEMBER_NAME, state: "held", sentAt: iso(0), singleCode: false }] };
     members = [{ ...ROLES[0], byMember: { ...ROLES[0].byMember, keeper } }, ROLES[1]];
-    await route.fulfill({ json: { ok: true, keeper, recoveryCode: CODE } });
+    await route.fulfill({ json: { ok: true, keeper } });
   });
   await openPage(page, testInfo.project.use.viewport!.width);
   await page.route("**/api/group/roles", (route) => route.fulfill({ json: { ok: true, members, self: SELF_ROLES } }));
@@ -960,25 +962,7 @@ test("a key deposit is made from its tile, and the recovery code stays until it 
   await dialog.getByRole("button", { name: "Hinterlegen" }).click();
   expect(sent).toEqual([`PUT /api/group/members/${MEMBER}/roles/keeper`]);
 
-  const code = page.getByRole("dialog", { name: "Wiederherstellungscode" });
-  await expect(code.getByTestId("recovery-code").locator("li")).toHaveText(CODE.split("-"));
-  await expectDialogFits(page, "Wiederherstellungscode", { desktop: true });
-  // The four groups stand in one row and are the largest text of the window.
-  const groups = await code
-    .getByTestId("recovery-code")
-    .locator("li")
-    .evaluateAll((els) => els.map((el) => ({ top: Math.round(el.getBoundingClientRect().top), size: parseFloat(getComputedStyle(el).fontSize) })));
-  expect(new Set(groups.map((g) => g.top)).size).toBe(1);
-  expect(groups[0].size).toBeGreaterThanOrEqual(20);
-  const done = code.getByRole("button", { name: "Fertig" });
-  await expect(done).toBeDisabled();
-  await page.keyboard.press("Escape");
-  await page.mouse.click(5, 5);
-  await expect(code).toBeVisible();
-  await code.getByRole("switch", { name: "Ich habe den Code aufgeschrieben" }).click();
-  await done.click();
-  await expect(code).toHaveCount(0);
-  await expect(page.getByText("K7QF2")).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
   await expect(tile).toHaveAttribute("data-state", "on");
   await expect(card(page, "self").getByRole("button", { name: "Hinterlegung", exact: true })).toBeVisible();
 });
@@ -993,7 +977,7 @@ test("the key deposits on the desktop: every line fits, and a request is allowed
   await openPage(page, testInfo.project.use.viewport!.width);
   await card(page, "self").getByRole("button", { name: "Hinterlegung", exact: true }).click();
   const win = page.getByRole("dialog", { name: /^Hinterlegung/ });
-  await expect(win.getByTestId("code-since")).toContainText("Wiederherstellungscode erstellt am");
+  await expect(win.getByTestId("recovery-codes")).toContainText("3");
   await expect(win.locator("[data-keeper]")).toHaveText([/Aktiv/, /Veraltet.*Jetzt senden/, /Dort gelöscht.*Erneut anfragen/]);
   // An answered request is not listed, and the one from an unknown instance says so.
   await expect(win.locator("[data-release]")).toHaveCount(2);
