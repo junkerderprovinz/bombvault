@@ -12055,7 +12055,7 @@ export const de: Translations = {
   "whatsNew.rcloneDelete": "Jedes rclone-Remote lässt sich jetzt löschen, solange nichts es mehr benutzt. Du findest den Knopf unter „Speicherort hinzufügen“, „Eigene rclone-Konfiguration“.",
   "whatsNew.foreignPool": "Holst du eine VM von einem anderen TrueNAS zurück, wählst du beim Wiederherstellen, in welchen Pool ihre Datenträger kommen.",
   "whatsNew.sharedGiveUp": "Wer ein Repository mit anderen teilt, kann es wieder aufgeben. Die Sicherungen darin bleiben.",
-  "whatsNew.phonePictures": "SMS kommen jetzt mit Bildern und Gruppennachrichten ins Backup.",
+  "whatsNew.phonePictures": "SMS kommen jetzt mit Bildern und Gruppennachrichten in die Sicherung.",
   "whatsNew.phoneAccounts": "Kontakte und Termine aus Konten kommen auf Wunsch mit. Der Schalter heißt „Auch aus Konten“.",
   "whatsNew.phonePlanEdit": "Tippst du auf einen eigenen Plan, kannst du ihn ändern.",
   "whatsNew.phoneNoticesPage": "Die Benachrichtigungen haben in den Einstellungen eine eigene Seite.",
