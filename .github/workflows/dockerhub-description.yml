@@ -25,5 +25,5 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ vars.DOCKERHUB_USERNAME }}/bombvault
-          short-description: "Backup and full disaster recovery for Unraid: Docker containers, KVM VMs and the USB flash."
+          short-description: "Backup and disaster recovery for your server: Docker containers, VMs and folders, encrypted."
           enable-url-completion: true
