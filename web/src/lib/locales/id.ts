@@ -932,6 +932,8 @@ const id: Partial<Translations> = {
   "rclone.title": "Off-site (rclone)",
   "rclone.hint": "Tempel konfigurasi rclone untuk mencadangkan ke cloud (Backblaze B2, S3, Google Drive, …). Disimpan terenkripsi. SMB/NFS tidak memerlukan rclone: mount share di Unraid dan atur Jalur Pencadangan ke sana.",
   "rclone.configured": "Remote yang dikonfigurasi",
+  "rclone.usedBy": "Dipakai oleh {list}",
+  "rclone.deleted": "Remote {name} dihapus",
   "rclone.pathHint": "Lalu atur Jalur Pencadangan ke \"rclone:<remote>:<bucket>/jalur\" untuk mengirim bagian itu off-site.",
   "cloud.title": "Login bawaan",
   "cloud.hint": "Login yang dipakai BombVault di mana pun tidak ada yang lain disebutkan, misalnya saat pemulihan di instalasi baru. Rahasia disimpan terenkripsi dan tidak pernah ditampilkan lagi.",

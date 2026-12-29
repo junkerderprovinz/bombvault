@@ -932,6 +932,8 @@ const et: Partial<Translations> = {
   "rclone.title": "Väline (rclone)",
   "rclone.hint": "Kleebi rclone seadistus, et varundada pilve (Backblaze B2, S3, Google Drive, …). Salvestatakse krüpteeritult. SMB/NFS ei vaja rclone'i: haagi jagatud kaust Unraidis ja määra varunduse rada sellele.",
   "rclone.configured": "Seadistatud kaugasukohad",
+  "rclone.usedBy": "Kasutab {list}",
+  "rclone.deleted": "Kaugasukoht {name} kustutatud",
   "rclone.pathHint": "Seejärel määra varunduse rada „rclone:<remote>:<bucket>/rada”, et saata see valdkond väljapoole.",
   "cloud.title": "Vaikimisi sisselogimine",
   "cloud.hint": "Sisselogimisandmed, mida BombVault kasutab kõikjal, kus muid pole nimetatud, näiteks taastamisel uuele paigaldusele. Saladused salvestatakse krüpteeritult ja neid ei näidata enam kunagi.",

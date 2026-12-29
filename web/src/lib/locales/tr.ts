@@ -631,6 +631,8 @@ const tr: Partial<Translations> = {
   "rclone.title": "Dış konum (rclone)",
   "rclone.hint": "Buluta yedeklemek için bir rclone yapılandırması yapıştır (Backblaze B2, S3, Google Drive, …). Şifreli olarak saklanır. SMB/NFS rclone gerektirmez: paylaşımı Unraid'e bağla ve buna bir Yedekleme Yolu ayarla.",
   "rclone.configured": "Yapılandırılmış uzak konumlar",
+  "rclone.usedBy": "Kullanan: {list}",
+  "rclone.deleted": "{name} uzak konumu silindi",
   "rclone.pathHint": "Ardından o bölümü site dışına göndermek için bir Yedekleme Yolunu “rclone:<remote>:<bucket>/path” olarak ayarla.",
   "cloud.title": "Varsayılan oturum açma",
   "cloud.hint": "BombVault'un başka bir şey belirtilmeyen her yerde kullandığı oturum açma bilgisi, örneğin yeni bir kurulumda geri yükleme için. Gizli bilgiler şifreli saklanır ve bir daha gösterilmez.",

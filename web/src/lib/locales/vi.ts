@@ -626,6 +626,8 @@ const vi: Partial<Translations> = {
   "rclone.title": "Ngoại vi (rclone)",
   "rclone.hint": "Dán cấu hình rclone để sao lưu lên đám mây (Backblaze B2, S3, Google Drive, …). Nó được lưu trữ mã hóa. SMB/NFS không cần rclone: gắn kết share trên Unraid và đặt Đường dẫn sao lưu trỏ tới đó.",
   "rclone.configured": "Các remote đã cấu hình",
+  "rclone.usedBy": "Được dùng bởi {list}",
+  "rclone.deleted": "Đã xóa remote {name}",
   "rclone.pathHint": "Sau đó đặt Đường dẫn sao lưu thành \"rclone:<remote>:<bucket>/path\" để gửi phần đó ra ngoại vi.",
   "cloud.title": "Thông tin đăng nhập mặc định",
   "cloud.hint": "Thông tin đăng nhập BombVault dùng ở mọi nơi không chỉ định cái khác, ví dụ khi khôi phục trên một bản cài mới. Bí mật được lưu mã hóa và không bao giờ hiển thị lại.",

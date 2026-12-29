@@ -932,6 +932,8 @@ const hi: Partial<Translations> = {
   "rclone.title": "ऑफ़-साइट (rclone)",
   "rclone.hint": "क्लाउड पर बैकअप लेने के लिए rclone कॉन्फ़िगरेशन पेस्ट करें (Backblaze B2, S3, Google Drive, …)। यह एन्क्रिप्टेड सहेजा जाता है। SMB/NFS को rclone की ज़रूरत नहीं: Unraid पर शेयर माउंट करें और उस पर एक बैकअप पथ सेट करें।",
   "rclone.configured": "कॉन्फ़िगर किए गए रिमोट",
+  "rclone.usedBy": "इस्तेमाल करने वाले: {list}",
+  "rclone.deleted": "रिमोट {name} मिटा दिया गया",
   "rclone.pathHint": "फिर उस सेक्शन को ऑफ़-साइट भेजने के लिए बैकअप पथ को \"rclone:<remote>:<bucket>/path\" सेट करें।",
   "cloud.title": "डिफ़ॉल्ट साइन इन",
   "cloud.hint": "वह साइन इन जिसे BombVault हर उस जगह इस्तेमाल करता है जहाँ कोई दूसरा नहीं बताया गया, जैसे नई इंस्टॉलेशन पर रिकवरी। गुप्त जानकारी एन्क्रिप्ट करके रखी जाती है और फिर कभी नहीं दिखाई जाती।",

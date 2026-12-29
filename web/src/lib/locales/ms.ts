@@ -932,6 +932,8 @@ const ms: Partial<Translations> = {
   "rclone.title": "Luar tapak (rclone)",
   "rclone.hint": "Tampal konfigurasi rclone untuk menyandarkan ke awan (Backblaze B2, S3, Google Drive, …). Disimpan secara disulitkan. SMB/NFS tidak memerlukan rclone: mount perkongsian dalam Unraid dan tetapkan Laluan Sandaran kepadanya.",
   "rclone.configured": "Remote yang dikonfigurasikan",
+  "rclone.usedBy": "Digunakan oleh {list}",
+  "rclone.deleted": "Remote {name} dipadam",
   "rclone.pathHint": "Kemudian tetapkan Laluan Sandaran kepada \"rclone:<remote>:<bucket>/laluan\" untuk menghantar bahagian itu ke luar tapak.",
   "cloud.title": "Log masuk lalai",
   "cloud.hint": "Log masuk yang digunakan BombVault di mana-mana yang tiada lain dinyatakan, contohnya semasa pemulihan pada pemasangan baharu. Rahsia disimpan secara tersulit dan tidak dipaparkan lagi.",

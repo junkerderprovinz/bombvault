@@ -631,6 +631,8 @@ const ar: Partial<Translations> = {
   "rclone.title": "خارج الموقع (rclone)",
   "rclone.hint": "لصق إعداد rclone يتيح النسخ الاحتياطي إلى السحابة (Backblaze B2 وS3 وGoogle Drive …). يُخزَّن مشفَّراً. لا يحتاج SMB/NFS إلى rclone: تُركَّب المشاركة على Unraid ويُضبط مسار نسخ احتياطي عليها.",
   "rclone.configured": "الوجهات البعيدة المُعدَّة",
+  "rclone.usedBy": "يستخدمها {list}",
+  "rclone.deleted": "حُذفت الوجهة البعيدة {name}",
   "rclone.pathHint": "ثم يُضبط مسار نسخ احتياطي على «rclone:<remote>:<bucket>/path» لإرسال هذا القسم خارج الموقع.",
   "cloud.title": "بيانات تسجيل الدخول الافتراضية",
   "cloud.hint": "بيانات تسجيل الدخول التي يستخدمها BombVault في كل مكان لا تُذكر فيه غيرها، مثل الاستعادة على تثبيت جديد. تُحفظ الأسرار مشفّرة ولا تُعرض مرة أخرى.",

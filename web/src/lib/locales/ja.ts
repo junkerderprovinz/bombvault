@@ -626,6 +626,8 @@ const ja: Partial<Translations> = {
   "rclone.title": "オフサイト (rclone)",
   "rclone.hint": "rclone 設定を貼り付けてクラウド（Backblaze B2、S3、Google Drive など）へバックアップします。暗号化して保存されます。SMB/NFS には rclone は不要です。共有を Unraid にマウントし、バックアップパスをそこに設定してください。",
   "rclone.configured": "設定済みリモート",
+  "rclone.usedBy": "使用先: {list}",
+  "rclone.deleted": "リモート {name} を削除しました",
   "rclone.pathHint": "次にバックアップパスを「rclone:<remote>:<bucket>/path」に設定すると、そのセクションがオフサイトに送られます。",
   "cloud.title": "既定のログイン情報",
   "cloud.hint": "ほかに指定がない場所で BombVault が使うログイン情報です。たとえば新しいインストールでの復元に使います。シークレットは暗号化して保存され、二度と表示されません。",

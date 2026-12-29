@@ -932,6 +932,8 @@ const ca: Partial<Translations> = {
   "rclone.title": "Extern (rclone)",
   "rclone.hint": "Enganxa una configuració rclone per fer còpia al núvol (Backblaze B2, S3, Google Drive, …). Es desa xifrada. SMB/NFS no necessiten rclone: munta la compartició a Unraid i apunta un camí de còpia cap a ella.",
   "rclone.configured": "Remots configurats",
+  "rclone.usedBy": "Usat per {list}",
+  "rclone.deleted": "Remot {name} suprimit",
   "rclone.pathHint": "Després, configura un camí de còpia a «rclone:<remote>:<bucket>/camí» per enviar aquesta secció a l'extern.",
   "cloud.title": "Inici de sessió per defecte",
   "cloud.hint": "Les dades d'inici de sessió que BombVault fa servir arreu on no se n'indiquen d'altres, per exemple en una recuperació en una instal·lació nova. Els secrets es desen xifrats i no es tornen a mostrar.",

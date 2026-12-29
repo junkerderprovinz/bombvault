@@ -310,7 +310,7 @@ func clearOffsiteFields(st *store.Settings, primaries []string) {
 func (s *Service) dropDestinationSignIn(d store.OffsiteTarget) {
 	if remote, ok := strings.CutPrefix(d.Repo, "rclone:"); ok {
 		if name, _, ok := strings.Cut(remote, ":"); ok {
-			s.removeRcloneRemote(name)
+			_ = s.RemoveRcloneRemote(name)
 		}
 	}
 	if d.CredsRef != "" {

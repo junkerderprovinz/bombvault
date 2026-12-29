@@ -631,6 +631,8 @@ const fr: Partial<Translations> = {
   "rclone.title": "Hors site (rclone)",
   "rclone.hint": "Collez une configuration rclone pour sauvegarder dans le cloud (Backblaze B2, S3, Google Drive, …). Elle est stockée chiffrée. SMB/NFS n'ont pas besoin de rclone : montez le partage sur Unraid et pointez-y un chemin de sauvegarde.",
   "rclone.configured": "Remotes configurés",
+  "rclone.usedBy": "Utilisé par {list}",
+  "rclone.deleted": "Remote {name} supprimé",
   "rclone.pathHint": "Puis définissez un chemin de sauvegarde sur « rclone:<remote>:<bucket>/path » pour envoyer cette section hors site.",
   "cloud.title": "Identifiants de connexion par défaut",
   "cloud.hint": "Les identifiants de connexion que BombVault utilise partout où aucun n'est indiqué, par exemple pour une restauration sur une installation neuve. Les secrets sont stockés chiffrés et ne sont plus jamais affichés.",

@@ -631,6 +631,8 @@ const he: Partial<Translations> = {
   "rclone.title": "מחוץ לאתר (rclone)",
   "rclone.hint": "הדבקת תצורת rclone מאפשרת לגבות לענן (Backblaze B2, S3, Google Drive, …). נשמרת מוצפנת. SMB/NFS אינם צריכים rclone: יש לעגן את השיתוף ב-Unraid ולהצביע אליו בנתיב גיבוי.",
   "rclone.configured": "יעדים מרוחקים מוגדרים",
+  "rclone.usedBy": "בשימוש של {list}",
+  "rclone.deleted": "היעד המרוחק {name} נמחק",
   "rclone.pathHint": "ואז יש להגדיר נתיב גיבוי אל „rclone:<remote>:<bucket>/path‟ כדי לשלוח תחום זה מחוץ לאתר.",
   "cloud.title": "פרטי התחברות ברירת מחדל",
   "cloud.hint": "פרטי ההתחברות ש-BombVault משתמש בהם בכל מקום שלא צוינו אחרים, למשל בשחזור על התקנה חדשה. סודות נשמרים מוצפנים ולא מוצגים שוב לעולם.",

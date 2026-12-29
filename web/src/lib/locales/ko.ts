@@ -626,6 +626,8 @@ const ko: Partial<Translations> = {
   "rclone.title": "오프사이트 (rclone)",
   "rclone.hint": "rclone 설정을 붙여넣어 클라우드(Backblaze B2, S3, Google Drive 등)로 백업합니다. 암호화하여 저장됩니다. SMB/NFS는 rclone이 필요 없습니다. Unraid에 공유를 마운트하고 백업 경로를 그곳으로 설정하세요.",
   "rclone.configured": "구성된 원격",
+  "rclone.usedBy": "사용하는 곳: {list}",
+  "rclone.deleted": "원격 {name}을(를) 삭제했습니다",
   "rclone.pathHint": "그런 다음 백업 경로를 \"rclone:<remote>:<bucket>/path\"로 설정하면 해당 섹션이 오프사이트로 전송됩니다.",
   "cloud.title": "기본 로그인 정보",
   "cloud.hint": "다른 지정이 없는 곳에서 BombVault가 쓰는 로그인 정보입니다. 예를 들어 새 설치에서 복구할 때 씁니다. 비밀 정보는 암호화되어 저장되며 다시 표시되지 않습니다.",

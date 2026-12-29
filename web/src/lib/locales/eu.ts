@@ -932,6 +932,8 @@ const eu: Partial<Translations> = {
   "rclone.title": "Kanpokoa (rclone)",
   "rclone.hint": "Itsatsi rclone konfigurazio bat hodeian babeskopia egiteko (Backblaze B2, S3, Google Drive, …). Zifratuta gordetzen da. SMB/NFS-ek ez dute rclone behar: muntatu partekatzea Unraid-en eta ezarri Babeskopia-bide bat hara.",
   "rclone.configured": "Konfiguratutako urrunekoak",
+  "rclone.usedBy": "Erabiltzaileak: {list}",
+  "rclone.deleted": "{name} urrunekoa ezabatu da",
   "rclone.pathHint": "Ondoren, ezarri babeskopia-bide bat «rclone:<remote>:<bucket>/bidea» gisa atal hau kanpora bidaltzeko.",
   "cloud.title": "Saio-hasiera lehenetsia",
   "cloud.hint": "BombVault-ek beste bat adierazita ez dagoen lekuetan erabiltzen duen saio-hasiera, adibidez instalazio berri batean berreskuratzeko. Sekretuak zifratuta gordetzen dira eta ez dira berriro erakusten.",

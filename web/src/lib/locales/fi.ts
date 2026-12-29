@@ -631,6 +631,8 @@ const fi: Partial<Translations> = {
   "rclone.title": "Etäsijainti (rclone)",
   "rclone.hint": "Liitä rclone-määritys varmuuskopioidaksesi pilveen (Backblaze B2, S3, Google Drive, …). Se tallennetaan salattuna. SMB/NFS eivät tarvitse rclonea: liitä jako Unraidiin ja osoita varmuuskopiopolku siihen.",
   "rclone.configured": "Määritetyt etäsijainnit",
+  "rclone.usedBy": "Käyttää: {list}",
+  "rclone.deleted": "Etäsijainti {name} poistettu",
   "rclone.pathHint": "Aseta sitten varmuuskopiopolku muotoon „rclone:<remote>:<bucket>/path” lähettääksesi kyseisen osion etäkohteeseen.",
   "cloud.title": "Oletuskirjautuminen",
   "cloud.hint": "Kirjautumistiedot, joita BombVault käyttää kaikkialla, missä muita ei ole nimetty, esimerkiksi palautuksessa uuteen asennukseen. Salaisuudet tallennetaan salattuina, eikä niitä näytetä enää koskaan.",

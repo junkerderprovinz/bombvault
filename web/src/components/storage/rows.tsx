@@ -93,7 +93,7 @@ export function SettingRow({
       className={`glim-form-row flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0 ${attention ? "rounded-control bg-accentSoft px-3 first:pt-3 last:pb-3" : ""}`}
     >
       {/* A long note wraps beside the control instead of pushing it onto a line of its own. */}
-      <div className={`flex min-w-0 flex-col gap-0.5 ${note ? "flex-1 basis-56" : narrow ? "flex-1 basis-0" : ""}`}>
+      <div className={`flex min-w-0 flex-col gap-0.5 ${narrow ? "flex-1 basis-0" : note ? "flex-1 basis-56" : ""}`}>
         <span className="flex items-center gap-1.5 text-sm text-stone-text">
           {glyph && <span className="inline-flex flex-none">{glyph}</span>}
           {name ??

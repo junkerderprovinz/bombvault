@@ -144,8 +144,9 @@ func rcloneSection(r rcloneRemote) string {
 	return b.String()
 }
 
-// sectionHeaderRe matches an INI section header at the start of a line.
-var sectionHeaderRe = regexp.MustCompile(`(?m)^\[([^\]]+)\]`)
+// sectionHeaderRe matches an INI section header at the start of a line. rclone
+// takes one that is indented as well.
+var sectionHeaderRe = regexp.MustCompile(`(?m)^[ \t]*\[([^\]]+)\]`)
 
 // appendRcloneSection adds r to conf, replacing any section of the same name.
 //
@@ -239,7 +240,7 @@ func splitRcloneSections(conf string) []rcloneBlock {
 		if i+1 < len(idx) {
 			end = idx[i+1][0]
 		}
-		out = append(out, rcloneBlock{name: conf[m[2]:m[3]], text: conf[m[0]:end]})
+		out = append(out, rcloneBlock{name: strings.TrimSpace(conf[m[2]:m[3]]), text: conf[m[0]:end]})
 	}
 	return out
 }

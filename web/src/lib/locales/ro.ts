@@ -628,6 +628,8 @@ const ro: Partial<Translations> = {
   "rclone.title": "În afara sitului (rclone)",
   "rclone.hint": "Lipește o configurație rclone pentru a face copii de rezervă în cloud (Backblaze B2, S3, Google Drive, …). Este stocată criptat. SMB/NFS nu necesită rclone: montează partajarea pe Unraid și setează o cale de copiere de rezervă către aceasta.",
   "rclone.configured": "Destinații configurate",
+  "rclone.usedBy": "Folosită de {list}",
+  "rclone.deleted": "Destinația {name} a fost ștearsă",
   "rclone.pathHint": "Apoi setează o cale de copiere de rezervă către „rclone:<remote>:<bucket>/path” pentru a trimite acea secțiune în afara sitului.",
   "cloud.title": "Date de conectare implicite",
   "cloud.hint": "Datele de conectare pe care BombVault le folosește peste tot unde nu sunt indicate altele, de exemplu la o recuperare pe o instalare nouă. Secretele sunt stocate criptat și nu mai sunt afișate niciodată.",

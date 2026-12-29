@@ -404,6 +404,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/recovery-kit/ack", h.handleRecoveryKitAck)
 	mux.HandleFunc("GET /api/rclone", h.handleRcloneInfo)
 	mux.HandleFunc("POST /api/rclone", h.handleSetRclone)
+	mux.HandleFunc("DELETE /api/rclone/{name}", h.handleRemoveRcloneRemote)
 	mux.HandleFunc("GET /api/cloud", h.handleGetCloud)
 	mux.HandleFunc("POST /api/cloud", h.handleSetCloud)
 	mux.HandleFunc("GET /api/cloud/creds-sets", h.handleGetCloudCredSets)

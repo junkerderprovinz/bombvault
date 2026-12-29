@@ -629,6 +629,8 @@ const nl: Partial<Translations> = {
   "rclone.title": "Off-site (rclone)",
   "rclone.hint": "Plak een rclone-configuratie om naar de cloud te back-uppen (Backblaze B2, S3, Google Drive, …). Deze wordt versleuteld opgeslagen. SMB/NFS hebben geen rclone nodig: mount de share op Unraid en stel er een back-uppad op in.",
   "rclone.configured": "Geconfigureerde remotes",
+  "rclone.usedBy": "Gebruikt door {list}",
+  "rclone.deleted": "Remote {name} verwijderd",
   "rclone.pathHint": "Stel daarna een back-uppad in op „rclone:<remote>:<bucket>/path” om dat onderdeel off-site te sturen.",
   "cloud.title": "Standaard inloggegevens",
   "cloud.hint": "De inloggegevens die BombVault overal gebruikt waar er geen genoemd zijn, bijvoorbeeld bij een herstel op een nieuwe installatie. Geheimen worden versleuteld opgeslagen en nooit meer getoond.",

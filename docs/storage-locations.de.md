@@ -34,7 +34,7 @@ Hast du schon Sicherungen, nimmt die erste Kopie auch alle älteren an den neuen
 | **Cloud-Speicher** | OneDrive, Google Drive, Dropbox, pCloud, Nextcloud | Wird bei vielen Anfragen langsam, kann das Löschen nicht verweigern |
 | **Aus deiner Gruppe** | Ein gekoppeltes BombVault | Siehe [Empfangsserver](receiver.md#receiving-server) |
 
-Für alles andere gibt es **Eigene rclone-Konfiguration**, dort fügst du Remotes aus einer `rclone.conf` ein.
+Für alles andere gibt es **Eigene rclone-Konfiguration**, dort fügst du Remotes aus einer `rclone.conf` ein und löschst sie wieder, sobald nichts sie mehr verwendet.
 
 ## Hinweise je Dienst {#service-notes}
 

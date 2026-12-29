@@ -474,7 +474,9 @@ func TestAnRcloneRemoteAnOwnFolderUsesStays(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	f.svc.removeRcloneRemote("vault")
+	if err := f.svc.RemoveRcloneRemote("vault"); err == nil {
+		t.Error("the removal was not refused")
+	}
 
 	settings, _ = f.st.GetSettings()
 	if conf, _ := f.svc.decodeRcloneConf(settings); !strings.Contains(conf, "[vault]") {

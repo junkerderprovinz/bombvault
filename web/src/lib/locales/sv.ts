@@ -631,6 +631,8 @@ const sv: Partial<Translations> = {
   "rclone.title": "Off-site (rclone)",
   "rclone.hint": "Klistra in en rclone-konfiguration för att säkerhetskopiera till molnet (Backblaze B2, S3, Google Drive, …). Den lagras krypterad. SMB/NFS behöver ingen rclone: montera resursen på Unraid och peka en säkerhetskopiesökväg mot den.",
   "rclone.configured": "Konfigurerade fjärrlager",
+  "rclone.usedBy": "Används av {list}",
+  "rclone.deleted": "Remote {name} raderad",
   "rclone.pathHint": "Ange sedan en säkerhetskopiesökväg till ”rclone:<remote>:<bucket>/path” för att skicka det avsnittet off-site.",
   "cloud.title": "Standardinloggning",
   "cloud.hint": "Inloggningen BombVault använder överallt där ingen anges, till exempel vid en återställning på en ny installation. Hemligheter lagras krypterade och visas aldrig igen.",

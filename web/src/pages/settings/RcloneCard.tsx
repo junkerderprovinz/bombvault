@@ -4,6 +4,7 @@ import { Button } from "../../components/Button";
 import { IconEye, IconEyeOff } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { RcloneRemoteForm } from "../../components/RcloneRemoteForm";
+import { RcloneRemotes } from "../../components/storage/RcloneRemotes";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { Card } from "../settings/shared";
 import { setRclone } from "../../lib/api";
@@ -65,14 +66,14 @@ export function RcloneCard({
         <RcloneRemoteForm t={t} onAdded={() => refresh()} />
       </div>
 
+      {remotes.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <div className="text-xs font-semibold text-stone-textSub uppercase tracking-widest">{t("rclone.configured")}</div>
+          <RcloneRemotes remotes={remotes} onChanged={refresh} />
+        </div>
+      )}
+
       <Rows>
-        {remotes.length > 0 && (
-          <SettingRow label={t("rclone.configured")}>
-            <span dir="ltr" className="font-mono text-sm text-stone-text text-start">
-              {remotes.join(", ")}
-            </span>
-          </SettingRow>
-        )}
         <SettingRow label={t("rclone.paste")}>
           <Button
             label={t(pasting ? "dashboard.hideCard" : "dashboard.showCard")}
