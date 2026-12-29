@@ -95,6 +95,37 @@ func TestAMemberOpensABombVaultWithoutAPassword(t *testing.T) {
 	}
 }
 
+func TestADotSegmentReachesNoRoute(t *testing.T) {
+	in := fortressInstance(t)
+	pages := servePages(in)
+	for _, c := range []struct{ method, path string }{
+		{http.MethodDelete, "/api/tokens/1%2F..%2F..%2Fhealth"},
+		{http.MethodGet, "/api/mcp/keys/1%2f..%2f..%2f..%2fhealth/activity"},
+		{http.MethodGet, "/api/tokens/%2e%2e/activity"},
+		{http.MethodGet, "/api/tokens/%2E/activity"},
+	} {
+		opened := throughFortress(in, openedRequest(c.method, c.path))
+		if opened.Code != http.StatusBadRequest && codeOf(t, opened) != codeOpenedRefused {
+			t.Errorf("%s %s through the fortress = %d %s", c.method, c.path, opened.Code, opened.Body.String())
+		}
+		r := httptest.NewRequest(c.method, c.path, strings.NewReader("{}"))
+		r.Header.Set("Content-Type", "application/json")
+		r.AddCookie(sessionCookieFor(in.session))
+		w := httptest.NewRecorder()
+		pages.ServeHTTP(w, r)
+		if w.Code != http.StatusBadRequest || w.Header().Get("X-Content-Type-Options") != "nosniff" || !strings.Contains(w.Body.String(), "dot segment") {
+			t.Errorf("%s %s = %d %s", c.method, c.path, w.Code, w.Body.String())
+		}
+	}
+	for _, p := range []string{"/settings/..old", "/settings/a..b", "/settings/.hidden"} {
+		w := httptest.NewRecorder()
+		pages.ServeHTTP(w, httptest.NewRequest(http.MethodGet, p, nil))
+		if w.Code != http.StatusOK {
+			t.Errorf("GET %s = %d %s", p, w.Code, w.Body.String())
+		}
+	}
+}
+
 func TestAnOpenedPageFindsTheWaysInAndTheKeysClosed(t *testing.T) {
 	in := fortressInstance(t)
 	servePages(in)

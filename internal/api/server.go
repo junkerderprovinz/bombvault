@@ -49,7 +49,7 @@ type Server struct {
 // drop or reorder the security headers. The tabs stay outside: the kit sets
 // their headers, and the frame they show must not be refused.
 func NewServer(cfg config.Config, spaFS fs.FS, apiRouter, tabs http.Handler) *Server {
-	pages := securityHeaders(withCompression(NewSPAHandler(spaFS, apiRouter)))
+	pages := securityHeaders(refuseDotSegments(withCompression(NewSPAHandler(spaFS, apiRouter))))
 	if tabs == nil {
 		return &Server{cfg: cfg, handler: pages}
 	}
@@ -64,6 +64,20 @@ func NewServer(cfg config.Config, spaFS fs.FS, apiRouter, tabs http.Handler) *Se
 
 // Handler is what the server answers every request with.
 func (s *Server) Handler() http.Handler { return s.handler }
+
+// refuseDotSegments answers 400 to a path that holds "." or ".." once decoded,
+// so that the routes and every check in front of them read the same address.
+func refuseDotSegments(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for part := range strings.SplitSeq(r.URL.Path, "/") {
+			if part == "." || part == ".." {
+				writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "the path has a dot segment in it"})
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
 
 // securityHeaders sets baseline security headers on every response.
 //
