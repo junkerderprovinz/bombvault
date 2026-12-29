@@ -68,7 +68,7 @@
     <string name="ui_calendar">Calendario</string>
     <string name="ui_calendar_sub">Eventi salvati solo su questo telefono</string>
     <string name="ui_accounts">Anche dagli account</string>
-    <string name="ui_accounts_sub">Le voci ripristinate vengono salvate solo sul telefono, non nell\'account. Su un telefono nuovo accedi prima all\'account, altrimenti alcune compaiono due volte.</string>
+    <string name="ui_accounts_tip">Le voci ripristinate vengono salvate solo sul telefono, non nell\'account. Su un telefono nuovo accedi prima all\'account, altrimenti alcune compaiono due volte.</string>
     <string name="ui_not_allowed">Non consentito da Android</string>
     <string name="ui_wifi_fail">Non è stato possibile salvare le reti Wi-Fi.</string>
     <string name="ui_selected">Selezionati: %1$d</string>

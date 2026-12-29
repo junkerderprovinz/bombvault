@@ -45,8 +45,6 @@ import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimProgressBar
 import io.github.junkerderprovinz.glimstone.GlimStorageMarks
 import io.github.junkerderprovinz.glimstone.GlimText
-import io.github.junkerderprovinz.glimstone.GlimTextStep
-import io.github.junkerderprovinz.glimstone.GlimTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -369,8 +367,7 @@ private fun SignInPage(c: AppController, p: Provider, again: Storage?) = SubPage
     when (val now = step) {
         SignInStep.Idle -> Card {
             Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
-                if (p.mark != null) ProviderHead(p.name, p.mark)
-                GlimText(stringResource(R.string.ui_signin_tip), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+                ProviderHead(p.name, p.mark, stringResource(R.string.ui_signin_tip))
                 Btn(
                     stringResource(R.string.ui_signin_go, p.name), GlimGlyphs.signIn,
                     { work = c.scope.launch { if (again == null) c.signIn.start(p.id) else c.signIn.renew(again) } },

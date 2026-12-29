@@ -68,7 +68,7 @@
     <string name="ui_calendar">Naptár</string>
     <string name="ui_calendar_sub">Csak ezen a telefonon mentett események</string>
     <string name="ui_accounts">A fiókokból is</string>
-    <string name="ui_accounts_sub">A visszaállított bejegyzések csak a telefonra kerülnek, a fiókba nem. Új telefonon előbb jelentkezz be a fiókba, különben néhány kétszer jelenik meg.</string>
+    <string name="ui_accounts_tip">A visszaállított bejegyzések csak a telefonra kerülnek, a fiókba nem. Új telefonon előbb jelentkezz be a fiókba, különben néhány kétszer jelenik meg.</string>
     <string name="ui_not_allowed">Az Android nem engedi</string>
     <string name="ui_wifi_fail">A Wi-Fi hálózatokat nem sikerült menteni.</string>
     <string name="ui_selected">%1$d kijelölve</string>

@@ -68,7 +68,7 @@
     <string name="ui_calendar">Календар</string>
     <string name="ui_calendar_sub">Події, збережені лише на цьому телефоні</string>
     <string name="ui_accounts">Також з облікових записів</string>
-    <string name="ui_accounts_sub">Відновлені дані зберігаються лише на телефоні, а не в обліковому записі. На новому телефоні спершу ввійди в обліковий запис, інакше дещо з\'явиться двічі.</string>
+    <string name="ui_accounts_tip">Відновлені дані зберігаються лише на телефоні, а не в обліковому записі. На новому телефоні спершу ввійди в обліковий запис, інакше дещо з\'явиться двічі.</string>
     <string name="ui_not_allowed">Android не дозволяє</string>
     <string name="ui_wifi_fail">Мережі Wi-Fi не вдалося зберегти.</string>
     <string name="ui_selected">Вибрано: %1$d</string>

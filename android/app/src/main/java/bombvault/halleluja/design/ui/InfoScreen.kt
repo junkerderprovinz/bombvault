@@ -61,7 +61,7 @@ fun InfoPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.st
         Component(c, "Adiantum", stringResource(R.string.ui_component_adiantum), c.versions?.adiantum, "https://github.com/lukechampine/adiantum", "tags")
         Component(c, "GlimStone", stringResource(R.string.ui_component_glimstone), GLIMSTONE, "$HOME/glimstone")
     }
-    Card(stringResource(R.string.ui_card_help), stringResource(R.string.ui_report_tip)) { Help(c) }
+    Card(stringResource(R.string.ui_card_help), stringResource(R.string.ui_about_talk) + "\n\n" + stringResource(R.string.ui_report_tip)) { Help(c) }
     Card(stringResource(R.string.ui_card_about)) { About(c) }
 }
 
@@ -83,17 +83,14 @@ private fun Component(c: AppController, name: String, tip: String, version: Stri
 @Composable
 private fun Help(c: AppController) {
     val colors = GlimTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
-        GlimText(stringResource(R.string.ui_about_talk), color = colors.stoneTextSub)
-        GlimReadmeButtons {
-            GlimReadmeButton("GitHub", GlimGlyphs.github, colors.brandGithub, GITHUB, Color.White, { c.host.link(REPO) })
-            GlimReadmeButton("Discord", GlimGlyphs.discord, colors.brandDiscord, Color(0xFF5865F2), Color.White, { c.host.link("https://discord.gg/RSdmzWtN25") })
-            GlimReadmeButton(
-                stringResource(R.string.ui_help_guide), GlimGlyphs.manual, colors.brandDocs, Color(0xFFFFDD00), INK,
-                { c.host.link("$REPO/blob/main/docs/android.md") }, litGlyph = GlimGlyphs.manualOpen,
-            )
-            GlimReadmeButton(stringResource(R.string.ui_report), GlimGlyphs.diagnostics, colors.stoneText, GITHUB, Color.White, { c.host.saveReport() })
-        }
+    GlimReadmeButtons {
+        GlimReadmeButton("GitHub", GlimGlyphs.github, colors.brandGithub, GITHUB, Color.White, { c.host.link(REPO) })
+        GlimReadmeButton("Discord", GlimGlyphs.discord, colors.brandDiscord, Color(0xFF5865F2), Color.White, { c.host.link("https://discord.gg/RSdmzWtN25") })
+        GlimReadmeButton(
+            stringResource(R.string.ui_help_guide), GlimGlyphs.manual, colors.brandDocs, Color(0xFFFFDD00), INK,
+            { c.host.link("$REPO/blob/main/docs/android.md") }, litGlyph = GlimGlyphs.manualOpen,
+        )
+        GlimReadmeButton(stringResource(R.string.ui_report), GlimGlyphs.diagnostics, colors.stoneText, GITHUB, Color.White, { c.host.saveReport() })
     }
 }
 

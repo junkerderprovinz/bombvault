@@ -27,7 +27,6 @@ import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMark
 import io.github.junkerderprovinz.glimstone.GlimMetrics
-import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
@@ -69,15 +68,17 @@ fun ProviderTile(name: String, mark: GlimBrandMark?, onClick: () -> Unit, modifi
     }
 }
 
-/** The provider a page is about: its mark on its own ground beside its name. */
+/** The provider a page is about: its mark, where it has one, on its own ground beside its name. */
 @Composable
-fun ProviderHead(name: String, mark: GlimBrandMark) = Row(
+fun ProviderHead(name: String, mark: GlimBrandMark?, tip: String? = null) = Row(
     Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    Box(Modifier.size(56.dp).glimSurface(mark.tile, glimOutline(GlimTheme.colors.shape.control)), contentAlignment = Alignment.Center) {
-        GlimMark(mark, Modifier.size(36.dp), lit = true)
+    if (mark != null) {
+        Box(Modifier.size(56.dp).glimSurface(mark.tile, glimOutline(GlimTheme.colors.shape.control)), contentAlignment = Alignment.Center) {
+            GlimMark(mark, Modifier.size(36.dp), lit = true)
+        }
     }
-    GlimText(name, step = GlimTextStep.Title, weight = GlimType.strong)
+    Named(name, tip, step = GlimTextStep.Title)
 }

@@ -68,7 +68,7 @@
     <string name="ui_calendar">Calendar</string>
     <string name="ui_calendar_sub">Events saved only on this phone</string>
     <string name="ui_accounts">Also from accounts</string>
-    <string name="ui_accounts_sub">Restored entries are saved on the phone only, not in the account. On a new phone, sign in to the account first, or some show up twice.</string>
+    <string name="ui_accounts_tip">Restored entries are saved on the phone only, not in the account. On a new phone, sign in to the account first, or some show up twice.</string>
     <string name="ui_not_allowed">Not allowed by Android</string>
     <string name="ui_wifi_fail">The Wi-Fi networks could not be saved.</string>
     <string name="ui_selected">%1$d selected</string>

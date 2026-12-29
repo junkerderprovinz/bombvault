@@ -68,7 +68,7 @@
     <string name="ui_calendar">Calendari</string>
     <string name="ui_calendar_sub">Esdeveniments desats només en aquest mòbil</string>
     <string name="ui_accounts">També dels comptes</string>
-    <string name="ui_accounts_sub">Les entrades restaurades es desen només al mòbil, no al compte. En un mòbil nou, inicia primer la sessió al compte, o algunes sortiran dues vegades.</string>
+    <string name="ui_accounts_tip">Les entrades restaurades es desen només al mòbil, no al compte. En un mòbil nou, inicia primer la sessió al compte, o algunes sortiran dues vegades.</string>
     <string name="ui_not_allowed">No permès per Android</string>
     <string name="ui_wifi_fail">No s\'han pogut desar les xarxes Wi-Fi.</string>
     <string name="ui_selected">%1$d seleccionats</string>

@@ -68,7 +68,7 @@
     <string name="ui_calendar">캘린더</string>
     <string name="ui_calendar_sub">이 휴대폰에만 저장된 일정</string>
     <string name="ui_accounts">계정에 있는 것도</string>
-    <string name="ui_accounts_sub">복원한 항목은 계정이 아니라 휴대폰에만 저장됩니다. 새 휴대폰에서는 먼저 계정에 로그인하세요. 그러지 않으면 일부가 두 번 표시됩니다.</string>
+    <string name="ui_accounts_tip">복원한 항목은 계정이 아니라 휴대폰에만 저장됩니다. 새 휴대폰에서는 먼저 계정에 로그인하세요. 그러지 않으면 일부가 두 번 표시됩니다.</string>
     <string name="ui_not_allowed">Android에서 허용하지 않음</string>
     <string name="ui_wifi_fail">Wi-Fi 네트워크를 저장하지 못했어요.</string>
     <string name="ui_selected">%1$d개 선택됨</string>

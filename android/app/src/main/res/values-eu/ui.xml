@@ -68,7 +68,7 @@
     <string name="ui_calendar">Egutegia</string>
     <string name="ui_calendar_sub">Telefono honetan bakarrik gordetako hitzorduak</string>
     <string name="ui_accounts">Kontuetatik ere bai</string>
-    <string name="ui_accounts_sub">Berreskuratutako sarrerak telefonoan bakarrik gordetzen dira, ez kontuan. Telefono berri batean, hasi saioa lehenik kontuan, bestela batzuk bi aldiz agertuko dira.</string>
+    <string name="ui_accounts_tip">Berreskuratutako sarrerak telefonoan bakarrik gordetzen dira, ez kontuan. Telefono berri batean, hasi saioa lehenik kontuan, bestela batzuk bi aldiz agertuko dira.</string>
     <string name="ui_not_allowed">Android-ek ez du baimendu</string>
     <string name="ui_wifi_fail">Ezin izan dira Wi-Fi sareak gorde.</string>
     <string name="ui_selected">%1$d hautatuta</string>

@@ -68,7 +68,7 @@
     <string name="ui_calendar">Kalender</string>
     <string name="ui_calendar_sub">Aftaler, der kun er gemt på denne telefon</string>
     <string name="ui_accounts">Også fra konti</string>
-    <string name="ui_accounts_sub">Gendannede poster gemmes kun på telefonen, ikke på kontoen. Log først ind på kontoen på en ny telefon, ellers vises nogle to gange.</string>
+    <string name="ui_accounts_tip">Gendannede poster gemmes kun på telefonen, ikke på kontoen. Log først ind på kontoen på en ny telefon, ellers vises nogle to gange.</string>
     <string name="ui_not_allowed">Ikke tilladt af Android</string>
     <string name="ui_wifi_fail">Wi-Fi-netværkene kunne ikke gemmes.</string>
     <string name="ui_selected">%1$d valgt</string>

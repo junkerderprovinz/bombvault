@@ -68,7 +68,7 @@
     <string name="ui_calendar">Dagatal</string>
     <string name="ui_calendar_sub">Viðburðir sem eru aðeins vistaðir í þessum síma</string>
     <string name="ui_accounts">Líka af reikningum</string>
-    <string name="ui_accounts_sub">Endurheimtar færslur vistast aðeins í símanum, ekki á reikningnum. Í nýjum síma skaltu fyrst skrá þig inn á reikninginn, annars birtast sumar tvisvar.</string>
+    <string name="ui_accounts_tip">Endurheimtar færslur vistast aðeins í símanum, ekki á reikningnum. Í nýjum síma skaltu fyrst skrá þig inn á reikninginn, annars birtast sumar tvisvar.</string>
     <string name="ui_not_allowed">Android leyfir það ekki</string>
     <string name="ui_wifi_fail">Ekki tókst að afrita Wi-Fi netin.</string>
     <string name="ui_selected">%1$d valið</string>

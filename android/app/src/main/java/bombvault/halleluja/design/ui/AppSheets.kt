@@ -276,7 +276,7 @@ private fun QuickSheet(c: AppController, lot: Lot, close: () -> Unit) {
         return
     }
     BottomSheet(
-        title, close, sub = stringResource(tip), picture = if (coming) PhonePictures.alone else GlimPictures.emptyBackups,
+        title, close, stringResource(tip), picture = if (coming) PhonePictures.alone else GlimPictures.emptyBackups,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             if (coming) {
@@ -333,7 +333,7 @@ private fun KeyQuizSheet(c: AppController, close: () -> Unit) {
     var quiz by remember { mutableStateOf(WordQuiz.of(c.recovery.state.value.words)) }
     var wrong by remember { mutableStateOf(false) }
     BottomSheet(
-        stringResource(R.string.ui_quiz), close, sub = stringResource(R.string.ui_quiz_sub),
+        stringResource(R.string.ui_quiz), close, stringResource(R.string.ui_quiz_sub),
         actions = { leave ->
             Btn(stringResource(R.string.ui_skip), GlimGlyphs.forward, leave)
             val check = {
