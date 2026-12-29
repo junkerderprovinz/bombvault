@@ -525,6 +525,7 @@
     <string name="why_no_backups">Ég finn ekki afritin á geymslustaðnum.</string>
     <string name="why_unknown_place">Ég þekki geymslustaðinn ekki lengur. Ef þú breyttir einhverju þar skaltu setja hann upp aftur.</string>
     <string name="why_attachments">Viðhengi sem vantar því síminn gat ekki lesið þau: %1$d</string>
+    <string name="why_phone_full">Síminn er of fullur fyrir myndirnar í skilaboðunum þínum. Enn vantar %1$s.</string>
     <string name="ui_quick_gone">Eyða afritum af fjarlægðum forritum</string>
     <string name="ui_quick_gone_tip">Þessi forrit eru ekki lengur í símanum. Afritum þeirra er eytt og aðeins þau vernduðu verða eftir.</string>
     <string name="ui_tile">Flísin „Afrita núna“</string>

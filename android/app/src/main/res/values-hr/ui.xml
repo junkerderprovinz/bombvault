@@ -525,6 +525,7 @@
     <string name="why_no_backups">Ne mogu pronaći kopije na mjestu pohrane.</string>
     <string name="why_unknown_place">Više ne prepoznajem mjesto pohrane. Ako je ondje nešto promijenjeno, postavi ga ponovno.</string>
     <string name="why_attachments">Privici koji nedostaju jer ih telefon nije mogao pročitati: %1$d</string>
+    <string name="why_phone_full">Telefon je prepun za slike iz tvojih poruka. Nedostaje još %1$s.</string>
     <string name="ui_quick_gone">Izbriši kopije uklonjenih aplikacija</string>
     <string name="ui_quick_gone_tip">Ove aplikacije više nisu na mobitelu. Njihove kopije se brišu, a ostaju samo zaštićene.</string>
     <string name="ui_tile">Pločica „Kopiraj sada“</string>

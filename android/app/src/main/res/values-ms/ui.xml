@@ -525,6 +525,7 @@
     <string name="why_no_backups">Saya tidak menemui sandaran di tempat simpanan.</string>
     <string name="why_unknown_place">Saya tidak lagi mengenali tempat simpanan ini. Jika anda mengubah sesuatu di situ, sediakan semula.</string>
     <string name="why_attachments">Lampiran yang hilang kerana telefon tidak dapat membacanya: %1$d</string>
+    <string name="why_phone_full">Telefon terlalu penuh untuk gambar dalam mesej anda. Masih kurang %1$s.</string>
     <string name="ui_quick_gone">Padam sandaran apl yang dialih keluar</string>
     <string name="ui_quick_gone_tip">Apl ini tiada lagi pada telefon. Sandarannya dipadam dan hanya yang dilindungi kekal.</string>
     <string name="ui_tile">Jubin “Sandar sekarang”</string>

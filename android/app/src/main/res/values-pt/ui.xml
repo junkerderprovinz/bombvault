@@ -525,6 +525,7 @@
     <string name="why_no_backups">Não encontro os backups no local de armazenamento.</string>
     <string name="why_unknown_place">Não reconheço mais o local de armazenamento. Se você mudou algo lá, configure-o de novo.</string>
     <string name="why_attachments">Anexos que faltam porque o celular não conseguiu ler: %1$d</string>
+    <string name="why_phone_full">O celular está cheio demais para as imagens das suas mensagens. Ainda faltam %1$s.</string>
     <string name="ui_quick_gone">Excluir backups de apps removidos</string>
     <string name="ui_quick_gone_tip">Esses apps não estão mais no celular. Os backups deles são excluídos e só os protegidos ficam.</string>
     <string name="ui_tile">Bloco “Fazer backup agora”</string>

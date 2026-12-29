@@ -525,6 +525,7 @@
     <string name="why_no_backups">Yedekleri depolama yerinde bulamıyorum.</string>
     <string name="why_unknown_place">Depolama yerini artık tanımıyorum. Orada bir şey değiştirdiysen yeniden kur.</string>
     <string name="why_attachments">Telefonun okuyamadığı eksik ekler: %1$d</string>
+    <string name="why_phone_full">Telefon, mesajlarındaki resimler için fazla dolu. %1$s daha yer gerekiyor.</string>
     <string name="ui_quick_gone">Kaldırılan uygulamaların yedeklerini sil</string>
     <string name="ui_quick_gone_tip">Bu uygulamalar artık telefonda değil. Yedekleri silinir, yalnızca korunanlar kalır.</string>
     <string name="ui_tile">“Şimdi yedekle” kutucuğu</string>

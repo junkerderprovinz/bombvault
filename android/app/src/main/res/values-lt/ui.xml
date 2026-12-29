@@ -525,6 +525,7 @@
     <string name="why_no_backups">Nerandu kopijų saugojimo vietoje.</string>
     <string name="why_unknown_place">Nebeatpažįstu saugojimo vietos. Jei ten ką nors pakeitei, nustatyk ją iš naujo.</string>
     <string name="why_attachments">Trūkstami priedai, kurių telefonas negalėjo perskaityti: %1$d</string>
+    <string name="why_phone_full">Telefonas per pilnas tavo žinučių nuotraukoms. Dar trūksta %1$s.</string>
     <string name="ui_quick_gone">Ištrinti pašalintų programų kopijas</string>
     <string name="ui_quick_gone_tip">Šių programų telefone nebėra. Jų kopijos ištrinamos, lieka tik apsaugotos.</string>
     <string name="ui_tile">Plytelė „Kopijuoti dabar“</string>

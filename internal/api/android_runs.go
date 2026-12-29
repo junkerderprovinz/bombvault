@@ -152,6 +152,7 @@ const (
 	codeRunGoing           = "run-going"
 	codeCancelled          = "cancelled"
 	codeAttachmentsMissing = "attachments-missing"
+	codePhoneFull          = "phone-full"
 )
 
 // errRunGoing refuses a run of a phone while another one goes.
@@ -173,8 +174,10 @@ func phoneCode(err error) string {
 // androidFailure is why an app or folder of a run failed. The phone app words
 // the code in its own language and shows Error where there is none.
 type androidFailure struct {
-	Code  string `json:"code"`
-	Item  string `json:"item"`
+	Code string `json:"code"`
+	Item string `json:"item"`
+	// Count is how many bytes a phone without room for the backup lacks.
+	Count int64  `json:"count"`
 	Error string `json:"error"`
 }
 
@@ -207,8 +210,11 @@ func (s *Service) failAndroidItem(rec *store.AndroidRun, name, label string, err
 		line = label + ": " + line
 	}
 	failure := androidFailure{Code: androidCode(err), Item: name, Error: line}
+	if full, ok := errors.AsType[androidapps.NoRoomError](err); ok {
+		failure.Code, failure.Count = codePhoneFull, full.Missing
+	}
 	if rec.Failed == 0 {
-		rec.Error, rec.ErrorCode, rec.ErrorItem, rec.ErrorCount = line, failure.Code, name, 0
+		rec.Error, rec.ErrorCode, rec.ErrorItem, rec.ErrorCount = line, failure.Code, name, failure.Count
 	}
 	rec.Failed++
 	s.setAndroidJob(func(j *androidJob) {

@@ -525,6 +525,7 @@
     <string name="why_no_backups">Jeg kan ikke finde sikkerhedskopierne på lagringsstedet.</string>
     <string name="why_unknown_place">Jeg genkender ikke lagringsstedet længere. Hvis du har ændret noget der, så sæt det op igen.</string>
     <string name="why_attachments">Manglende vedhæftninger, som telefonen ikke kunne læse: %1$d</string>
+    <string name="why_phone_full">Telefonen er for fuld til billederne i dine beskeder. Der mangler stadig %1$s.</string>
     <string name="ui_quick_gone">Slet sikkerhedskopier af fjernede apps</string>
     <string name="ui_quick_gone_tip">Disse apps er ikke længere på telefonen. Deres sikkerhedskopier slettes, og kun de beskyttede bliver.</string>
     <string name="ui_tile">Feltet „Sikkerhedskopiér nu“</string>

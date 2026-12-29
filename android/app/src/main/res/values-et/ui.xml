@@ -525,6 +525,7 @@
     <string name="why_no_backups">Ma ei leia salvestuskohast varukoopiaid.</string>
     <string name="why_unknown_place">Ma ei tunne salvestuskohta enam ära. Kui muutsid seal midagi, seadista see uuesti.</string>
     <string name="why_attachments">Puuduvad manused, mida telefon ei saanud lugeda: %1$d</string>
+    <string name="why_phone_full">Telefon on sinu sõnumite piltide jaoks liiga täis. Puudu on veel %1$s.</string>
     <string name="ui_quick_gone">Kustuta eemaldatud rakenduste varundused</string>
     <string name="ui_quick_gone_tip">Neid rakendusi pole enam telefonis. Nende varundused kustutatakse ja alles jäävad vaid kaitstud.</string>
     <string name="ui_tile">Paan „Varunda kohe“</string>

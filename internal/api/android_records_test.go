@@ -103,6 +103,19 @@ func TestAFailureCountsMoreThanAMissingAttachment(t *testing.T) {
 	}
 }
 
+func TestAPhoneTooFullForItsPicturesTellsTheHistoryWhatIsMissing(t *testing.T) {
+	p := phoneAnswering(t, `{"error":"too full","missing":2500000}`)
+	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["sms"]}`)
+	failure := p.finish(t)["failures"].([]any)[0].(map[string]any)
+	if failure["code"] != "phone-full" || failure["item"] != "sms" || failure["count"] != 2500000.0 {
+		t.Errorf("failure %v", failure)
+	}
+	run := p.call(t, http.MethodGet, "/api/android/runs", "")["runs"].([]any)[0].(map[string]any)
+	if run["errorCode"] != "phone-full" || run["errorItem"] != "sms" || run["errorCount"] != 2500000.0 {
+		t.Errorf("run %v", run)
+	}
+}
+
 func TestUnknownRecordsAreRefused(t *testing.T) {
 	p := phoneWithRecords(t)
 	if m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"records":["photos"]}`); m["ok"] != false {

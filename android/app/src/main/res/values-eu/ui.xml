@@ -525,6 +525,7 @@
     <string name="why_no_backups">Ez ditut babeskopiak biltegiratze lekuan aurkitzen.</string>
     <string name="why_unknown_place">Ez dut biltegiratze lekua ezagutzen dagoeneko. Hor zerbait aldatu baduzu, konfiguratu berriro.</string>
     <string name="why_attachments">Telefonoak irakurri ezin izan dituen eranskinak falta dira: %1$d</string>
+    <string name="why_phone_full">Telefonoa beteegi dago zure mezuetako irudientzat. Oraindik %1$s falta dira.</string>
     <string name="ui_quick_gone">Ezabatu kendutako aplikazioen babeskopiak</string>
     <string name="ui_quick_gone_tip">Aplikazio hauek ez daude jada telefonoan. Haien babeskopiak ezabatzen dira eta babestuak bakarrik geratzen dira.</string>
     <string name="ui_tile">«Egin babeskopia orain» lauza</string>

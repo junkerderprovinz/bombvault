@@ -525,6 +525,7 @@
     <string name="why_no_backups">저장 위치에서 백업을 찾을 수 없어요.</string>
     <string name="why_unknown_place">저장 위치를 더 이상 알아볼 수 없어요. 그곳에서 바꾼 것이 있다면 다시 설정해 주세요.</string>
     <string name="why_attachments">휴대폰이 읽지 못해 빠진 첨부 파일: %1$d</string>
+    <string name="why_phone_full">메시지 사진을 담기에는 휴대폰 공간이 부족해요. %1$s 더 필요해요.</string>
     <string name="ui_quick_gone">제거된 앱의 백업 삭제</string>
     <string name="ui_quick_gone_tip">이 앱들은 이제 휴대폰에 없어요. 백업은 지워지고 보호된 것만 남아요.</string>
     <string name="ui_tile">‘지금 백업’ 타일</string>

@@ -525,6 +525,7 @@
     <string name="why_no_backups">Ik kan de back-ups op de opslaglocatie niet vinden.</string>
     <string name="why_unknown_place">Ik herken de opslaglocatie niet meer. Heb je daar iets veranderd, stel hem dan opnieuw in.</string>
     <string name="why_attachments">Ontbrekende bijlagen die de telefoon niet kon lezen: %1$d</string>
+    <string name="why_phone_full">De telefoon is te vol voor de foto\'s in je berichten. Er is nog %1$s nodig.</string>
     <string name="ui_quick_gone">Back-ups van verwijderde apps wissen</string>
     <string name="ui_quick_gone_tip">Deze apps staan niet meer op de telefoon. Hun back-ups worden verwijderd en alleen beveiligde blijven.</string>
     <string name="ui_tile">Tegel ‘Nu back-uppen’</string>

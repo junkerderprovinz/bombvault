@@ -19,6 +19,7 @@ class ReasonsTest {
             "run-going" to R.string.ui_busy,
             "interrupted" to R.string.why_interrupted,
             "attachments-missing" to R.string.why_attachments,
+            "phone-full" to R.string.why_phone_full,
         )
         assertEquals(words, words.mapValues { reasonText(it.key) })
     }

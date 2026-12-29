@@ -525,6 +525,7 @@
     <string name="why_no_backups">Mình không tìm thấy bản sao lưu ở nơi lưu trữ.</string>
     <string name="why_unknown_place">Mình không còn nhận ra nơi lưu trữ này. Nếu bạn đã thay đổi gì ở đó, hãy thiết lập lại.</string>
     <string name="why_attachments">Tệp đính kèm bị thiếu do điện thoại không đọc được: %1$d</string>
+    <string name="why_phone_full">Điện thoại quá đầy để chứa hình ảnh trong tin nhắn của bạn. Cần thêm %1$s.</string>
     <string name="ui_quick_gone">Xóa bản sao lưu của ứng dụng đã gỡ</string>
     <string name="ui_quick_gone_tip">Các ứng dụng này không còn trên điện thoại. Bản sao lưu của chúng bị xóa và chỉ còn những bản được bảo vệ.</string>
     <string name="ui_tile">Ô “Sao lưu ngay”</string>

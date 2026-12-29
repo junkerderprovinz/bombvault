@@ -525,6 +525,7 @@
     <string name="why_no_backups">Non atopo as copias no lugar de almacenamento.</string>
     <string name="why_unknown_place">Xa non recoñezo o lugar de almacenamento. Se cambiaches algo alí, volve configuralo.</string>
     <string name="why_attachments">Anexos que faltan porque o móbil non os puido ler: %1$d</string>
+    <string name="why_phone_full">O móbil está cheo de máis para as imaxes das túas mensaxes. Aínda faltan %1$s.</string>
     <string name="ui_quick_gone">Borrar copias de apps desinstaladas</string>
     <string name="ui_quick_gone_tip">Estas apps xa non están no móbil. Bórranse as súas copias e só quedan as protexidas.</string>
     <string name="ui_tile">Tella «Facer copia agora»</string>

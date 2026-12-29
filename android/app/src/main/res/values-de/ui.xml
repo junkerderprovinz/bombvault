@@ -525,6 +525,7 @@
     <string name="why_no_backups">Ich finde die Sicherungen am Speicherort nicht.</string>
     <string name="why_unknown_place">Ich erkenne den Speicherort nicht wieder. Falls du dort etwas geändert hast, richte ihn neu ein.</string>
     <string name="why_attachments">Fehlende Anhänge, die das Handy nicht lesen konnte: %1$d</string>
+    <string name="why_phone_full">Das Handy ist zu voll für die Bilder aus deinen Nachrichten. Es fehlen noch %1$s.</string>
     <string name="ui_quick_gone">Sicherungen entfernter Apps löschen</string>
     <string name="ui_quick_gone_tip">Diese Apps sind nicht mehr auf dem Handy. Ihre Sicherungen werden gelöscht, nur geschützte bleiben.</string>
     <string name="ui_tile">Kachel „Jetzt sichern“</string>

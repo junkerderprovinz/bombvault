@@ -525,6 +525,7 @@
     <string name="why_no_backups">No trobo les còpies al lloc d\'emmagatzematge.</string>
     <string name="why_unknown_place">Ja no reconec el lloc d\'emmagatzematge. Si hi has canviat alguna cosa, torna\'l a configurar.</string>
     <string name="why_attachments">Fitxers adjunts que falten perquè el telèfon no els ha pogut llegir: %1$d</string>
+    <string name="why_phone_full">El telèfon és massa ple per a les imatges dels teus missatges. Encara falten %1$s.</string>
     <string name="ui_quick_gone">Esborra les còpies d\'apps desinstal·lades</string>
     <string name="ui_quick_gone_tip">Aquestes apps ja no són al mòbil. Se n\'esborren les còpies i només queden les protegides.</string>
     <string name="ui_tile">Rajola «Copia ara»</string>

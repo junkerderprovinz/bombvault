@@ -525,6 +525,7 @@
     <string name="why_no_backups">I can\'t find the backups at the storage place.</string>
     <string name="why_unknown_place">I don\'t recognise the storage place any more. If you changed something there, set it up again.</string>
     <string name="why_attachments">Missing attachments the phone couldn\'t read: %1$d</string>
+    <string name="why_phone_full">The phone is too full for the pictures in your messages. %1$s more is needed.</string>
     <string name="ui_quick_gone">Delete backups of removed apps</string>
     <string name="ui_quick_gone_tip">These apps are no longer on the phone. Their backups are deleted and only protected ones stay.</string>
     <string name="ui_tile">“Back up now” tile</string>

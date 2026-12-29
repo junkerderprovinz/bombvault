@@ -525,6 +525,7 @@
     <string name="why_no_backups">Nem találom a mentéseket a tárhelyen.</string>
     <string name="why_unknown_place">Már nem ismerem fel a tárhelyet. Ha változtattál ott valamit, állítsd be újra.</string>
     <string name="why_attachments">Hiányzó mellékletek, amelyeket a telefon nem tudott elolvasni: %1$d</string>
+    <string name="why_phone_full">A telefon túl tele van az üzeneteidben lévő képekhez. Még %1$s hiányzik.</string>
     <string name="ui_quick_gone">Eltávolított appok mentéseinek törlése</string>
     <string name="ui_quick_gone_tip">Ezek az appok már nincsenek a telefonon. A mentéseik törlődnek, csak a védettek maradnak meg.</string>
     <string name="ui_tile">„Mentés most” csempe</string>

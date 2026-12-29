@@ -525,6 +525,7 @@
     <string name="why_no_backups">我在存储位置找不到备份。</string>
     <string name="why_unknown_place">我认不出这个存储位置了。如果你在那里改过什么，请重新设置。</string>
     <string name="why_attachments">手机无法读取而缺少的附件：%1$d</string>
+    <string name="why_phone_full">手机空间不足，放不下你消息里的图片，还需要 %1$s。</string>
     <string name="ui_quick_gone">删除已卸载应用的备份</string>
     <string name="ui_quick_gone_tip">这些应用已不在手机上。它们的备份会被删除，只保留受保护的。</string>
     <string name="ui_tile">“立即备份”磁贴</string>

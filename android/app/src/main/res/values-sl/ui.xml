@@ -525,6 +525,7 @@
     <string name="why_no_backups">Na mestu shranjevanja ne najdem kopij.</string>
     <string name="why_unknown_place">Mesta shranjevanja ne prepoznam več. Če se je tam kaj spremenilo, ga nastavi znova.</string>
     <string name="why_attachments">Manjkajoče priloge, ki jih telefon ni mogel prebrati: %1$d</string>
+    <string name="why_phone_full">Telefon je preveč poln za slike iz tvojih sporočil. Manjka še %1$s.</string>
     <string name="ui_quick_gone">Izbriši kopije odstranjenih aplikacij</string>
     <string name="ui_quick_gone_tip">Teh aplikacij ni več v telefonu. Njihove kopije se izbrišejo, ostanejo samo zaščitene.</string>
     <string name="ui_tile">Ploščica „Varnostno kopiraj zdaj“</string>

@@ -525,6 +525,7 @@
     <string name="why_no_backups">لا أجد النسخ في مكان التخزين.</string>
     <string name="why_unknown_place">لم أعد أتعرف على مكان التخزين. إذا غيّرت شيئًا هناك فأعد إعداده.</string>
     <string name="why_attachments">مرفقات ناقصة لم يستطع الهاتف قراءتها: %1$d</string>
+    <string name="why_phone_full">الهاتف ممتلئ ولا يتسع للصور التي في رسائلك. ينقصه %1$s.</string>
     <string name="ui_quick_gone">حذف نسخ التطبيقات المزالة</string>
     <string name="ui_quick_gone_tip">لم تعد هذه التطبيقات على الهاتف. تُحذف نسخها وتبقى المحمية فقط.</string>
     <string name="ui_tile">مربع «انسخ الآن»</string>

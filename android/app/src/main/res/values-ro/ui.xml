@@ -525,6 +525,7 @@
     <string name="why_no_backups">Nu găsesc copiile în locul de stocare.</string>
     <string name="why_unknown_place">Nu mai recunosc locul de stocare. Dacă ai schimbat ceva acolo, configurează-l din nou.</string>
     <string name="why_attachments">Atașamente lipsă pe care telefonul nu le-a putut citi: %1$d</string>
+    <string name="why_phone_full">Telefonul este prea plin pentru imaginile din mesajele tale. Mai lipsesc %1$s.</string>
     <string name="ui_quick_gone">Șterge copiile aplicațiilor eliminate</string>
     <string name="ui_quick_gone_tip">Aceste aplicații nu mai sunt pe telefon. Copiile lor se șterg și rămân doar cele protejate.</string>
     <string name="ui_tile">Dala „Fă copie acum”</string>

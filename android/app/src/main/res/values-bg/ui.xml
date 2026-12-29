@@ -525,6 +525,7 @@
     <string name="why_no_backups">Не намирам архивите на мястото за съхранение.</string>
     <string name="why_unknown_place">Вече не разпознавам мястото за съхранение. Ако си променил нещо там, настрой го отново.</string>
     <string name="why_attachments">Липсващи прикачени файлове, които телефонът не можа да прочете: %1$d</string>
+    <string name="why_phone_full">Телефонът е твърде пълен за снимките в съобщенията ти. Не достигат още %1$s.</string>
     <string name="ui_quick_gone">Изтрий архивите на премахнати приложения</string>
     <string name="ui_quick_gone_tip">Тези приложения вече не са на телефона. Архивите им се изтриват, остават само защитените.</string>
     <string name="ui_tile">Плочка „Архивирай сега“</string>

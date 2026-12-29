@@ -525,6 +525,7 @@
     <string name="why_no_backups">Я не знаходжу копії в місці зберігання.</string>
     <string name="why_unknown_place">Я більше не впізнаю місце зберігання. Якщо там щось змінилося, налаштуй його заново.</string>
     <string name="why_attachments">Відсутні вкладення, які телефон не зміг прочитати: %1$d</string>
+    <string name="why_phone_full">Телефон надто заповнений для зображень із твоїх повідомлень. Бракує ще %1$s.</string>
     <string name="ui_quick_gone">Видалити копії вилучених застосунків</string>
     <string name="ui_quick_gone_tip">Цих застосунків уже нема на телефоні. Їхні копії видаляються, лишаються тільки захищені.</string>
     <string name="ui_tile">Плитка «Копіювати зараз»</string>

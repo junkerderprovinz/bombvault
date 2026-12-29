@@ -525,6 +525,7 @@
     <string name="why_no_backups">Nie mogę znaleźć kopii w miejscu zapisu.</string>
     <string name="why_unknown_place">Nie rozpoznaję już miejsca zapisu. Jeśli coś się tam zmieniło, skonfiguruj je ponownie.</string>
     <string name="why_attachments">Brakujące załączniki, których telefon nie mógł odczytać: %1$d</string>
+    <string name="why_phone_full">Telefon jest zbyt pełny na zdjęcia z twoich wiadomości. Brakuje jeszcze %1$s.</string>
     <string name="ui_quick_gone">Usuń kopie odinstalowanych aplikacji</string>
     <string name="ui_quick_gone_tip">Tych aplikacji nie ma już w telefonie. Ich kopie zostaną usunięte, zostaną tylko chronione.</string>
     <string name="ui_tile">Kafelek „Zrób kopię teraz”</string>

@@ -525,6 +525,7 @@
     <string name="why_no_backups">Я не нахожу копии в месте хранения.</string>
     <string name="why_unknown_place">Я больше не узнаю место хранения. Если там что-то изменилось, настрой его заново.</string>
     <string name="why_attachments">Недостающие вложения, которые телефон не смог прочитать: %1$d</string>
+    <string name="why_phone_full">Телефон слишком заполнен для картинок из твоих сообщений. Не хватает ещё %1$s.</string>
     <string name="ui_quick_gone">Удалить копии удалённых приложений</string>
     <string name="ui_quick_gone_tip">Этих приложений больше нет на телефоне. Их копии удаляются, остаются только защищённые.</string>
     <string name="ui_tile">Плитка «Сделать копию сейчас»</string>

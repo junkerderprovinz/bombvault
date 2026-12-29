@@ -525,6 +525,7 @@
     <string name="why_no_backups">No encuentro las copias en el lugar de almacenamiento.</string>
     <string name="why_unknown_place">Ya no reconozco el lugar de almacenamiento. Si has cambiado algo allí, vuelve a configurarlo.</string>
     <string name="why_attachments">Archivos adjuntos que faltan porque el móvil no pudo leerlos: %1$d</string>
+    <string name="why_phone_full">El móvil está demasiado lleno para las imágenes de tus mensajes. Faltan %1$s.</string>
     <string name="ui_quick_gone">Borrar copias de apps desinstaladas</string>
     <string name="ui_quick_gone_tip">Estas apps ya no están en el móvil. Se borran sus copias y solo se quedan las protegidas.</string>
     <string name="ui_tile">Mosaico «Copiar ahora»</string>

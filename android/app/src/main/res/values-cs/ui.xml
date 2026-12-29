@@ -525,6 +525,7 @@
     <string name="why_no_backups">Na místě uložení nemůžu najít zálohy.</string>
     <string name="why_unknown_place">Místo uložení už nepoznávám. Jestli jsi tam něco změnil, nastav ho znovu.</string>
     <string name="why_attachments">Chybějící přílohy, které telefon nedokázal přečíst: %1$d</string>
+    <string name="why_phone_full">Telefon je příliš plný na obrázky z tvých zpráv. Chybí ještě %1$s.</string>
     <string name="ui_quick_gone">Smazat zálohy odebraných aplikací</string>
     <string name="ui_quick_gone_tip">Tyto aplikace už v telefonu nejsou. Jejich zálohy se smažou a zůstanou jen chráněné.</string>
     <string name="ui_tile">Dlaždice „Zálohovat teď“</string>

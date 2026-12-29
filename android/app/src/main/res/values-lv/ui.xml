@@ -525,6 +525,7 @@
     <string name="why_no_backups">Es nevaru atrast dublējumus glabāšanas vietā.</string>
     <string name="why_unknown_place">Es vairs neatpazīstu glabāšanas vietu. Ja tur kaut ko mainīji, iestati to no jauna.</string>
     <string name="why_attachments">Trūkstošie pielikumi, ko tālrunis nevarēja nolasīt: %1$d</string>
+    <string name="why_phone_full">Tālrunis ir pārāk pilns tavu ziņu attēliem. Vēl trūkst %1$s.</string>
     <string name="ui_quick_gone">Dzēst noņemto lietotņu dublējumus</string>
     <string name="ui_quick_gone_tip">Šo lietotņu tālrunī vairs nav. To dublējumi tiek dzēsti, un paliek tikai aizsargātie.</string>
     <string name="ui_tile">Flīze „Dublēt tūlīt“</string>

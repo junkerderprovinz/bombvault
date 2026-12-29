@@ -525,6 +525,7 @@
     <string name="why_no_backups">En löydä varmuuskopioita tallennuspaikasta.</string>
     <string name="why_unknown_place">En enää tunnista tallennuspaikkaa. Jos muutit siellä jotain, määritä se uudelleen.</string>
     <string name="why_attachments">Puuttuvat liitteet, joita puhelin ei pystynyt lukemaan: %1$d</string>
+    <string name="why_phone_full">Puhelin on liian täynnä viestiesi kuville. Tilaa puuttuu vielä %1$s.</string>
     <string name="ui_quick_gone">Poista poistettujen sovellusten varmuuskopiot</string>
     <string name="ui_quick_gone_tip">Näitä sovelluksia ei enää ole puhelimessa. Niiden varmuuskopiot poistetaan ja vain suojatut säilyvät.</string>
     <string name="ui_tile">Ruutu ”Varmuuskopioi nyt”</string>

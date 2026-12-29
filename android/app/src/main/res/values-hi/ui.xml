@@ -525,6 +525,7 @@
     <string name="why_no_backups">मुझे स्टोरेज की जगह पर बैकअप नहीं मिल रहे।</string>
     <string name="why_unknown_place">मैं स्टोरेज की जगह को अब पहचान नहीं पा रहा। अगर तुमने वहाँ कुछ बदला है, तो उसे फिर से सेट करो।</string>
     <string name="why_attachments">छूटे हुए अटैचमेंट जिन्हें फ़ोन पढ़ नहीं पाया: %1$d</string>
+    <string name="why_phone_full">फ़ोन इतना भरा है कि तुम्हारे मैसेज की तस्वीरें नहीं समाएँगी। अभी %1$s और चाहिए।</string>
     <string name="ui_quick_gone">हटाए गए ऐप्स के बैकअप मिटाओ</string>
     <string name="ui_quick_gone_tip">ये ऐप्स अब फ़ोन पर नहीं हैं। उनके बैकअप हटाए जाते हैं और सिर्फ़ सुरक्षित वाले रहते हैं।</string>
     <string name="ui_tile">“अभी बैकअप लो” टाइल</string>

@@ -32,14 +32,21 @@ internal class MultimediaMessages(phone: RecordAccess, private val folder: File)
     private val conversations = phone.provider("mms-sms")
     private val threads = HashMap<List<String>, Long>()
 
-    override fun read(): List<JSONObject> = messages { id, part ->
-        val content = try {
-            provider.openFile(attachment(id), "r")
-        } catch (_: FileNotFoundException) {
-            null
+    override fun read(): List<JSONObject> {
+        val attachments = mutableListOf<Pair<Long, JSONObject>>()
+        val messages = messages { id, part -> attachments += id to part }
+        checkRoom(attachments.sumOf { (id) -> open(id)?.use { it.statSize.coerceAtLeast(0) } ?: 0 }, folder.absoluteFile.parentFile!!.usableSpace)
+        for ((id, part) in attachments) {
+            val name = open(id)?.let { from -> ParcelFileDescriptor.AutoCloseInputStream(from).use { keepAttachment(it, folder) } }
+            if (name == null) part.put(UNREAD, true) else part.put(FILE, name)
         }
-        val name = content?.let { from -> ParcelFileDescriptor.AutoCloseInputStream(from).use { keepAttachment(it, folder) } }
-        if (name == null) part.put(UNREAD, true) else part.put(FILE, name)
+        return messages
+    }
+
+    private fun open(id: Long): ParcelFileDescriptor? = try {
+        provider.openFile(attachment(id), "r")
+    } catch (_: FileNotFoundException) {
+        null
     }
 
     override fun add(saved: List<JSONObject>): List<JSONObject> {
@@ -134,6 +141,18 @@ internal class MultimediaMessages(phone: RecordAccess, private val folder: File)
             Part.CT_START, Part.CT_TYPE, Part.TEXT,
         )
     }
+}
+
+/** The phone has [missing] bytes too few to lay down the attachments of its messages for the backup. */
+internal class PhoneFull(val missing: Long) : Exception("the phone has no room for the attachments of the messages")
+
+/** Stays free, because Android and the backup go on writing while the attachments lie there. */
+internal const val RESERVE = 50L shl 20
+
+/** Throws [PhoneFull] when attachments of [needed] bytes do not fit into the [free] ones. */
+internal fun checkRoom(needed: Long, free: Long) {
+    val missing = needed + RESERVE - free
+    if (needed > 0 && missing > 0) throw PhoneFull(missing)
 }
 
 /**

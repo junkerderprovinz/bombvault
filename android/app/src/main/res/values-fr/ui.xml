@@ -525,6 +525,7 @@
     <string name="why_no_backups">Je ne trouve pas les sauvegardes dans le lieu de stockage.</string>
     <string name="why_unknown_place">Je ne reconnais plus le lieu de stockage. Si tu y as changé quelque chose, configure-le de nouveau.</string>
     <string name="why_attachments">Pièces jointes manquantes que le téléphone n\'a pas pu lire : %1$d</string>
+    <string name="why_phone_full">Le téléphone est trop plein pour les images de tes messages. Il manque encore %1$s.</string>
     <string name="ui_quick_gone">Supprimer les sauvegardes des applis retirées</string>
     <string name="ui_quick_gone_tip">Ces applis ne sont plus sur le téléphone. Leurs sauvegardes sont supprimées et seules les protégées restent.</string>
     <string name="ui_tile">Tuile « Sauvegarder maintenant »</string>

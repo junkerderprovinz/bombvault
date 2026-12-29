@@ -6,7 +6,10 @@ import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.Failure
 import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.RestoreUi
+import bombvault.halleluja.design.model.sizeText
 import bombvault.halleluja.design.ui.label
+
+private const val PHONE_FULL = "phone-full"
 
 /** What the app says for a [code] of the engine, or null for one it has no words for. */
 @StringRes
@@ -26,12 +29,14 @@ internal fun reasonText(code: String): Int? = when (code) {
     "snapshot-damaged" -> R.string.notice_damaged
     "certificate", "ssh-host-key" -> R.string.why_unknown_place
     "attachments-missing" -> R.string.why_attachments
+    PHONE_FULL -> R.string.why_phone_full
     else -> null
 }
 
 /** Why something failed, in the language of the app, or in the engine's own words where the app has none. */
 fun Context.reason(failure: Failure): String {
-    val words = getString(reasonText(failure.code) ?: return failure.sentence, failure.count)
+    val count: Any = if (failure.code == PHONE_FULL) sizeText(failure.count, resources.configuration.locales[0]) else failure.count
+    val words = getString(reasonText(failure.code) ?: return failure.sentence, count)
     return if (failure.item.isEmpty()) words else nameOf(failure.item) + ": " + words
 }
 

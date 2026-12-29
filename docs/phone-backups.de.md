@@ -34,6 +34,8 @@ Die Kontakte und Termine eines Kontos kommen beim Synchronisieren von selbst zur
 
 Kann das Handy ein Bild nicht lesen, sichert BombVault die Nachricht ohne das Bild. Im Verlauf steht dann, wie viele fehlen.
 
+Während BombVault deine Nachrichten sichert, liegen Kopien der Bilder auf dem Handy. Ist es dafür zu voll, schlägt die Sicherung der Nachrichten fehl und sagt, wie viel Platz fehlt.
+
 Zeigt ein Schalter **Von Android nicht erlaubt**, schalte ihn noch einmal ein. Android fragt dann erneut oder öffnet die Einstellungsseite der App, wo du es unter **Berechtigungen** erlaubst. Entziehst du später eine Berechtigung, schlägt die Sicherung fehl und sagt, welche fehlt.
 
 ## Eine App wiederherstellen {#restore}

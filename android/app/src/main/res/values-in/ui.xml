@@ -525,6 +525,7 @@
     <string name="why_no_backups">Aku tidak menemukan cadangan di tempat penyimpanan.</string>
     <string name="why_unknown_place">Aku tidak mengenali tempat penyimpanan ini lagi. Kalau ada yang kamu ubah di sana, atur ulang tempatnya.</string>
     <string name="why_attachments">Lampiran yang hilang karena tidak bisa dibaca ponsel: %1$d</string>
+    <string name="why_phone_full">Ponsel terlalu penuh untuk gambar di pesanmu. Masih kurang %1$s.</string>
     <string name="ui_quick_gone">Hapus cadangan aplikasi yang sudah dicopot</string>
     <string name="ui_quick_gone_tip">Aplikasi ini sudah tidak ada di ponsel. Cadangannya dihapus dan hanya yang dilindungi tetap ada.</string>
     <string name="ui_tile">Ubin “Cadangkan sekarang”</string>

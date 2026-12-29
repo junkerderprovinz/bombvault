@@ -525,6 +525,7 @@
     <string name="why_no_backups">پشتیبان‌ها را در محل ذخیره پیدا نمی‌کنم.</string>
     <string name="why_unknown_place">دیگه محل ذخیره را نمی‌شناسم. اگه اونجا چیزی را عوض کردی، دوباره تنظیمش کن.</string>
     <string name="why_attachments">پیوست‌های جاافتاده که گوشی نتونست بخونه: %1$d</string>
+    <string name="why_phone_full">گوشی برای عکس‌های پیام‌هات زیادی پره. هنوز %1$s جا کمه.</string>
     <string name="ui_quick_gone">حذف پشتیبان برنامه‌های پاک‌شده</string>
     <string name="ui_quick_gone_tip">این برنامه‌ها دیگه روی گوشی نیستن. پشتیبان‌هاشون حذف می‌شه و فقط محافظت‌شده‌ها می‌مونن.</string>
     <string name="ui_tile">کاشی «همین حالا پشتیبان بگیر»</string>

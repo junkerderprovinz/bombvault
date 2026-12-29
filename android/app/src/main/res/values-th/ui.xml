@@ -525,6 +525,7 @@
     <string name="why_no_backups">หาข้อมูลสำรองในที่เก็บข้อมูลไม่พบ</string>
     <string name="why_unknown_place">จำที่เก็บข้อมูลนี้ไม่ได้แล้ว หากคุณเปลี่ยนอะไรที่นั่น ให้ตั้งค่าใหม่อีกครั้ง</string>
     <string name="why_attachments">ไฟล์แนบที่ขาดไปเพราะโทรศัพท์อ่านไม่ได้: %1$d</string>
+    <string name="why_phone_full">โทรศัพท์เต็มเกินไปสำหรับรูปในข้อความของคุณ ต้องการพื้นที่อีก %1$s</string>
     <string name="ui_quick_gone">ลบข้อมูลสำรองของแอปที่ถอนแล้ว</string>
     <string name="ui_quick_gone_tip">แอปเหล่านี้ไม่อยู่ในโทรศัพท์แล้ว ข้อมูลสำรองจะถูกลบและเหลือเฉพาะที่ป้องกันไว้</string>
     <string name="ui_tile">ไทล์ “สำรองข้อมูลตอนนี้”</string>

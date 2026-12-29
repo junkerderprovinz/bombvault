@@ -525,6 +525,7 @@
     <string name="why_no_backups">אני לא מוצא את הגיבויים במקום האחסון.</string>
     <string name="why_unknown_place">אני כבר לא מזהה את מקום האחסון. אם שינית שם משהו, הגדר אותו מחדש.</string>
     <string name="why_attachments">קבצים מצורפים חסרים שהטלפון לא הצליח לקרוא: %1$d</string>
+    <string name="why_phone_full">הטלפון מלא מדי בשביל התמונות שבהודעות שלך. חסרים עוד %1$s.</string>
     <string name="ui_quick_gone">למחוק גיבויים של אפליקציות שהוסרו</string>
     <string name="ui_quick_gone_tip">האפליקציות האלה כבר לא בטלפון. הגיבויים שלהן נמחקים ורק המוגנים נשארים.</string>
     <string name="ui_tile">האריח ״לגבות עכשיו״</string>

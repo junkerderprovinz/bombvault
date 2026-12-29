@@ -525,6 +525,7 @@
     <string name="why_no_backups">Jag hittar inte säkerhetskopiorna på lagringsplatsen.</string>
     <string name="why_unknown_place">Jag känner inte igen lagringsplatsen längre. Om du har ändrat något där får du ställa in den igen.</string>
     <string name="why_attachments">Bilagor som saknas för att telefonen inte kunde läsa dem: %1$d</string>
+    <string name="why_phone_full">Telefonen är för full för bilderna i dina meddelanden. Det saknas fortfarande %1$s.</string>
     <string name="ui_quick_gone">Ta bort kopior av borttagna appar</string>
     <string name="ui_quick_gone_tip">De här apparna finns inte längre på telefonen. Deras säkerhetskopior tas bort och bara skyddade blir kvar.</string>
     <string name="ui_tile">Rutan ”Säkerhetskopiera nu”</string>
