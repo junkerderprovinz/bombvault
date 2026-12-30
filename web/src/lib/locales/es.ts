@@ -3295,7 +3295,6 @@ const es: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "Ya no se pueden colocar nodos nuevos en este servidor receptor. El contenedor y las copias de su carpeta se quedan.",
   "receiver.server.outsideUserNodes": "Acceso para uso manual",
   "receiver.server.passwordTipNodes": "Este acceso es para un cliente restic que configuras a mano. Cópialo ahora, porque no se vuelve a mostrar.",
-  "sharedUpkeep.title": "Repositorio compartido",
   "sharedUpkeep.tip": "Los servidores de tu grupo copian en este repositorio, y los archivos que tienen en común se guardan una sola vez. Solo este servidor elimina allí las copias antiguas y hace limpieza, según las reglas de abajo.",
   "sharedUpkeep.space": "Ocupa {used}. Por separado, los {servers} necesitarían {apart}. Ahorrado: {saved}.",
   "sharedUpkeep.servers": "one={n} servidor|many={n} de servidores|other={n} servidores",

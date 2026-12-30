@@ -3297,7 +3297,6 @@ const fi: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "Tälle vastaanottopalvelimelle ei voi enää sijoittaa uusia solmuja. Kontti ja sen kansion varmuuskopiot jäävät.",
   "receiver.server.outsideUserNodes": "Tunnus käsin käyttöön",
   "receiver.server.passwordTipNodes": "Tämä tunnus on restic-asiakkaalle, jonka määrität käsin. Kopioi se nyt, koska sitä ei näytetä uudelleen.",
-  "sharedUpkeep.title": "Jaettu arkisto",
   "sharedUpkeep.tip": "Ryhmäsi palvelimet kopioivat tähän arkistoon, ja niiden yhteiset tiedostot tallennetaan vain kerran. Vain tämä palvelin unohtaa siellä vanhat varmuuskopiot ja siivoaa, alla olevien sääntöjen mukaan.",
   "sharedUpkeep.space": "Vie {used}. Erillisinä arkistoina {servers} tarvitsisi {apart}. Säästetty: {saved}.",
   "sharedUpkeep.servers": "one={n} palvelin|other={n} palvelinta",

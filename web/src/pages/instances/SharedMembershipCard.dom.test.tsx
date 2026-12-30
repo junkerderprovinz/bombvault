@@ -113,7 +113,7 @@ describe("SharedMembershipCard", () => {
     expect(win().getByText(en["shared.member.joined"])).toBeTruthy();
     expect(win().getByText(named("shared.member.prunesValue", "tower"))).toBeTruthy();
     expect(win().getByText("attic, barn")).toBeTruthy();
-    expect(win().getByText(en["shared.member.readable"])).toBeTruthy();
+    expect(win().getByRole("img", { name: en["shared.member.readable"] })).toBeTruthy();
   });
 
   it("asks a new member to switch its sections on and leads it to Storage locations", async () => {

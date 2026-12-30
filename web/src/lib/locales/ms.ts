@@ -2074,7 +2074,6 @@ const ms: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "Nod baharu tidak boleh lagi diletakkan pada pelayan penerima ini. Bekas dan sandaran dalam foldernya kekal.",
   "receiver.server.outsideUserNodes": "Log masuk untuk kegunaan manual",
   "receiver.server.passwordTipNodes": "Log masuk ini untuk klien restic yang anda sediakan secara manual. Salin sekarang, kerana ia tidak dipaparkan lagi.",
-  "sharedUpkeep.title": "Repositori dikongsi",
   "sharedUpkeep.tip": "Pelayan dalam kumpulan anda menyalin ke repositori ini, dan fail yang mereka miliki bersama disimpan sekali sahaja. Hanya pelayan ini yang melupakan sandaran lama di sana dan menyelenggaranya, mengikut peraturan di bawah.",
   "sharedUpkeep.space": "Menggunakan {used}. Jika berasingan, {servers} memerlukan {apart}. Dijimatkan: {saved}.",
   "sharedUpkeep.servers": "{n} pelayan",

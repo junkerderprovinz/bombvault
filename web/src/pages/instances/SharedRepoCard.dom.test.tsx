@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { MemoryRouter } from "react-router-dom";
 import { I18nProvider, countText, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
-import type { SharedHolding, SharedServer } from "../../lib/api";
+import type { SharedHolding, SharedServer, SharedUpkeep } from "../../lib/api";
 
 const server: SharedServer = {
   containerName: "rest-server-shared",
@@ -50,6 +50,7 @@ const removed: string[] = [];
 let checks = 0;
 let copiedIn = 0;
 let givenUp = 0;
+let upkeep: SharedUpkeep[] = [];
 let giveUpAnswer: { ok: boolean; error?: string; untold?: string[] } = { ok: true, untold: [] };
 const forgotten: [string, string, string][] = [];
 
@@ -63,6 +64,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
       holdings = [];
       return Promise.resolve({ ok: true });
     },
+    getSharedUpkeep: () => Promise.resolve({ ok: true, repos: upkeep }),
     getReceiverServer: () => Promise.resolve({ ok: true, server: null, hostMountRoot: "/host/user" }),
     setUpSharedRepo: (input: { folder: string; port: number }) => {
       sent.push(input);
@@ -127,6 +129,9 @@ async function renderWindow() {
   details();
 }
 
+const tab = (name: string) => fireEvent.click(win().getByRole("tab", { name: new RegExp(`^${name}`) }));
+const openMembers = () => tab(en["shared.members"]);
+
 const win = () => within(screen.getByRole("dialog", { name: en["shared.title"] }));
 const card = () => document.querySelector<HTMLElement>('[data-instance="shared:own"]')!;
 
@@ -146,6 +151,7 @@ afterEach(() => {
   copiedIn = 0;
   forgotten.length = 0;
   givenUp = 0;
+  upkeep = [];
   giveUpAnswer = { ok: true, untold: [] };
 });
 
@@ -171,8 +177,8 @@ describe("SharedRepoCard", () => {
     details();
     expect(win().getByText(server.url)).toBeTruthy();
     expect(win().getByText(en["receiver.server.protected"])).toBeTruthy();
+    openMembers();
     expect(win().getByText(en["shared.noMembers"])).toBeTruthy();
-    expect(win().getByText(`${en["shared.prunes"]} ${en["shared.readable"]}`)).toBeTruthy();
   });
 
   it("looks like the card of an instance, with the asks, the members and the newest backup", async () => {
@@ -214,6 +220,49 @@ describe("SharedRepoCard", () => {
     expect(win().getByText("DELETE went through")).toBeTruthy();
   });
 
+  it("opens on the overview with the waiting ask, and keeps the members on a tab of their own", async () => {
+    initial = withMembers;
+    await renderWindow();
+    expect(win().getByText("cellar").closest("[data-needs-decision]")).not.toBeNull();
+    expect(win().queryByText("attic")).toBeNull();
+    openMembers();
+    expect(win().getByRole("img", { name: `${en["shared.membersTip"]} ${en["shared.prunes"]} ${en["shared.readable"]}` })).toBeTruthy();
+    const rows = win().getAllByRole("listitem").map((li) => li.textContent ?? "");
+    expect(rows.map((row) => [en["shared.own.self"], "attic", "barn"].find((name) => row.startsWith(name)))).toEqual([
+      en["shared.own.self"],
+      "attic",
+      "barn",
+    ]);
+  });
+
+  it("shows what the repository saves on the overview and its upkeep on a tab", async () => {
+    initial = server;
+    upkeep = [
+      {
+        id: "sr-1",
+        location: server.repo,
+        role: "owner",
+        members: [],
+        rules: {
+          keep: { keepLast: 0, keepDaily: 0, keepWeekly: 0, keepMonthly: 0, keepYearly: 0 },
+          keepSet: false,
+          pruneCadence: "weekly sun 03:00",
+          pruneHours: 6,
+          maxUnused: 5,
+          checkSubset: 5,
+        },
+        space: { at: 1, total: 1 << 20, hosts: [{ host: "bv-attic", name: "attic", bytes: 2 << 20 }] },
+        running: false,
+      },
+    ];
+    await renderWindow();
+    expect(await win().findByText(/^Holds 1 MB\./)).toBeTruthy();
+    expect(win().queryByRole("button", { name: en["sharedUpkeep.run"] })).toBeNull();
+    tab(en["integrity.prune"]);
+    expect(win().getByRole("button", { name: en["sharedUpkeep.run"] })).toBeTruthy();
+    expect(win().queryByText(/^Holds 1 MB\./)).toBeNull();
+  });
+
   it("asks for the receiving server's address while the repository has none", async () => {
     initial = { ...server, url: "", needsHost: true };
     await renderWindow();
@@ -223,6 +272,7 @@ describe("SharedRepoCard", () => {
   it("lists each member with its host, keys and last backup", async () => {
     initial = withMembers;
     await renderWindow();
+    openMembers();
     expect(screen.getByText("attic")).toBeTruthy();
     expect(screen.getByText(/bv-attic · 2 keys · last backup 2 minutes ago/)).toBeTruthy();
     expect(screen.getByText(/bv-barn · 1 key · no backup yet/)).toBeTruthy();
@@ -264,6 +314,7 @@ describe("SharedRepoCard", () => {
   it("removes a member on the second press, after saying only a new repository shuts it out for good", async () => {
     initial = withMembers;
     await renderWindow();
+    openMembers();
 
     await act(async () => {
       fireEvent.click(screen.getAllByRole("button", { name: en["shared.remove"] })[0]);
@@ -282,12 +333,13 @@ describe("SharedRepoCard", () => {
   it("lets this server copy its own backups in and then points to Storage locations", async () => {
     initial = server;
     await renderWindow();
+    openMembers();
     expect(screen.getByText(en["shared.own.offer"])).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["shared.own.start"] }));
     });
     expect(copiedIn).toBe(1);
-    expect(screen.getByText(en["shared.own.on"])).toBeTruthy();
+    expect(screen.getByRole("img", { name: en["shared.own.on"] })).toBeTruthy();
     expect(screen.getByRole("button", { name: en["shared.member.openStorage"] })).toBeTruthy();
     expect(screen.getByText(en["shared.own.self"])).toBeTruthy();
     expect(screen.queryByRole("button", { name: en["shared.remove"] })).toBeNull();
@@ -307,7 +359,7 @@ describe("SharedRepoCard", () => {
   it("gives the shared repository up on the second press and then offers to set up another", async () => {
     initial = withMembers;
     await renderWindow();
-    expect(screen.getByText(en["shared.giveUpNote"])).toBeTruthy();
+    expect(win().getByRole("img", { name: en["shared.giveUpNote"] })).toBeTruthy();
 
     await pressGiveUp();
     expect(givenUp).toBe(0);
@@ -334,6 +386,7 @@ describe("SharedRepoCard", () => {
     initial = withMembers;
     giveUpAnswer = { ok: false, error: "still copying into the shared repository: attic" };
     await renderWindow();
+    openMembers();
     await pressGiveUp();
     await confirmGiveUp();
     expect(screen.getByText("still copying into the shared repository: attic")).toBeTruthy();
@@ -344,6 +397,7 @@ describe("SharedRepoCard", () => {
   it("forgets what a server that left still has there on the second click", async () => {
     initial = { ...server, former: [{ host: "bv-attic", name: "attic", leftAt: Math.floor(Date.now() / 1000) - 3600, snapshots: 12, forgetting: false }] };
     await renderWindow();
+    openMembers();
     expect(screen.getByText(en["shared.former"])).toBeTruthy();
     expect(screen.getByText(/bv-attic · 12 backups/)).toBeTruthy();
 
@@ -362,12 +416,14 @@ describe("SharedRepoCard", () => {
   it("says why forgetting what a server left failed", async () => {
     initial = { ...server, former: [{ host: "bv-attic", name: "attic", leftAt: 1, snapshots: 3, forgetting: false, forgetError: "disk full" }] };
     await renderWindow();
+    openMembers();
     expect(screen.getByText(/disk full/)).toBeTruthy();
   });
 
   it("keeps a member when Escape takes the question back", async () => {
     initial = withMembers;
     await renderWindow();
+    openMembers();
     await act(async () => {
       fireEvent.click(screen.getAllByRole("button", { name: en["shared.remove"] })[0]);
     });

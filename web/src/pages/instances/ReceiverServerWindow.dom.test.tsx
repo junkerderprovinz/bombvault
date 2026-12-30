@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nProvider, en, useT } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
-import type { ReceiverServer, ReceiverServerInput } from "../../lib/api";
+import { RECEIVER_TEMPLATE_URL, type ReceiverServer, type ReceiverServerInput } from "../../lib/api";
 
 const server: ReceiverServer = {
   containerName: "rest-server",
@@ -91,6 +91,8 @@ async function renderWindow(lead?: string) {
   });
 }
 
+const openSettings = () => fireEvent.click(screen.getByRole("tab", { name: en["nav.settings"] }));
+
 afterEach(() => {
   cleanup();
   initial = null;
@@ -123,16 +125,18 @@ describe("ReceiverServerWindow", () => {
     expect(sent).toEqual([{ folder: "user/restic", port: 8001, host: "" }]);
     expect(screen.queryByRole("dialog", { name: en["receiver.server.setUp"] })).toBeNull();
     expect(screen.getByText(server.url)).toBeTruthy();
-    expect(screen.getByText("vault-box")).toBeTruthy();
     expect(screen.getByText(en["receiver.server.protected"])).toBeTruthy();
     expect(screen.getByText(en["receiver.server.templateDownload"])).toBeTruthy();
     expect(screen.getByText("one-time-pw")).toBeTruthy();
     expect(screen.getByText(en["receiver.server.noLogins"])).toBeTruthy();
+    openSettings();
+    expect(screen.getByText("vault-box")).toBeTruthy();
   });
 
   it("keeps the login for someone outside the group with the server it belongs to", async () => {
     initial = server;
     await renderWindow();
+    openSettings();
     expect(screen.getByText(en["receiver.server.outsideUser"])).toBeTruthy();
     expect(screen.getByText("vault-box")).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: en["receiver.server.setUp"] })).toBeNull();
@@ -144,8 +148,7 @@ describe("ReceiverServerWindow", () => {
     expect(screen.getByText(en["receiver.server.needsHost"])).toBeTruthy();
     expect(screen.queryByText(en["receiver.server.noAddress"])).toBeNull();
 
-    // The first Save is the address for members, the second the one for nodes.
-    const save = screen.getAllByRole("button", { name: en["settings.save"] })[0] as HTMLButtonElement;
+    const save = screen.getByRole("button", { name: en["settings.save"] }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(en["receiver.server.host"]), { target: { value: " 192.168.1.30 " } });
     await act(async () => {
@@ -154,6 +157,22 @@ describe("ReceiverServerWindow", () => {
     expect(hosts).toEqual(["192.168.1.30"]);
     expect(screen.getByText("http://192.168.1.30:8001")).toBeTruthy();
     expect(screen.queryByText(en["receiver.server.needsHost"])).toBeNull();
+    expect(screen.queryByLabelText(en["receiver.server.host"])).toBeNull();
+    openSettings();
+    expect((screen.getByLabelText(en["receiver.server.host"]) as HTMLInputElement).value).toBe("192.168.1.30");
+  });
+
+  it("offers the Unraid template on the Settings tab", async () => {
+    initial = server;
+    await renderWindow();
+    const got: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      got.push(this.getAttribute("href") ?? "");
+    });
+    openSettings();
+    fireEvent.click(screen.getByRole("button", { name: en["receiver.server.downloadTemplate"] }));
+    click.mockRestore();
+    expect(got).toEqual([RECEIVER_TEMPLATE_URL]);
   });
 
   it("starts with the form and says why when something needs a receiving server", async () => {
@@ -221,6 +240,7 @@ describe("ReceiverServerWindow", () => {
   it("takes the address nodes reach it at and refuses plain http to the internet", async () => {
     initial = server;
     await renderWindow();
+    openSettings();
     const field = screen.getByLabelText(en["nodes.address"]);
     fireEvent.change(field, { target: { value: "http://backup.example.org:8000" } });
     expect(screen.getByRole("alert").textContent).toBe(en["nodes.addressPlain"]);
@@ -239,9 +259,11 @@ describe("ReceiverServerWindow", () => {
     await renderWindow();
     expect(screen.queryByText(en["receiver.server.needsHost"])).toBeNull();
     expect(screen.queryByLabelText(en["receiver.server.host"])).toBeNull();
-    expect(screen.getByText(en["receiver.server.offeredNodes"])).toBeTruthy();
+    expect(screen.getByRole("img", { name: `${en["receiver.server.offeredNodes"]} ${en["receiver.server.loginsTipNodes"]}` })).toBeTruthy();
     expect(screen.getByText(en["receiver.server.loginsNodes"])).toBeTruthy();
     expect(screen.queryByText(en["receiver.server.logins"])).toBeNull();
+    openSettings();
+    expect(screen.queryByLabelText(en["receiver.server.host"])).toBeNull();
     expect(screen.getByLabelText(en["nodes.address"])).toBeTruthy();
     expect(screen.getByText(en["receiver.server.outsideUserNodes"])).toBeTruthy();
     expect(screen.queryByText(en["receiver.server.outsideUser"])).toBeNull();

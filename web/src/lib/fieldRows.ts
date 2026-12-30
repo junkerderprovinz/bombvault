@@ -96,6 +96,7 @@ function layOut(rows: Iterable<HTMLElement>) {
     const control = row.lastElementChild as HTMLElement | null;
     // A form with a label column of its own already lines its fields up.
     if (!control?.matches(CONTROL) || !row.clientWidth || row.closest(".glim-form-rows")) continue;
+    if ("rowCompact" in row.dataset) continue;
     shown.push({ row, control });
   }
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;

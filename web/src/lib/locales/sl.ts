@@ -2069,7 +2069,6 @@ const sl: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "Na ta sprejemni strežnik ni več mogoče postaviti novih vozlišč. Vsebnik in kopije v njegovi mapi ostanejo.",
   "receiver.server.outsideUserNodes": "Prijava za ročno uporabo",
   "receiver.server.passwordTipNodes": "Ta prijava je za odjemalca restic, ki ga nastaviš ročno. Kopiraj jo zdaj, ker se ne prikaže znova.",
-  "sharedUpkeep.title": "Skupni repozitorij",
   "sharedUpkeep.tip": "Strežniki tvoje skupine kopirajo v ta repozitorij, datoteke, ki so jim skupne, pa so shranjene samo enkrat. Samo ta strežnik tam pozablja stare varnostne kopije in pospravlja, po spodnjih pravilih.",
   "sharedUpkeep.space": "Zaseda {used}. Ločeno bi za {servers} potrebovali {apart}. Prihranek: {saved}.",
   "sharedUpkeep.servers": "one={n} strežnik|two={n} strežnika|few={n} strežnike|other={n} strežnikov",

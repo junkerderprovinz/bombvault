@@ -2074,7 +2074,6 @@ const hi: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "इस रिसीवर सर्वर पर अब नए नोड नहीं रखे जा सकते। कंटेनर और उसके फ़ोल्डर के बैकअप बने रहते हैं।",
   "receiver.server.outsideUserNodes": "हाथ से उपयोग के लिए लॉगिन",
   "receiver.server.passwordTipNodes": "यह लॉगिन उस restic क्लाइंट के लिए है जिसे आप हाथ से सेट करते हैं। इसे अभी कॉपी करें, क्योंकि यह दोबारा नहीं दिखेगा।",
-  "sharedUpkeep.title": "साझा रिपॉज़िटरी",
   "sharedUpkeep.tip": "आपके समूह के सर्वर इस रिपॉज़िटरी में कॉपी करते हैं, और जो फ़ाइलें उनमें साझा हैं वे यहाँ सिर्फ़ एक बार रखी जाती हैं। सिर्फ़ यही सर्वर वहाँ पुराने बैकअप हटाता है और सफ़ाई करता है, नीचे दिए नियमों के अनुसार।",
   "sharedUpkeep.space": "{used} घेरती है। अलग-अलग रखने पर {servers} को {apart} चाहिए होता। बचत: {saved}।",
   "sharedUpkeep.servers": "one={n} सर्वर|other={n} सर्वरों",

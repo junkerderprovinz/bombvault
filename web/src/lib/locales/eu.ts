@@ -2074,7 +2074,6 @@ const eu: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "Ezin da nodo berririk jarri hartzaile-zerbitzari honetan. Edukiontzia eta bere karpetako babeskopiak geratzen dira.",
   "receiver.server.outsideUserNodes": "Eskuz erabiltzeko saio-hasiera",
   "receiver.server.passwordTipNodes": "Saio-hasiera hau eskuz konfiguratzen duzun restic bezero batentzat da. Kopiatu orain, ez baita berriro erakutsiko.",
-  "sharedUpkeep.title": "Biltegi partekatua",
   "sharedUpkeep.tip": "Zure taldeko zerbitzariek biltegi honetara kopiatzen dute, eta komunean dituzten fitxategiak behin bakarrik gordetzen dira. Zerbitzari honek bakarrik ahazten ditu bertan babeskopia zaharrak eta garbitzen du, beheko arauen arabera.",
   "sharedUpkeep.space": "{used} hartzen ditu. Bereizita gordeta, {apart} beharko lirateke ({servers}). Aurreztua: {saved}.",
   "sharedUpkeep.servers": "one=zerbitzari {n}|other={n} zerbitzari",

@@ -2074,7 +2074,6 @@ const lt: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "Šiame priėmimo serveryje nebegalima padėti naujų mazgų. Konteineris ir kopijos jo aplanke lieka.",
   "receiver.server.outsideUserNodes": "Prisijungimas naudoti rankiniu būdu",
   "receiver.server.passwordTipNodes": "Šis prisijungimas skirtas restic klientui, kurį nustatai ranka. Nukopijuok dabar, nes jis daugiau nerodomas.",
-  "sharedUpkeep.title": "Bendra saugykla",
   "sharedUpkeep.tip": "Tavo grupės serveriai kopijuoja į šią saugyklą, o jiems bendri failai saugomi tik kartą. Tik šis serveris čia pašalina senas atsargines kopijas ir tvarko saugyklą pagal toliau pateiktas taisykles.",
   "sharedUpkeep.space": "Užima {used}. Laikant atskirai, {servers} užimtų {apart}. Sutaupyta: {saved}.",
   "sharedUpkeep.servers": "one={n} serveris|few={n} serveriai|many={n} serverio|other={n} serverių",

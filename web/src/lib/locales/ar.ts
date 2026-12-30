@@ -3296,7 +3296,6 @@ const ar: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "لم يعد ممكنًا وضع عُقد جديدة على خادم الاستقبال هذا. تبقى الحاوية والنسخ الاحتياطية في مجلدها.",
   "receiver.server.outsideUserNodes": "بيانات دخول للاستخدام اليدوي",
   "receiver.server.passwordTipNodes": "بيانات الدخول هذه لعميل restic تعدّه يدويًا. يجب نسخها الآن لأنها لن تظهر مرة أخرى.",
-  "sharedUpkeep.title": "مستودع مشترك",
   "sharedUpkeep.tip": "تنسخ خوادم مجموعتك إلى هذا المستودع، والملفات المشتركة بينها تُحفظ مرة واحدة. هذا الخادم وحده يزيل النسخ الاحتياطية القديمة هناك وينظّف المستودع، وفق القواعد أدناه.",
   "sharedUpkeep.space": "يشغل {used}. لو كانت منفصلة لاحتاج {servers} إلى {apart}. التوفير: {saved}.",
   "sharedUpkeep.servers": "zero={n} خادم|one={n} خادم|two={n} خادمان|few={n} خوادم|many={n} خادمًا|other={n} خادم",

@@ -36,6 +36,8 @@ const WAYS = new Set(
 );
 // A link on the way is written with the path it leads to.
 const LINKED = found(/\bto[=:]\s*\{?[`"](\/[^`"$]*)[`"]/g);
+// A window's strip of tabs names them where it lists them.
+const WINDOW_TABS = found(/\{ id: "(\w+)", label: t\("[\w.]+"\), icon:/g);
 const SETTINGS_PAGES = found(/\{ id: "(\w+)", label: "[\w.]+", icon:/g);
 
 describe("what is new", () => {
@@ -84,7 +86,7 @@ describe("what is new", () => {
       expect(change.way.length, change.id).toBeGreaterThan(0);
       for (const step of change.way) {
         if (typeof step !== "string") {
-          if (!WAYS.has(step.within) || !(ENTRY_TABS as readonly string[]).includes(step.tab)) broken.push(`${change.id}: tab ${step.tab} in ${step.within}`);
+          if (!WAYS.has(step.within) || !((ENTRY_TABS as readonly string[]).includes(step.tab) || WINDOW_TABS.has(step.tab))) broken.push(`${change.id}: tab ${step.tab} in ${step.within}`);
         } else if (step.startsWith("/")) {
           if (!reachable(step)) broken.push(`${change.id}: ${step}`);
         } else if (!WAYS.has(step)) {

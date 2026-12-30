@@ -6793,11 +6793,22 @@ a.glim-version-number {
   width: 11.5rem;
   max-width: 100%;
 }
+[data-row-compact] .glim-unit { width: 7.5rem; }
+[data-row-compact] .glim-unit .glim-unit-input { padding-inline-end: calc(var(--unit-arrows) + 2rem); }
 @media (pointer: coarse) {
   .glim-unit { --unit-arrows: 4rem; }
+  [data-row-compact] .glim-unit { width: 9.5rem; }
 }
 .glim-unit .glim-unit-input {
   padding-inline-end: calc(var(--unit-arrows) + 3rem);
+}
+
+/* The room a shared repository leaves free, hatched. A small repeated tile,
+   since Firefox drops most stripes of a wide repeating gradient. */
+.glim-space-free {
+  --stripe: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: linear-gradient(-45deg, var(--stripe) 25%, transparent 25% 50%, var(--stripe) 50% 75%, transparent 75%)
+    0 0 / 10px 10px var(--stone-surface2);
 }
 .glim-unit .glim-unit-name {
   position: absolute;

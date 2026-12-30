@@ -29,10 +29,10 @@ import { ConfirmButton } from "../../components/ConfirmButton";
 import { CopyBlock } from "../../components/CopyBlock";
 import { FolderBrowser } from "../../components/FolderBrowser";
 import { InfoBubble } from "../../components/InfoBubble";
+import { IconDashboard, IconDownload, IconGear } from "../../components/navGlyphs";
 import { NumberField } from "../../components/NumberField";
 import { Rows, SettingRow } from "../../components/storage/rows";
-import { InstanceWindow } from "./InstanceWindow";
-import { SharedUpkeepSection } from "./SharedUpkeepSection";
+import { InstanceWindow, WindowSection, WindowTabs } from "./InstanceWindow";
 import { dateLocale } from "../../lib/dateLocale";
 import { nodeAddressProblem } from "../../lib/nodeAddress";
 
@@ -59,6 +59,62 @@ export function checkBadge(server: Pick<ReceiverServer, "check">, t: T, size?: B
     default:
       return <Badge tone="neutral" size={size}>{t("receiver.server.unchecked")}</Badge>;
   }
+}
+
+/** The row on the append-only check of a rest-server this box runs: what it
+ *  found, when, and a button to ask again. */
+export function CheckRow({
+  t,
+  server,
+  goneTip,
+  checking,
+  onCheck,
+}: {
+  t: T;
+  server: Pick<ReceiverServer, "check" | "checkDetail" | "checkedAt" | "present">;
+  goneTip: string;
+  checking: boolean;
+  onCheck: () => void;
+}) {
+  const detail = server.check !== "protected" && server.checkDetail;
+  return (
+    <SettingRow
+      label={t("storage.protected")}
+      note={
+        (server.checkedAt > 0 || detail) && (
+          <>
+            {server.checkedAt > 0 && <span>{t("receiver.lastChecked").replace("{time}", () => relativeTime(t, server.checkedAt))}</span>}
+            {detail && <span className="text-stone-textSub">{detail}</span>}
+          </>
+        )
+      }
+    >
+      {!server.present && (
+        <Badge tone="fail">
+          {t("receiver.server.gone")}
+          <InfoBubble tip={goneTip} onAccent />
+        </Badge>
+      )}
+      {checkBadge(server, t)}
+      <Button
+        label={t("receiver.server.checkAgain")}
+        labelKey="receiver.server.checkAgain"
+        tone="neutral"
+        onClick={onCheck}
+        busy={checking}
+        disabled={checking}
+      />
+    </SettingRow>
+  );
+}
+
+type Tab = "overview" | "settings";
+
+function downloadTemplate() {
+  const a = document.createElement("a");
+  a.href = RECEIVER_TEMPLATE_URL;
+  a.download = "";
+  a.click();
 }
 
 export function ReceiverServerWindow({
@@ -89,6 +145,7 @@ export function ReceiverServerWindow({
   const [savingNode, setSavingNode] = useState(false);
   // Without a group the server is there for the nodes alone.
   const [alone, setAlone] = useState(false);
+  const [tab, setTab] = useState<Tab>("overview");
 
   useEffect(() => {
     let alive = true;
@@ -186,6 +243,34 @@ export function ReceiverServerWindow({
     }
   }
 
+  // Partners cannot reach the server without this address, so it stands beside
+  // what the server says while it is missing.
+  const hostRow = (server: ReceiverServer) => (
+    <SettingRow label={t("receiver.server.host")} hint={t("receiver.server.hostTip")} htmlFor="bv-receiver-server-set-host">
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          id="bv-receiver-server-set-host"
+          type="text"
+          value={hostDraft ?? server.host}
+          onChange={(e) => setHostDraft(e.target.value)}
+          placeholder={t("receiver.server.hostPlaceholder")}
+          spellCheck={false}
+          autoComplete="off"
+          dir="ltr"
+          className={`${INPUT} w-56 max-w-full font-mono text-start`}
+        />
+        <Button
+          label={t("settings.save")}
+          labelKey="settings.save"
+          tone="neutral"
+          onClick={() => void saveHost(hostDraft ?? "")}
+          busy={savingHost}
+          disabled={savingHost || hostDraft === null || hostDraft.trim() === server.host}
+        />
+      </div>
+    </SettingRow>
+  );
+
   return (
     <InstanceWindow
       closeOnBackdrop={false}
@@ -195,20 +280,15 @@ export function ReceiverServerWindow({
       footer={
         <>
           {server && (
-            <>
-              <a href={RECEIVER_TEMPLATE_URL} download className="me-auto text-xs text-stone-textSub underline">
-                {t("receiver.server.downloadTemplate")}
-              </a>
-              <ConfirmButton
-                label={t("receiver.server.forget")}
-                labelKey="receiver.server.forget"
-                tone="neutral"
-                hint={t(alone ? "receiver.server.forgetTipNodes" : "receiver.server.forgetTip")}
-                question={t("receiver.server.forgetAsk")}
-                warning={t("receiver.server.forgetWarn")}
-                onConfirm={() => void forget()}
-              />
-            </>
+            <ConfirmButton
+              label={t("receiver.server.forget")}
+              labelKey="receiver.server.forget"
+              tone="neutral"
+              hint={t(alone ? "receiver.server.forgetTipNodes" : "receiver.server.forgetTip")}
+              question={t("receiver.server.forgetAsk")}
+              warning={t("receiver.server.forgetWarn")}
+              onConfirm={() => void forget()}
+            />
           )}
           <Button label={t("common.done")} labelKey="common.done" tone={offerSetUp ? "neutral" : "accent"} onClick={close} />
           {offerSetUp && (
@@ -227,162 +307,139 @@ export function ReceiverServerWindow({
       {offerSetUp && <p className="text-sm text-stone-textSub">{t(alone ? "receiver.server.introNodes" : "receiver.server.intro")}</p>}
 
       {server && (
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {checkBadge(server, t)}
-            {!server.present && (
-              <Badge tone="fail">
-                {t("receiver.server.gone")}
-                <InfoBubble tip={t("receiver.server.goneTip")} onAccent />
-              </Badge>
-            )}
-            {server.checkedAt > 0 && (
-              <span className="text-xs text-stone-textMuted">
-                {t("receiver.lastChecked").replace("{time}", () => relativeTime(t, server.checkedAt))}
-              </span>
-            )}
-            <Button
-              label={t("receiver.server.checkAgain")}
-              labelKey="receiver.server.checkAgain"
-              tone="neutral"
-              onClick={() => void runCheck()}
-              busy={checking}
-              disabled={checking}
-              className="ms-auto"
-            />
-          </div>
-          {server.check !== "protected" && server.checkDetail && (
-            <p className="text-xs text-stone-textSub wrap-break-word">{server.checkDetail}</p>
-          )}
-          <Rows>
-            {!alone && (
-              <>
-                <SettingRow label={t("receiver.server.address")}>
-                  <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
-                    {server.url || t(server.needsHost ? "receiver.server.needsHost" : "receiver.server.noAddress")}
-                  </bdi>
+        <WindowTabs
+          items={[
+            { id: "overview", label: t("nav.overview"), icon: <IconDashboard /> },
+            { id: "settings", label: t("nav.settings"), icon: <IconGear /> },
+          ]}
+          label={t("receiver.server.title")}
+          active={tab}
+          onChange={(id) => setTab(id as Tab)}
+        >
+          {tab === "overview" && (
+            <>
+              <Rows>
+                <CheckRow t={t} server={server} goneTip={t("receiver.server.goneTip")} checking={checking} onCheck={() => void runCheck()} />
+                {!alone && (
+                  <SettingRow label={t("receiver.server.address")}>
+                    <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
+                      {server.url || t(server.needsHost ? "receiver.server.needsHost" : "receiver.server.noAddress")}
+                    </bdi>
+                  </SettingRow>
+                )}
+                {!alone && server.needsHost && hostRow(server)}
+                <SettingRow label={t("receiver.server.folder")}>
+                  <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">{server.hostPath}</bdi>
                 </SettingRow>
-                <SettingRow label={t("receiver.server.host")} hint={t("receiver.server.hostTip")} htmlFor="bv-receiver-server-set-host">
+              </Rows>
+              {fresh && (
+                <div className="flex flex-col gap-2">
+                  <span className="flex items-center gap-1.5 text-sm text-stone-text">
+                    {t("receiver.server.password")}
+                    <InfoBubble tip={t(alone ? "receiver.server.passwordTipNodes" : "receiver.server.passwordTip")} />
+                  </span>
+                  <CopyBlock text={fresh.password} />
+                  {fresh.template === "written" && (
+                    <p className="text-xs text-statusOk">{t("receiver.server.templateWritten")}</p>
+                  )}
+                  {fresh.template === "download" && (
+                    <p className="text-xs text-statusWarn">{t("receiver.server.templateDownload")}</p>
+                  )}
+                </div>
+              )}
+              <WindowSection
+                title={t(alone ? "receiver.server.loginsNodes" : "receiver.server.logins")}
+                hint={
+                  alone
+                    ? `${t("receiver.server.offeredNodes")} ${t("receiver.server.loginsTipNodes")}`
+                    : `${t("receiver.server.offered")} ${t("receiver.server.loginsTip")}`
+                }
+                hueIndex={0}
+              >
+                {server.logins.length === 0 ? (
+                  <EmptyState nested art="empty-connections" title={t(alone ? "receiver.server.noLoginsNodes" : "receiver.server.noLogins")} />
+                ) : (
+                  <Rows as="ul">
+                    {server.logins.map((l) => (
+                      <SettingRow
+                        key={l.memberId}
+                        as="li"
+                        label={l.name}
+                        note={
+                          <span>
+                            <bdi dir="ltr" className="font-mono">{l.user}</bdi> · {new Date(l.createdAt * 1000).toLocaleDateString(dateLocale())}
+                          </span>
+                        }
+                      >
+                        <ConfirmButton
+                          label={t("receiver.server.revoke")}
+                          labelKey="receiver.server.revoke"
+                          tone="neutral"
+                          question={t("receiver.server.revokeAsk")}
+                          warning={t("receiver.server.revokeWarn").replace("{name}", () => l.name)}
+                          onConfirm={() => void revoke(l)}
+                        />
+                      </SettingRow>
+                    ))}
+                  </Rows>
+                )}
+              </WindowSection>
+            </>
+          )}
+          {tab === "settings" && (
+            <>
+              <Rows>
+                {!alone && !server.needsHost && hostRow(server)}
+                <SettingRow
+                  label={t("nodes.address")}
+                  hint={t("nodes.addressTip")}
+                  htmlFor="bv-receiver-node-address"
+                  note={server.nodeCa ? t("nodes.certificateSet") : undefined}
+                >
                   <div className="flex flex-wrap items-center gap-2">
                     <input
-                      id="bv-receiver-server-set-host"
-                      type="text"
-                      value={hostDraft ?? server.host}
-                      onChange={(e) => setHostDraft(e.target.value)}
-                      placeholder={t("receiver.server.hostPlaceholder")}
+                      id="bv-receiver-node-address"
+                      type="url"
+                      value={nodeDraft ?? server.nodeUrl ?? ""}
+                      onChange={(e) => setNodeDraft(e.target.value)}
+                      placeholder="https://backup.example.org"
                       spellCheck={false}
                       autoComplete="off"
                       dir="ltr"
+                      aria-invalid={nodeDraft !== null && nodeAddressProblem(nodeDraft) !== null}
                       className={`${INPUT} w-56 max-w-full font-mono text-start`}
                     />
                     <Button
                       label={t("settings.save")}
                       labelKey="settings.save"
                       tone="neutral"
-                      onClick={() => void saveHost(hostDraft ?? "")}
-                      busy={savingHost}
-                      disabled={savingHost || hostDraft === null || hostDraft.trim() === server.host}
+                      onClick={() => void saveNodeAddress(nodeDraft ?? "")}
+                      busy={savingNode}
+                      disabled={savingNode || nodeDraft === null || nodeAddressProblem(nodeDraft) !== null || nodeDraft.trim() === (server.nodeUrl ?? "")}
                     />
                   </div>
                 </SettingRow>
-              </>
-            )}
-            <SettingRow
-              label={t("nodes.address")}
-              hint={t("nodes.addressTip")}
-              htmlFor="bv-receiver-node-address"
-              note={server.nodeCa ? t("nodes.certificateSet") : undefined}
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  id="bv-receiver-node-address"
-                  type="url"
-                  value={nodeDraft ?? server.nodeUrl ?? ""}
-                  onChange={(e) => setNodeDraft(e.target.value)}
-                  placeholder="https://backup.example.org"
-                  spellCheck={false}
-                  autoComplete="off"
-                  dir="ltr"
-                  aria-invalid={nodeDraft !== null && nodeAddressProblem(nodeDraft) !== null}
-                  className={`${INPUT} w-56 max-w-full font-mono text-start`}
-                />
-                <Button
-                  label={t("settings.save")}
-                  labelKey="settings.save"
-                  tone="neutral"
-                  onClick={() => void saveNodeAddress(nodeDraft ?? "")}
-                  busy={savingNode}
-                  disabled={savingNode || nodeDraft === null || nodeAddressProblem(nodeDraft) !== null || nodeDraft.trim() === (server.nodeUrl ?? "")}
-                />
-              </div>
-            </SettingRow>
-            {nodeDraft !== null && nodeAddressProblem(nodeDraft) && (
-              <p role="alert" className="py-2 text-xs text-statusWarn">
-                {t(nodeAddressProblem(nodeDraft) === "plain" ? "nodes.addressPlain" : "nodes.addressForm")}
-              </p>
-            )}
-            <SettingRow label={t(alone ? "receiver.server.outsideUserNodes" : "receiver.server.outsideUser")}>
-              <bdi dir="ltr" className="font-mono text-xs text-stone-text text-start">{server.user}</bdi>
-            </SettingRow>
-            <SettingRow label={t("receiver.server.folder")}>
-              <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">{server.hostPath}</bdi>
-            </SettingRow>
-          </Rows>
-          <p className="text-xs text-stone-textMuted">{t(alone ? "receiver.server.offeredNodes" : "receiver.server.offered")}</p>
-
-          <div className="flex flex-col gap-1.5">
-            <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
-              {t(alone ? "receiver.server.loginsNodes" : "receiver.server.logins")}
-              <InfoBubble tip={t(alone ? "receiver.server.loginsTipNodes" : "receiver.server.loginsTip")} />
-            </span>
-            {server.logins.length === 0 && (
-              <EmptyState nested art="empty-connections" title={t(alone ? "receiver.server.noLoginsNodes" : "receiver.server.noLogins")} />
-            )}
-            {server.logins.length > 0 && (
-              <Rows as="ul">
-                {server.logins.map((l) => (
-                  <SettingRow
-                    key={l.memberId}
-                    as="li"
-                    label={l.name}
-                    note={
-                      <span>
-                        <bdi dir="ltr" className="font-mono">{l.user}</bdi> · {new Date(l.createdAt * 1000).toLocaleDateString(dateLocale())}
-                      </span>
-                    }
-                  >
-                    <ConfirmButton
-                      label={t("receiver.server.revoke")}
-                      labelKey="receiver.server.revoke"
-                      tone="neutral"
-                      question={t("receiver.server.revokeAsk")}
-                      warning={t("receiver.server.revokeWarn").replace("{name}", () => l.name)}
-                      onConfirm={() => void revoke(l)}
-                    />
-                  </SettingRow>
-                ))}
+                {nodeDraft !== null && nodeAddressProblem(nodeDraft) && (
+                  <p role="alert" className="py-2 text-xs text-statusWarn">
+                    {t(nodeAddressProblem(nodeDraft) === "plain" ? "nodes.addressPlain" : "nodes.addressForm")}
+                  </p>
+                )}
+                <SettingRow label={t(alone ? "receiver.server.outsideUserNodes" : "receiver.server.outsideUser")}>
+                  <bdi dir="ltr" className="font-mono text-xs text-stone-text text-start">{server.user}</bdi>
+                </SettingRow>
               </Rows>
-            )}
-          </div>
-
-          <SharedUpkeepSection t={t} />
-
-          {fresh && (
-            <div className="flex flex-col gap-2">
-              <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
-                {t("receiver.server.password")}
-                <InfoBubble tip={t(alone ? "receiver.server.passwordTipNodes" : "receiver.server.passwordTip")} />
+              <span className="ms-auto flex max-w-full">
+                <Button
+                  label={t("receiver.server.downloadTemplate")}
+                  labelKey="receiver.server.downloadTemplate"
+                  glyph={<IconDownload />}
+                  tone="neutral"
+                  onClick={downloadTemplate}
+                />
               </span>
-              <CopyBlock text={fresh.password} />
-              {fresh.template === "written" && (
-                <p className="text-xs text-statusOk">{t("receiver.server.templateWritten")}</p>
-              )}
-              {fresh.template === "download" && (
-                <p className="text-xs text-statusWarn">{t("receiver.server.templateDownload")}</p>
-              )}
-            </div>
+            </>
           )}
-        </div>
+        </WindowTabs>
       )}
 
       {formOpen && (

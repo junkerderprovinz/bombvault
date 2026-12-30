@@ -1,7 +1,8 @@
 // SharedRepoCard is the shared repository this instance holds for its group,
-// as a card of the Instances page. Its window has how the repository stands,
-// the asks to join and the members that copy into it. Only this instance
-// prunes it, so a member can add snapshots there and delete none.
+// as a card of the Instances page. Its window has how the repository stands
+// and what it saves, the members that copy into it, and how it is tidied up.
+// Only this instance prunes it, so a member can add snapshots there and
+// delete none.
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -32,14 +33,16 @@ import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { FolderBrowser } from "../../components/FolderBrowser";
-import { IconConfirm, IconInfo, IconLink, IconUnlink } from "../../components/glyphs";
-import { IconTabStorage } from "../../components/navGlyphs";
+import { IconConfirm, IconInfo, IconPrune, IconUnlink } from "../../components/glyphs";
+import { IconDashboard, IconFleet, IconTabStorage } from "../../components/navGlyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { NumberField } from "../../components/NumberField";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { GlyphMark, InstanceCard } from "./InstanceCard";
-import { InstanceWindow } from "./InstanceWindow";
-import { checkBadge } from "./ReceiverServerWindow";
+import { InstanceWindow, WindowSection, WindowTabs } from "./InstanceWindow";
+import { CheckRow, checkBadge } from "./ReceiverServerWindow";
+import { SharedSpace } from "./SharedSpace";
+import { SharedUpkeepSection, useSharedUpkeep } from "./SharedUpkeepSection";
 import type { SharedRepoState } from "./useSharedRepo";
 
 type T = ReturnType<typeof useT>["t"];
@@ -157,6 +160,15 @@ export function SharedRepoCard({ shared, name, index }: { shared: SharedRepoStat
   );
 }
 
+type Tab = "overview" | "members" | "upkeep";
+
+/** What the (i) of the window's heading says about the open tab. */
+const HINTS: Record<Tab, TranslationKey[]> = {
+  overview: ["shared.hint"],
+  members: ["shared.membersTip", "shared.prunes", "shared.readable"],
+  upkeep: ["sharedUpkeep.tip"],
+};
+
 function SharedRepoWindow({ shared, server, onClose }: { shared: SharedRepoState; server: SharedServer; onClose: () => void }) {
   const { t } = useT();
   const { push } = useToast();
@@ -164,6 +176,8 @@ function SharedRepoWindow({ shared, server, onClose }: { shared: SharedRepoState
   const [busy, setBusy] = useState("");
   const navigate = useNavigate();
   const ownLogin = useOwnLogin();
+  const [tab, setTab] = useState<Tab>("overview");
+  const upkeep = useSharedUpkeep(t, server.id);
   const { error, reload } = shared;
 
   const forgetting = server.former.some((f) => f.forgetting);
@@ -206,6 +220,8 @@ function SharedRepoWindow({ shared, server, onClose }: { shared: SharedRepoState
     }
   }
 
+  const own = server.members.find((m) => m.self);
+  const others = server.members.filter((m) => !m.self);
   const named = (key: TranslationKey, name: string) => t(key).replaceAll("{name}", () => name);
 
   const decide = (ask: SharedJoinAsk, decision: "allow" | "refuse") =>
@@ -295,35 +311,30 @@ function SharedRepoWindow({ shared, server, onClose }: { shared: SharedRepoState
     <>
       <InstanceWindow
         title={t("shared.title")}
-        hint={t("shared.hint")}
+        hint={HINTS[tab].map((key) => t(key)).join(" ")}
         onClose={onClose}
-        footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onClose} />}
+        footer={
+          <>
+            <span data-new="shared-give-up" className="flex">
+              <ConfirmButton
+                label={t("shared.giveUp")}
+                labelKey="shared.giveUp"
+                glyph={<IconUnlink />}
+                tone="neutral"
+                hint={t("shared.giveUpNote")}
+                question={t("shared.giveUpAsk")}
+                warning={t("shared.giveUpWarn")}
+                onConfirm={() => void giveUp()}
+                disabled={busy !== ""}
+                busy={busy === "giveUp"}
+              />
+            </span>
+            <Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onClose} />
+          </>
+        }
       >
         {error !== null && <p className="text-sm text-statusFail wrap-break-word">{error || t("shared.loadError")}</p>}
 
-        <div className="flex flex-wrap items-center gap-2">
-          {checkBadge(server, t)}
-          {!server.present && (
-            <Badge tone="fail">
-              {t("receiver.server.gone")}
-              <InfoBubble tip={t("shared.goneTip")} onAccent />
-            </Badge>
-          )}
-          {server.checkedAt > 0 && (
-            <span className="text-xs text-stone-textMuted">
-              {t("receiver.lastChecked").replace("{time}", () => relativeTime(t, server.checkedAt))}
-            </span>
-          )}
-          <Button
-            label={t("receiver.server.checkAgain")}
-            labelKey="receiver.server.checkAgain"
-            tone="neutral"
-            onClick={() => void runCheck()}
-            busy={checking}
-            disabled={checking}
-            className="ms-auto"
-          />
-        </div>
         {shared.holdings.map((h) => (
           <div key={h.repo} className="flex flex-col gap-2">
             {h.takenBy && (
@@ -352,193 +363,186 @@ function SharedRepoWindow({ shared, server, onClose }: { shared: SharedRepoState
             )}
           </div>
         ))}
-        {server.check !== "protected" && server.checkDetail && (
-          <p className="text-xs text-stone-textSub wrap-break-word">{server.checkDetail}</p>
-        )}
-        <Rows>
-          <SettingRow label={t("receiver.server.address")}>
-            <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
-              {server.url || t(server.needsHost ? "shared.needsHost" : "receiver.server.noAddress")}
-            </bdi>
-          </SettingRow>
-          <SettingRow label={t("shared.folder")}>
-            <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">{server.hostPath}</bdi>
-          </SettingRow>
-        </Rows>
-        <p className="text-xs text-stone-textMuted">
-          {t("shared.prunes")} {t("shared.readable")}
-        </p>
 
-        {server.joins.map((ask) => (
-          <div
-            key={ask.memberId}
-            data-join={ask.memberId}
-            className="flex flex-wrap items-center gap-x-3 gap-y-2"
+        <div data-new-way="shared-repo-tabs" className="flex flex-col gap-6">
+          <WindowTabs
+            items={[
+              { id: "overview", label: t("nav.overview"), icon: <IconDashboard /> },
+              { id: "members", label: t("shared.members"), icon: <IconFleet /> },
+              { id: "upkeep", label: t("integrity.prune"), icon: <IconPrune /> },
+            ]}
+            label={t("shared.title")}
+            active={tab}
+            onChange={(id) => setTab(id as Tab)}
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentGlyph">
-              <IconLink />
-            </span>
-            <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
-              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-stone-text">
-                {ask.name}
-                {ask.state === "asked" && <Badge tone="warn">{t("instances.request")}</Badge>}
-              </span>
-              <span className="text-xs text-stone-textMuted wrap-anywhere">
-                {named(ask.state === "asked" ? "shared.joinAsk" : "shared.joinAllowed", ask.name)}
-                {" · "}
-                {relativeTime(t, ask.askedAt)}
-              </span>
-              {ask.expiresAt ? (
-                <span className="text-xs text-stone-textMuted wrap-anywhere">
-                  {named("shared.joinExpires", ask.name).replace("{time}", () => formatTs(ask.expiresAt!))}
-                </span>
-              ) : null}
-            </div>
-            <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
-              {ask.state === "asked" ? (
-                <>
-                  <Button
-                    label={t("zfs.receive.decline")}
-                    labelKey="zfs.receive.decline"
-                    tone="neutral"
-                    onClick={() => void decide(ask, "refuse")}
-                    disabled={busy !== ""}
-                    busy={busy === `${ask.memberId}:refuse`}
-                  />
-                  <Button
-                    label={t("zfs.receive.allow")}
-                    labelKey="zfs.receive.allow"
-                    glyph={<IconConfirm />}
-                    tone="accent"
-                    onClick={() => void decide(ask, "allow")}
-                    disabled={busy !== ""}
-                    busy={busy === `${ask.memberId}:allow`}
-                  />
-                </>
-              ) : (
-                <Button
-                  label={t("shared.tellAgain")}
-                  labelKey="shared.tellAgain"
-                  tone="neutral"
-                  onClick={() => void decide(ask, "allow")}
-                  disabled={busy !== ""}
-                  busy={busy === `${ask.memberId}:allow`}
-                />
-              )}
-            </div>
-          </div>
-        ))}
-
-        <div className="flex flex-col gap-1.5">
-          <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
-            {t("shared.members")}
-            <InfoBubble tip={t("shared.membersTip")} />
-          </span>
-          {server.members.length === 0 && <EmptyState nested art="empty-connections" title={t("shared.noMembers")} />}
-          {server.members.length > 0 && (
-            <Rows as="ul">
-              {server.members.map((m) => (
-                <SettingRow
-                  key={m.memberId}
-                  as="li"
-                  label={m.name}
-                  note={<bdi dir="ltr">{memberNote(m, t)}</bdi>}
-                >
-                  {m.self ? (
-                    <span className="text-xs text-stone-textMuted">{t("shared.own.self")}</span>
+            {tab === "overview" && (
+              <>
+                {server.joins.length > 0 && (
+                  <Rows as="ul" plain>
+                    {server.joins.map((ask) => (
+                      <SettingRow
+                        key={ask.memberId}
+                        as="li"
+                        attention={ask.state === "asked"}
+                        label={ask.name}
+                        name={
+                          <span className="flex min-w-0 flex-wrap items-center gap-2">
+                            {ask.name}
+                            {ask.state === "asked" && <Badge tone="warn">{t("instances.request")}</Badge>}
+                          </span>
+                        }
+                        note={
+                          <>
+                            <span>
+                              {named(ask.state === "asked" ? "shared.joinAsk" : "shared.joinAllowed", ask.name)}
+                              {" · "}
+                              {relativeTime(t, ask.askedAt)}
+                            </span>
+                            {ask.expiresAt && <span>{named("shared.joinExpires", ask.name).replace("{time}", () => formatTs(ask.expiresAt!))}</span>}
+                          </>
+                        }
+                      >
+                        {ask.state === "asked" ? (
+                          <>
+                            <Button
+                              label={t("zfs.receive.decline")}
+                              labelKey="zfs.receive.decline"
+                              tone="neutral"
+                              onClick={() => void decide(ask, "refuse")}
+                              disabled={busy !== ""}
+                              busy={busy === `${ask.memberId}:refuse`}
+                            />
+                            <Button
+                              label={t("zfs.receive.allow")}
+                              labelKey="zfs.receive.allow"
+                              glyph={<IconConfirm />}
+                              tone="accent"
+                              onClick={() => void decide(ask, "allow")}
+                              disabled={busy !== ""}
+                              busy={busy === `${ask.memberId}:allow`}
+                            />
+                          </>
+                        ) : (
+                          <Button
+                            label={t("shared.tellAgain")}
+                            labelKey="shared.tellAgain"
+                            tone="neutral"
+                            onClick={() => void decide(ask, "allow")}
+                            disabled={busy !== ""}
+                            busy={busy === `${ask.memberId}:allow`}
+                          />
+                        )}
+                      </SettingRow>
+                    ))}
+                  </Rows>
+                )}
+                {upkeep.repo && <SharedSpace t={t} space={upkeep.repo.space} />}
+                <Rows>
+                  <CheckRow t={t} server={server} goneTip={t("shared.goneTip")} checking={checking} onCheck={() => void runCheck()} />
+                  <SettingRow label={t("receiver.server.address")}>
+                    <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
+                      {server.url || t(server.needsHost ? "shared.needsHost" : "receiver.server.noAddress")}
+                    </bdi>
+                  </SettingRow>
+                  <SettingRow label={t("storage.folder")}>
+                    <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">{server.hostPath}</bdi>
+                  </SettingRow>
+                </Rows>
+              </>
+            )}
+            {tab === "members" && (
+              <>
+                {server.members.length === 0 && (
+                  <EmptyState nested art="empty-connections" title={t("shared.noMembers")} />
+                )}
+                <Rows as="ul">
+                  {own ? (
+                    <SettingRow
+                      as="li"
+                      newId="shared-repo-own"
+                      label={own.name}
+                      name={
+                        <span className="flex min-w-0 flex-wrap items-center gap-2">
+                          {own.name}
+                          <Badge tone="neutral">{t("shared.own.self")}</Badge>
+                        </span>
+                      }
+                      hint={t("shared.own.on")}
+                      note={<bdi dir="ltr">{memberNote(own, t)}</bdi>}
+                    >
+                      <Button
+                        label={t("shared.member.openStorage")}
+                        labelKey="shared.member.openStorage"
+                        glyph={<IconTabStorage />}
+                        tone="neutral"
+                        onClick={() => navigate("/storage")}
+                      />
+                    </SettingRow>
                   ) : (
-                    <ConfirmButton
-                      label={t("shared.remove")}
-                      labelKey="shared.remove"
-                      tone="neutral"
-                      verb="remove"
-                      warning={named("shared.removeWarn", m.name)}
-                      onConfirm={() => void remove(m)}
-                      disabled={busy !== ""}
-                      busy={busy === `${m.memberId}:remove`}
-                    />
+                    <SettingRow as="li" newId="shared-repo-own" label={t("shared.own.self")} note={t("shared.own.offer")}>
+                      <Button
+                        label={t("shared.own.start")}
+                        labelKey="shared.own.start"
+                        hint={t("shared.own.tip")}
+                        tone="neutral"
+                        onClick={() => void copyIn()}
+                        disabled={busy !== ""}
+                        busy={busy === "own"}
+                      />
+                    </SettingRow>
                   )}
-                </SettingRow>
-              ))}
-            </Rows>
-          )}
-        </div>
+                  {others.map((m) => (
+                    <SettingRow key={m.memberId} as="li" label={m.name} note={<bdi dir="ltr">{memberNote(m, t)}</bdi>}>
+                      <ConfirmButton
+                        label={t("shared.remove")}
+                        labelKey="shared.remove"
+                        tone="neutral"
+                        verb="remove"
+                        warning={named("shared.removeWarn", m.name)}
+                        onConfirm={() => void remove(m)}
+                        disabled={busy !== ""}
+                        busy={busy === `${m.memberId}:remove`}
+                      />
+                    </SettingRow>
+                  ))}
+                </Rows>
 
-        {server.former.length > 0 && (
-          <div className="flex flex-col gap-1.5">
-            <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
-              {t("shared.former")}
-              <InfoBubble tip={t("shared.formerTip")} />
-            </span>
-            <Rows as="ul">
-              {server.former.map((f) => (
-                <SettingRow
-                  key={f.host}
-                  as="li"
-                  label={f.name}
-                  note={
-                    <>
-                      <bdi dir="ltr">{formerNote(f, t)}</bdi>
-                      {f.forgetError && (
-                        <span className="text-statusFail">{t("shared.former.failed").replace("{error}", () => f.forgetError ?? "")}</span>
-                      )}
-                    </>
-                  }
-                >
-                  <ConfirmButton
-                    label={t("shared.former.forget")}
-                    labelKey="shared.former.forget"
-                    tone="neutral"
-                    question={t("shared.former.ask")}
-                    warning={named("shared.former.warn", f.name)}
-                    onConfirm={() => void forget(server.id, f)}
-                    disabled={busy !== "" || f.forgetting}
-                    busy={f.forgetting || busy === `${f.host}:forget`}
-                  />
-                </SettingRow>
-              ))}
-            </Rows>
-          </div>
-        )}
-
-        <div data-new="shared-repo-own" className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="min-w-0 flex-[1_1_16rem] text-sm text-stone-text">
-            {t(server.copiesIn ? "shared.own.on" : "shared.own.offer")}
-          </p>
-          {server.copiesIn ? (
-            <Button
-              label={t("shared.member.openStorage")}
-              labelKey="shared.member.openStorage"
-              glyph={<IconTabStorage />}
-              tone="neutral"
-              onClick={() => navigate("/storage")}
-            />
-          ) : (
-            <Button
-              label={t("shared.own.start")}
-              labelKey="shared.own.start"
-              hint={t("shared.own.tip")}
-              tone="accent"
-              onClick={() => void copyIn()}
-              disabled={busy !== ""}
-              busy={busy === "own"}
-            />
-          )}
-        </div>
-
-        <div data-new="shared-give-up" className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
-          <p className="me-auto min-w-0 flex-[1_1_16rem] text-xs text-stone-textMuted">{t("shared.giveUpNote")}</p>
-          <ConfirmButton
-            label={t("shared.giveUp")}
-            labelKey="shared.giveUp"
-            glyph={<IconUnlink />}
-            tone="neutral"
-            question={t("shared.giveUpAsk")}
-            warning={t("shared.giveUpWarn")}
-            onConfirm={() => void giveUp()}
-            disabled={busy !== ""}
-            busy={busy === "giveUp"}
-          />
+                {server.former.length > 0 && (
+                  <WindowSection title={t("shared.former")} hint={t("shared.formerTip")} hueIndex={0}>
+                    <Rows as="ul">
+                      {server.former.map((f) => (
+                        <SettingRow
+                          key={f.host}
+                          as="li"
+                          label={f.name}
+                          note={
+                            <>
+                              <bdi dir="ltr">{formerNote(f, t)}</bdi>
+                              {f.forgetError && (
+                                <span className="text-statusFail">{t("shared.former.failed").replace("{error}", () => f.forgetError ?? "")}</span>
+                              )}
+                            </>
+                          }
+                        >
+                          <ConfirmButton
+                            label={t("shared.former.forget")}
+                            labelKey="shared.former.forget"
+                            tone="neutral"
+                            question={t("shared.former.ask")}
+                            warning={named("shared.former.warn", f.name)}
+                            onConfirm={() => void forget(server.id, f)}
+                            disabled={busy !== "" || f.forgetting}
+                            busy={f.forgetting || busy === `${f.host}:forget`}
+                          />
+                        </SettingRow>
+                      ))}
+                    </Rows>
+                  </WindowSection>
+                )}
+              </>
+            )}
+            {tab === "upkeep" && <SharedUpkeepSection t={t} {...upkeep} />}
+          </WindowTabs>
         </div>
       </InstanceWindow>
       {ownLogin.dialog}

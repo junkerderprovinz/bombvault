@@ -3297,7 +3297,6 @@ const he: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "כבר אי אפשר להציב צמתים חדשים על שרת המקלט הזה. המכל והגיבויים בתיקייה שלו נשארים.",
   "receiver.server.outsideUserNodes": "פרטי התחברות לשימוש ידני",
   "receiver.server.passwordTipNodes": "פרטי ההתחברות האלה מיועדים ללקוח restic שמגדירים ידנית. יש להעתיק אותם עכשיו, כי הם לא יוצגו שוב.",
-  "sharedUpkeep.title": "מאגר משותף",
   "sharedUpkeep.tip": "השרתים בקבוצה מעתיקים למאגר הזה, וקבצים שמשותפים להם נשמרים בו פעם אחת בלבד. רק השרת הזה מסיר שם גיבויים ישנים ומנקה, לפי הכללים שלמטה.",
   "sharedUpkeep.space": "תופס {used}. בנפרד היה צריך {apart} עבור {servers}. נחסך: {saved}.",
   "sharedUpkeep.servers": "one={n} שרת|two={n} שרתים|other={n} שרתים",

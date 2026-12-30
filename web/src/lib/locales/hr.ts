@@ -2074,7 +2074,6 @@ const hr: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "Na ovaj prijamni poslužitelj više se ne mogu smjestiti novi čvorovi. Spremnik i kopije u njegovoj mapi ostaju.",
   "receiver.server.outsideUserNodes": "Prijava za ručnu upotrebu",
   "receiver.server.passwordTipNodes": "Ova prijava je za restic klijent koji postavljate ručno. Kopirajte je sada jer se više neće prikazati.",
-  "sharedUpkeep.title": "Zajednički repozitorij",
   "sharedUpkeep.tip": "Poslužitelji vaše skupine kopiraju u ovaj repozitorij, a datoteke koje su im zajedničke ondje se spremaju samo jednom. Samo ovaj poslužitelj ondje zaboravlja stare sigurnosne kopije i posprema, prema pravilima ispod.",
   "sharedUpkeep.space": "Zauzima {used}. Odvojeno bi za {servers} trebalo {apart}. Ušteđeno: {saved}.",
   "sharedUpkeep.servers": "one={n} poslužitelj|few={n} poslužitelja|other={n} poslužitelja",

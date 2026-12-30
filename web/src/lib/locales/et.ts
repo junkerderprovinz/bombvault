@@ -2074,7 +2074,6 @@ const et: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "Sellesse vastuvõtuserverisse ei saa enam uusi sõlmi paigutada. Konteiner ja selle kausta varukoopiad jäävad alles.",
   "receiver.server.outsideUserNodes": "Sisselogimine käsitsi kasutamiseks",
   "receiver.server.passwordTipNodes": "See sisselogimine on restic-kliendile, mille seadistad käsitsi. Kopeeri see praegu, sest seda ei näidata uuesti.",
-  "sharedUpkeep.title": "Jagatud hoidla",
   "sharedUpkeep.tip": "Sinu grupi serverid kopeerivad sellesse hoidlasse ja failid, mis neil on ühised, salvestatakse ainult üks kord. Ainult see server eemaldab seal vanu varundusi ja korrastab, allolevate reeglite järgi.",
   "sharedUpkeep.space": "Võtab {used}. Eraldi hoides kuluks {apart} ({servers}). Säästetud: {saved}.",
   "sharedUpkeep.servers": "one={n} server|other={n} serverit",

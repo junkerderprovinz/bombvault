@@ -13,8 +13,8 @@ import { IconInfo, IconSignOut } from "../../components/glyphs";
 import { IconTabStorage } from "../../components/navGlyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { GlyphMark, InstanceCard } from "./InstanceCard";
-import { InstanceWindow } from "./InstanceWindow";
-import { SpaceLine } from "./SharedUpkeepSection";
+import { InstanceWindow, WindowSection } from "./InstanceWindow";
+import { SharedSpace } from "./SharedSpace";
 
 const STATE: Record<SharedMembershipState, { label: TranslationKey; tone: BadgeTone; note?: TranslationKey }> = {
   asked: { label: "shared.member.asked", tone: "warn", note: "shared.member.askedNote" },
@@ -121,92 +121,101 @@ function SharedMembershipWindow({
       title={named("shared.offer.tile", m.ownerName)}
       hint={t("shared.member.hint")}
       onClose={onClose}
-      footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onClose} />}
+      footer={
+        <>
+          {inside && (
+            <ConfirmButton
+              label={t("shared.member.leave")}
+              labelKey="shared.member.leave"
+              glyph={<IconSignOut />}
+              tone="neutral"
+              question={t("shared.member.leaveAsk")}
+              warning={named("shared.member.leaveWarn", m.ownerName)}
+              onConfirm={() => void leave()}
+              disabled={busy}
+              busy={busy}
+            />
+          )}
+          <Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={onClose} />
+        </>
+      }
     >
-      <div className="flex flex-col items-start gap-2">
-        <Badge tone={state.tone}>{t(state.label)}</Badge>
-        {state.note && <p className="text-xs text-stone-textSub">{named(state.note, m.ownerName)}</p>}
-      </div>
       {m.move && (
         <div className="flex flex-col gap-1">
           <p className="text-sm text-statusWarn">{named("shared.member.moveHeld", m.move.holder)}</p>
           <p className="text-xs text-stone-textSub wrap-break-word">{m.move.reason}</p>
         </div>
       )}
+
       {joined && (
-        <>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <p className="min-w-0 flex-[1_1_16rem] text-sm text-stone-text">{t("shared.member.switchOn")}</p>
-            <Button
-              label={t("shared.member.openStorage")}
-              labelKey="shared.member.openStorage"
-              glyph={<IconTabStorage />}
-              tone="neutral"
-              onClick={() => navigate("/storage")}
-            />
-          </div>
-          <div data-new="shared-member-space">
-            <SpaceLine t={t} space={m.space} />
-          </div>
-        </>
-      )}
-      <Rows>
-        {m.repo && (
-          <SettingRow label={t("receiver.server.address")}>
-            <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
-              {m.repo}
-            </bdi>
-          </SettingRow>
-        )}
-        {m.move?.repo && (
-          <SettingRow label={t("shared.member.moveAddress")}>
-            <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
-              {m.move.repo}
-            </bdi>
-          </SettingRow>
-        )}
-        <SettingRow label={t("shared.member.prunes")}>
-          <span className="text-sm text-stone-text text-end">{named("shared.member.prunesValue", m.ownerName)}</span>
-        </SettingRow>
-        {joined && (
-          <SettingRow label={t("shared.member.window")} hint={named("shared.member.windowTip", m.ownerName)}>
-            <span className="text-sm text-stone-text text-end">
-              {m.nextWindow ? formatTs(m.nextWindow) : t("shared.member.windowUnknown")}
-            </span>
-          </SettingRow>
-        )}
-        {joined && (
-          <SettingRow
-            label={t("shared.member.lastCopy")}
-            note={m.deferredAt ? <span className="text-statusWarn">{named("shared.member.copyWaited", m.ownerName)}</span> : undefined}
-          >
-            <span className="text-sm text-stone-text text-end">
-              {m.lastCopyAt ? relativeTime(t, m.lastCopyAt) : t("shared.member.noCopy")}
-            </span>
-          </SettingRow>
-        )}
-        <SettingRow label={t("shared.member.together")}>
-          <span className="text-sm text-stone-text text-end wrap-anywhere">
-            {m.together.length > 0 ? m.together.map((o) => o.name).join(", ") : t("shared.member.alone")}
-          </span>
-        </SettingRow>
-      </Rows>
-      {inside && (
-        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
-          <p className="me-auto min-w-0 flex-[1_1_16rem] text-xs text-stone-textMuted">{t("shared.member.readable")}</p>
-          <ConfirmButton
-            label={t("shared.member.leave")}
-            labelKey="shared.member.leave"
-            glyph={<IconSignOut />}
-            tone="neutral"
-            question={t("shared.member.leaveAsk")}
-            warning={named("shared.member.leaveWarn", m.ownerName)}
-            onConfirm={() => void leave()}
-            disabled={busy}
-            busy={busy}
-          />
+        <div data-new="shared-member-space">
+          <SharedSpace t={t} space={m.space} />
         </div>
       )}
+
+      <WindowSection title={t("storage.connection")} hueIndex={0}>
+        <Rows>
+          <SettingRow
+            label={t("mcp.statusLabel")}
+            note={state.note ? named(state.note, m.ownerName) : !m.lastCopyAt && t("shared.member.switchOn")}
+          >
+            <Badge tone={state.tone}>{t(state.label)}</Badge>
+            {joined && (
+              <Button
+                label={t("shared.member.openStorage")}
+                labelKey="shared.member.openStorage"
+                glyph={<IconTabStorage />}
+                tone="neutral"
+                onClick={() => navigate("/storage")}
+              />
+            )}
+          </SettingRow>
+          {m.repo && (
+            <SettingRow label={t("receiver.server.address")}>
+              <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
+                {m.repo}
+              </bdi>
+            </SettingRow>
+          )}
+          {m.move?.repo && (
+            <SettingRow label={t("shared.member.moveAddress")}>
+              <bdi dir="ltr" className="font-mono text-xs text-stone-text break-all text-start">
+                {m.move.repo}
+              </bdi>
+            </SettingRow>
+          )}
+          {joined && (
+            <SettingRow
+              label={t("shared.member.lastCopy")}
+              note={m.deferredAt ? <span className="text-statusWarn">{named("shared.member.copyWaited", m.ownerName)}</span> : undefined}
+            >
+              <span className="text-sm text-stone-text text-end">
+                {m.lastCopyAt ? relativeTime(t, m.lastCopyAt) : t("shared.member.noCopy")}
+              </span>
+            </SettingRow>
+          )}
+        </Rows>
+      </WindowSection>
+
+      <WindowSection title={t("shared.members")} hint={inside ? t("shared.member.readable") : undefined} hueIndex={1}>
+        <Rows>
+          <SettingRow label={t("shared.member.together")}>
+            <span className="text-sm text-stone-text text-end wrap-anywhere">
+              {m.together.length > 0 ? m.together.map((o) => o.name).join(", ") : t("shared.member.alone")}
+            </span>
+          </SettingRow>
+          <SettingRow label={t("shared.member.prunes")}>
+            <span className="text-sm text-stone-text text-end">{named("shared.member.prunesValue", m.ownerName)}</span>
+          </SettingRow>
+          {joined && (
+            <SettingRow label={t("shared.member.window")} hint={named("shared.member.windowTip", m.ownerName)}>
+              <span className="text-sm text-stone-text text-end">
+                {m.nextWindow ? formatTs(m.nextWindow) : t("shared.member.windowUnknown")}
+              </span>
+            </SettingRow>
+          )}
+        </Rows>
+      </WindowSection>
     </InstanceWindow>
   );
 }

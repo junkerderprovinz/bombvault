@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// The upkeep of a shared repository in the receiving server's window: what it
-// saves, its last passes, a tidy-up started at once and a rule of its own. A
-// repository this server only copies into shows nothing here.
+// The upkeep of the shared repository this server holds: its last passes, a
+// tidy-up started at once and a rule of its own. A repository this server only
+// copies into shows nothing here.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nProvider, useT } from "../../lib/i18n";
@@ -26,14 +26,6 @@ const owned: SharedUpkeep = {
   },
   forget: { at: 1_700_000_000, forgotten: 3, skipped: ["Cube"] },
   prune: { at: 1_700_000_000, seconds: 125, postponed: [], checked: true },
-  space: {
-    at: 1_700_000_000,
-    total: 3 << 20,
-    hosts: [
-      { host: "bv-0123456789ab", name: "Tower", bytes: 2 << 20 },
-      { host: "bv-ba9876543210", name: "Cube", bytes: 2 << 20 },
-    ],
-  },
   nextWindow: 1_700_500_000,
   running: false,
 };
@@ -58,11 +50,11 @@ vi.mock("../../lib/api", async (importOriginal) => {
   };
 });
 
-const { SharedUpkeepSection } = await import("./SharedUpkeepSection");
+const { SharedUpkeepSection, useSharedUpkeep } = await import("./SharedUpkeepSection");
 
 function Shown() {
   const { t } = useT();
-  return <SharedUpkeepSection t={t} />;
+  return <SharedUpkeepSection t={t} {...useSharedUpkeep(t, "sr1")} />;
 }
 
 async function show(list: SharedUpkeep[]) {
@@ -85,10 +77,8 @@ afterEach(() => {
 });
 
 describe("SharedUpkeepSection", () => {
-  it("says what the repository saves and how its last passes went", async () => {
+  it("says how the last passes went", async () => {
     await show([owned]);
-    expect(screen.getByText("Holds 3 MB. Kept apart, the 2 servers would need 4 MB. Saved: 1 MB.")).toBeTruthy();
-    expect(screen.getByText("Tower uses 2 MB")).toBeTruthy();
     expect(screen.getByText(/Kept every backup of Cube/)).toBeTruthy();
     expect(screen.getByText("The check after it found no errors.")).toBeTruthy();
     expect(document.querySelector('[data-new="shared-upkeep"]')).not.toBeNull();
@@ -96,7 +86,12 @@ describe("SharedUpkeepSection", () => {
 
   it("shows nothing for a repository this server only copies into", async () => {
     await show([{ ...owned, role: "member", rules: undefined }]);
-    expect(screen.queryByText("Shared repository")).toBeNull();
+    expect(document.querySelector('[data-new="shared-upkeep"]')).toBeNull();
+  });
+
+  it("shows only the repository it was asked for", async () => {
+    await show([{ ...owned, id: "sr2" }]);
+    expect(document.querySelector('[data-new="shared-upkeep"]')).toBeNull();
   });
 
   it("starts a tidy-up at once", async () => {

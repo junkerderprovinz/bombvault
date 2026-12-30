@@ -2074,7 +2074,6 @@ const bg: Partial<Translations> = {
   "receiver.server.forgetTipNodes": "Нови възли вече не могат да се слагат на този приемащ сървър. Контейнерът и резервните копия в папката му остават.",
   "receiver.server.outsideUserNodes": "Вход за ръчна употреба",
   "receiver.server.passwordTipNodes": "Този вход е за restic клиент, който настройваш на ръка. Копирай го сега, защото повече не се показва.",
-  "sharedUpkeep.title": "Общо хранилище",
   "sharedUpkeep.tip": "Сървърите от групата ти копират в това хранилище, а файловете, които имат общи, се пазят само веднъж. Само този сървър премахва старите архивирания там и почиства, по правилата по-долу.",
   "sharedUpkeep.space": "Заема {used}. Поотделно {servers} биха имали нужда от {apart}. Спестено: {saved}.",
   "sharedUpkeep.servers": "one={n} сървър|other={n} сървъра",

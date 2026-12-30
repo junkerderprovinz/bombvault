@@ -1,10 +1,11 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { Badge } from "../../components/Badge";
 import { InfoBubble } from "../../components/InfoBubble";
 import { BottomSheet } from "../../components/mobile/BottomSheet";
 import { SheetFoot } from "../../components/mobile/SheetFoot";
+import { Selector, selectorTabId, type SelectorItem } from "../../components/Selector";
 import { useBackCloses } from "../../lib/useBackCloses";
 import { hueVars } from "../../lib/appearance";
 import { focusableElements } from "../../lib/useConfirm";
@@ -136,6 +137,33 @@ export function InstanceWindow({
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** WindowTabs splits what a window holds over a strip of tabs. On the desktop
+ *  the open tab keeps a least height, so the window stays put when a short tab
+ *  follows a long one. */
+export function WindowTabs({
+  items,
+  label,
+  active,
+  onChange,
+  children,
+}: {
+  items: SelectorItem[];
+  label: string;
+  active: string;
+  onChange: (id: string) => void;
+  children: ReactNode;
+}) {
+  const panel = useId();
+  return (
+    <>
+      <Selector items={items} label={label} select="one" equalWidth hueOffset={0} panelId={panel} active={active} onChange={onChange} />
+      <div id={panel} role="tabpanel" aria-labelledby={selectorTabId(panel, active)} className="flex flex-col gap-6 lg:min-h-80">
+        {children}
+      </div>
+    </>
   );
 }
 

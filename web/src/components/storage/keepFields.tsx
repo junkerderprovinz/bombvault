@@ -23,10 +23,12 @@ const COUNTS: { label: TranslationKey; tip: TranslationKey; unit?: TranslationKe
 export function KeepCountFields({
   counts,
   disabled,
+  compact,
   onCommit,
 }: {
   counts: KeepCounts;
   disabled: boolean;
+  compact?: boolean;
   onCommit: (index: number, count: number) => void;
 }) {
   const { t } = useT();
@@ -34,7 +36,7 @@ export function KeepCountFields({
     <div className="flex flex-col gap-1.5">
       <Rows>
         {COUNTS.map(({ label, tip, unit }, i) => (
-          <SettingRow key={label} label={t(label)} hint={t(tip)}>
+          <SettingRow key={label} label={t(label)} hint={t(tip)} compact={compact}>
             <NumberSetting
               label={t(label)}
               value={counts[i]}
