@@ -24,15 +24,15 @@ Du brauchst eine [Gruppe](pairing.md), einen laufenden Empfangsserver und auf je
 
 Danach hat das Repository eine eigene Karte unter **Gemeinsame Repositories**. Alles Weitere findest du dort hinter **Details**.
 
-Soll auch der Halter dort sichern, klicke in **Details** auf **Auch hineinkopieren** und schalte dann unter **Speicherorte** die Bereiche ein. Eine Kopie außer Haus ersetzt das nicht, denn das Repository liegt auf seinen eigenen Platten.
+Soll auch der Halter dort sichern, öffne **Details**, geh in den Reiter **Mitglieder** und klicke auf **Auch hineinkopieren**. Schalte dann unter **Speicherorte** die Bereiche ein. Eine Kopie außer Haus ersetzt das nicht, denn das Repository liegt auf seinen eigenen Platten.
 
 ## Als Mitglied beitreten {#shared-join}
 
 1. Öffne auf dem anderen Server **Speicherorte > Aus deiner Gruppe** und wähle **Gemeinsames Repository auf** mit dem Namen des Halters.
 2. Die Karte beim Halter zeigt jetzt eine Anfrage. Öffne dort **Details** und klicke auf **Erlauben**. Ist der Beitritt nicht innerhalb eines Tages abgeschlossen, frage erneut.
 
-    ![Das Fenster Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und zwei Mitgliedern.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
-    ![Das Fenster Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und zwei Mitgliedern.](assets/screenshots/offsite/shared-repository-light.png#only-light)
+    ![Das Fenster Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und dem Platz, den seine zwei Server sparen.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
+    ![Das Fenster Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und dem Platz, den seine zwei Server sparen.](assets/screenshots/offsite/shared-repository-light.png#only-light)
 
 3. Öffne beim Mitglied den neuen Speicherort **Shared with** mit dem Namen des Halters und schalte die Bereiche ein, die kopiert werden sollen.
 
@@ -40,7 +40,7 @@ Jeder Server erscheint im Repository unter seinem eigenen Namen. Zwei Server mit
 
 ## Aufräumen {#shared-upkeep}
 
-Das macht nur der Halter. Er löscht dabei Daten, die keine Sicherung mehr braucht, was auch Prune heißt. Die Einstellungen stehen in seinem Fenster **Empfangsserver**:
+Das macht nur der Halter. Er löscht dabei Daten, die keine Sicherung mehr braucht, was auch Prune heißt. Öffne dafür **Details** auf der Karte des Repositorys und geh in den Reiter **Aufräumen**. Dort findest du diese Einstellungen:
 
 | Einstellung | Voreinstellung |
 |---|---|
@@ -62,7 +62,7 @@ Deine eigenen Sicherungen findest du im Reiter **Sicherungen** jedes Eintrags. F
 
 ## Austreten {#shared-leave}
 
-Klicke beim Mitglied in **Details** auf **Austreten** oder beim Halter in **Details** neben dem Server auf **Entfernen**. Die Sicherungen bleiben und werden weiter nach den Regeln des Halters aufgeräumt. **Sicherungen vergessen** unter **Ausgetretene Server** löscht sie alle.
+Klicke beim Mitglied in **Details** auf **Austreten** oder beim Halter in **Details** im Reiter **Mitglieder** neben dem Server auf **Entfernen**. Die Sicherungen bleiben und werden weiter nach den Regeln des Halters aufgeräumt. **Sicherungen vergessen** unter **Ausgetretene Server** löscht sie alle.
 
 ## Aufgeben {#shared-give-up}
 

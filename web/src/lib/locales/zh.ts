@@ -1194,7 +1194,7 @@ const zh: Partial<Translations> = {
   "whatsNew.fileSearch": "按名称在每个备份中查找文件，查看包含它的每个备份，并只恢复这一个文件。",
   "whatsNew.systemJunk": "新的文件夹集会排除 .DS_Store、Thumbs.db 和 @eaDir 等系统垃圾文件，创建前你可以关闭其中任意一行。已有的文件夹集保留原有排除项，并在“排除系统垃圾文件”下提供同样的几行。",
   "whatsNew.connections": "S3、B2、rest-server、SFTP 或 rclone 存储位置页面上的“同时连接数”决定 restic 一次打开多少个连接。连接多一些能让远距离或慢速线路更快。",
-  "whatsNew.sharedUpkeep": "接收服务器的窗口会显示它保存的共享仓库：节省了多少空间、何时整理，以及每台服务器的备份保留多久。清理前它会通知其他服务器，它们会暂缓复制，直到它完成。",
+  "whatsNew.sharedUpkeep": "共享仓库的窗口会显示它节省了多少空间、保存它的服务器何时整理，以及每台服务器的备份保留多久。清理前它会通知其他服务器，它们会暂缓复制，直到它完成。",
   "whatsNew.restoreOtherServers": "在恢复页面的其他服务器下，你可以取回共享仓库中其他服务器保存在那里的内容，每台服务器都会显示其名称和主机。",
   "whatsNew.sharedCopyDeferred": "复制到共享仓库时，如果要等所有者整理完，活动日志和该仓库的卡片上都会显示为已推迟，异地副本的新旧也如实计算。",
   "whatsNew.sharedMemberSpace": "这台服务器复制到的共享仓库，卡片上会显示它占用和节省了多少空间，以及所有者下次何时整理。",

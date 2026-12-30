@@ -890,7 +890,7 @@ const sk: Partial<Translations> = {
   "whatsNew.fileSearch": "Nájdi súbor podľa názvu v každej zálohe, pozri si každú zálohu, ktorá ho obsahuje, a obnov len tento súbor.",
   "whatsNew.systemJunk": "Nová sada priečinkov vynechá systémový odpad ako .DS_Store, Thumbs.db a @eaDir a pred vytvorením môžeš ktorýkoľvek riadok vypnúť. Existujúca sada si ponechá svoje vylúčenia a rovnaké riadky ponúkne pod „Vylúčiť systémový odpad“.",
   "whatsNew.connections": "„Súbežné pripojenia“ na stránke cieľa S3, B2, rest-server, SFTP alebo rclone určujú, koľko pripojení restic otvorí naraz. Viac pripojení môže zrýchliť vzdialenú alebo pomalú linku.",
-  "whatsNew.sharedUpkeep": "Okno prijímacieho servera ukazuje spoločný repozitár, ktorý spravuje: koľko miesta šetrí, kedy upratuje a ako dlho uchováva zálohy každého servera. Pred čistením dá vedieť ostatným serverom, ktoré potom zadržia svoje kópie, kým neskončí.",
+  "whatsNew.sharedUpkeep": "Okno spoločného repozitára ukazuje, koľko miesta šetrí, kedy upratuje server, ktorý ho spravuje, a ako dlho uchováva zálohy každého servera. Pred čistením dá vedieť ostatným serverom, ktoré potom zadržia svoje kópie, kým neskončí.",
   "whatsNew.restoreOtherServers": "V časti Ostatné servery na stránke Obnova získaš späť to, čo tam uložili ostatné servery spoločného repozitára, každý zobrazený s menom a hostom.",
   "whatsNew.sharedCopyDeferred": "Kópia do spoločného repozitára, ktorá čaká, kým jeho vlastník upratuje, sa v denníku aktivít aj na karte repozitára zobrazí ako odložená. Externá kópia sa potom počíta za takú starú, aká naozaj je.",
   "whatsNew.sharedMemberSpace": "Karta spoločného repozitára, do ktorého tento server kopíruje, ukazuje, koľko miesta zaberá a šetrí a kedy jeho vlastník nabudúce upratuje.",

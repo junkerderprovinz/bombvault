@@ -1201,7 +1201,7 @@ const cs: Partial<Translations> = {
   "whatsNew.fileSearch": "Najdi soubor podle názvu ve všech zálohách, podívej se, které zálohy ho obsahují, a obnov jen ten jeden soubor.",
   "whatsNew.systemJunk": "Nová sada složek vynechá systémové smetí jako .DS_Store, Thumbs.db a @eaDir a před vytvořením můžeš kterýkoli řádek vypnout. Stávající sada si ponechá své výjimky a stejné řádky nabídne pod „Vyloučit systémové smetí“.",
   "whatsNew.connections": "„Souběžná připojení“ na stránce cíle S3, B2, rest-server, SFTP nebo rclone určuje, kolik připojení restic otevře najednou. Víc jich může zrychlit vzdálenou nebo pomalou linku.",
-  "whatsNew.sharedUpkeep": "Okno přijímacího serveru ukazuje sdílený repozitář, který drží: kolik místa šetří, kdy uklízí a jak dlouho uchovává zálohy každého serveru. Před čištěním dá vědět ostatním serverům, které pak s kopírováním počkají, dokud neskončí.",
+  "whatsNew.sharedUpkeep": "Okno sdíleného repozitáře ukazuje, kolik místa šetří, kdy uklízí server, který ho drží, a jak dlouho uchovává zálohy každého serveru. Před čištěním dá vědět ostatním serverům, které pak s kopírováním počkají, dokud neskončí.",
   "whatsNew.restoreOtherServers": "V Další servery na stránce Obnova získáš zpět to, co tam uložily ostatní servery sdíleného repozitáře, každý se svým názvem a hostem.",
   "whatsNew.sharedCopyDeferred": "Kopie do sdíleného repozitáře, která čeká, než jeho vlastník uklidí, se zobrazí jako odložená v protokolu aktivit i na kartě toho repozitáře, a kopie mimo lokalitu se počítá tak stará, jak doopravdy je.",
   "whatsNew.sharedMemberSpace": "Karta sdíleného repozitáře, do kterého tento server kopíruje, ukazuje, kolik místa zabírá a šetří a kdy jeho vlastník příště uklízí.",

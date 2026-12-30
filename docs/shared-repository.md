@@ -24,15 +24,15 @@ You need a [group](pairing.md), a running receiving server, and **Encrypt backup
 
 The repository then has a card of its own under **Shared repositories**. Everything else is behind its **Details** button.
 
-If the holder should back up there too, click **Copy in as well** in **Details**, then switch on the sections under **Storage locations**. This does not replace a copy outside the house, because the repository lies on the holder's own disks.
+If the holder should back up there too, open **Details**, go to the **Members** tab and click **Copy in as well**. Then switch on the sections under **Storage locations**. This does not replace a copy outside the house, because the repository lies on the holder's own disks.
 
 ## Join as a member {#shared-join}
 
 1. On the other server, open **Storage locations > From your group** and pick **Shared repository on** the holder.
 2. The card on the holder now shows a request. Open **Details** there and click **Allow**. If joining is not finished within a day, ask again.
 
-    ![The Shared repository window on the holder, with a request to join and two members.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
-    ![The Shared repository window on the holder, with a request to join and two members.](assets/screenshots/offsite/shared-repository-light.png#only-light)
+    ![The Shared repository window on the holder, with a request to join and the space its two servers save.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
+    ![The Shared repository window on the holder, with a request to join and the space its two servers save.](assets/screenshots/offsite/shared-repository-light.png#only-light)
 
 3. On the member, open the new location **Shared with** the holder and switch on the sections to copy.
 
@@ -40,7 +40,7 @@ Each server appears under its own name in the repository. Two servers with the s
 
 ## Cleaning up {#shared-upkeep}
 
-Only the holder does this. It deletes data that no backup needs any more, which is also called a prune. The settings are in its **Receiving server** window:
+Only the holder does this. It deletes data that no backup needs any more, which is also called a prune. Open **Details** on the repository's card and go to the **Prune** tab. You find these settings there:
 
 | Setting | Default |
 |---|---|
@@ -62,7 +62,7 @@ Your own backups are on the **Backups** tab of each entry. For those of the othe
 
 ## Leave {#shared-leave}
 
-On the member, open **Details** and click **Leave**. You can also do it on the holder: open **Details** and click **Remove** next to the server. The backups stay, and the holder's rules keep clearing out the old ones. **Forget backups** under **Servers that left** deletes them all.
+On the member, open **Details** and click **Leave**. You can also do it on the holder: open **Details**, go to the **Members** tab and click **Remove** next to the server. The backups stay, and the holder's rules keep clearing out the old ones. **Forget backups** under **Servers that left** deletes them all.
 
 ## Give it up {#shared-give-up}
 

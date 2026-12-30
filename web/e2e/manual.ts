@@ -152,6 +152,29 @@ export async function stageSharedRepo(page: Page): Promise<void> {
         joins: [{ memberId: "m-lab", name: "lab", host: "bv-lab", state: "asked", askedAt: NOW - 25 * MIN }],
       },
     },
+    "/api/shared-repos/upkeep": {
+      ok: true,
+      repos: [
+        {
+          id: "shared-1",
+          location: "",
+          role: "owner",
+          members: [
+            { host: "bv-tower", name: "tower" },
+            { host: "bv-office", name: "office" },
+          ],
+          space: {
+            at: NOW - 2 * DAY,
+            total: 412 * GB,
+            hosts: [
+              { host: "bv-tower", name: "tower", bytes: 386 * GB },
+              { host: "bv-office", name: "office", bytes: 171 * GB },
+            ],
+          },
+          running: false,
+        },
+      ],
+    },
   });
 }
 
