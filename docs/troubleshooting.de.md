@@ -17,7 +17,14 @@ Klicke zuerst auf der Übersicht auf **Anpassen** und füge die Karte **Host-Int
 
 Öffne `https://<server-ip>:3443`, mit `https`, und akzeptiere die Zertifikatswarnung. Nur wenn du beim Container `HTTP_ONLY` auf `true` gestellt hast, ist es `http://<server-ip>:3000`.
 
-Startet der Container immer wieder neu, schau in sein Log.
+## Der Container startet nicht {#container-does-not-start}
+
+| Was du siehst | Was du tust |
+|---|---|
+| Er startet immer wieder neu, und im Log steht `APP_KEY is set but is not a key` oder `APP_KEY must be exactly 64 lowercase hex characters` | Bis Version 10.9.0 brauchte BombVault einen eigenen Schlüssel von dir. Aktualisiere auf die neueste Version. Bei einer Neuinstallation entferne auch die Variable `APP_KEY`: Klicke auf Unraid auf das Symbol von BombVault und dann auf **Edit**. |
+| Er startet gar nicht, und das Log ist leer | Docker hat den Start abgelehnt. Der Grund steht in dem Fenster, das Unraid beim Installieren oder Bearbeiten des Containers zeigt. |
+| In diesem Fenster steht `port is already allocated` | Ein anderer Container belegt Port 3443 oder 3000. Trage bei **WebUI Port (HTTPS)** oder **WebUI Port (HTTP)** eine freie Nummer ein. |
+| Das Log-Fenster schließt sich sofort | Öffne oben rechts in Unraid mit dem Symbol `>_` das Terminal und gib `docker logs BombVault` ein. |
 
 ## Ich habe das Anmeldepasswort vergessen {#i-forgot-the-login-password}
 

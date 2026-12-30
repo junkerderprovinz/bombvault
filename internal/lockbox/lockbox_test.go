@@ -100,8 +100,12 @@ func TestAVariableWithAnotherKeyStopsTheStart(t *testing.T) {
 		t.Fatal("the refused start changed the key's file")
 	}
 	for _, bad := range []string{"short", strings.ToUpper(oldKey)} {
-		if _, err := lockbox.Open(t.TempDir(), lockbox.Options{EnvKey: bad}); err == nil {
+		_, err := lockbox.Open(t.TempDir(), lockbox.Options{EnvKey: bad})
+		if err == nil {
 			t.Fatalf("APP_KEY=%s was taken", bad)
+		}
+		if !strings.Contains(err.Error(), "remove the variable") || strings.Contains(err.Error(), bad) {
+			t.Fatalf("APP_KEY=%s: err = %v", bad, err)
 		}
 	}
 }

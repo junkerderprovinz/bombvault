@@ -81,7 +81,7 @@ type follower struct {
 // this machine cannot open comes back locked and without an error.
 func Open(dataDir string, o Options) (*Box, error) {
 	if o.EnvKey != "" && !ValidKey(o.EnvKey) {
-		return nil, errors.New("APP_KEY must be exactly 64 lowercase hex characters")
+		return nil, errors.New("APP_KEY is set but is not a key. A key has exactly 64 characters, 0 to 9 and a to f in lower case. A new install needs none: remove the variable and start again. To open an earlier install, enter the key from its recovery kit")
 	}
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return nil, fmt.Errorf("create the data folder: %w", err)
