@@ -302,7 +302,7 @@ for (const width of [1280, 390]) {
         width: el.clientWidth,
         gap: parseFloat(getComputedStyle(el).columnGap),
         min: parseFloat(el.style.getPropertyValue("--step-min")),
-        heads: [...el.querySelectorAll("h2")].map((h2) => Math.round(h2.getBoundingClientRect().height)),
+        heads: [...el.querySelectorAll("[data-step-head]")].map((head) => Math.round(head.getBoundingClientRect().height)),
       }));
       const track = Math.min(grid.width, Math.max(grid.min, grid.width * 0.3));
       const across = Math.min(3, Math.max(1, Math.floor((grid.width + grid.gap) / (track + grid.gap))));
@@ -404,11 +404,11 @@ for (const width of [1000, 1600]) {
       await expect(page.locator("[data-step-frame]")).toHaveCount(3);
       await page.evaluate(() => document.fonts.ready);
       await settle(page);
-      const heads = await page.locator("section[data-new='pairing-steps'] h2").evaluateAll((all) =>
-        all.map((h2) => {
-          const card = h2.parentElement!.getBoundingClientRect();
-          const r = h2.getBoundingClientRect();
-          const title = h2.lastElementChild as HTMLElement;
+      const heads = await page.locator("section[data-new='pairing-steps'] [data-step-head]").evaluateAll((all) =>
+        all.map((head) => {
+          const card = head.parentElement!.getBoundingClientRect();
+          const r = head.getBoundingClientRect();
+          const title = head.lastElementChild as HTMLElement;
           return {
             text: title.textContent,
             height: Math.round(r.height),

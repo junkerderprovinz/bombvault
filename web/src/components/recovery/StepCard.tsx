@@ -29,7 +29,7 @@ export function placeWithin(el: HTMLElement, root: HTMLElement): [number, number
  *  at their full width and the room StepCard leaves beside its heading. */
 export function stepWidth(root: HTMLElement): number {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const widths = Array.from(root.querySelectorAll<HTMLElement>("h2")).map((head) => {
+  const widths = Array.from(root.querySelectorAll<HTMLElement>("[data-step-head]")).map((head) => {
     const badges = Array.from(head.children as HTMLCollectionOf<HTMLElement>);
     const gap = parseFloat(getComputedStyle(head).columnGap) || 0;
     return badges.reduce((sum, badge) => sum + badge.scrollWidth, 0) + gap * (badges.length - 1);
@@ -88,14 +88,14 @@ export function StepCard({
       style={hueStyle}
     >
       {/* The number and the title are two heading badges in the flow of one
-          positioned h2, so the pair stays centred on the card's top edge even
+          positioned row, so the pair stays centred on the card's top edge even
           when a long title wraps to two lines. Positioning each badge on its
           own would need an offset derived from an assumed height. Without
-          start or end offsets the h2 sits at the card's content edge, in RTL
+          start or end offsets the row sits at the card's content edge, in RTL
           too. The percentage in max-w resolves against the card's padding box,
           so 3.25rem pays for both p-4 edges plus the status dot and its gap;
           a long title wraps before it reaches the dot. */}
-      <h2 className="absolute top-0 -translate-y-1/2 z-10 flex items-center gap-1.5 max-w-[calc(100%-3.25rem)]">
+      <div data-step-head className="absolute top-0 -translate-y-1/2 z-10 flex items-center gap-1.5 max-w-[calc(100%-3.25rem)]">
         <Badge tone="heading" size="heading" inFlow hueIndex={hueIndex} className="shrink-0">
           {/* On the Badge itself, tracking-normal would tie with the heading's
               tracking-widest and lose on CSS order. Letter spacing also
@@ -103,11 +103,11 @@ export function StepCard({
               centre. */}
           <span className="tracking-normal tabular-nums">{n}</span>
         </Badge>
-        <Badge tone="heading" size="heading" inFlow wrap hueIndex={hueIndex} className="min-w-0">
-          {title}
+        <Badge as="div" tone="heading" size="heading" inFlow wrap hueIndex={hueIndex} className="min-w-0">
+          <h2>{title}</h2>
           {hint && <InfoBubble tip={hint} onAccent />}
         </Badge>
-      </h2>
+      </div>
       {state && (
         <div className="flex mb-2">
           <span className={`ms-auto h-2.5 w-2.5 rounded-full ${dot}`} />

@@ -8,10 +8,10 @@ export const EMERGENCY_FIELD =
 export function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-stone-textSub">
-        {title}
+      <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-stone-textSub">
+        <h3>{title}</h3>
         {hint && <InfoBubble tip={hint} />}
-      </h3>
+      </div>
       {children}
     </section>
   );

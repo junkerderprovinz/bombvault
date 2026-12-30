@@ -458,10 +458,9 @@ async function openEntry(page: Page, path: string, name: string): Promise<void> 
 }
 
 const tab = (page: Page, name: string) => page.getByRole("tablist", { name: "immich" }).getByRole("tab", { name });
-// Matched from its start: one card's title can be part of another's, and a
-// heading with an info bubble carries the bubble's text after its own.
+// Matched from its start: one card's title can be part of another's.
 const card = (page: Page, title: string) =>
-  page.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).locator("xpath=..");
+  page.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).locator("xpath=ancestor::*[contains(@class, 'glim-notch-card')][1]");
 const corner = (page: Page) => page.getByTestId("page-actions");
 
 test("the head says how the entry is doing and offers its two actions", async ({ page }, testInfo) => {

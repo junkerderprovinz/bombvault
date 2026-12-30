@@ -49,8 +49,7 @@ afterEach(() => {
 
 it("is named after the host SSH link, not after VMs", async () => {
   await runTest();
-  // The heading's accessible name also carries the hint bubble's text.
-  expect(screen.getByRole("heading", { name: new RegExp(`^${en["vm.ssh.title"]}`) })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: en["vm.ssh.title"] })).toBeTruthy();
   expect(en["vm.ssh.title"]).not.toMatch(/VM/);
 });
 

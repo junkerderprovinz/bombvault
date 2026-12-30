@@ -80,12 +80,12 @@ export function Card({
       {/* The h2 is for screen readers; what shows is the badge
           (design-language.md rule 11). */}
       {(title || hint) && (
-        <h2 className="flex items-center">
-          <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
-            {title}
+        <div className="flex items-center">
+          <Badge as="div" tone="heading" size="heading" wrap hueIndex={hueIndex}>
+            {title && <h2>{title}</h2>}
             {hint && <InfoBubble tip={hint} onAccent />}
           </Badge>
-        </h2>
+        </div>
       )}
       {children}
       {foot && <CardFoot>{foot}</CardFoot>}
@@ -110,10 +110,10 @@ export function SubCard({ title, hint, children }: { title: string; hint?: strin
   return (
     <section data-search-row={title} className="glim-subcard glim-subcard--titled" aria-labelledby={id}>
       <div className="glim-subcard-head">
-        <h3 className="glim-subcard-title">
-          <span id={id}>{title}</span>
+        <div className="glim-subcard-title">
+          <h3 id={id}>{title}</h3>
           {hint && <InfoBubble tip={hint} />}
-        </h3>
+        </div>
       </div>
       {children}
     </section>

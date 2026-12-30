@@ -83,7 +83,7 @@ export function RestoreChecksSection({
               shakeNonce={shake?.startTestEnabled}
               pulseNonce={pulse?.startTestEnabled}
             />
-            <SettingRow label={t("verify.subsetPct")} hint={t("verify.subsetPctHint")}>
+            <SettingRow label={t("verify.subsetPct")} hint={t("verify.subsetPctHint")} compact>
               <UnitInput
                 unit="%"
                 min={1}

@@ -492,10 +492,10 @@ export function Backups() {
                       {selfShown && <SelfRow item={self} showIp={showIp} t={t} />}
                     </ul>
                     {notInstalled.length > 0 && (installed.length > 0 || selfShown) && (
-                      <h3 className="col-span-full flex items-center gap-1.5 border-t border-stone-border px-1.5 pb-1.5 pt-4 text-xs font-medium uppercase tracking-wider text-stone-textMuted">
-                        {t("containers.notInstalledTitle")}
+                      <div className="col-span-full flex items-center gap-1.5 border-t border-stone-border px-1.5 pb-1.5 pt-4 text-xs font-medium uppercase tracking-wider text-stone-textMuted">
+                        <h3>{t("containers.notInstalledTitle")}</h3>
                         <InfoBubble tip={t("backups.notInstalledHint")} />
-                      </h3>
+                      </div>
                     )}
                     <ul className={LIST_SPAN}>{notInstalled.map(row)}</ul>
                   </div>

@@ -185,7 +185,7 @@ describe("SharedMembershipCard", () => {
       }),
     ];
     await renderWindow();
-    expect(win().getByText(/^Holds 1\.2 KB\./)).toBeTruthy();
+    expect(win().getByText(/^Takes 1\.2 KB\./)).toBeTruthy();
     expect(win().getByText(en["shared.member.window"])).toBeTruthy();
     expect(win().queryByText(en["shared.member.windowUnknown"])).toBeNull();
   });

@@ -131,7 +131,7 @@ const RUNS = [0, 1, 3, 4, 30].map((daysAgo, i) => backupRun(`r${i}`, daysAgo));
 
 const rows = () => screen.queryAllByTestId("entry-backup");
 const bars = () => screen.queryAllByTestId("history-bar");
-const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).parentElement!;
+const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).closest<HTMLElement>(".glim-notch-card")!;
 
 beforeEach(() => {
   localStorage.clear();

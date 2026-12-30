@@ -297,10 +297,10 @@ export function OwnFolderWindow({
       ) : (
         <div className="flex flex-col gap-4">
           <section className="flex flex-col gap-2">
-            <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-stone-textSub">
-              {t("own.sections")}
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-stone-textSub">
+              <h3>{t("own.sections")}</h3>
               <InfoBubble tip={t("own.sectionsHint")} />
-            </h3>
+            </div>
             <Rows>
               {sections.map((domain) => (
                 <SettingRow key={domain} label={t(DOMAIN_LABEL[domain])} note={t("own.nowIn").replace("{name}", () => homeName(domain))}>

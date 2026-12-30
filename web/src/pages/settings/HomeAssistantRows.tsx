@@ -1,7 +1,7 @@
 import { Badge } from "../../components/Badge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../../components/Button";
-import { NumberField } from "../../components/NumberField";
+import { UnitInput } from "../../components/glim-local/UnitField";
 import { RevealInput } from "../../components/RevealInput";
 import { SettingRow } from "../../components/storage/rows";
 import { Toggle } from "../../components/Toggle";
@@ -176,14 +176,14 @@ export function HomeAssistantRows() {
               className={fieldCls}
             />
           </SettingRow>
-          <SettingRow label={t("notify.smtpPort")}>
-            <NumberField
+          <SettingRow label={t("notify.smtpPort")} compact>
+            <UnitInput
               value={form.port}
               onChange={(e) => edit({ port: Number(e.target.value) || 0 })}
               aria-label={t("notify.smtpPort")}
               min={1}
               max={65535}
-              className="w-28 rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
+              className="rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
             />
           </SettingRow>
           <SettingRow label={t("notify.smtpUser")}>

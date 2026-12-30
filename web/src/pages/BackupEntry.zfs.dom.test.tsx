@@ -149,7 +149,7 @@ async function press(el: HTMLElement) {
 }
 
 const button = (name: string) => screen.getByRole("button", { name });
-const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).parentElement!;
+const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).closest<HTMLElement>(".glim-notch-card")!;
 const runRows = () => screen.queryAllByTestId("entry-run");
 
 async function confirmWith(name: string) {

@@ -36,7 +36,7 @@ import { FolderBrowser } from "../../components/FolderBrowser";
 import { IconConfirm, IconInfo, IconPrune, IconUnlink } from "../../components/glyphs";
 import { IconDashboard, IconFleet, IconTabStorage } from "../../components/navGlyphs";
 import { InfoBubble } from "../../components/InfoBubble";
-import { NumberField } from "../../components/NumberField";
+import { UnitInput } from "../../components/glim-local/UnitField";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { GlyphMark, InstanceCard } from "./InstanceCard";
 import { InstanceWindow, WindowSection, WindowTabs } from "./InstanceWindow";
@@ -436,7 +436,7 @@ function SharedRepoWindow({ shared, server, onClose }: { shared: SharedRepoState
                     ))}
                   </Rows>
                 )}
-                {upkeep.repo && <SharedSpace t={t} space={upkeep.repo.space} />}
+                {upkeep.repo && <SharedSpace space={upkeep.repo.space} />}
                 <Rows>
                   <CheckRow t={t} server={server} goneTip={t("shared.goneTip")} checking={checking} onCheck={() => void runCheck()} />
                   <SettingRow label={t("receiver.server.address")}>
@@ -625,15 +625,14 @@ function SharedRepoDialog({
         inDialog
       />
       <Rows>
-        <SettingRow label={t("receiver.server.port")} hint={t("shared.portTip")} htmlFor="bv-shared-repo-port">
-          <NumberField
+        <SettingRow label={t("receiver.server.port")} hint={t("shared.portTip")} htmlFor="bv-shared-repo-port" compact>
+          <UnitInput
             id="bv-shared-repo-port"
-            wrapperClassName="w-28"
             min={1}
             max={65535}
             value={port}
             onChange={(e) => setPort(parseInt(e.target.value, 10))}
-            className={`${INPUT} w-full`}
+            className={INPUT}
           />
         </SettingRow>
       </Rows>

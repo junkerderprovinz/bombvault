@@ -136,7 +136,7 @@ async function renderPage(page = "schedules") {
 
 function card(titleKey: keyof typeof en): HTMLElement {
   const heading = screen.getByRole("heading", { name: new RegExp(`^${en[titleKey]}`) });
-  return heading.parentElement as HTMLElement;
+  return heading!.closest<HTMLElement>(".glim-notch-card")!;
 }
 
 const SAVED = { timeout: 3000 };
@@ -287,7 +287,7 @@ describe("scheduled entries", () => {
     await renderPage();
     const headings = [...document.querySelectorAll("h3")];
     expect(headings.map((h) => h.textContent)).toEqual([en["nav.containers"], en["nav.vms"]]);
-    expect(headings.every((h) => h.matches(".glim-subcard > .glim-subcard-head > .glim-subcard-title"))).toBe(true);
+    expect(headings.every((h) => h.matches(".glim-subcard > .glim-subcard-head > .glim-subcard-title > h3"))).toBe(true);
     expect(document.querySelectorAll("h4")).toHaveLength(0);
   });
 

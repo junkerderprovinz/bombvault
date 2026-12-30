@@ -336,7 +336,7 @@ describe("the Restore tile", () => {
     await renderTile(RestorePage);
     openPicker();
     fireEvent.click(dialog().getByRole("button", { name: /Gitea/ }));
-    expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe("Add Gitea");
+    expect(screen.getByRole("dialog", { name: "Add Gitea" })).toBeTruthy();
     expect(dialog().getByLabelText(en["settings.registryHost"]).getAttribute("placeholder")).toBe("git.example.org");
     fireEvent.click(dialog().getByRole("button", { name: en["common.back"] }));
     expect(dialog().getByRole("heading", { name: en["tile.registry.selfHosted"] })).toBeTruthy();

@@ -102,7 +102,7 @@ async function click(el: HTMLElement) {
 
 function connection(): HTMLElement {
   const heading = screen.getAllByRole("heading", { level: 2 }).find((h) => h.textContent === "Connection");
-  return heading!.parentElement!;
+  return heading!.closest<HTMLElement>(".glim-notch-card")!;
 }
 
 // A path typed by hand, with its compression and safety settings, is edited

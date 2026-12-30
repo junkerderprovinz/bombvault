@@ -62,12 +62,12 @@ export function PairingWindow({
         }`}
         style={hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : undefined}
       >
-        <h2 id={titleId} className="flex items-center">
-          <Badge tone="heading" size="heading" wrap hueIndex={hueIndex}>
-            {title}
+        <div className="flex items-center">
+          <Badge as="div" tone="heading" size="heading" wrap hueIndex={hueIndex}>
+            <h2 id={titleId}>{title}</h2>
             {hint && <InfoBubble tip={hint} onAccent />}
           </Badge>
-        </h2>
+        </div>
         {children}
         <div data-dialog-actions className="flex flex-wrap items-center justify-end gap-3">{footer}</div>
       </div>

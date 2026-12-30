@@ -38,12 +38,12 @@ export function ZFSConnectionCard() {
   const { t } = useT();
   return (
     <div className="relative glim-notch-card flex flex-col gap-3 glim-card p-5">
-      <h2 className="flex items-center">
-        <Badge tone="heading" size="heading" wrap>
-          {t("zfs.connection.title")}
+      <div className="flex items-center">
+        <Badge as="div" tone="heading" size="heading" wrap>
+          <h2>{t("zfs.connection.title")}</h2>
           <InfoBubble tip={t("zfs.connection.hint")} onAccent />
         </Badge>
-      </h2>
+      </div>
       <ZFSConnectionStatus />
     </div>
   );

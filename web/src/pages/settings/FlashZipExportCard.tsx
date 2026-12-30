@@ -2,7 +2,7 @@ import type { Settings } from "../../lib/api";
 import { Card, ToggleRow } from "../settings/shared";
 import { FolderBrowser } from "../../components/FolderBrowser";
 import { Notice } from "../../components/Notice";
-import { NumberField } from "../../components/NumberField";
+import { UnitInput } from "../../components/glim-local/UnitField";
 import { SettingRow } from "../../components/storage/rows";
 import { getSettings } from "../../lib/api";
 import { useEffect, useRef, useState } from "react";
@@ -167,10 +167,9 @@ export function FlashZipExportCard({ t, hueIndex }: { t: ReturnType<typeof useT>
             pulseNonce={pulseKeep}
           />
           {keep > 0 ? (
-            <SettingRow label={t("flash.zipExport.keepN")} hint={t("flash.zipExport.keepNHint")} htmlFor="flash-zip-keep-n">
-              <NumberField
+            <SettingRow label={t("flash.zipExport.keepN")} hint={t("flash.zipExport.keepNHint")} htmlFor="flash-zip-keep-n" compact>
+              <UnitInput
                 id="flash-zip-keep-n"
-                wrapperClassName="w-28"
                 min={1}
                 value={keep}
                 onChange={(e) => {
@@ -179,7 +178,7 @@ export function FlashZipExportCard({ t, hueIndex }: { t: ReturnType<typeof useT>
                   setKeep(n);
                   debounced("flashZipExportKeep", () => void persist({ flashZipExportKeep: n }));
                 }}
-                className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus"
+                className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
               />
             </SettingRow>
           ) : (

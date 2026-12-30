@@ -118,19 +118,19 @@ export function InstanceWindow({
       >
         {facts ? (
           <div className="flex flex-col gap-1 px-6 pt-6">
-            <h2 className="flex items-center gap-1.5 text-title font-semibold text-stone-text wrap-anywhere">
-              {title}
+            <div className="flex items-center gap-1.5 text-title font-semibold text-stone-text wrap-anywhere">
+              <h2>{title}</h2>
               {hint && <InfoBubble tip={hint} />}
-            </h2>
+            </div>
             <p className="text-sm text-stone-textSub wrap-anywhere">{facts}</p>
           </div>
         ) : (
-          <h2 className="flex items-center px-6">
-            <Badge tone="heading" size="heading" wrap>
-              {title}
+          <div className="flex items-center px-6">
+            <Badge as="div" tone="heading" size="heading" wrap>
+              <h2>{title}</h2>
               {hint && <InfoBubble tip={hint} onAccent />}
             </Badge>
-          </h2>
+          </div>
         )}
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 pb-2 pt-6">{children}</div>
         <div data-dialog-actions className="flex flex-wrap items-center justify-end gap-2 px-6 pb-6 pt-4">{footer}</div>
@@ -182,10 +182,10 @@ export function WindowSection({
 }) {
   return (
     <section aria-label={title} className="glim-hue flex flex-col gap-4 [&+section]:mt-2" style={hueVars(hueIndex) as CSSProperties}>
-      <h3 className="glim-subcard-title">
-        {title}
+      <div className="glim-subcard-title">
+        <h3>{title}</h3>
         {hint && <InfoBubble tip={hint} />}
-      </h3>
+      </div>
       {children}
     </section>
   );

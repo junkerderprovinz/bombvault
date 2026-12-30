@@ -82,12 +82,12 @@ export function ReplicaSnapshotsSheet({
       onClick={starting ? undefined : onClose}
     >
       <div className="relative w-full max-w-2xl">
-        <h2 className="flex items-center px-5">
-          <Badge tone="heading" size="heading" wrap>
-            {heading}
+        <div className="flex items-center px-5">
+          <Badge as="div" tone="heading" size="heading" wrap>
+            <h2>{heading}</h2>
             <InfoBubble tip={onPeer ? forPeer("zfs.replica.sheet.peerHint") : t("zfs.replica.sheet.hint")} onAccent />
           </Badge>
-        </h2>
+        </div>
         <div
           role="dialog"
           aria-modal="true"

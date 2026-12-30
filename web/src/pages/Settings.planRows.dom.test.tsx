@@ -113,7 +113,7 @@ async function renderPage(page: string) {
 }
 
 function card(title: string): HTMLElement {
-  return screen.getByRole("heading", { name: new RegExp(`^${title}`) }).parentElement as HTMLElement;
+  return screen.getByRole("heading", { name: new RegExp(`^${title}`) }).closest<HTMLElement>(".glim-notch-card")!;
 }
 
 async function pickMode(plan: RegExp, editorName: string, mode: string) {

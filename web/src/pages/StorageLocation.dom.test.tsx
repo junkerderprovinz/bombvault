@@ -210,7 +210,7 @@ async function renderPage(id: string) {
 function card(title: string): HTMLElement {
   const heading = screen.getAllByRole("heading", { level: 2 }).find((h) => h.textContent === title);
   if (!heading) throw new Error(`no card titled ${title}`);
-  return heading.parentElement!;
+  return heading!.closest<HTMLElement>(".glim-notch-card")!;
 }
 
 function cardTitles(): string[] {

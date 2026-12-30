@@ -102,7 +102,7 @@ async function press(el: HTMLElement) {
   });
 }
 
-const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).parentElement!;
+const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).closest<HTMLElement>(".glim-notch-card")!;
 const runRows = () => screen.queryAllByTestId("entry-run");
 
 const MB = 1024 ** 2;

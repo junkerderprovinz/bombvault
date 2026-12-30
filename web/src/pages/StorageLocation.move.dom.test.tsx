@@ -171,7 +171,7 @@ async function click(el: HTMLElement) {
 
 function row(domain: string): HTMLElement {
   const heading = screen.getAllByRole("heading", { level: 2 }).find((h) => h.textContent === "Rules per section");
-  const rows = Array.from(heading!.parentElement!.querySelectorAll<HTMLElement>(":scope > div > div"));
+  const rows = Array.from(heading!.closest(".glim-notch-card")!.querySelectorAll<HTMLElement>(":scope > div > div"));
   const found = rows.find((el) => el.textContent?.startsWith(domain));
   if (!found) throw new Error(`no row for ${domain}`);
   return found;

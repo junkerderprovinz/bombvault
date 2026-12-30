@@ -15,7 +15,7 @@ import { useTestVerdict } from "../../../lib/useTestVerdict";
 import { zfsCodeSentence } from "../../../lib/zfsCodes";
 import { Button } from "../../Button";
 import { CopyBlock } from "../../CopyBlock";
-import { NumberField } from "../../NumberField";
+import { UnitInput } from "../../glim-local/UnitField";
 import { SelectField } from "../../SelectField";
 import { Selector } from "../../Selector";
 import { Rows, SettingRow } from "../../storage/rows";
@@ -230,8 +230,8 @@ export function AddReplicaServerDialog({
                 className={textCls}
               />
             </SettingRow>
-            <SettingRow label={t("zfs.replica.add.port")} htmlFor={`${fid}-port`}>
-              <NumberField
+            <SettingRow label={t("zfs.replica.add.port")} htmlFor={`${fid}-port`} compact>
+              <UnitInput
                 id={`${fid}-port`}
                 min={1}
                 max={65535}
@@ -239,7 +239,6 @@ export function AddReplicaServerDialog({
                 aria-label={t("zfs.replica.add.port")}
                 onChange={(e) => setPort(parseInt(e.target.value, 10) || 22)}
                 className={inputCls}
-                wrapperClassName="w-28"
               />
             </SettingRow>
           </Rows>

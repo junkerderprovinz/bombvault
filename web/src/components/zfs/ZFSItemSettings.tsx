@@ -151,11 +151,11 @@ export function ZFSItemSettings({
   return (
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-2">
-        <h3 className="flex flex-wrap items-center gap-x-1.5 text-sm text-stone-text">
-          {t("zfs.children")}
+        <div className="flex flex-wrap items-center gap-x-1.5 text-sm text-stone-text">
+          <h3>{t("zfs.children")}</h3>
           <InfoBubble tip={t("zfs.childrenHint")} />
           <span className="text-xs text-stone-textMuted">{t("zfs.membersSummary", included)}</span>
-        </h3>
+        </div>
         <div role="group" aria-label={t("zfs.children")}>
           <ZFSMemberList
             members={item.members}

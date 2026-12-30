@@ -568,7 +568,7 @@ export function OffsiteTargetsSection({
                 ["retentionKeepMonthly", "settings.retentionMonthly", "settings.retentionMonthlyInfo", "unitFields.unitMonths"],
                 ["retentionKeepYearly", "settings.retentionYearly", "settings.retentionYearlyInfo", "unitFields.unitYears"],
               ] as const).map(([key, label, info, unit]) => (
-                <SettingRow key={key} label={t(label)} hint={t(info)} htmlFor={`offsite-target-${key}`}>
+                <SettingRow key={key} label={t(label)} hint={t(info)} htmlFor={`offsite-target-${key}`} compact>
                   <UnitInput
                     id={`offsite-target-${key}`}
                     unit={unit && t(unit)}

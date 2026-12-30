@@ -349,7 +349,7 @@ export function SchedulesPage() {
                 />
                 {settings.restartHealthWait && (
                   <div className="ps-4">
-                    <SettingRow label={t("settings.restartHealthTimeoutLabel")} hint={t("settings.restartHealthTimeoutHint")}>
+                    <SettingRow label={t("settings.restartHealthTimeoutLabel")} hint={t("settings.restartHealthTimeoutHint")} compact>
                       <HealthTimeoutField
                         value={settings.restartHealthTimeoutSec}
                         label={t("settings.restartHealthTimeoutLabel")}

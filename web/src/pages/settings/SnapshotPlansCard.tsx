@@ -7,7 +7,7 @@ import { Button } from "../../components/Button";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { CadenceBuilder, ALL_CADENCE_MODES } from "../../components/CadenceBuilder";
 import { Note } from "../../components/entry/Note";
-import { NumberField } from "../../components/NumberField";
+import { UnitInput } from "../../components/glim-local/UnitField";
 import { cadenceLabel } from "../../components/ScheduleBadge";
 import { SelectField } from "../../components/SelectField";
 import { IconAdd, IconBackupNow, IconTrash } from "../../components/Sidebar";
@@ -124,15 +124,14 @@ function PlanFields({
           }}
         />
       </div>
-      <SettingRow label={t("hostSnap.plans.keep")} narrow>
-        <NumberField
+      <SettingRow label={t("hostSnap.plans.keep")} compact>
+        <UnitInput
           min={1}
           max={1000}
           value={settings.keep}
           aria-label={t("hostSnap.plans.keep")}
           onChange={(e) => onChange({ keep: Number(e.target.value) })}
-          wrapperClassName="w-28"
-          className={`w-full ${FIELD}`}
+          className={FIELD}
         />
       </SettingRow>
       {kind === "zfs" && toggle(t("hostSnap.create.recursive"), settings.recursive, (recursive) => onChange({ recursive }))}

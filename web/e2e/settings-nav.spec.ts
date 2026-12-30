@@ -45,7 +45,7 @@ for (const width of [1914, 1280]) {
       const tile = box(`${nav} a`);
       const card = box("[data-settings-page] > :first-child");
       // The badge stands half above the card, in the gutter over the page.
-      const badge = box("[data-settings-page] > :first-child > h2 > :first-child");
+      const badge = box("[data-settings-page] > :first-child > :first-child > :first-child");
       return {
         toTiles: tile.left - sidebar.right,
         toCard: card.left - tile.right,

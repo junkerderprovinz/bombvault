@@ -265,12 +265,12 @@ export function BottomSheet({ open, onClose, headerClose = true, title, hint, pi
             {/* The sides are physical, since a display cutout stays where it is
                 in a right-to-left language. The title stands in flow, since a
                 notch would hang half outside a full-height sheet. */}
-            <h2 id={titleId} className="flex min-w-0 items-center">
-              <Badge tone="heading" size="heading" wrap inFlow className="min-w-0">
-                {title}
+            <div className="flex min-w-0 items-center">
+              <Badge as="div" tone="heading" size="heading" wrap inFlow className="min-w-0">
+                <h2 id={titleId}>{title}</h2>
                 {hint && <InfoBubble tip={hint} onAccent />}
               </Badge>
-            </h2>
+            </div>
             {/* glim-btn-key sets the height, since an h-* utility loses against
                 .glim-btn, which stands outside the utility layer. */}
             {headerClose && (

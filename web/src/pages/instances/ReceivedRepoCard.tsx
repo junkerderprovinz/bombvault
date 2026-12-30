@@ -516,7 +516,7 @@ export function ReceiverDialog({
           />
         </SettingRow>
 
-        <SettingRow label={t("receiver.deadManHours")} hint={t("receiver.deadManHoursHint")} htmlFor="bv-receiver-deadman">
+        <SettingRow label={t("receiver.deadManHours")} hint={t("receiver.deadManHoursHint")} htmlFor="bv-receiver-deadman" compact>
           <UnitInput
             id="bv-receiver-deadman"
             unit={t("unitFields.unitHours")}
@@ -527,7 +527,7 @@ export function ReceiverDialog({
           />
         </SettingRow>
 
-        <SettingRow label={t("receiver.readDataPercent")} htmlFor="bv-receiver-readdata">
+        <SettingRow label={t("receiver.readDataPercent")} htmlFor="bv-receiver-readdata" compact>
           <UnitInput
             id="bv-receiver-readdata"
             unit="%"

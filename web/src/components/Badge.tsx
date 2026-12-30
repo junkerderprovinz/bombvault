@@ -143,12 +143,12 @@ function badgeClassName({
   // does not cover the card's first line.
   //
   // With no left or start set, the badge falls back to its static position:
-  // the start edge of the <h2> around it, which follows the card's padding
+  // the start edge of the box around it, which follows the card's padding
   // and is correct under RTL. That breaks in two card shapes, where the
   // caller passes `insetStart` instead:
   //   1. The `relative` ancestor is not the padded content box, usually
   //      because the content box is overflow-hidden and would clip the notch.
-  //   2. The card centres its content, so the <h2>, empty once the badge is
+  //   2. The card centres its content, so that box, empty once the badge is
   //      absolute, collapses to zero width in the middle of the card.
   //
   // z-10 only has to clear the card's own content. The radius is a fixed pill
@@ -195,7 +195,8 @@ export interface BadgeProps {
   size?: BadgeSize;
   /** Fixed corners under every shape setting. Without one the badge follows the setting. */
   form?: BadgeForm;
-  as?: "span" | "button" | "a";
+  /** "div" for a badge around a heading. */
+  as?: "span" | "div" | "button" | "a";
   onClick?: () => void;
   disabled?: boolean;
   title?: string;
@@ -289,9 +290,10 @@ export function Badge({
     );
   }
 
+  const Box = as;
   return (
-    <span title={title} aria-label={ariaLabel} style={hueStyle} className={merged}>
+    <Box title={title} aria-label={ariaLabel} style={hueStyle} className={merged}>
       {children}
-    </span>
+    </Box>
   );
 }

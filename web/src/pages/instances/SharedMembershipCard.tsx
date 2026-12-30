@@ -149,7 +149,7 @@ function SharedMembershipWindow({
 
       {joined && (
         <div data-new="shared-member-space">
-          <SharedSpace t={t} space={m.space} />
+          <SharedSpace space={m.space} />
         </div>
       )}
 

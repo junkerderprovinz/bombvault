@@ -41,7 +41,7 @@ export function ReplicaKeepField({
       </SettingRow>
       {keep.preset === "own" &&
         KEEP_FIELDS.map((field, i) => (
-          <SettingRow key={field.label} label={t(field.label)} htmlFor={`${id}-${i}`} narrow>
+          <SettingRow key={field.label} label={t(field.label)} htmlFor={`${id}-${i}`} compact>
             <UnitInput
               id={`${id}-${i}`}
               unit={field.unit && t(field.unit)}

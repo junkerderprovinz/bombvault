@@ -127,7 +127,7 @@ test.describe("the grid of the overview", () => {
       return { overflow: style.overflowY, clipped: el.scrollHeight > el.clientHeight };
     });
     expect(scrolls.overflow).toBe("auto");
-    const title = await box(history.locator(".glim-notch-card h2 > *").first());
+    const title = await box(history.locator(".glim-notch-card :has(> h2)").first());
     expect(title.y).toBeGreaterThanOrEqual((await box(history)).y);
 
     // A double click gives the natural height back.

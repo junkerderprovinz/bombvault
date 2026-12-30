@@ -256,11 +256,11 @@ describe("SharedRepoCard", () => {
       },
     ];
     await renderWindow();
-    expect(await win().findByText(/^Holds 1 MB\./)).toBeTruthy();
+    expect(await win().findByText(/^Takes 1 MB\./)).toBeTruthy();
     expect(win().queryByRole("button", { name: en["sharedUpkeep.run"] })).toBeNull();
     tab(en["integrity.prune"]);
     expect(win().getByRole("button", { name: en["sharedUpkeep.run"] })).toBeTruthy();
-    expect(win().queryByText(/^Holds 1 MB\./)).toBeNull();
+    expect(win().queryByText(/^Takes 1 MB\./)).toBeNull();
   });
 
   it("asks for the receiving server's address while the repository has none", async () => {

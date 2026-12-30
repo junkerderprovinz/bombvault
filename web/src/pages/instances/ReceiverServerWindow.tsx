@@ -30,7 +30,7 @@ import { CopyBlock } from "../../components/CopyBlock";
 import { FolderBrowser } from "../../components/FolderBrowser";
 import { InfoBubble } from "../../components/InfoBubble";
 import { IconDashboard, IconDownload, IconGear } from "../../components/navGlyphs";
-import { NumberField } from "../../components/NumberField";
+import { UnitInput } from "../../components/glim-local/UnitField";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { InstanceWindow, WindowSection, WindowTabs } from "./InstanceWindow";
 import { dateLocale } from "../../lib/dateLocale";
@@ -530,15 +530,14 @@ function ReceiverServerDialog({
         inDialog
       />
       <Rows>
-        <SettingRow label={t("receiver.server.port")} hint={t("receiver.server.portTip")} htmlFor="bv-receiver-server-port">
-          <NumberField
+        <SettingRow label={t("receiver.server.port")} hint={t("receiver.server.portTip")} htmlFor="bv-receiver-server-port" compact>
+          <UnitInput
             id="bv-receiver-server-port"
-            wrapperClassName="w-28"
             min={1}
             max={65535}
             value={port}
             onChange={(e) => setPort(parseInt(e.target.value, 10))}
-            className={`${INPUT} w-full`}
+            className={INPUT}
           />
         </SettingRow>
         {!alone && (

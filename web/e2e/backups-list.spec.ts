@@ -495,7 +495,7 @@ test("the page actions rest in the content's corner and cover no row", async ({ 
 
   const actions = page.getByTestId("page-actions");
   const add = actions.getByRole("button", { name: "Hinzufügen" });
-  const card = page.getByRole("heading", { level: 2, name: "Alle Einträge" }).locator("xpath=..");
+  const card = page.getByRole("heading", { level: 2, name: "Alle Einträge" }).locator("xpath=ancestor::*[contains(@class, 'glim-notch-card')][1]");
   const box = async (l: ReturnType<Page["locator"]>) => (await l.boundingBox())!;
 
   expect(await actions.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");

@@ -6,10 +6,10 @@ import { InfoBubble } from "../InfoBubble";
 export function StepSection({ title, tip, children }: { title: string; tip?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-stone-textSub">
-        {title}
+      <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-stone-textSub">
+        <h3>{title}</h3>
         {tip && <InfoBubble tip={tip} />}
-      </h3>
+      </div>
       {children}
     </section>
   );

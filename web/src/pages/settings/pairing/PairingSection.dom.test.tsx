@@ -248,8 +248,8 @@ afterEach(() => {
 describe("step cards", () => {
   it("number the three steps and name the button they refer to", async () => {
     await renderTab();
-    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent ?? "");
-    expect(headings.slice(0, 3)).toEqual([
+    const heads = [...document.querySelectorAll("[data-step-head]")].map((h) => h.textContent);
+    expect(heads).toEqual([
       `1${en["pairing.step1Title"]}`,
       `2${en["pairing.stepOtherTitle"]}`,
       `3${en["pairing.step3Title"]}`,

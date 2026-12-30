@@ -133,7 +133,7 @@ async function click(el: HTMLElement) {
 function keepCard(): HTMLElement {
   const heading = screen.getAllByRole("heading", { level: 2 }).find((h) => h.textContent === "How long to keep");
   if (!heading) throw new Error("no keep card");
-  return heading.parentElement!;
+  return heading!.closest<HTMLElement>(".glim-notch-card")!;
 }
 
 const applyNow = () => within(keepCard()).queryByRole("button", { name: "Apply now" });

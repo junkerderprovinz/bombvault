@@ -19,7 +19,7 @@ import { Button } from "../../Button";
 import { CadenceBuilder, EXACT_CADENCE_MODES } from "../../CadenceBuilder";
 import { ConfirmButton } from "../../ConfirmButton";
 import { InfoBubble } from "../../InfoBubble";
-import { NumberField } from "../../NumberField";
+import { UnitInput } from "../../glim-local/UnitField";
 import { SelectField } from "../../SelectField";
 import { Selector } from "../../Selector";
 import { Toggle } from "../../Toggle";
@@ -203,12 +203,12 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
 
   return (
     <div className="relative glim-notch-card flex flex-col gap-4 glim-card p-4">
-      <h3 className="flex items-center">
-        <Badge tone="heading" size="heading" wrap>
-          {t("zfs.replica.title")}
+      <div className="flex items-center">
+        <Badge as="div" tone="heading" size="heading" wrap>
+          <h3>{t("zfs.replica.title")}</h3>
           <InfoBubble tip={t("zfs.replica.hint")} onAccent />
         </Badge>
-      </h3>
+      </div>
 
       <Rows>
         <SettingRow
@@ -321,15 +321,14 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
             hint={t("zfs.replica.keepSourceHint")}
             htmlFor={keepOnSourceId}
             newId="zfs-replica-source-keep"
-            narrow
+            compact
           >
-            <NumberField
+            <UnitInput
               id={keepOnSourceId}
-              wrapperClassName="w-28"
               min={0}
               value={view.keepOnSource}
               onChange={(e) => changeSoon({ keepOnSource: keepCount(e.target.value) })}
-              className={`w-full ${FIELD}`}
+              className={FIELD}
             />
           </SettingRow>
         </Rows>

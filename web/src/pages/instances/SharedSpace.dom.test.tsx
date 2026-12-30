@@ -2,19 +2,14 @@
 // What a shared repository saves, drawn as two bars and said in a sentence.
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { I18nProvider, en, useT } from "../../lib/i18n";
+import { I18nProvider, en } from "../../lib/i18n";
 import type { SharedSpace as Space } from "../../lib/api";
 import { SharedSpace } from "./SharedSpace";
-
-function Shown({ space }: { space?: Space }) {
-  const { t } = useT();
-  return <SharedSpace t={t} space={space} />;
-}
 
 const show = (space?: Space) =>
   render(
     <I18nProvider>
-      <Shown space={space} />
+      <SharedSpace space={space} />
     </I18nProvider>,
   ).container;
 
@@ -27,9 +22,8 @@ const MB = 1 << 20;
 describe("SharedSpace", () => {
   it("says what the repository holds, what it saves and what each server uses", () => {
     show({ at: 1, total: 3 * MB, hosts: [{ host: "bv-1", name: "Tower", bytes: 2 * MB }, { host: "bv-2", name: "", bytes: 2 * MB }] });
-    expect(screen.getByText("Holds 3 MB. Kept apart, the 2 servers would need 4 MB. Saved: 1 MB.")).toBeTruthy();
-    expect(screen.getByText("Tower uses 2 MB")).toBeTruthy();
-    expect(screen.getByText("bv-2 uses 2 MB")).toBeTruthy();
+    expect(screen.getByText("Takes 3 MB. Kept apart it would be 4 MB. Saved: 1 MB.")).toBeTruthy();
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Tower 2 MB", "bv-2 2 MB"]);
   });
 
   it("draws each server's part above and what they take together below, on one scale", () => {
@@ -39,9 +33,11 @@ describe("SharedSpace", () => {
     expect(widths(together)).toEqual(["75%"]);
   });
 
-  it("keeps the lower bar inside the picture when the shared repository takes more", () => {
+  it("keeps both bars on one scale when the shared repository takes more", () => {
     const box = show({ at: 1, total: 5 * MB, hosts: [{ host: "bv-1", name: "Tower", bytes: 4 * MB }] });
-    expect(widths(box.querySelector("figure > div")!.children[1])).toEqual(["100%"]);
+    const [apart, together] = box.querySelector("figure > div")!.children;
+    expect(widths(apart)).toEqual(["80%"]);
+    expect(widths(together)).toEqual(["100%"]);
     expect(screen.getByText(/Saved: 0/)).toBeTruthy();
   });
 

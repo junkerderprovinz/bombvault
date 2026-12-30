@@ -482,7 +482,7 @@ describe("the entries that are not backed up like the rest", () => {
     expect(row("pihole").className).toContain("opacity-55");
     const heading = screen.getByRole("heading", { level: 3 });
     expect(heading.textContent).toBe("Not installed (backups only)");
-    expect(within(heading).getByLabelText(en["backups.notInstalledHint"])).toBeTruthy();
+    expect(within(heading.parentElement!).getByLabelText(en["backups.notInstalledHint"])).toBeTruthy();
   });
 
   it("moves a container removed while the page was hidden under that heading when the page shows again", async () => {

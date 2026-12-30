@@ -38,12 +38,12 @@ export function Card({
       className={`relative flex min-h-0 min-w-0 flex-1 flex-col glim-notch-card${hueIndex !== undefined ? " glim-hue" : ""}`}
       style={hueIndex !== undefined ? (hueVars(hueIndex) as CSSProperties) : undefined}
     >
-      <h2 className="flex items-center">
-        <Badge tone="heading" size="heading" wrap hueIndex={hueIndex} insetStart={5}>
-          {title}
+      <div className="flex items-center">
+        <Badge as="div" tone="heading" size="heading" wrap hueIndex={hueIndex} insetStart={5}>
+          <h2>{title}</h2>
           {hint && <InfoBubble tip={hint} onAccent />}
         </Badge>
-      </h2>
+      </div>
       {/* In a grid cell with a height of its own the box scrolls. The badge
           sits above the box's edge and would be cut off if the card scrolled
           as a whole. */}

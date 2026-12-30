@@ -156,7 +156,7 @@ async function press(el: HTMLElement) {
 
 const corner = () => within(screen.getByTestId("page-actions"));
 const button = (name: string) => screen.getByRole("button", { name });
-const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).parentElement!;
+const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).closest<HTMLElement>(".glim-notch-card")!;
 const scheduleSwitch = () => screen.getByRole("switch", { name: en["entry.settings.inSchedule"] });
 
 async function confirmWith(name: string) {

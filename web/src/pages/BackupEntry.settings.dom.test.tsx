@@ -123,7 +123,7 @@ async function press(el: HTMLElement) {
 }
 
 const cardTitles = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).parentElement!;
+const card = (title: string) => screen.getByRole("heading", { level: 2, name: new RegExp(`^${title}`) }).closest<HTMLElement>(".glim-notch-card")!;
 
 beforeEach(() => {
   localStorage.clear();

@@ -512,17 +512,18 @@ for (const width of [390, 320]) {
   test(`dashboard @ ${width}px: every card heading sits on its card's top edge`, async ({ page }, testInfo) => {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the phone blocks render below 48rem");
     await bootSeededPage(page, "de", width, "/dashboard");
-    await expect(page.locator("h2 > span").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.locator("h2").filter({ visible: true }).first()).toBeVisible();
     await settle(page);
 
     const headings = await page.locator("h2").evaluateAll((els) =>
       els
         .map((h) => {
-          const badge = h.querySelector("span");
-          if (!badge || !String(badge.className).includes("min-h-[22px]")) return null;
+          // A heading with an (i) stands inside its badge, a bare one around it.
+          const badge = h.querySelector("span") ?? h.parentElement!;
+          if (!String(badge.className).includes("min-h-[22px]")) return null;
           const box = badge.getBoundingClientRect();
           if (box.width === 0) return null;
-          let card: Element | null = h.nextElementSibling;
+          let card: Element | null = badge.parentElement!.nextElementSibling;
           if (!card?.matches(".glim-card, .rounded-card")) card = h.closest(".glim-card, .rounded-card");
           if (!card) return { label: badge.textContent?.trim(), problem: "no card" };
           const cardBox = card.getBoundingClientRect();

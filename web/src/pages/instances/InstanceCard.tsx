@@ -127,10 +127,10 @@ export function CardGrid({
     return (
       <section aria-label={title} className="glim-instance-group">
         {headed ? (
-          <h2 className="glim-instance-heading">
-            {title}
+          <div className="glim-instance-heading">
+            <h2>{title}</h2>
             {hint && <InfoBubble tip={hint} />}
-          </h2>
+          </div>
         ) : (
           <h2 className="glim-sr-only">{title}</h2>
         )}

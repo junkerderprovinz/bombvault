@@ -146,10 +146,10 @@ export function FolderAddForm({
     <>
       {offered.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
-            {t("backups.add.found")}
+          <div className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
+            <h3>{t("backups.add.found")}</h3>
             {found.length > 0 && <InfoBubble tip={t("backups.add.foundHint").replace("{path}", browseRelToHost(foundUnder, hostRoot))} />}
-          </h3>
+          </div>
           <ul data-testid="found-folders" className="max-h-44 overflow-y-auto">
             {offered.map((folder) => {
               const has = taken.has(folder.path);
@@ -259,10 +259,10 @@ export function FolderAddForm({
 
         {junkEntries.length > 0 && (
           <section data-new="files-junk" className="flex flex-col gap-2">
-            <h3 className="flex items-center gap-1.5 text-sm text-stone-text">
-              {t("excludes.junk.title")}
+            <div className="flex items-center gap-1.5 text-sm text-stone-text">
+              <h3>{t("excludes.junk.title")}</h3>
               <InfoBubble tip={t(desktopApp ? "desk.junkHint" : phone ? "excludes.junk.hintPhone" : "excludes.junk.hint")} />
-            </h3>
+            </div>
             <PresetRows
               entries={junkEntries}
               picked={junkPicked}
