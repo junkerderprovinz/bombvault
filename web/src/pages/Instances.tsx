@@ -399,7 +399,7 @@ export function Instances() {
   const hasDeposits = deposits.codeSince !== "" || deposits.sent.length + deposits.kept.length + deposits.releases.length > 0;
   const hasUnplaced = unplaced.received.length + unplaced.pulls.length + unplaced.offers.length > 0;
   const below = grouped && !state.loading;
-  const ownsShared = below && state.receiverServer && (shared.loaded || shared.error !== null);
+  const ownsShared = below && (state.receiverServer || shared.server !== null) && (shared.loaded || shared.error !== null);
   const inShared = below && shared.memberships.length > 0;
   // The hue goes on from the last card of the grid.
   const nodeIndex = 1 + servers.length + zfsCards;

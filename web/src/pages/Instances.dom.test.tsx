@@ -33,6 +33,7 @@ import type {
   RoleRequest,
   SelfRoles,
   SharedMembership,
+  SharedServer,
   ZFSReceiveRequest,
   ZFSReplica,
   ZFSReplicaPatch,
@@ -88,6 +89,7 @@ let locationsOff: { id: string; name: string }[];
 let destinations: Destination[];
 let groupReceivers: GroupReceiver[];
 let memberships: SharedMembership[];
+let sharedServer: SharedServer | null = null;
 let nodes: NodeView[];
 let about: { kind: string; system: string; version: string } | null;
 let ownKind: string;
@@ -220,7 +222,7 @@ vi.mock("../lib/api", async (importOriginal) => {
         ok: true,
         server: serverRuns ? { logins: [], check: "protected", present: true, checkedAt: 0, url: "", user: "", hostPath: "" } : null,
       }),
-    getSharedRepo: () => answer("getSharedRepo", { ok: true, server: null, defaultPort: 8001, memberships }),
+    getSharedRepo: () => answer("getSharedRepo", { ok: true, server: sharedServer, defaultPort: 8001, memberships }),
     listDestinations: () => Promise.resolve({ ok: true, destinations }),
     listGroupReceivers: () => Promise.resolve({ ok: true, receivers: groupReceivers }),
     listZFSDatasets: () => answer("listZFSDatasets", { ok: true, datasets: [{ id: "z1", dataset: "tank/appdata" }] }),
@@ -321,6 +323,7 @@ beforeEach(() => {
   destinations = [];
   groupReceivers = [];
   memberships = [];
+  sharedServer = null;
   nodes = [];
   switchedOff.length = 0;
   keeperAsked.length = 0;
@@ -676,6 +679,32 @@ describe("this server's own card", () => {
     await renderPage();
     const group = screen.getByRole("region", { name: en["shared.member.title"] });
     expect(within(group).getByRole("button", { name: en["shared.setUp"] })).toBeTruthy();
+  });
+
+  it("keeps the shared repository this server holds when it runs no receiving server", async () => {
+    sharedServer = {
+      containerName: "rest-server-shared",
+      folder: "user/restic-shared",
+      hostPath: "/mnt/user/restic-shared",
+      port: 8001,
+      user: "vault-box",
+      repo: "user/restic-shared/shared",
+      url: "",
+      needsHost: true,
+      createdAt: 1,
+      present: true,
+      check: "protected",
+      checkDetail: "",
+      checkedAt: 0,
+      members: [],
+      joins: [],
+      copiesIn: false,
+      id: "sr-1",
+      former: [],
+    };
+    await renderPage();
+    const group = screen.getByRole("region", { name: en["shared.member.title"] });
+    expect(within(group).getByRole("button", { name: en["fleet.details"] })).toBeTruthy();
   });
 
   it("lists the shared repositories this server copies into", async () => {
