@@ -4711,6 +4711,7 @@ const ro: Partial<Translations> = {
   "tile.info.ageHint": "Sigilează apelurile pentru dispozitivul căruia îi sunt destinate, cu chei post-cuantice.",
   "tile.info.adiantumHint": "Criptează baza de date cu setările și istoricul tău.",
   "tile.info.parleyportHint": "Împerechează instanțele tale BombVault și duce copiile de rezervă de la una la alta.",
+  "tile.info.winfspHint": "Arată imaginile de disc montate ca unitate în Windows.",
   "tile.info.check": "Caută actualizări",
   "tile.info.refused.devBuild": "Aceasta este o versiune de dezvoltare. Nu are un număr de lansare cu care să fie comparată.",
   "tile.info.refused.offline": "BombVault nu a ajuns la GitHub. Verifică dacă serverul acesta are acces la internet.",

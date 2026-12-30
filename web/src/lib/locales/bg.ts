@@ -4721,6 +4721,7 @@ const bg: Partial<Translations> = {
   "tile.info.ageHint": "Запечатва заявките за устройството, за което са предназначени, с постквантови ключове.",
   "tile.info.adiantumHint": "Шифрова базата данни с настройките и историята ти.",
   "tile.info.parleyportHint": "Сдвоява твоите инстанции на BombVault и пренася копията между тях.",
+  "tile.info.winfspHint": "Показва монтираните образи като устройство в Windows.",
   "tile.info.check": "Провери за обновления",
   "tile.info.refused.devBuild": "Това е build за разработка. Няма номер на издание за сравнение.",
   "tile.info.refused.offline": "BombVault не успя да стигне до GitHub. Провери дали този сървър има достъп до интернет.",

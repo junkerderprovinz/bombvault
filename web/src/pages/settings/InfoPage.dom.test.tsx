@@ -305,6 +305,18 @@ describe("the Components card", () => {
     );
   });
 
+  it("lists WinFsp after PommelPorter where the installer brings it along", async () => {
+    api.getVersions.mockResolvedValue({
+      ok: true,
+      versions: { bombvault: "10.0.0", restic: "0.18.1", rclone: "1.71.1", installer: "v1.3.5", winfsp: "2.2" },
+    });
+    await renderPage();
+    const names = [...card(en["tile.info.components"]).querySelectorAll(".glim-version-part")].map((el) => el.textContent);
+    expect(names).toEqual(["rclone", "restic", "PommelPorter", "WinFsp", "GlimStone"]);
+    expect(components().getByLabelText(sentence(en["tile.info.winfspHint"]))).toBeTruthy();
+    expect(components().getByRole("link", { name: "2.2" }).getAttribute("href")).toBe("https://github.com/winfsp/winfsp/releases/latest");
+  });
+
   it("shows no licence anywhere on the card", async () => {
     await renderPage();
     const text = card(en["tile.info.components"]).textContent ?? "";

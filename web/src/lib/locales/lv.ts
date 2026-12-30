@@ -4721,6 +4721,7 @@ const lv: Partial<Translations> = {
   "tile.info.ageHint": "Aizzīmogo izsaukumus ierīcei, kurai tie paredzēti, ar pēckvantu atslēgām.",
   "tile.info.adiantumHint": "Šifrē datubāzi ar taviem iestatījumiem un vēsturi.",
   "tile.info.parleyportHint": "Sapāro jūsu BombVault instances un pārnes rezerves kopijas starp tām.",
+  "tile.info.winfspHint": "Parāda pievienotos diska attēlus kā disku operētājsistēmā Windows.",
   "tile.info.check": "Meklēt atjauninājumus",
   "tile.info.refused.devBuild": "Šī ir izstrādes versija. Tai nav laidiena numura, ar ko salīdzināt.",
   "tile.info.refused.offline": "BombVault nesasniedza GitHub. Pārbaudiet, vai šim serverim ir piekļuve internetam.",

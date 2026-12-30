@@ -4721,6 +4721,7 @@ const id: Partial<Translations> = {
   "tile.info.ageHint": "Menyegel panggilan untuk perangkat tujuannya, dengan kunci pascakuantum.",
   "tile.info.adiantumHint": "Mengenkripsi basis data yang berisi pengaturan dan riwayatmu.",
   "tile.info.parleyportHint": "Memasangkan instance BombVault Anda dan membawa cadangan di antaranya.",
+  "tile.info.winfspHint": "Menampilkan citra yang terpasang sebagai drive di Windows.",
   "tile.info.check": "Periksa pembaruan",
   "tile.info.refused.devBuild": "Ini build pengembangan. Tidak ada nomor rilis untuk dibandingkan.",
   "tile.info.refused.offline": "BombVault tidak dapat menjangkau GitHub. Pastikan server ini bisa terhubung ke internet.",

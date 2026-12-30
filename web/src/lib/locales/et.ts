@@ -4721,6 +4721,7 @@ const et: Partial<Translations> = {
   "tile.info.ageHint": "Pitseerib päringud seadmele, millele need on mõeldud, kvantkindlate võtmetega.",
   "tile.info.adiantumHint": "Krüpteerib andmebaasi, kus on sinu seaded ja ajalugu.",
   "tile.info.parleyportHint": "Seob sinu BombVaulti eksemplarid ja viib varundusi nende vahel.",
+  "tile.info.winfspHint": "Näitab külge haagitud kettapilte Windowsis draivina.",
   "tile.info.check": "Otsi uuendusi",
   "tile.info.refused.devBuild": "See on arendusversioon. Sellel pole väljalaskenumbrit, millega võrrelda.",
   "tile.info.refused.offline": "BombVault ei jõudnud GitHubini. Kontrolli, kas see server pääseb internetti.",

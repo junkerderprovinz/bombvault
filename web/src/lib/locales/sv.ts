@@ -4712,6 +4712,7 @@ const sv: Partial<Translations> = {
   "tile.info.ageHint": "Förseglar anrop till enheten de är avsedda för, med postkvantnycklar.",
   "tile.info.adiantumHint": "Krypterar databasen med dina inställningar och din historik.",
   "tile.info.parleyportHint": "Parkopplar dina BombVault-instanser och flyttar säkerhetskopior mellan dem.",
+  "tile.info.winfspHint": "Visar monterade avbilder som en enhet i Windows.",
   "tile.info.check": "Sök efter uppdateringar",
   "tile.info.refused.devBuild": "Det här är ett utvecklingsbygge. Det har inget releasenummer att jämföra med.",
   "tile.info.refused.offline": "BombVault kunde inte nå GitHub. Kontrollera att servern kommer ut på internet.",

@@ -4711,6 +4711,7 @@ const ar: Partial<Translations> = {
   "tile.info.ageHint": "يختم الاستدعاءات للجهاز المخصصة له، بمفاتيح مقاومة للحوسبة الكمومية.",
   "tile.info.adiantumHint": "يشفّر قاعدة البيانات التي تضم إعداداتك وسجلّك.",
   "tile.info.parleyportHint": "يقرن مثيلات BombVault لديك وينقل النسخ الاحتياطية بينها.",
+  "tile.info.winfspHint": "يعرض صور الأقراص المركّبة كمحرك أقراص على Windows.",
   "tile.info.check": "بحث عن تحديثات",
   "tile.info.refused.devBuild": "هذا إصدار تطوير. ليس له رقم إصدار للمقارنة.",
   "tile.info.refused.offline": "تعذّر على BombVault الوصول إلى GitHub. يجب التحقق من أن هذا الخادم يستطيع الاتصال بالإنترنت.",

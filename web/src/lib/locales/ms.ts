@@ -4721,6 +4721,7 @@ const ms: Partial<Translations> = {
   "tile.info.ageHint": "Memeterai panggilan untuk peranti yang dituju, dengan kunci pascakuantum.",
   "tile.info.adiantumHint": "Menyulitkan pangkalan data yang mengandungi tetapan dan sejarah anda.",
   "tile.info.parleyportHint": "Menggandingkan instans BombVault anda dan membawa sandaran antara mereka.",
+  "tile.info.winfspHint": "Memaparkan imej yang dilekapkan sebagai pemacu dalam Windows.",
   "tile.info.check": "Semak kemas kini",
   "tile.info.refused.devBuild": "Ini ialah binaan pembangunan. Ia tidak mempunyai nombor keluaran untuk dibandingkan.",
   "tile.info.refused.offline": "BombVault tidak dapat mencapai GitHub. Semak sama ada pelayan ini boleh mencapai internet.",

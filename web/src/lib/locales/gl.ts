@@ -4721,6 +4721,7 @@ const gl: Partial<Translations> = {
   "tile.info.ageHint": "Sela as chamadas para o dispositivo ao que van destinadas, con claves poscuánticas.",
   "tile.info.adiantumHint": "Cifra a base de datos coa túa configuración e o teu historial.",
   "tile.info.parleyportHint": "Emparella as túas instancias de BombVault e leva as copias dunha a outra.",
+  "tile.info.winfspHint": "Amosa as imaxes de disco montadas como unidade en Windows.",
   "tile.info.check": "Buscar actualizacións",
   "tile.info.refused.devBuild": "Esta é unha compilación de desenvolvemento. Non ten número de versión que comparar.",
   "tile.info.refused.offline": "BombVault non puido acceder a GitHub. Comproba que este servidor chega a Internet.",

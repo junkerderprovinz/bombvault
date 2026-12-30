@@ -17,19 +17,24 @@ import (
 )
 
 // ComponentVersions are the versions the Info page lists: BombVault's own, the
-// two tools it ships with, the libraries it links and its installer. A tool
-// whose probe failed is null.
+// two tools it ships with, the libraries it links, and on Windows its installer
+// and WinFsp. A tool whose probe failed is null.
 type ComponentVersions struct {
 	BombVault string                 `json:"bombvault"`
 	Restic    *string                `json:"restic"`
 	Rclone    *string                `json:"rclone"`
 	Libraries []components.Component `json:"libraries,omitempty"`
 	Installer string                 `json:"installer,omitempty"`
+	WinFsp    string                 `json:"winfsp,omitempty"`
 }
 
 // Installer is the PommelPorter release of the installer the app comes in,
 // which desktop/build.mjs sets where there is one.
 var Installer string
+
+// WinFsp is the WinFsp release the Windows installer carries, which
+// desktop/build.mjs sets where there is one.
+var WinFsp string
 
 // linkedLibraries names Yggdrasil, age and ParleyPort with the versions this
 // build links.
@@ -131,6 +136,7 @@ func (h *Handler) handleVersions(w http.ResponseWriter, _ *http.Request) {
 	versions.BombVault = Version
 	versions.Libraries = linkedLibraries()
 	versions.Installer = Installer
+	versions.WinFsp = WinFsp
 	// The desktop app links the cipher too, but keeps its database in the clear.
 	if h.cfg.Box != nil {
 		versions.Libraries = append(versions.Libraries, linkedAdiantum()...)

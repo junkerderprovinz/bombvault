@@ -4711,6 +4711,7 @@ const th: Partial<Translations> = {
   "tile.info.ageHint": "ปิดผนึกการเรียกสำหรับอุปกรณ์ที่เป็นปลายทาง ด้วยกุญแจที่ทนต่อควอนตัม.",
   "tile.info.adiantumHint": "เข้ารหัสฐานข้อมูลที่เก็บการตั้งค่าและประวัติของคุณ",
   "tile.info.parleyportHint": "จับคู่อินสแตนซ์ BombVault ของคุณและย้ายข้อมูลสำรองระหว่างกัน",
+  "tile.info.winfspHint": "บน Windows แสดงอิมเมจที่เมานต์ไว้เป็นไดรฟ์",
   "tile.info.check": "ตรวจหาอัปเดต",
   "tile.info.refused.devBuild": "นี่คือบิลด์สำหรับการพัฒนา ไม่มีหมายเลขรุ่นให้เปรียบเทียบ",
   "tile.info.refused.offline": "BombVault เชื่อมต่อ GitHub ไม่ได้ ตรวจสอบว่าเซิร์ฟเวอร์นี้ออกอินเทอร์เน็ตได้",

@@ -191,6 +191,10 @@ export function InfoPage() {
                 },
               ]
             : []),
+          // The card sorts tools by name, and WinFsp belongs beside the installer that brings it.
+          ...(versions?.winfsp
+            ? [{ ...tool("WinFsp", "https://github.com/winfsp/winfsp", "tile.info.winfspHint", versions.winfsp), kind: "installer" as const }]
+            : []),
         ]}
         newId="settings-components"
         hueIndex={nextHue()}

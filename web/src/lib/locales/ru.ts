@@ -4711,6 +4711,7 @@ const ru: Partial<Translations> = {
   "tile.info.ageHint": "Запечатывает вызовы для устройства, которому они предназначены, постквантовыми ключами.",
   "tile.info.adiantumHint": "Шифрует базу данных с настройками и историей.",
   "tile.info.parleyportHint": "Сопрягает ваши экземпляры BombVault и переносит резервные копии между ними.",
+  "tile.info.winfspHint": "Показывает подключённые образы как диск в Windows.",
   "tile.info.check": "Проверить обновления",
   "tile.info.refused.devBuild": "Это сборка для разработки. У неё нет номера релиза для сравнения.",
   "tile.info.refused.offline": "BombVault не смог связаться с GitHub. Проверьте, есть ли у этого сервера выход в интернет.",

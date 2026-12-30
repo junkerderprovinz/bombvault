@@ -4703,6 +4703,7 @@ const zh: Partial<Translations> = {
   "tile.info.ageHint": "用抗量子密钥将调用封存给它要去的那台设备。",
   "tile.info.adiantumHint": "加密包含设置和历史记录的数据库。",
   "tile.info.parleyportHint": "为你的 BombVault 实例配对，并在它们之间传送备份。",
+  "tile.info.winfspHint": "在 Windows 上把已挂载的镜像显示为驱动器。",
   "tile.info.check": "检查更新",
   "tile.info.refused.devBuild": "这是开发版本，没有可供比较的发布号。",
   "tile.info.refused.offline": "BombVault 无法连接到 GitHub。请检查这台服务器能否访问互联网。",

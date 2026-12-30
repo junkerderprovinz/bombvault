@@ -1043,6 +1043,8 @@ export type ComponentVersions = {
   libraries?: LinkedLibrary[];
   /** The PommelPorter release of the installer the desktop app comes in. */
   installer?: string;
+  /** The WinFsp release the Windows installer carries. */
+  winfsp?: string;
 };
 
 /** GET /api/versions */

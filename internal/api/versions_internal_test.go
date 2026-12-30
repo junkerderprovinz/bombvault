@@ -123,6 +123,22 @@ func TestTheVersionsNameTheInstallerOnlyWhereTheAppComesInOne(t *testing.T) {
 	}
 }
 
+func TestTheVersionsNameWinFspOnlyWhereTheInstallerBringsIt(t *testing.T) {
+	probed, linked, winfsp := toolVersions, linkedLibraries, WinFsp
+	t.Cleanup(func() { toolVersions, linkedLibraries, WinFsp = probed, linked, winfsp })
+	toolVersions = func(_, _ string) ComponentVersions { return ComponentVersions{} }
+	linkedLibraries = func() []components.Component { return nil }
+
+	for version, want := range map[string]bool{"2.2": true, "": false} {
+		WinFsp = version
+		rec := httptest.NewRecorder()
+		(&Handler{}).handleVersions(rec, httptest.NewRequest(http.MethodGet, "/api/versions", nil))
+		if got := strings.Contains(rec.Body.String(), `"winfsp"`); got != want {
+			t.Errorf("WinFsp %q: %s", version, rec.Body.String())
+		}
+	}
+}
+
 func TestTheVersionsNameAdiantumWhereItEncryptsTheDatabase(t *testing.T) {
 	probed, linked := toolVersions, linkedLibraries
 	t.Cleanup(func() { toolVersions, linkedLibraries = probed, linked })

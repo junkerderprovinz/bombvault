@@ -4712,6 +4712,7 @@ const it: Partial<Translations> = {
   "tile.info.ageHint": "Sigilla le chiamate per il dispositivo a cui sono destinate, con chiavi post-quantistiche.",
   "tile.info.adiantumHint": "Cifra il database con le tue impostazioni e la cronologia.",
   "tile.info.parleyportHint": "Associa le tue istanze di BombVault e porta i backup dall'una all'altra.",
+  "tile.info.winfspHint": "Mostra le immagini disco montate come unità in Windows.",
   "tile.info.check": "Cerca aggiornamenti",
   "tile.info.refused.devBuild": "Questa è una build di sviluppo. Non ha un numero di release da confrontare.",
   "tile.info.refused.offline": "BombVault non ha raggiunto GitHub. Controlla che questo server abbia accesso a internet.",

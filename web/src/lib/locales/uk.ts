@@ -4711,6 +4711,7 @@ const uk: Partial<Translations> = {
   "tile.info.ageHint": "Запечатує виклики для пристрою, якому вони призначені, постквантовими ключами.",
   "tile.info.adiantumHint": "Шифрує базу даних із налаштуваннями та історією.",
   "tile.info.parleyportHint": "Спаровує ваші екземпляри BombVault і переносить резервні копії між ними.",
+  "tile.info.winfspHint": "Показує підключені образи як диск у Windows.",
   "tile.info.check": "Перевірити оновлення",
   "tile.info.refused.devBuild": "Це збірка для розробки. У неї немає номера випуску для порівняння.",
   "tile.info.refused.offline": "BombVault не зміг зв'язатися з GitHub. Перевірте, чи має цей сервер доступ до інтернету.",

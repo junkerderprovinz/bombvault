@@ -4713,6 +4713,7 @@ const nl: Partial<Translations> = {
   "tile.info.ageHint": "Verzegelt aanroepen voor het apparaat waarvoor ze bedoeld zijn, met post-quantumsleutels.",
   "tile.info.adiantumHint": "Versleutelt de database met je instellingen en geschiedenis.",
   "tile.info.parleyportHint": "Koppelt je BombVault-instanties en brengt back-ups van de een naar de ander.",
+  "tile.info.winfspHint": "Toont gekoppelde images als station in Windows.",
   "tile.info.check": "Controleren op updates",
   "tile.info.refused.devBuild": "Dit is een ontwikkelbuild. Hij heeft geen releasenummer om mee te vergelijken.",
   "tile.info.refused.offline": "BombVault kon GitHub niet bereiken. Controleer of deze server het internet op kan.",

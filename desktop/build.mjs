@@ -175,10 +175,7 @@ if (flatpak) writeFileSync(join(build, 'appicon.svg'), square(256))
 
 // The installer carries WinFsp's own MSI, which it runs only on a computer
 // without WinFsp. The MSI has the x64, x86 and arm64 libraries in it.
-async function bundleWinFsp(payload) {
-  const pin = Object.fromEntries(
-    readFileSync(join(here, 'winfsp.pin'), 'utf8').split('\n').filter((l) => /^\w+=/.test(l)).map((l) => l.split('=')),
-  )
+async function bundleWinFsp(payload, pin) {
   const url = `https://github.com/winfsp/winfsp/releases/download/v${pin.WINFSP_VERSION}/winfsp-${pin.WINFSP_BUILD}.msi`
   const res = await fetch(url)
   if (!res.ok) {
@@ -203,10 +200,14 @@ if (windows) {
     fixed: { file_version: `${numbers}.0`, product_version: `${numbers}.0` },
     info: { '0409': { ProductVersion: version, CompanyName: 'junkerderprovinz', FileDescription: 'BombVault', ProductName: 'BombVault', Comments: "Backups of this computer's folders" } },
   }, null, '\t'))
-  // The Info page names the installer the app comes in.
+  // The Info page names the installer the app comes in and the WinFsp it carries.
   const pommelPorter = readFileSync(join(here, 'installer', 'go.mod'), 'utf8').match(/github\.com\/junkerderprovinz\/pommelporter (v\S+)/)?.[1]
   if (!pommelPorter) throw new Error('installer/go.mod names no PommelPorter version')
-  const comesIn = installer ? ` -X github.com/junkerderprovinz/bombvault/internal/api.Installer=${pommelPorter}` : ''
+  const winFsp = Object.fromEntries(
+    readFileSync(join(here, 'winfsp.pin'), 'utf8').split('\n').filter((l) => /^\w+=/.test(l)).map((l) => l.split('=')),
+  )
+  const api = 'github.com/junkerderprovinz/bombvault/internal/api'
+  const comesIn = installer ? ` -X ${api}.Installer=${pommelPorter} -X ${api}.WinFsp=${winFsp.WINFSP_VERSION}` : ''
   const syso = join(here, `wails_windows_${goarch}.syso`)
   wails3('generate', 'syso', '-arch', goarch, '-icon', 'build/windows/icon.ico', '-manifest', 'build/windows/wails.exe.manifest', '-info', 'build/windows/info.json', '-out', syso)
   try {
@@ -224,7 +225,7 @@ if (windows) {
     rmSync(work, { recursive: true, force: true })
     mkdirSync(join(work, 'payload'), { recursive: true })
     cpSync(join(bin, 'BombVault.exe'), join(work, 'payload', 'BombVault.exe'))
-    await bundleWinFsp(join(work, 'payload'))
+    await bundleWinFsp(join(work, 'payload'), winFsp)
     cpSync(join(root, '.github', 'assets', 'icon.svg'), join(work, 'logo.svg'))
     const syso = join(dir, `installer_windows_${goarch}.syso`)
     wails3('generate', 'syso', '-arch', goarch, '-icon', 'build/windows/icon.ico', '-manifest', 'installer/installer.manifest', '-info', 'build/windows/info.json', '-out', syso)

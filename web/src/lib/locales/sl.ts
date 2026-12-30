@@ -4708,6 +4708,7 @@ const sl: Partial<Translations> = {
   "tile.info.ageHint": "Zapečati klice za napravo, ki so ji namenjeni, s postkvantnimi ključi.",
   "tile.info.adiantumHint": "Šifrira podatkovno zbirko s tvojimi nastavitvami in zgodovino.",
   "tile.info.parleyportHint": "Seznani tvoje instance BombVaulta in prenaša varnostne kopije med njimi.",
+  "tile.info.winfspHint": "Prikazuje priklopljene slike diska kot pogon v sistemu Windows.",
   "tile.info.check": "Preveri posodobitve",
   "tile.info.refused.devBuild": "To je razvojna izdaja. Nima številke izdaje za primerjavo.",
   "tile.info.refused.offline": "BombVault ni mogel doseči GitHuba. Preveri, ali ima ta strežnik dostop do interneta.",

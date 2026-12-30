@@ -4710,6 +4710,7 @@ const cs: Partial<Translations> = {
   "tile.info.ageHint": "Zapečetí volání pro zařízení, kterému jsou určena, postkvantovými klíči.",
   "tile.info.adiantumHint": "Šifruje databázi s tvým nastavením a historií.",
   "tile.info.parleyportHint": "Páruje tvé instance BombVaultu a přenáší mezi nimi zálohy.",
+  "tile.info.winfspHint": "Zobrazuje připojené obrazy jako jednotku ve Windows.",
   "tile.info.check": "Hledat aktualizace",
   "tile.info.refused.devBuild": "Toto je vývojový build. Nemá číslo vydání, se kterým by šlo porovnávat.",
   "tile.info.refused.offline": "BombVault se nedostal ke GitHubu. Zkontroluj, jestli se tento server dostane na internet.",

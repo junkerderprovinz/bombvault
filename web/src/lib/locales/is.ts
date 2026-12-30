@@ -4721,6 +4721,7 @@ const is: Partial<Translations> = {
   "tile.info.ageHint": "Innsiglar köll fyrir tækið sem þau eru ætluð, með skammtaþolnum lyklum.",
   "tile.info.adiantumHint": "Dulkóðar gagnagrunninn með stillingunum þínum og ferlinum.",
   "tile.info.parleyportHint": "Parar BombVault-tilvikin þín og flytur afrit á milli þeirra.",
+  "tile.info.winfspHint": "Sýnir tengdar diskmyndir sem drif í Windows.",
   "tile.info.check": "Leita að uppfærslum",
   "tile.info.refused.devBuild": "Þetta er þróunarbygging. Hún hefur ekkert útgáfunúmer til að bera saman.",
   "tile.info.refused.offline": "BombVault náði ekki sambandi við GitHub. Athugaðu hvort þessi netþjónn kemst á internetið.",
