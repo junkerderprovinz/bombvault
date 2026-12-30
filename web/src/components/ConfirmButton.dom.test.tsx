@@ -189,3 +189,14 @@ it("keeps asking when the warning under it is pressed", () => {
   fireEvent.pointerDown(screen.getByText("The backups go with it."));
   expect(screen.getByRole("button", { name: "Really delete?" })).toBeTruthy();
 });
+
+it("keeps the room of its resting words while a shorter question stands in", () => {
+  renderButton({ question: "Sure?" });
+  const button = screen.getByRole("button", { name: "Delete" });
+  button.style.width = "160px";
+  button.style.height = "36px";
+  fireEvent.click(button);
+  const asking = screen.getByRole("button", { name: "Sure?" });
+  expect(asking.style.getPropertyValue("--confirm-rest-w")).toBe("160px");
+  expect(asking.style.getPropertyValue("--confirm-rest-h")).toBe("36px");
+});

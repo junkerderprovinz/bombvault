@@ -123,14 +123,14 @@ export function CardGrid({
   children: ReactNode;
 }) {
   const desktop = useIsDesktop();
-  if ((headed || wide) && desktop) {
+  if (wide && desktop) {
     return (
-      <section aria-label={title} className="flex min-w-0 flex-col gap-4">
+      <section aria-label={title} className="glim-instance-group">
         {headed ? (
-          <div className="flex items-center gap-1.5">
-            <h2 className="text-title font-semibold text-stone-text">{title}</h2>
+          <h2 className="glim-instance-heading">
+            {title}
             {hint && <InfoBubble tip={hint} />}
-          </div>
+          </h2>
         ) : (
           <h2 className="glim-sr-only">{title}</h2>
         )}
@@ -141,7 +141,7 @@ export function CardGrid({
     );
   }
   return (
-    <InstanceGroup title={title} hint={hint} hueIndex={hueIndex} sidebar={desktop}>
+    <InstanceGroup title={title} hint={hint} headed={headed} hueIndex={hueIndex} sidebar={desktop}>
       {children}
     </InstanceGroup>
   );

@@ -427,14 +427,14 @@
 /* A sub-card is filled in surface2 under the layout with cards, so what rests
    on surface2 in it steps up one surface and hovers one step further. An
    instance on the card that gathers them is such a group. */
-:root:not([data-layout="flat"]) :is(.glim-subcard, .glim-panel .glim-instance) :is(.glim-btn-subtle:not(:disabled), .bg-stone-surface2:not(.glim-field-focus, .glim-field-focus-within)) {
+:root:not([data-layout="flat"]) :is(.glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)), .glim-panel .glim-instance) :is(.glim-btn-subtle:not(:disabled), .bg-stone-surface2:not(.glim-field-focus, .glim-field-focus-within)) {
   background-color: var(--stone-surface3);
 }
-:root:not([data-layout="flat"]) :is(.glim-subcard, .glim-panel .glim-instance) .glim-btn-subtle:not(:disabled):focus-visible {
+:root:not([data-layout="flat"]) :is(.glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)), .glim-panel .glim-instance) .glim-btn-subtle:not(:disabled):focus-visible {
   background-color: var(--hover-raised);
 }
 @media (hover: hover) {
-  :root:not([data-layout="flat"]) :is(.glim-subcard, .glim-panel .glim-instance) .glim-btn-subtle:not(:disabled):hover {
+  :root:not([data-layout="flat"]) :is(.glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)), .glim-panel .glim-instance) .glim-btn-subtle:not(:disabled):hover {
     background-color: var(--hover-raised);
   }
 }
@@ -517,6 +517,12 @@
     color-mix(in oklab, var(--status-fail-solid), black 22%),
     color-mix(in oklab, var(--status-fail-solid), white 30%)
   );
+}
+/* A short question keeps the room of the words it stands in for, so the second
+   press cannot miss. */
+.glim-confirm-button--armed {
+  min-width: var(--confirm-rest-w, 0px);
+  min-height: var(--confirm-rest-h, 0px);
 }
 /* More specific than the accent rule above, which paints the sheen and the halo on
    every accent button, so the armed one gives them up for the plain danger fill. */
@@ -1458,7 +1464,7 @@
    circles and stadiums. */
 @supports (corner-shape: superellipse(1.6)) {
   :root:not([data-shape="round"]) :is(.glim-card, .glim-panel, .glim-well, .glim-modal-card, .glim-window, .glim-menu, .glim-popover, .glim-btn, .glim-input, .glim-select-trigger, .glim-combobox-control, .rounded-card),
-  :root:not([data-shape="round"]):not([data-layout="flat"]) .glim-subcard {
+  :root:not([data-shape="round"]):not([data-layout="flat"]) .glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)) {
     corner-shape: superellipse(1.6);
   }
 }
@@ -2038,9 +2044,9 @@
    the ground, where the plain wash reads fainter, so they take the same deeper
    steps. */
 .glim-well,
-:where(:root:not([data-layout="flat"])) .glim-subcard,
+:where(:root:not([data-layout="flat"])) .glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)),
 :where(:root:not([data-layout="flat"]) .glim-panel) .glim-instance,
-:where(:root[data-layout="flat"]) .glim-card {
+:where(:root[data-layout="flat"]) .glim-card:where(:not(.glim-modal-card *, .glim-sheet-panel *)) {
   --field-rest: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
   --field-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11));
 }
@@ -3293,6 +3299,10 @@ a.glim-version-number {
   .group:hover .glim-readme-btn-hint {
     color: var(--tile-ink);
   }
+  .group:hover .glim-readme-btn-hint .glim-info-icon {
+    color: inherit;
+    opacity: 1;
+  }
   /* A segment under the pointer is a shade deeper than the unit it lights. */
   .glim-readme-btn-group > .glim-readme-btn:hover {
     background-color: color-mix(in srgb, var(--tile) 86%, black);
@@ -3831,6 +3841,18 @@ a.glim-version-number {
   color: var(--stone-text);
 }
 .glim-connection-head > .glim-connection-name:has(~ .glim-toggle) { flex-basis: auto; }
+/* An "(i)" stands right after the name, outside the ellipsis that cuts a long one. */
+.glim-connection-name--hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  overflow: visible;
+}
+.glim-connection-words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* A person's passkeys and devices often start alike, "iPhone von ...", so
    their names wrap rather than end in an ellipsis. */
 .glim-signin-tile-rows .glim-connection-name,
@@ -8413,6 +8435,22 @@ a.glim-version-number {
      own. The room around the grid decides, since a settings list can leave
      space for one column in a wide window too, where one height for all would
      only leave holes. Two columns need 2 x 24rem and the gap. */
+  .glim-instance-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+  .glim-instance-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--stone-text);
+    font-size: var(--text-title);
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
   .glim-instance-room { container: instance-room / inline-size; }
   .glim-instance-grid {
     display: grid;
@@ -8925,8 +8963,11 @@ a.glim-version-number {
     background-color: var(--stone-surface2);
     font-size: var(--text-subline);
   }
-  .glim-signin-forgot {
-    align-self: center;
+  .glim-signin-forgot { align-self: center; }
+
+  /* Bare words that act (TextButton): only the colour moves under the pointer
+     and the focus, and nothing underlines them. */
+  .glim-text-btn {
     padding: var(--space-1) var(--space-3);
     border: 0;
     border-radius: var(--radius-control);
@@ -8937,17 +8978,18 @@ a.glim-version-number {
     text-decoration: none;
     cursor: pointer;
   }
-  .glim-signin-forgot:is(:hover, :focus-visible, :active) {
+  .glim-text-btn:is(:hover, :focus-visible, :active) {
     color: var(--accent-text);
     text-decoration: none;
   }
-  .glim-signin-forgot:disabled {
+  .glim-text-btn:disabled {
     color: var(--stone-text-muted);
     cursor: default;
   }
-  .glim-signin-forgot[aria-busy="true"] {
+  .glim-text-btn[aria-busy="true"] {
     cursor: progress;
   }
+
   .glim-signin-tile {
     display: flex;
     flex-direction: column;
@@ -9734,7 +9776,7 @@ a.glim-version-number {
   .glim-disclosure-trigger:hover {
     background-color: var(--hover);
   }
-  :is(.glim-well, :where(:root:not([data-layout="flat"])) .glim-subcard) .glim-disclosure-trigger:hover {
+  :is(.glim-well, :where(:root:not([data-layout="flat"])) .glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *))) .glim-disclosure-trigger:hover {
     background-color: var(--hover);
   }
   .glim-disclosure-trigger:focus-visible {
@@ -9781,7 +9823,7 @@ a.glim-version-number {
     }
   }
   @media (forced-colors: active) {
-    :is(.glim-card, .glim-sidebar, .glim-well, :where(:root:not([data-layout="flat"])) .glim-subcard, .glim-panel, .glim-bubble, .glim-menu, .glim-listbox,
+    :is(.glim-card, .glim-sidebar, .glim-well, :where(:root:not([data-layout="flat"])) .glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)), .glim-panel, .glim-bubble, .glim-menu, .glim-listbox,
         .glim-select-content, .glim-popover, .glim-sheet-panel, .glim-modal-card, .glim-window,
         .glim-toast-card, .glim-notice, .glim-tile, .glim-sel--well, .glim-list) {
       border: 1px solid CanvasText;
@@ -9792,7 +9834,8 @@ a.glim-version-number {
 /* GlimStone's sub-card (rule 1), a titled group on its card. With cards it is
    a filled inset group in surface2 at the nested corner, and without cards it
    has no ground of its own. Its title is a plain line either way, so the group
-   reads as part of its card. */
+   reads as part of its card. A window or a sheet is one card already, so there
+   it lies flat in either layout. */
 @layer components {
   .glim-subcard {
     display: flex;
@@ -9829,19 +9872,19 @@ a.glim-version-number {
     gap: var(--space-6);
     margin-inline-start: auto;
   }
-  :where(:root:not([data-layout="flat"])) .glim-subcard {
+  :where(:root:not([data-layout="flat"])) .glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)) {
     padding: var(--space-8);
     border-radius: var(--radius-nested);
     background-color: var(--stone-surface2);
     --pill-ground: var(--stone-surface3);
   }
-  :where(:root:not([data-layout="flat"])) .glim-subcard .glim-btn--subtle:not(:disabled, [aria-disabled="true"]),
-  :where(:root:not([data-layout="flat"])) .glim-subcard .glim-sel--chip:not(:has(> .glim-sel-thumb)) .glim-sel-seg:not(.glim-active) {
+  :where(:root:not([data-layout="flat"])) .glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)) .glim-btn--subtle:not(:disabled, [aria-disabled="true"]),
+  :where(:root:not([data-layout="flat"])) .glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)) .glim-sel--chip:not(:has(> .glim-sel-thumb)) .glim-sel-seg:not(.glim-active) {
     background-color: var(--stone-surface3);
   }
   @media (hover: hover) {
-    :where(:root:not([data-layout="flat"])) .glim-subcard .glim-btn--subtle:not(:disabled, [aria-disabled="true"]):hover,
-    :where(:root:not([data-layout="flat"])) .glim-subcard .glim-sel--chip .glim-sel-seg:not(.glim-active):not(:disabled):hover {
+    :where(:root:not([data-layout="flat"])) .glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)) .glim-btn--subtle:not(:disabled, [aria-disabled="true"]):hover,
+    :where(:root:not([data-layout="flat"])) .glim-subcard:where(:not(.glim-modal-card *, .glim-sheet-panel *)) .glim-sel--chip .glim-sel-seg:not(.glim-active):not(:disabled):hover {
       background-color: var(--hover-raised);
     }
   }

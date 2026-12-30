@@ -379,7 +379,7 @@ describe("the instances grid", () => {
     members = [M1, groupMember({ id: "m3", name: "Pixel 8", kind: "android", address: "", direct: false, relay: true })];
     fortress = { joined: true, members: [{ id: "k1", app: "knightloader", name: "KnightLoader", version: "2.1.0", device: "Bottich", deployment: "container", kind: "instance", online: true, relay: true, opens: true }] };
     await renderPage();
-    await screen.findByRole("heading", { name: en["instances.fortressApps"] });
+    await screen.findByRole("region", { name: en["instances.fortressApps"] });
     const said = [...document.querySelectorAll<HTMLElement>(".glim-instance")].map((c) => [
       c.querySelector(".glim-instance-title")?.textContent,
       [...c.querySelectorAll(".glim-eyebrow")].map((caption) => caption.textContent).join("|"),
@@ -550,7 +550,7 @@ describe("the other apps of the fortress", () => {
 
   it("leave the page as it was while BombVault is in no fortress", async () => {
     await renderPage();
-    expect(screen.queryByRole("heading", { name: en["instances.fortressApps"] })).toBeNull();
+    expect(screen.queryByRole("region", { name: en["instances.fortressApps"] })).toBeNull();
   });
 
   it("give the instances a heading too, which they go without while they stand alone", async () => {

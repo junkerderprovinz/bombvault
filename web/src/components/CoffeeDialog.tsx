@@ -65,6 +65,7 @@ export function CoffeeDialog({ onClose }: { onClose: () => void }) {
               src={COFFEE_WIDGET}
               title={title}
               allow="payment"
+              referrerPolicy="no-referrer"
               className="min-h-0 w-full flex-1 rounded-control border-0 bg-white"
             />
           </div>

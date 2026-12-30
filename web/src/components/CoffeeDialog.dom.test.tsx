@@ -23,6 +23,7 @@ it("frames the maker's BMAC widget, with payments allowed", () => {
     "https://buymeacoffee.com/widget/page/junkerderprovinz?description=&color=%23FFDD00"
   );
   expect(frame.getAttribute("allow")).toBe("payment");
+  expect(frame.getAttribute("referrerpolicy")).toBe("no-referrer");
 });
 
 it("goes from the logo straight to the widget, under the brand name as title", () => {

@@ -85,6 +85,12 @@ export function ConfirmButton({
   }, [armed]);
 
   function press() {
+    const button = root.current?.querySelector<HTMLElement>(".glim-btn");
+    if (!armed && button) {
+      const { width, height } = getComputedStyle(button);
+      button.style.setProperty("--confirm-rest-w", width);
+      button.style.setProperty("--confirm-rest-h", height);
+    }
     const next = confirmPress(armed);
     setArmed(next.armed);
     if (next.fire) onConfirm();
