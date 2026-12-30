@@ -1277,6 +1277,7 @@ const ja: Partial<Translations> = {
   "runReason.dbimportKeptOld": "以前のデータフォルダーを残しました",
   "runReason.dataOutsideHost": "データは Host Data の外にあり、バックアップされていません",
   "runReason.dataMissing": "データフォルダーが見つからず、バックアップされていません",
+  "runReason.imageNotSaved": "自作のイメージをバックアップできませんでした",
   "runReason.filesUnreadable": "一部のファイルを読み取れず、このバックアップに含まれていません",
   "runReason.filesInUse": "一部のファイルが別のプログラムで開かれていたため、このバックアップに含まれていません",
   "runReason.foldersMissing": "選択したフォルダーがこのバックアップに含まれていません",

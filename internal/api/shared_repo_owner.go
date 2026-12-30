@@ -486,7 +486,7 @@ func (s *Service) sharedRepoFacts(ctx context.Context, ss store.SharedRepoServer
 	if err != nil {
 		log.Printf("shared repository: list its snapshots: %v", scrubError(err))
 	}
-	for _, sn := range snaps {
+	for _, sn := range withoutImages(snaps) {
 		counts[sn.Hostname]++
 		if t := parseSnapshotTime(sn.Time); !t.IsZero() && t.Unix() > latest[sn.Hostname] {
 			latest[sn.Hostname] = t.Unix()

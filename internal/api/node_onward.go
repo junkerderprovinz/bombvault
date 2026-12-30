@@ -220,6 +220,7 @@ func forgottenPerEntry(snaps []restic.Snapshot, p restic.RetentionPolicy) map[st
 			}
 		}
 	}
+	addUnneededImages(out, snaps)
 	return out
 }
 
@@ -235,6 +236,13 @@ func (s *Service) ageNodeCopies(ctx context.Context, dest string, mode restic.Mo
 			return err
 		}
 		forgot = true
+	}
+	if holdsImages(snaps) {
+		n, err := s.forgetUnneededImages(ctx, dest, mode)
+		if err != nil {
+			return err
+		}
+		forgot = forgot || n > 0
 	}
 	if !forgot {
 		return nil

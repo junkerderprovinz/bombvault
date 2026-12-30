@@ -6,6 +6,7 @@ import {
   backupNotes,
   isOwnReason,
   dataMissing,
+  imageNotSaved,
   dataOutsideHost,
   isWarningNote,
   runReason,
@@ -285,6 +286,22 @@ describe("data folders that are not there", () => {
     const parts = runReasonParts(note, t);
     expect(parts.head).toBe("runReason.dataMissing");
     expect(parts.detail).toBe("/mnt/user/appdata/media");
+  });
+});
+
+describe("an image that was not saved", () => {
+  const note = "the self-built image could not be backed up";
+
+  it("is a warning with a translation", () => {
+    expect(isWarningNote(note)).toBe(true);
+    expect(runReasonParts(note, t).head).toBe("runReason.imageNotSaved");
+  });
+
+  it("is found behind another note", () => {
+    const both = `data folders that could not be found were not backed up: /mnt/user/a; ${note}`;
+    expect(backupNotes(both)).toEqual(["data folders that could not be found were not backed up: /mnt/user/a", note]);
+    expect(imageNotSaved(both)).toBe(true);
+    expect(imageNotSaved("data folders that could not be found were not backed up: /mnt/user/a")).toBe(false);
   });
 });
 

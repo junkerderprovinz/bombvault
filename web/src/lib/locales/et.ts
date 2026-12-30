@@ -1397,6 +1397,7 @@ const et: Partial<Translations> = {
   "runReason.dbimportKeptOld": "varasem andmekaust jäeti alles",
   "runReason.dataOutsideHost": "andmed asuvad väljaspool Host Datat ega ole varundatud",
   "runReason.dataMissing": "andmekaustu ei leitud ega varundatud",
+  "runReason.imageNotSaved": "ise ehitatud tõmmist ei õnnestunud varundada",
   "runReason.filesUnreadable": "mõnda faili ei saanud lugeda ja need puuduvad sellest varukoopiast",
   "runReason.filesInUse": "mõned failid olid teises programmis avatud ja puuduvad sellest varukoopiast",
   "runReason.foldersMissing": "valitud kaustad puuduvad sellest varukoopiast",

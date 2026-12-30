@@ -1294,6 +1294,7 @@ const fi: Partial<Translations> = {
   "runReason.dbimportKeptOld": "aiempi datakansio säilytettiin",
   "runReason.dataOutsideHost": "tiedot ovat Host Datan ulkopuolella eikä niistä otettu varmuuskopiota",
   "runReason.dataMissing": "tietokansioita ei löytynyt eikä niistä otettu varmuuskopiota",
+  "runReason.imageNotSaved": "itse rakennettua levykuvaa ei voitu varmuuskopioida",
   "runReason.filesUnreadable": "joitakin tiedostoja ei voitu lukea, ja ne puuttuvat tästä varmuuskopiosta",
   "runReason.filesInUse": "jotkin tiedostot olivat auki toisessa ohjelmassa, ja ne puuttuvat tästä varmuuskopiosta",
   "runReason.foldersMissing": "valitut kansiot puuttuvat tästä varmuuskopiosta",

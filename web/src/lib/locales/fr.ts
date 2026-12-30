@@ -1286,6 +1286,7 @@ const fr: Partial<Translations> = {
   "runReason.dbimportKeptOld": "le dossier de données précédent a été conservé",
   "runReason.dataOutsideHost": "les données sont hors de Host Data et n'ont pas été sauvegardées",
   "runReason.dataMissing": "les dossiers de données sont introuvables et n'ont pas été sauvegardés",
+  "runReason.imageNotSaved": "l'image que vous avez construite n'a pas pu être sauvegardée",
   "runReason.filesUnreadable": "certains fichiers n'ont pas pu être lus et manquent dans cette sauvegarde",
   "runReason.filesInUse": "certains fichiers étaient ouverts dans un autre programme et manquent dans cette sauvegarde",
   "runReason.foldersMissing": "des dossiers sélectionnés manquent dans cette sauvegarde",

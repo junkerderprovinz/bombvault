@@ -1277,6 +1277,7 @@ const ko: Partial<Translations> = {
   "runReason.dbimportKeptOld": "이전 데이터 폴더를 남겨 두었습니다",
   "runReason.dataOutsideHost": "데이터가 Host Data 밖에 있어 백업되지 않았습니다",
   "runReason.dataMissing": "데이터 폴더를 찾을 수 없어 백업되지 않았습니다",
+  "runReason.imageNotSaved": "직접 만든 이미지를 백업하지 못했습니다",
   "runReason.filesUnreadable": "일부 파일을 읽지 못해 이 백업에서 빠졌습니다",
   "runReason.filesInUse": "일부 파일이 다른 프로그램에서 열려 있어 이 백업에서 빠졌습니다",
   "runReason.foldersMissing": "선택한 폴더가 이 백업에서 빠졌습니다",

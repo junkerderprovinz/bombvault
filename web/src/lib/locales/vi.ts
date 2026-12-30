@@ -1285,6 +1285,7 @@ const vi: Partial<Translations> = {
   "runReason.dbimportKeptOld": "thư mục dữ liệu trước đó được giữ lại",
   "runReason.dataOutsideHost": "dữ liệu nằm ngoài Host Data và chưa được sao lưu",
   "runReason.dataMissing": "không tìm thấy thư mục dữ liệu và chưa được sao lưu",
+  "runReason.imageNotSaved": "không sao lưu được image bạn tự dựng",
   "runReason.filesUnreadable": "một số tệp không đọc được và không có trong bản sao lưu này",
   "runReason.filesInUse": "một số tệp đang mở trong chương trình khác và không có trong bản sao lưu này",
   "runReason.foldersMissing": "các thư mục đã chọn không có trong bản sao lưu này",

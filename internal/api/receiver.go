@@ -227,7 +227,7 @@ func (s *Service) receiverInventory(ctx context.Context, rr store.ReceivedRepo) 
 	if err != nil {
 		return ReceiverInventory{}, err
 	}
-	snaps = foldLegacyHost(snaps)
+	snaps = foldLegacyHost(withoutImages(snaps))
 
 	type agg struct {
 		host, item string

@@ -1294,6 +1294,7 @@ const da: Partial<Translations> = {
   "runReason.dbimportKeptOld": "den tidligere datamappe blev beholdt",
   "runReason.dataOutsideHost": "dataene ligger uden for Host Data og blev ikke sikkerhedskopieret",
   "runReason.dataMissing": "datamapperne blev ikke fundet og blev ikke sikkerhedskopieret",
+  "runReason.imageNotSaved": "det selvbyggede image kunne ikke sikkerhedskopieres",
   "runReason.filesUnreadable": "nogle filer kunne ikke læses og mangler i denne sikkerhedskopi",
   "runReason.filesInUse": "nogle filer var åbne i et andet program og mangler i denne sikkerhedskopi",
   "runReason.foldersMissing": "valgte mapper mangler i denne sikkerhedskopi",

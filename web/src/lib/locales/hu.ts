@@ -1285,6 +1285,7 @@ const hu: Partial<Translations> = {
   "runReason.dbimportKeptOld": "a korábbi adatmappa megmaradt",
   "runReason.dataOutsideHost": "az adatok a Host Data területén kívül vannak, és nem készült róluk mentés",
   "runReason.dataMissing": "az adatmappák nem találhatók, és nem készült róluk mentés",
+  "runReason.imageNotSaved": "a saját készítésű képfájlt nem sikerült menteni",
   "runReason.filesUnreadable": "néhány fájlt nem sikerült beolvasni, és hiányoznak ebből a mentésből",
   "runReason.filesInUse": "néhány fájl meg volt nyitva egy másik programban, és hiányzik ebből a mentésből",
   "runReason.foldersMissing": "kiválasztott mappák hiányoznak ebből a mentésből",

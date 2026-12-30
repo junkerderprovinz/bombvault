@@ -1293,6 +1293,7 @@ const uk: Partial<Translations> = {
   "runReason.dbimportKeptOld": "попередня тека з даними збережена",
   "runReason.dataOutsideHost": "дані розташовані поза Host Data і не були скопійовані",
   "runReason.dataMissing": "теки з даними не знайдено і вони не були скопійовані",
+  "runReason.imageNotSaved": "не вдалося зберегти самостійно зібраний образ",
   "runReason.filesUnreadable": "деякі файли не вдалося прочитати, і їх немає в цій резервній копії",
   "runReason.filesInUse": "деякі файли були відкриті в іншій програмі, і їх немає в цій резервній копії",
   "runReason.foldersMissing": "вибраних папок немає в цій резервній копії",

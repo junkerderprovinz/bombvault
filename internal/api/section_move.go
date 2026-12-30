@@ -202,13 +202,13 @@ func (s *Service) planMove(ctx context.Context, targetID, destID string) (movePl
 	if err != nil {
 		return movePlan{}, err
 	}
-	plan.Backups, plan.Pending = all, len(pending)
+	plan.Backups, plan.Pending = all, len(withoutImages(pending))
 	return plan, nil
 }
 
 // pendingMove lists both places and returns the section's backups the new one
-// does not hold yet, and how many the old one holds. A new place that is no
-// repository yet holds none.
+// does not hold yet, and how many the old one holds, saved images apart. A new
+// place that is no repository yet holds none.
 func (s *Service) pendingMove(ctx context.Context, plan movePlan) (pending []restic.Snapshot, all int, err error) {
 	src, err := s.listRepo(ctx, plan.src, plan.srcMode)
 	if err != nil {
@@ -221,7 +221,7 @@ func (s *Service) pendingMove(ctx context.Context, plan movePlan) (pending []res
 			return nil, 0, fmt.Errorf("list %s: %w", plan.To, err)
 		}
 	}
-	return pendingSnapshots(src, dst), len(src), nil
+	return pendingSnapshots(src, dst), len(withoutImages(src)), nil
 }
 
 // MoveSection copies a section's backups from the place its target keeps them

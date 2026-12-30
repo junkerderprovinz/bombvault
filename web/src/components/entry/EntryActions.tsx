@@ -20,7 +20,7 @@ import { hostSilent, type Entry } from "../../lib/entry";
 import { humanBytes } from "../../lib/forecast";
 import { useT } from "../../lib/i18n";
 import { anyActive, busyPhraseKey, useProgress } from "../../lib/progress";
-import { dataMissing, dataOutsideHost, runReason } from "../../lib/runReason";
+import { dataMissing, dataOutsideHost, imageNotSaved, runReason } from "../../lib/runReason";
 import { useToast } from "../../lib/toast";
 import { useDeclineBackup } from "../../lib/useDeclineBackup";
 import { useIsDesktop } from "../../lib/useMediaQuery";
@@ -94,7 +94,7 @@ function BackupAction({ entry, onDone }: { entry: Entry; onDone: () => void }) {
       // A container without data folders has only its definition saved.
       if (item.kind === "container" && dataOutsideHost(state.note)) {
         push(t("backup.outsideHost"), "warn");
-      } else if (item.kind === "container" && dataMissing(state.note)) {
+      } else if (item.kind === "container" && (dataMissing(state.note) || imageNotSaved(state.note))) {
         push(runReason(state.note, t), "warn");
       } else {
         push(item.kind === "container" && !state.snapshotId ? t("backup.configOnly") : `${t("common.done")}${id}`, "success");

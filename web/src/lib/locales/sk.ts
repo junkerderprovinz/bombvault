@@ -1397,6 +1397,7 @@ const sk: Partial<Translations> = {
   "runReason.dbimportKeptOld": "predchádzajúci priečinok s dátami zostal zachovaný",
   "runReason.dataOutsideHost": "dáta sú mimo Host Data a neboli zálohované",
   "runReason.dataMissing": "priečinky s dátami sa nenašli a neboli zálohované",
+  "runReason.imageNotSaved": "vlastný zostavený obraz sa nepodarilo zálohovať",
   "runReason.filesUnreadable": "niektoré súbory sa nepodarilo prečítať a v tejto zálohe chýbajú",
   "runReason.filesInUse": "niektoré súbory boli otvorené v inom programe a v tejto zálohe chýbajú",
   "runReason.foldersMissing": "vybrané priečinky v tejto zálohe chýbajú",

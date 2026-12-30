@@ -445,7 +445,7 @@ func rowsAt(it timelineItem, place string, own []restic.Snapshot) []timelineRow 
 	rows := []timelineRow{}
 	index := map[string]int{}
 	for _, snap := range newestFirst(own) {
-		if it.isDisk(snap) || isDump(snap) || isAppExport(snap) {
+		if it.isDisk(snap) || isDump(snap) || isAppExport(snap) || isImageSnapshot(snap) {
 			continue
 		}
 		key := restic.Identity(snap)
@@ -932,14 +932,15 @@ func (s *Service) timelineDelete(ctx context.Context, domain, key, rowKey string
 }
 
 // adjustObservedCopies corrects what a target is seen to hold of the item after
-// ids were forgotten there, counted like a listing: every snapshot the item owns.
+// ids were forgotten there, counted like a listing: every snapshot the item owns
+// apart from its saved images.
 func (s *Service) adjustObservedCopies(it timelineItem, p placeRef, own []restic.Snapshot, gone []string) {
 	if it.identity == "" || p.Kind != "target" {
 		return
 	}
 	var left int
 	var latest int64
-	for _, snap := range own {
+	for _, snap := range withoutImages(own) {
 		if !slices.Contains(gone, snap.ID) {
 			left++
 			latest = max(latest, unixOf(snap.Time))

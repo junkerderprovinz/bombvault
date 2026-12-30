@@ -68,7 +68,7 @@ func (s *Service) ownerContextByName(domain string) (ownerContext, error) {
 func (c ownerContext) identityOf(tag string) []string {
 	switch c.domain {
 	case "containers":
-		for _, prefix := range []string{"container:", "stack:", dbDumpIdentityPrefix, appExportTagPrefix} {
+		for _, prefix := range []string{"container:", "stack:", dbDumpIdentityPrefix, appExportTagPrefix, imageIdentityPrefix} {
 			if name, ok := strings.CutPrefix(tag, prefix); ok && name != "" {
 				return []string{itemTag(tag)}
 			}
@@ -100,11 +100,11 @@ func (c ownerContext) identityOf(tag string) []string {
 	return nil
 }
 
-// itemTag is the identity tag of the item a tag names: a database dump and the
-// own backup of an app belong to their container, so they follow that
-// container's placement.
+// itemTag is the identity tag of the item a tag names: a database dump, the own
+// backup of an app and a saved image belong to their container, so they follow
+// that container's placement.
 func itemTag(tag string) string {
-	for _, prefix := range []string{dbDumpIdentityPrefix, appExportTagPrefix} {
+	for _, prefix := range []string{dbDumpIdentityPrefix, appExportTagPrefix, imageIdentityPrefix} {
 		if name, ok := strings.CutPrefix(tag, prefix); ok && name != "" {
 			return "container:" + name
 		}

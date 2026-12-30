@@ -1282,6 +1282,7 @@ const pl: Partial<Translations> = {
   "runReason.dbimportKeptOld": "poprzedni folder z danymi został zachowany",
   "runReason.dataOutsideHost": "dane są poza Host Data i nie zostały zarchiwizowane",
   "runReason.dataMissing": "nie znaleziono folderów z danymi i nie zostały zarchiwizowane",
+  "runReason.imageNotSaved": "nie udało się zrobić kopii samodzielnie zbudowanego obrazu",
   "runReason.filesUnreadable": "niektórych plików nie udało się odczytać i brakuje ich w tej kopii zapasowej",
   "runReason.filesInUse": "niektóre pliki były otwarte w innym programie i brakuje ich w tej kopii zapasowej",
   "runReason.foldersMissing": "w tej kopii zapasowej brakuje wybranych folderów",

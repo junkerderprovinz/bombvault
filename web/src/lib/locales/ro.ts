@@ -1282,6 +1282,7 @@ const ro: Partial<Translations> = {
   "runReason.dbimportKeptOld": "dosarul de date anterior a fost păstrat",
   "runReason.dataOutsideHost": "datele sunt în afara Host Data și nu au fost salvate",
   "runReason.dataMissing": "folderele de date nu au fost găsite și nu au fost salvate",
+  "runReason.imageNotSaved": "imaginea creată de tine nu a putut fi copiată",
   "runReason.filesUnreadable": "unele fișiere nu au putut fi citite și lipsesc din această copie de rezervă",
   "runReason.filesInUse": "unele fișiere erau deschise în alt program și lipsesc din această copie de rezervă",
   "runReason.foldersMissing": "dosarele selectate lipsesc din această copie de rezervă",

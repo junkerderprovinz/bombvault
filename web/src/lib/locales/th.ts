@@ -1293,6 +1293,7 @@ const th: Partial<Translations> = {
   "runReason.dbimportKeptOld": "เก็บโฟลเดอร์ข้อมูลเดิมไว้",
   "runReason.dataOutsideHost": "ข้อมูลอยู่นอก Host Data และไม่ได้สำรองไว้",
   "runReason.dataMissing": "ไม่พบโฟลเดอร์ข้อมูลและไม่ได้สำรองไว้",
+  "runReason.imageNotSaved": "สำรองอิมเมจที่สร้างเองไม่ได้",
   "runReason.filesUnreadable": "อ่านไฟล์บางไฟล์ไม่ได้ และไฟล์เหล่านั้นไม่อยู่ในข้อมูลสำรองนี้",
   "runReason.filesInUse": "ไฟล์บางไฟล์เปิดอยู่ในโปรแกรมอื่น และไม่อยู่ในข้อมูลสำรองนี้",
   "runReason.foldersMissing": "โฟลเดอร์ที่เลือกไม่อยู่ในข้อมูลสำรองนี้",

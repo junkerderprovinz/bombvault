@@ -1397,6 +1397,7 @@ const gl: Partial<Translations> = {
   "runReason.dbimportKeptOld": "conservouse o cartafol de datos anterior",
   "runReason.dataOutsideHost": "os datos están fóra de Host Data e non se copiaron",
   "runReason.dataMissing": "non se atoparon os cartafoles de datos e non se copiaron",
+  "runReason.imageNotSaved": "non se puido copiar a imaxe creada por ti",
   "runReason.filesUnreadable": "algúns ficheiros non se puideron ler e faltan nesta copia de seguridade",
   "runReason.filesInUse": "algúns ficheiros estaban abertos noutro programa e faltan nesta copia de seguridade",
   "runReason.foldersMissing": "faltan cartafoles seleccionados nesta copia de seguridade",

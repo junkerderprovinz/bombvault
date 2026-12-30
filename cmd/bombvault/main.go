@@ -50,6 +50,11 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "dbdump-stream" {
 		os.Exit(runDBDumpStream(context.Background(), os.Args[2:], os.Stdout, os.Stderr, defaultDBDumpDeps()))
 	}
+	// The helper that streams a self-built image into its backup, started by
+	// restic as well.
+	if len(os.Args) > 1 && os.Args[1] == "image-stream" {
+		os.Exit(runImageStream(context.Background(), os.Args[2:], os.Stdout, os.Stderr, defaultImageStreamDeps()))
+	}
 	// The port check of a start test runs this binary in a container on the
 	// test's isolated network, so it needs no tool from the app's image.
 	if len(os.Args) > 1 && os.Args[1] == "tcp-probe" {

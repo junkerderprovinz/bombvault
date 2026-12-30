@@ -1397,6 +1397,7 @@ const bg: Partial<Translations> = {
   "runReason.dbimportKeptOld": "предишната папка с данни беше запазена",
   "runReason.dataOutsideHost": "данните са извън Host Data и не са архивирани",
   "runReason.dataMissing": "папките с данни не бяха намерени и не са архивирани",
+  "runReason.imageNotSaved": "собственоръчно изграденият образ не можа да се архивира",
   "runReason.filesUnreadable": "някои файлове не можаха да бъдат прочетени и липсват в този архив",
   "runReason.filesInUse": "някои файлове бяха отворени в друга програма и липсват в този архив",
   "runReason.foldersMissing": "избрани папки липсват в този архив",

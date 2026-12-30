@@ -179,9 +179,9 @@ func (s *Service) removeEverywhere(ctx context.Context, item store.ItemRef, type
 				r.Error = scrubError(err)
 				break
 			}
-			r.Deleted = len(p.snaps)
+			r.Deleted = len(withoutImages(p.snaps))
 		}
-		if r.Deleted != len(p.snaps) || p.Unreadable {
+		if r.Error != "" || r.Kept != "" {
 			emptied = false
 		}
 		results = append(results, r)
@@ -241,7 +241,7 @@ func placesJSON(name string, places []placeOfItem) map[string]any {
 	for _, p := range places {
 		row := map[string]any{"place": p.Place, "label": p.Label, "appendOnly": p.AppendOnly, "unreadable": p.Unreadable, "count": nil}
 		if !p.Unreadable {
-			row["count"] = len(p.snaps)
+			row["count"] = len(withoutImages(p.snaps))
 		}
 		rows = append(rows, row)
 	}

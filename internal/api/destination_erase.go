@@ -189,13 +189,13 @@ func entryOf(sn restic.Snapshot, owners map[string]snapshotOwner) string {
 	return ""
 }
 
-// ofSection keeps the backups BombVault wrote for the domain. A repository can
-// hold other domains' backups and ones written by hand, and those are nobody's
-// to delete here.
+// ofSection keeps the backups BombVault wrote for the domain, with the images
+// saved for them. A repository can hold other domains' backups and ones written
+// by hand, and those are nobody's to delete here.
 func ofSection(snaps []restic.Snapshot, domain string) []restic.Snapshot {
 	var out []restic.Snapshot
 	for _, sn := range snaps {
-		if len(domainIdentityTags(identityTags([]restic.Snapshot{sn}), domain)) > 0 {
+		if len(domainIdentityTags(identityTags([]restic.Snapshot{sn}), domain)) > 0 || domain == "containers" && isImageSnapshot(sn) {
 			out = append(out, sn)
 		}
 	}
@@ -228,7 +228,7 @@ func (s *Service) heldOutside(ctx context.Context, settings store.Settings, doma
 		return true
 	}
 	add := func(snaps []restic.Snapshot) {
-		snaps = ofSection(snaps, domain)
+		snaps = withoutImages(ofSection(snaps, domain))
 		owners := oc.owners(snaps)
 		for _, sn := range snaps {
 			held.entries[entryOf(sn, owners)] = true
@@ -324,7 +324,7 @@ func (s *Service) planErasure(ctx context.Context, id string) (erasurePlan, erro
 		}
 		at := len(plan.Sections)
 		plan.addCopy(ctx, s, settings, oc, left, store.OffsiteTarget{}, kept)
-		if plan.Sections[at].Backups == 0 {
+		if len(plan.repos[at].snaps) == 0 {
 			plan.Sections, plan.repos = plan.Sections[:at], plan.repos[:at]
 		}
 	}
@@ -442,10 +442,11 @@ func (p *erasurePlan) add(ctx context.Context, s *Service, oc ownerContext, sect
 		section.Kept = erasureKeptUnreadable
 	}
 	entries := map[string]bool{}
-	for _, sn := range repo.snaps {
+	backups := withoutImages(repo.snaps)
+	for _, sn := range backups {
 		entries[entryOf(sn, repo.owners)] = true
 	}
-	section.Backups, section.Entries = len(repo.snaps), len(entries)
+	section.Backups, section.Entries = len(backups), len(entries)
 	p.Sections = append(p.Sections, section)
 	p.repos = append(p.repos, repo)
 }
@@ -472,8 +473,9 @@ func (p *erasurePlan) count(ctx context.Context, s *Service, settings store.Sett
 			held = s.heldOutside(ctx, settings, repo.domain, p.destination, p.contexts[repo.domain], emptied)
 			outside[repo.domain] = held
 		}
-		p.Backups += len(repo.snaps)
-		for _, sn := range repo.snaps {
+		backups := withoutImages(repo.snaps)
+		p.Backups += len(backups)
+		for _, sn := range backups {
 			entry := entryOf(sn, repo.owners)
 			entries[entry] = true
 			if !held.backups[restic.Identity(sn)] {

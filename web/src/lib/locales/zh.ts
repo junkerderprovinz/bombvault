@@ -1285,6 +1285,7 @@ const zh: Partial<Translations> = {
   "runReason.dbimportKeptOld": "已保留之前的数据文件夹",
   "runReason.dataOutsideHost": "数据位于 Host Data 之外，未备份",
   "runReason.dataMissing": "找不到数据文件夹，未备份",
+  "runReason.imageNotSaved": "无法备份自行构建的镜像",
   "runReason.filesUnreadable": "部分文件无法读取，本次备份中缺少这些文件",
   "runReason.filesInUse": "部分文件在其他程序中处于打开状态，本次备份中缺少这些文件",
   "runReason.foldersMissing": "所选文件夹不在本次备份中",

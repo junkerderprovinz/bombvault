@@ -62,6 +62,8 @@ For datasets, see [ZFS datasets](zfs-datasets.md#items-and-children).
 | **Folders** | The folder with everything in it, minus your exclude patterns. |
 | **ZFS datasets** | Every dataset of the tree, from one snapshot. |
 
+If you built a container's image yourself and it is in no registry, BombVault backs up the image too. It saves the image again only when it has changed. On a new server, the restore loads the image from the backup. Images from a registry are not saved, because Docker can download them again.
+
 BombVault never backs up or stops its own container.
 
 On a phone the list looks like this:

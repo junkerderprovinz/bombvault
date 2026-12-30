@@ -1294,6 +1294,7 @@ const sv: Partial<Translations> = {
   "runReason.dbimportKeptOld": "den tidigare datamappen behölls",
   "runReason.dataOutsideHost": "data ligger utanför Host Data och säkerhetskopierades inte",
   "runReason.dataMissing": "datamapparna hittades inte och säkerhetskopierades inte",
+  "runReason.imageNotSaved": "den egenbyggda avbilden kunde inte säkerhetskopieras",
   "runReason.filesUnreadable": "vissa filer kunde inte läsas och saknas i den här säkerhetskopian",
   "runReason.filesInUse": "vissa filer var öppna i ett annat program och saknas i den här säkerhetskopian",
   "runReason.foldersMissing": "valda mappar saknas i den här säkerhetskopian",

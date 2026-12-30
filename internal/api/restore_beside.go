@@ -651,8 +651,10 @@ func (s *Service) executeRestoreBeside(ctx context.Context, name string, plan co
 			id, _ := s.docker.ImageID(ctx, ref)
 			return id
 		},
-		Restic: &resticAdapter{engine: s.engine, mode: plan.mode, metadataRefused: refused},
-		Runs:   metadataNoteRuns{runsAdapter{st: s.store, ctx: ctx}, refused},
+		ImageTag:  s.docker.ImageTag,
+		LoadImage: s.imageLoader(plan.repo, plan.mode),
+		Restic:    &resticAdapter{engine: s.engine, mode: plan.mode, metadataRefused: refused},
+		Runs:      metadataNoteRuns{runsAdapter{st: s.store, ctx: ctx}, refused},
 	})
 	if rerr == nil {
 		s.healRestoreDirOwnership(rctx, plan.repo, plan.snapshotID, plan.mode, plan.restoreDirs)
