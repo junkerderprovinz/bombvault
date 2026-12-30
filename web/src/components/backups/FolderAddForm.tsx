@@ -193,11 +193,14 @@ export function FolderAddForm({
                       )
                     )}
                   </button>
-                  {folder.hint && (
-                    <span data-new={folder.elsewhere && "browser-mail"}>
+                  {folder.hint &&
+                    (folder.elsewhere ? (
+                      <span data-new="browser-mail">
+                        <InfoBubble tip={folder.hint} />
+                      </span>
+                    ) : (
                       <InfoBubble tip={folder.hint} />
-                    </span>
-                  )}
+                    ))}
                   {folder.elsewhere && folder.elsewhere.length > 0 && (
                     <p className="basis-full px-1.5 pb-1.5 text-xs text-statusWarn wrap-anywhere">
                       {t("backups.add.programElsewhere").replace("{folders}", folder.elsewhere.map(isolateLtr).join(", "))}

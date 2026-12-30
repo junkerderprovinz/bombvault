@@ -851,15 +851,17 @@ test("settings integrations on a phone: the MCP confirmations fit the screen", a
   await expect(page.getByRole("dialog")).toBeInViewport({ ratio: 1 });
 });
 
-/** Asks the card's last button to stand in the middle on a phone and in the lower corner elsewhere. */
+/** Asks the card's last line of buttons to stand in the middle on a phone and in the lower corner elsewhere. */
 async function expectWayOut(card: Locator, name: string, phone: boolean) {
   const off = await card.evaluate((el) => {
     const box = el.getBoundingClientRect();
-    const button = [...el.querySelectorAll("button")].pop()!.getBoundingClientRect();
+    const buttons = [...el.querySelectorAll("button")].map((button) => button.getBoundingClientRect());
+    const last = buttons[buttons.length - 1];
+    const line = buttons.filter((button) => Math.abs(button.top - last.top) < 1);
     return {
-      left: button.left - box.left,
-      right: box.right - button.right,
-      bottom: box.bottom - button.bottom,
+      left: Math.min(...line.map((button) => button.left)) - box.left,
+      right: box.right - Math.max(...line.map((button) => button.right)),
+      bottom: box.bottom - last.bottom,
     };
   });
   if (phone) {

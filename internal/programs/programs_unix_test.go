@@ -19,7 +19,7 @@ const holdEnv = "BV_TEST_HOLD_LOCK"
 // fcntl locks, so the lock has to be held by another one.
 func TestMain(m *testing.M) {
 	if file := os.Getenv(holdEnv); file != "" {
-		f, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE, 0o600)
+		f, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE, 0o600) //nolint:gosec // G304: the path the test handed over
 		if err == nil {
 			err = syscall.FcntlFlock(f.Fd(), syscall.F_SETLK, &syscall.Flock_t{Type: syscall.F_WRLCK})
 		}
