@@ -1296,6 +1296,7 @@ const tr: Partial<Translations> = {
   "runReason.dbimportKeptOld": "önceki veri klasörü korundu",
   "runReason.dataOutsideHost": "veriler Host Data dışında ve yedeklenmedi",
   "runReason.dataMissing": "veri klasörleri bulunamadı ve yedeklenmedi",
+  "runReason.imageNotSaved": "kendi oluşturduğun imaj yedeklenemedi",
   "runReason.filesUnreadable": "bazı dosyalar okunamadı ve bu yedekte yok",
   "runReason.filesInUse": "bazı dosyalar başka bir programda açıktı ve bu yedekte yok",
   "runReason.foldersMissing": "seçilen klasörler bu yedekte yok",

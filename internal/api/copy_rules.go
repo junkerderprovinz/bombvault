@@ -362,7 +362,7 @@ func (s *Service) listCopySources(ctx context.Context, settings store.Settings, 
 			continue
 		}
 		byID := owners.owners(snaps)
-		for _, sn := range snaps {
+		for _, sn := range withoutImages(snaps) {
 			owner := byID[sn.ID].Owner
 			key := owner + "\x00" + restic.Identity(sn)
 			if owner == "" || seen[key] {

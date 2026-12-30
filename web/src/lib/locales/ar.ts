@@ -1295,6 +1295,7 @@ const ar: Partial<Translations> = {
   "runReason.dbimportKeptOld": "جرى الاحتفاظ بمجلد البيانات السابق",
   "runReason.dataOutsideHost": "البيانات خارج Host Data ولم يُنسخ منها احتياطيًا",
   "runReason.dataMissing": "لم يُعثر على مجلدات البيانات ولم يُنسخ منها احتياطيًا",
+  "runReason.imageNotSaved": "تعذّر نسخ الصورة المبنية ذاتيًا احتياطيًا",
   "runReason.filesUnreadable": "تعذّرت قراءة بعض الملفات، وهي غير موجودة في هذه النسخة الاحتياطية",
   "runReason.filesInUse": "كانت بعض الملفات مفتوحة في برنامج آخر، وهي غير موجودة في هذه النسخة الاحتياطية",
   "runReason.foldersMissing": "مجلدات محددة غير موجودة في هذه النسخة الاحتياطية",

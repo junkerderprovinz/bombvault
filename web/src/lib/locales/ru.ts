@@ -1284,6 +1284,7 @@ const ru: Partial<Translations> = {
   "runReason.dbimportKeptOld": "прежняя папка с данными сохранена",
   "runReason.dataOutsideHost": "данные находятся вне Host Data и не были скопированы",
   "runReason.dataMissing": "папки с данными не найдены и не были скопированы",
+  "runReason.imageNotSaved": "не удалось сохранить самостоятельно собранный образ",
   "runReason.filesUnreadable": "некоторые файлы не удалось прочитать, и их нет в этой резервной копии",
   "runReason.filesInUse": "некоторые файлы были открыты в другой программе, и их нет в этой резервной копии",
   "runReason.foldersMissing": "выбранных папок нет в этой резервной копии",

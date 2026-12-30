@@ -1399,6 +1399,7 @@ const fa: Partial<Translations> = {
   "runReason.dbimportKeptOld": "پوشه داده پیشین نگه داشته شد",
   "runReason.dataOutsideHost": "داده‌ها خارج از Host Data هستند و پشتیبان‌گیری نشدند",
   "runReason.dataMissing": "پوشه‌های داده پیدا نشدند و پشتیبان‌گیری نشدند",
+  "runReason.imageNotSaved": "از ایمیجی که خودت ساخته‌ای پشتیبان گرفته نشد",
   "runReason.filesUnreadable": "برخی فایل‌ها خوانده نشدند و در این پشتیبان نیستند",
   "runReason.filesInUse": "برخی فایل‌ها در برنامهٔ دیگری باز بودند و در این پشتیبان نیستند",
   "runReason.foldersMissing": "پوشه‌های انتخاب‌شده در این پشتیبان نیستند",

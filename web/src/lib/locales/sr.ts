@@ -1397,6 +1397,7 @@ const sr: Partial<Translations> = {
   "runReason.dbimportKeptOld": "претходна фасцикла са подацима је задржана",
   "runReason.dataOutsideHost": "подаци су изван Host Data и нису резервно копирани",
   "runReason.dataMissing": "фасцикле са подацима нису пронађене и нису резервно копиране",
+  "runReason.imageNotSaved": "самостално направљена слика није могла да се сачува",
   "runReason.filesUnreadable": "неке датотеке није било могуће прочитати и недостају у овој резервној копији",
   "runReason.filesInUse": "неке датотеке су биле отворене у другом програму и недостају у овој резервној копији",
   "runReason.foldersMissing": "изабране фасцикле недостају у овој резервној копији",

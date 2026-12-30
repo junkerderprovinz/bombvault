@@ -53,6 +53,7 @@ func namedReasons() map[string]string {
 		"ReasonDBImportRollback":       ReasonDBImportRollback,
 		"ReasonDBImportFailed":         ReasonDBImportFailed,
 		"NoteDataOutsideHost":          NoteDataOutsideHost,
+		"NoteImageNotSaved":            NoteImageNotSaved,
 		"NoteDBImportKeptOld":          NoteDBImportKeptOld,
 		"NoteDBImportErrors":           NoteDBImportErrors,
 		"ImportTailAppsDown":           ImportTailAppsDown,

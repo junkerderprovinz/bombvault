@@ -1294,6 +1294,7 @@ const es: Partial<Translations> = {
   "runReason.dbimportKeptOld": "se conservó la carpeta de datos anterior",
   "runReason.dataOutsideHost": "los datos están fuera de Host Data y no se copiaron",
   "runReason.dataMissing": "no se encontraron las carpetas de datos y no se copiaron",
+  "runReason.imageNotSaved": "no se pudo copiar la imagen creada por ti",
   "runReason.filesUnreadable": "algunos archivos no se pudieron leer y faltan en esta copia de seguridad",
   "runReason.filesInUse": "algunos archivos estaban abiertos en otro programa y faltan en esta copia de seguridad",
   "runReason.foldersMissing": "faltan carpetas seleccionadas en esta copia de seguridad",

@@ -1399,6 +1399,7 @@ const lv: Partial<Translations> = {
   "runReason.dbimportKeptOld": "iepriekšējā datu mape tika paturēta",
   "runReason.dataOutsideHost": "dati atrodas ārpus Host Data, un tiem nav izveidota rezerves kopija",
   "runReason.dataMissing": "datu mapes netika atrastas, un tām nav izveidota rezerves kopija",
+  "runReason.imageNotSaved": "pašbūvēto attēlu neizdevās nokopēt",
   "runReason.filesUnreadable": "dažus failus neizdevās nolasīt, un tie šajā dublējumā trūkst",
   "runReason.filesInUse": "daži faili bija atvērti citā programmā, un tie šajā dublējumā trūkst",
   "runReason.foldersMissing": "atlasītās mapes šajā dublējumā trūkst",

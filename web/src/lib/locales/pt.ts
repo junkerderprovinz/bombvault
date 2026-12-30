@@ -1285,6 +1285,7 @@ const pt: Partial<Translations> = {
   "runReason.dbimportKeptOld": "a pasta de dados anterior foi mantida",
   "runReason.dataOutsideHost": "os dados estão fora de Host Data e não foram copiados",
   "runReason.dataMissing": "as pastas de dados não foram encontradas e não foram copiadas",
+  "runReason.imageNotSaved": "não foi possível fazer backup da imagem criada por ti",
   "runReason.filesUnreadable": "alguns ficheiros não puderam ser lidos e faltam neste backup",
   "runReason.filesInUse": "alguns ficheiros estavam abertos noutro programa e faltam neste backup",
   "runReason.foldersMissing": "faltam pastas selecionadas neste backup",

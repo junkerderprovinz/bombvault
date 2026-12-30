@@ -413,6 +413,7 @@ func (s *Service) forgottenByPolicy(snaps []restic.Snapshot, rule agingRule) map
 			maps.Copy(out, removed)
 		}
 	}
+	addUnneededImages(out, snaps)
 	return out
 }
 
@@ -435,7 +436,7 @@ func (s *Service) policyWouldForget(snaps []restic.Snapshot, rule agingRule) boo
 			return true
 		}
 	}
-	return false
+	return len(unneededImages(snaps)) > 0
 }
 
 // agingRule is the keep-policy one identity group ages by, false for a group
@@ -577,12 +578,12 @@ func (s *Service) recordListing(domain string, target store.OffsiteTarget, owner
 	}
 }
 
-// itemCopies counts snapshots per owning item. A snapshot whose owner the run
-// sibling does not settle counts for nobody.
+// itemCopies counts snapshots per owning item, apart from its saved images. A
+// snapshot whose owner the run sibling does not settle counts for nobody.
 func (c ownerContext) itemCopies(snaps []restic.Snapshot) []store.ItemCopies {
 	owners := c.owners(snaps)
 	byIdentity := map[string]*store.ItemCopies{}
-	for _, sn := range snaps {
+	for _, sn := range withoutImages(snaps) {
 		identity := owners[sn.ID].Owner
 		if identity == "" {
 			continue

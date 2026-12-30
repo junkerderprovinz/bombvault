@@ -1399,6 +1399,7 @@ const hr: Partial<Translations> = {
   "runReason.dbimportKeptOld": "prethodna mapa s podacima je zadržana",
   "runReason.dataOutsideHost": "podaci su izvan Host Data i nisu sigurnosno kopirani",
   "runReason.dataMissing": "mape s podacima nisu pronađene i nisu sigurnosno kopirane",
+  "runReason.imageNotSaved": "vlastita izgrađena slika nije se mogla sigurnosno kopirati",
   "runReason.filesUnreadable": "neke datoteke nije bilo moguće pročitati i nedostaju u ovoj sigurnosnoj kopiji",
   "runReason.filesInUse": "neke datoteke bile su otvorene u drugom programu i nedostaju u ovoj sigurnosnoj kopiji",
   "runReason.foldersMissing": "odabrane mape nedostaju u ovoj sigurnosnoj kopiji",

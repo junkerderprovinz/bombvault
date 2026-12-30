@@ -1294,6 +1294,7 @@ const cs: Partial<Translations> = {
   "runReason.dbimportKeptOld": "předchozí složka s daty byla ponechána",
   "runReason.dataOutsideHost": "data jsou mimo Host Data a nebyla zálohována",
   "runReason.dataMissing": "složky s daty nebyly nalezeny a nebyly zálohovány",
+  "runReason.imageNotSaved": "vlastní sestavený obraz se nepodařilo zazálohovat",
   "runReason.filesUnreadable": "některé soubory nešlo přečíst a v této záloze chybí",
   "runReason.filesInUse": "některé soubory byly otevřené v jiném programu a v této záloze chybí",
   "runReason.foldersMissing": "vybrané složky v této záloze chybí",

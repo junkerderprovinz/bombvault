@@ -91,5 +91,10 @@ func (s *Service) ageAndPrune(ctx context.Context, repo string, mode restic.Mode
 			return err
 		}
 	}
+	if holdsImages(snaps) {
+		if _, err := s.forgetUnneededImages(ctx, repo, mode); err != nil {
+			return err
+		}
+	}
 	return s.retryAfterUnlock(ctx, repo, mode, func() error { return s.engine.Prune(ctx, repo, mode) })
 }

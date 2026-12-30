@@ -82,7 +82,7 @@ func (s *Service) sharedOthersIn(ctx context.Context, sr store.SharedRepo, own s
 		if i := slices.IndexFunc(sr.Members, func(m store.SharedMember) bool { return m.Host == host }); i >= 0 {
 			v.Name = sr.Members[i].Name
 		}
-		for _, sn := range list {
+		for _, sn := range withoutImages(list) {
 			if ts, err := time.Parse(time.RFC3339Nano, sn.Time); err == nil && ts.Unix() > v.Newest {
 				v.Newest = ts.Unix()
 			}

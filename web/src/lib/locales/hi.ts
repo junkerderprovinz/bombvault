@@ -1399,6 +1399,7 @@ const hi: Partial<Translations> = {
   "runReason.dbimportKeptOld": "पिछला डेटा फ़ोल्डर रखा गया",
   "runReason.dataOutsideHost": "डेटा Host Data के बाहर है और उसका बैकअप नहीं लिया गया",
   "runReason.dataMissing": "डेटा फ़ोल्डर नहीं मिले और उनका बैकअप नहीं लिया गया",
+  "runReason.imageNotSaved": "खुद बनाई गई इमेज का बैकअप नहीं हो सका",
   "runReason.filesUnreadable": "कुछ फ़ाइलें पढ़ी नहीं जा सकीं और इस बैकअप में नहीं हैं",
   "runReason.filesInUse": "कुछ फ़ाइलें किसी दूसरे प्रोग्राम में खुली थीं और इस बैकअप में नहीं हैं",
   "runReason.foldersMissing": "चुने गए फ़ोल्डर इस बैकअप में नहीं हैं",

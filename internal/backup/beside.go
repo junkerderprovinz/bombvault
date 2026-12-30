@@ -40,8 +40,13 @@ type BesideContainerDeps struct {
 	// host does not have it. An image on the host is not pulled, since a pull
 	// would move the tag the original runs on.
 	ImageID func(ctx context.Context, ref string) string
-	Restic  Restic
-	Runs    Runs
+	// ImageTag names an image LoadImage brought, unless the host uses the name
+	// already.
+	ImageTag func(ctx context.Context, id, ref string) error
+	// LoadImage is the one of RestoreDeps.
+	LoadImage func(ctx context.Context, id string) (string, error)
+	Restic    Restic
+	Runs      Runs
 }
 
 // RestoreContainerBeside restores a snapshot into new folders and creates a
@@ -99,14 +104,30 @@ func runContainerBeside(ctx context.Context, d BesideContainerDeps) error {
 	in := d.Copy
 	ref := pullRef(d.Copy)
 	now := d.ImageID(ctx, ref)
-	switch backedUp := d.Copy.Image; {
-	case backedUp != "" && backedUp != ref && backedUp != now && d.ImageID(ctx, backedUp) != "":
+	var loaded string
+	var loadErr error
+	backedUp := d.Copy.Image
+	moved := backedUp != "" && backedUp != ref && backedUp != now
+	onHost := moved && d.ImageID(ctx, backedUp) != ""
+	if moved && !onHost {
+		if loaded, loadErr = loadImage(ctx, d.LoadImage, d.Original, backedUp); ctx.Err() != nil {
+			return fmt.Errorf("restore: cancelled while loading the image: %w", ctx.Err())
+		}
+	}
+	switch {
+	case onHost:
 		// The tag moved on since the backup. The copy starts on the image the
 		// backup ran, and the tag the original follows stays where it is.
 		in.Config.Image = backedUp
+	case loaded != "" && now == "" && tagReference(ref):
+		if err := d.ImageTag(ctx, loaded, ref); err != nil {
+			return fmt.Errorf("restore: point %s at the image of the backup: %w", ref, err)
+		}
+	case loaded != "":
+		in.Config.Image = loaded
 	case now == "":
 		if err := d.Docker.Pull(ctx, ref); err != nil {
-			return fmt.Errorf("restore: pull image: %w", err)
+			return errors.Join(fmt.Errorf("restore: pull image: %w", err), loadErr)
 		}
 	}
 	if err := d.MakeDirs(); err != nil {

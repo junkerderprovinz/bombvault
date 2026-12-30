@@ -1278,6 +1278,7 @@ const it: Partial<Translations> = {
   "runReason.dbimportKeptOld": "la cartella dati precedente è stata conservata",
   "runReason.dataOutsideHost": "i dati sono fuori da Host Data e non sono stati salvati",
   "runReason.dataMissing": "le cartelle dei dati non sono state trovate e non sono state salvate",
+  "runReason.imageNotSaved": "impossibile eseguire il backup dell'immagine creata da te",
   "runReason.filesUnreadable": "alcuni file non sono stati letti e mancano da questo backup",
   "runReason.filesInUse": "alcuni file erano aperti in un altro programma e mancano da questo backup",
   "runReason.foldersMissing": "mancano cartelle selezionate da questo backup",

@@ -1399,6 +1399,7 @@ const eu: Partial<Translations> = {
   "runReason.dbimportKeptOld": "aurreko datu-karpeta gorde da",
   "runReason.dataOutsideHost": "datuak Host Data-tik kanpo daude eta ez dira babeskopiatu",
   "runReason.dataMissing": "ez dira datu-karpetak aurkitu eta ez dira babeskopiatu",
+  "runReason.imageNotSaved": "ezin izan da zuk sortutako irudiaren babeskopia egin",
   "runReason.filesUnreadable": "fitxategi batzuk ezin izan dira irakurri eta babeskopia honetatik falta dira",
   "runReason.filesInUse": "fitxategi batzuk beste programa batean irekita zeuden eta babeskopia honetatik falta dira",
   "runReason.foldersMissing": "hautatutako karpetak falta dira babeskopia honetatik",

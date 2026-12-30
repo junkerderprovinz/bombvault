@@ -231,6 +231,7 @@ const OWN_TAG_PREFIXES = [
   "appexport:",
   "app:",
   "appname:",
+  "image:",
 ];
 const IMPORTED_TAG = "imported";
 const OWN_TAGS = new Set([IMPORTED_TAG, "blocks", "live", "p1", "p2"]);

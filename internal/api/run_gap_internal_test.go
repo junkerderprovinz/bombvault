@@ -55,6 +55,10 @@ type countingPruneEngine struct {
 
 func (e *countingPruneEngine) Unlock(context.Context, string, bool, restic.Mode) error { return nil }
 
+func (e *countingPruneEngine) Snapshots(context.Context, string, restic.Mode) ([]restic.Snapshot, error) {
+	return nil, nil
+}
+
 func (e *countingPruneEngine) Prune(context.Context, string, restic.Mode) error {
 	e.pruned.Add(1)
 	return nil

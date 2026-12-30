@@ -2798,7 +2798,8 @@ func (s *Service) listDestination(ctx context.Context, dest string, mode restic.
 // appexport:<name>, zfs:<dataset>, and the fixed flash/config tags.
 // Profile/marker tags (p1, p2, live) are not identities, and neither are the
 // tags describing a dump (engine, image, version, database names, the run it
-// belongs to) or an app's own backup (the app and its name).
+// belongs to) or an app's own backup (the app and its name). A saved image has
+// none either: the backups that ran on it keep it, not a policy.
 func identityTags(snaps []restic.Snapshot) []string {
 	seen := map[string]bool{}
 	var out []string
@@ -2824,7 +2825,7 @@ func identityDomain(tag string) string {
 	case tag == "flash", tag == "config":
 		return tag
 	case strings.HasPrefix(tag, "container:"), strings.HasPrefix(tag, dbDumpIdentityPrefix),
-		strings.HasPrefix(tag, appExportTagPrefix), strings.HasPrefix(tag, "stack:"):
+		strings.HasPrefix(tag, appExportTagPrefix), strings.HasPrefix(tag, imageIdentityPrefix), strings.HasPrefix(tag, "stack:"):
 		return "containers"
 	case strings.HasPrefix(tag, "vm:"):
 		return "vms"
@@ -2875,7 +2876,7 @@ func (s *Service) applyRetentionPerIdentity(ctx context.Context, repo, domain st
 	s.settlePullsBefore(ctx, domain, repo)
 	snaps, sErr := s.engine.Snapshots(ctx, repo, mode)
 	tags := identityTags(snaps)
-	if sErr != nil || len(tags) == 0 {
+	if sErr != nil || len(tags) == 0 && !holdsImages(snaps) {
 		var listErr error
 		if sErr != nil {
 			listErr = fmt.Errorf("list snapshots for retention: %w", sErr)
@@ -2918,6 +2919,11 @@ func (s *Service) applyRetentionByRule(ctx context.Context, repo string, rule ag
 		}
 		if fErr := s.forgetWithLockHeal(ctx, repo, p, mode, group, false); fErr != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", strings.Join(group, ","), fErr))
+		}
+	}
+	if holdsImages(snaps) {
+		if _, fErr := s.forgetUnneededImages(ctx, repo, mode); fErr != nil {
+			errs = append(errs, fErr)
 		}
 	}
 	s.setForgot(repo, false)
@@ -3074,7 +3080,7 @@ func (s *Service) previewRetentionPerIdentity(ctx context.Context, repo, domain 
 		return nil, nil, fmt.Errorf("list snapshots for the preview: %w", err)
 	}
 	tags := identityTags(snaps)
-	if len(tags) == 0 {
+	if len(tags) == 0 && !holdsImages(snaps) {
 		if len(held) > 0 {
 			return nil, held.names(), errRetentionPaused(len(held))
 		}
@@ -4641,7 +4647,7 @@ func (s *Service) CollectStats(ctx context.Context, domain, source string) error
 		At:          time.Now().Unix(),
 		RawSize:     raw.TotalSize,
 		RestoreSize: restoreSize,
-		Snapshots:   int64(len(snaps)),
+		Snapshots:   int64(len(withoutImages(snaps))),
 	})
 }
 
@@ -7560,6 +7566,10 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// above stands down to avoid a double record.
 	orchestrated = true
 	dumpPlan := s.dbDumpPlanFor(settings, tg, name, in)
+	saveImage := s.imageBackupFor(ctx, imageBackup{
+		engine: step.engine, mode: mode, repo: repo, container: name,
+		formerNames: aliasOldNames(aliases), extraTags: s.directTags(settings, "containers", repo),
+	}, in)
 	var dumper backup.DBDumper
 	var dumpOutcome backup.DBDumpOutcome
 	if dumpPlan != nil {
@@ -7644,6 +7654,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		Restic:       live,
 		Templates:    s.templates(),
 		Runs:         runs,
+		SaveImage:    saveImage,
 		DBDump:       dumpPlan,
 		DBDumper:     dumper,
 		OnDBDumpDone: func(o backup.DBDumpOutcome) { dumpOutcome = o },
@@ -7721,6 +7732,9 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	// A renamed container's "keep last N" counts across the rename, as long as
 	// no other machine has used the old name since.
 	s.applyRetention(ctx, repo, settings, mode, s.containerIdentity(name), "containers", anomalyScope{Kind: anomalyScopeItem, ID: tg.ID})
+	if saveImage != nil {
+		s.forgetContainerImages(ctx, repo, settings, mode, name)
+	}
 	steps.enter("making the repository readable")
 	s.relaxAfterBackup(ctx, "containers", repo)
 	steps.enter("copying off-site")
@@ -9920,6 +9934,7 @@ func (s *Service) executeRestore(ctx context.Context, name string, plan containe
 		TargetID:          plan.targetID,
 		Docker:            docker,
 		Images:            docker,
+		LoadImage:         s.imageLoader(plan.repo, plan.mode),
 		Restic:            &resticAdapter{engine: s.engine, mode: plan.mode, refuseWrite: s.refuseLinkOutOfMount, metadataRefused: refused},
 		Templates:         s.templates(),
 		Runs:              metadataNoteRuns{runsAdapter{st: s.store, ctx: ctx}, refused},
@@ -10429,14 +10444,15 @@ func (s *Service) domainReposInUse(settings store.Settings, domain string) ([]do
 }
 
 // domainTagPrefixes are the identity-tag prefixes a domain's snapshots carry.
-// Containers have three: the volume backup, the database dump and the own
-// backup of the app in it, each a snapshot of its own in the same repository.
+// Containers have four: the volume backup, the database dump, the own backup
+// of the app in it and its image, each a snapshot of its own in the same
+// repository.
 // Empty for flash and config, which have no per-item repositories and
 // therefore cannot share one.
 func domainTagPrefixes(domain string) []string {
 	switch domain {
 	case "containers":
-		return []string{"container:", dbDumpIdentityPrefix, appExportTagPrefix}
+		return []string{"container:", dbDumpIdentityPrefix, appExportTagPrefix, imageIdentityPrefix}
 	case "vms":
 		return []string{"vm:"}
 	case "files":
@@ -12043,7 +12059,7 @@ var reservedTagPrefixes = []string{
 	"container:", "vm:", "fileset:", "stack:", "vmrun:", "formerly:",
 	dbDumpIdentityPrefix, "dbengine:", "dbimage:", "dbversion:", "dbname:", "bvrun:", "zfs:",
 	appdataImportTagPrefix, "blocks-partial:", "bv:",
-	appExportTagPrefix, appTagPrefix, appNameTagPrefix,
+	appExportTagPrefix, appTagPrefix, appNameTagPrefix, imageIdentityPrefix,
 }
 
 // reservedTags are the whole tags BombVault reads a meaning from: retention
@@ -12093,9 +12109,9 @@ func sanitizeTags(in []string) ([]string, error) {
 }
 
 // DeleteBackups removes every backup of a container, its volume backups, its
-// database dumps and the own backups of its apps alike. From the local source it also forgets the
-// container's entry; from an off-site source it deletes at that target only and
-// the entry stays.
+// database dumps, the own backups of its apps and its saved images alike. From
+// the local source it also forgets the container's entry; from an off-site
+// source it deletes at that target only and the entry stays.
 //
 // Forgetting the entry takes its aliases with it, so the pre-link part of an
 // old name falls to whichever entry uses that name next. The user asked for
@@ -12136,10 +12152,10 @@ func (s *Service) DeleteBackups(ctx context.Context, name, source string) error 
 	protection := s.primaryAppendOnly("containers", repo)
 	if protection != appendOnlyNone {
 		// A read, and it answers the only question left: is there anything in here
-		// for the flag to protect? Both identities count, or a container that
+		// for the flag to protect? Every identity counts, or a container that
 		// exists only as dumps takes the lock and runs a forget that is refused
 		// anyway.
-		snaps, sErr := s.containerSnapshotsOf(ctx, name, "", s.containerIdentity(name), s.containerDumpIdentity(name), s.containerAppExportIdentity(name))
+		snaps, sErr := s.containerSnapshotsOf(ctx, name, "", s.containerIdentity(name), s.containerDumpIdentity(name), s.containerAppExportIdentity(name), s.containerImageIdentity(name))
 		if sErr != nil {
 			return sErr
 		}
@@ -12156,7 +12172,8 @@ func (s *Service) DeleteBackups(ctx context.Context, name, source string) error 
 	id := s.containerIdentity(name)
 	dumps := s.containerDumpIdentity(name)
 	apps := s.containerAppExportIdentity(name)
-	if err := refuseDeleteWithPartialIdentity(name, id, dumps, apps); err != nil {
+	images := s.containerImageIdentity(name)
+	if err := refuseDeleteWithPartialIdentity(name, id, dumps, apps, images); err != nil {
 		return err
 	}
 	// The entry's former names keep its copy rule unless a container installed
@@ -12169,7 +12186,7 @@ func (s *Service) DeleteBackups(ctx context.Context, name, source string) error 
 		s.unlockStale(ctx, repo, mode)
 	}
 
-	snaps, err := s.containerSnapshotsOf(ctx, name, "", id, dumps, apps)
+	snaps, err := s.containerSnapshotsOf(ctx, name, "", id, dumps, apps, images)
 	if err != nil {
 		return err
 	}
@@ -19789,6 +19806,11 @@ func (s *Service) pruneDomain(ctx context.Context, domain, source string, pick r
 				return paused, err
 			}
 			continue
+		}
+		if domain == "containers" {
+			if _, iErr := s.forgetUnneededImages(ctx, r.Loc, rMode); iErr != nil {
+				log.Printf("api: saved images nothing needs stay in %s for now: %v", s.refName(r), scrubError(iErr)) //nolint:gosec // G706: the name and the error are scrubbed
+			}
 		}
 		// A forget that lands while the prune runs may be missed by it, so the
 		// mark goes before the prune starts and comes back if it fails.

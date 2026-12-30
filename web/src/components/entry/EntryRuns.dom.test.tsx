@@ -32,6 +32,11 @@ describe("EntryRuns", () => {
     expect(screen.getByText("/mnt/.ix-apps/app_mounts/nc/data")).toBeTruthy();
   });
 
+  it("says when the image of a container was not saved", () => {
+    renderWithProviders(<EntryRuns runs={[run({ error: "the self-built image could not be backed up" })]} />);
+    expect(screen.getByText(en["runReason.imageNotSaved"], { exact: false })).toBeTruthy();
+  });
+
   it("stays quiet about a plain success", () => {
     renderWithProviders(<EntryRuns runs={[run({})]} />);
     expect(screen.queryByText(en["runReason.dataOutsideHost"], { exact: false })).toBeNull();

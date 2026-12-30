@@ -360,8 +360,8 @@ func (s *Service) receiverProbe(ctx context.Context, rr store.ReceivedRepo) erro
 }
 
 // receiverNewest opens a received repo read-only and returns the newest snapshot
-// time as restic reports it and the snapshot count. It skips stats, so it is
-// cheap enough to run per repo on every list call.
+// time as restic reports it and the snapshot count, saved images apart. It skips
+// stats, so it is cheap enough to run per repo on every list call.
 func (s *Service) receiverNewest(ctx context.Context, rr store.ReceivedRepo) (string, int, error) {
 	repo, mode, err := s.receiverOpen(ctx, rr)
 	if err != nil {
@@ -371,6 +371,7 @@ func (s *Service) receiverNewest(ctx context.Context, rr store.ReceivedRepo) (st
 	if err != nil {
 		return "", 0, err
 	}
+	snaps = withoutImages(snaps)
 	var newestRaw string
 	var newestParsed time.Time
 	for _, sn := range snaps {

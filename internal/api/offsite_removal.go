@@ -164,7 +164,7 @@ func (s *Service) forgetAtTarget(ctx context.Context, domain, identity, source s
 			log.Printf("api: delete at target: observed copies of %q stay until the next listing: %v", identity, err) //nolint:gosec // G706: identity is %q-quoted
 		}
 	}
-	return len(at.Snaps), nil
+	return len(withoutImages(at.Snaps)), nil
 }
 
 // removalPreview is what deleting one item's copies at one target would remove.
@@ -249,7 +249,8 @@ func (s *Service) removalPreviewOf(ctx context.Context, settings store.Settings,
 	// the only ones that exist while the default's repository holds them.
 	repoID, _ := placement.effectiveHome(home)
 	_, name, _ := strings.Cut(identity, ":")
-	p := removalPreview{Target: at.Target, Name: name, Snapshots: at.Snaps}
+	backups := withoutImages(at.Snaps)
+	p := removalPreview{Target: at.Target, Name: name, Snapshots: backups}
 	if repoID != "" {
 		if named, nErr := s.store.GetNamedRepo(repoID); nErr == nil {
 			p.HomeLabel, p.HomeDirectOf = named.Name, s.directOf(named)
@@ -258,10 +259,10 @@ func (s *Service) removalPreviewOf(ctx context.Context, settings store.Settings,
 	held, err := s.homeIdentities(ctx, settings, item.Domain, repoID)
 	if err != nil {
 		p.HomeUnreadable = true
-		p.OnlyThere = at.Snaps
+		p.OnlyThere = backups
 		return p, nil
 	}
-	for _, snap := range at.Snaps {
+	for _, snap := range backups {
 		if !held[restic.Identity(snap)] {
 			p.OnlyThere = append(p.OnlyThere, snap)
 		}

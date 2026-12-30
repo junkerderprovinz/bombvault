@@ -1399,6 +1399,7 @@ const ca: Partial<Translations> = {
   "runReason.dbimportKeptOld": "s'ha conservat la carpeta de dades anterior",
   "runReason.dataOutsideHost": "les dades són fora de Host Data i no s'han copiat",
   "runReason.dataMissing": "no s'han trobat les carpetes de dades i no s'han copiat",
+  "runReason.imageNotSaved": "no s'ha pogut copiar la imatge creada per tu",
   "runReason.filesUnreadable": "alguns fitxers no s'han pogut llegir i falten en aquesta còpia de seguretat",
   "runReason.filesInUse": "alguns fitxers estaven oberts en un altre programa i falten en aquesta còpia de seguretat",
   "runReason.foldersMissing": "falten carpetes seleccionades en aquesta còpia de seguretat",

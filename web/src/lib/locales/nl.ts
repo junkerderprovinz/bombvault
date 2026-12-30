@@ -1286,6 +1286,7 @@ const nl: Partial<Translations> = {
   "runReason.dbimportKeptOld": "de vorige gegevensmap is bewaard",
   "runReason.dataOutsideHost": "de gegevens staan buiten Host Data en zijn niet geback-upt",
   "runReason.dataMissing": "de gegevensmappen zijn niet gevonden en niet geback-upt",
+  "runReason.imageNotSaved": "van de zelfgebouwde image kon geen back-up worden gemaakt",
   "runReason.filesUnreadable": "sommige bestanden konden niet worden gelezen en ontbreken in deze back-up",
   "runReason.filesInUse": "sommige bestanden waren geopend in een ander programma en ontbreken in deze back-up",
   "runReason.foldersMissing": "geselecteerde mappen ontbreken in deze back-up",

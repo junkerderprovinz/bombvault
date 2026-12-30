@@ -1399,6 +1399,7 @@ const lt: Partial<Translations> = {
   "runReason.dbimportKeptOld": "ankstesnis duomenų aplankas paliktas",
   "runReason.dataOutsideHost": "duomenys yra už Host Data ribų ir nebuvo sukurtos jų atsarginės kopijos",
   "runReason.dataMissing": "duomenų aplankai nerasti ir nebuvo sukurtos jų atsarginės kopijos",
+  "runReason.imageNotSaved": "nepavyko nukopijuoti paties sukurto atvaizdo",
   "runReason.filesUnreadable": "kai kurių failų nepavyko perskaityti, todėl jų nėra šioje atsarginėje kopijoje",
   "runReason.filesInUse": "kai kurie failai buvo atidaryti kitoje programoje, todėl jų nėra šioje atsarginėje kopijoje",
   "runReason.foldersMissing": "pasirinktų aplankų nėra šioje atsarginėje kopijoje",

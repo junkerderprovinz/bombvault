@@ -275,6 +275,8 @@ func (s *Service) sharedForgets(ctx context.Context, dest string, mode restic.Mo
 			}
 		}
 	}
+	left := slices.DeleteFunc(slices.Clone(own), func(sn restic.Snapshot) bool { return slices.Contains(ids, sn.ID) })
+	ids = append(ids, snapshotIDs(unneededImages(left))...)
 	return ids, errors.Join(errs...)
 }
 

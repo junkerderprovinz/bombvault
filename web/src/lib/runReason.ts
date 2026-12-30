@@ -121,6 +121,10 @@ export const DATA_OUTSIDE_HOST = "data folders outside Host Data were not backed
  *  NoteDataMissing. */
 export const DATA_MISSING = "data folders that could not be found were not backed up";
 
+/** The note of a container backup without the image, which no registry has.
+ *  Keep in step with NoteImageNotSaved. */
+export const IMAGE_NOT_SAVED = "the self-built image could not be backed up";
+
 /** The note of a backup that left out files restic could not read, followed by
  *  ": " and restic's reason. Keep in step with NoteFilesUnreadable. */
 export const FILES_UNREADABLE = "some files could not be read and are missing from this backup";
@@ -191,6 +195,11 @@ export function dataOutsideHost(raw: string | null | undefined): boolean {
 export function dataMissing(raw: string | null | undefined): boolean {
   const text = raw?.trim() ?? "";
   return text === DATA_MISSING || text.startsWith(DATA_MISSING + ": ");
+}
+
+/** Whether a run's note says the container's image was not backed up. */
+export function imageNotSaved(raw: string | null | undefined): boolean {
+  return backupNotes(raw?.trim() ?? "").includes(IMAGE_NOT_SAVED);
 }
 
 /** Whether a restore failed because this host lacks the GPU or runtime of the
@@ -265,6 +274,7 @@ export const RUN_REASON_PREFIXES: Record<string, TranslationKey> = {
   "database import failed: the import tool reported an error": "runReason.dbimportFailed",
   [DATA_OUTSIDE_HOST]: "runReason.dataOutsideHost",
   [DATA_MISSING]: "runReason.dataMissing",
+  [IMAGE_NOT_SAVED]: "runReason.imageNotSaved",
   [FILES_UNREADABLE]: "runReason.filesUnreadable",
   [FILES_IN_USE]: "runReason.filesInUse",
   [FOLDERS_MISSING]: "runReason.foldersMissing",
@@ -359,6 +369,7 @@ const WARNING_NOTES = [
   "database imported with errors",
   DATA_OUTSIDE_HOST,
   DATA_MISSING,
+  IMAGE_NOT_SAVED,
   FILES_UNREADABLE,
   FILES_IN_USE,
   CONTAINERS_NOT_BACK,
@@ -381,7 +392,7 @@ const WARNING_NOTES = [
  * below; any other "; " belongs to the note before it.
  */
 export function backupNotes(raw: string): string[] {
-  const heads = [FILES_UNREADABLE, FILES_IN_USE, DATA_OUTSIDE_HOST, DATA_MISSING, CONTAINERS_NOT_BACK, NO_NETWORK_UNTIL_RESTART, FOLDERS_MISSING, BACKUP_EMPTY, OLDER_BACKUPS_KEPT, STACK_FOLDER_EMPTY, VM_TPM_LEFT_OUT, VM_DISKS_LEFT_OUT, REPO_LEFT_OUT];
+  const heads = [FILES_UNREADABLE, FILES_IN_USE, DATA_OUTSIDE_HOST, DATA_MISSING, IMAGE_NOT_SAVED, CONTAINERS_NOT_BACK, NO_NETWORK_UNTIL_RESTART, FOLDERS_MISSING, BACKUP_EMPTY, OLDER_BACKUPS_KEPT, STACK_FOLDER_EMPTY, VM_TPM_LEFT_OUT, VM_DISKS_LEFT_OUT, REPO_LEFT_OUT];
   const notes: string[] = [];
   for (const part of raw.split("; ")) {
     const starts = part.startsWith("database dump ") || heads.some((h) => part === h || part.startsWith(h + ": "));

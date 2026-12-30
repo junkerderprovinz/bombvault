@@ -1288,6 +1288,7 @@ const he: Partial<Translations> = {
   "runReason.dbimportKeptOld": "תיקיית הנתונים הקודמת נשמרה",
   "runReason.dataOutsideHost": "הנתונים נמצאים מחוץ ל-Host Data ולא גובו",
   "runReason.dataMissing": "תיקיות הנתונים לא נמצאו ולא גובו",
+  "runReason.imageNotSaved": "לא ניתן היה לגבות את ה-image שנבנה עצמאית",
   "runReason.filesUnreadable": "חלק מהקבצים לא היה אפשר לקרוא והם חסרים בגיבוי הזה",
   "runReason.filesInUse": "חלק מהקבצים היו פתוחים בתוכנה אחרת והם חסרים בגיבוי הזה",
   "runReason.foldersMissing": "תיקיות שנבחרו חסרות בגיבוי הזה",

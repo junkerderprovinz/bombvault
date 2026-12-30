@@ -62,6 +62,8 @@ Zu Datasets siehe [ZFS-Datasets](zfs-datasets.md#items-and-children).
 | **Ordner** | Der Ordner mit allem darin, ohne das, was deine Ausschlussmuster treffen. |
 | **ZFS-Datasets** | Jedes Dataset des Baums, aus einem Snapshot. |
 
+Hast du das Image eines Containers selbst gebaut und liegt es in keiner Registry, sichert BombVault es mit. Neu gesichert wird es nur, wenn es sich geändert hat. Auf einem neuen Server lädt die Wiederherstellung das Image aus der Sicherung. Images aus einer Registry werden nicht gesichert, denn Docker kann sie neu herunterladen.
+
 BombVault sichert und stoppt nie seinen eigenen Container.
 
 Auf dem Handy sieht die Liste so aus:

@@ -18,6 +18,9 @@ func TestMain(m *testing.M) {
 	if os.Getenv(fakeRcloneEnv) != "" {
 		os.Exit(runFakeRclone(os.Args[1:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "image-stream" {
+		os.Exit(runFakeImageStream(os.Args[2:]))
+	}
 	if calls := os.Getenv(fakeResticEnv); calls != "" {
 		os.Exit(runFakeResticWithoutRepo(calls, os.Args[1:]))
 	}

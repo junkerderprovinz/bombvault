@@ -304,6 +304,9 @@ type BackupDeps struct {
 	// Regardless runs the backup when the app is busy: Busy is not asked and
 	// a pre-hook exit of ExitTempFail lets the backup go on.
 	Regardless bool
+	// SaveImage stores the container's image, which no registry has, and is nil
+	// for any other image. A failure becomes a note on the run.
+	SaveImage func(ctx context.Context) error
 	// DBDump, when non-nil, streams a logical dump of this container's database
 	// into the repository as its own snapshot, after PreHook and before the stop,
 	// while the server still runs. It is never fatal: its outcome is a run of its
@@ -601,8 +604,12 @@ type RestoreDeps struct {
 	// TargetID is the run-recording target id.
 	TargetID string
 
-	Docker    Docker
-	Images    Images
+	Docker Docker
+	Images Images
+	// LoadImage loads the image id from the repository the restore reads and
+	// returns the id it has on this host, "" when the repository does not hold
+	// it. Optional.
+	LoadImage func(ctx context.Context, id string) (string, error)
 	Restic    Restic
 	Templates Templates
 	Runs      Runs
@@ -722,7 +729,7 @@ func pullRef(in model.Inspect) string {
 // BackupContainer orchestrates a container backup:
 //
 //	recordRunStart
-//	→ pre-hook → database dump → stop → restic backup → capture+persist template
+//	→ pre-hook → self-built image → database dump → stop → restic backup → capture+persist template
 //	→ FINALLY always start (even on error)
 //	→ recordRunFinish(success|failed)
 //	→ re-throw on failure
@@ -770,6 +777,20 @@ func BackupContainer(ctx context.Context, d BackupDeps) (Summary, error) {
 				runPostHook(ctx, d)
 			}
 			return deferRun(wait)
+		}
+	}
+
+	imageSaved := true
+	if d.SaveImage != nil {
+		err := d.SaveImage(ctx)
+		if ctx.Err() != nil {
+			e := fmt.Errorf("backup: stopped while saving the image: %w", ctx.Err())
+			_ = d.Runs.Finish(runID, statusFailed, Summary{}, truncateErr(e))
+			return Summary{}, e
+		}
+		if err != nil {
+			log.Printf("backup: the self-built image of %q could not be saved: %v", d.ContainerName, err) //nolint:gosec // G706: container names from Docker
+			imageSaved = false
 		}
 	}
 
@@ -999,6 +1020,9 @@ func BackupContainer(ctx context.Context, d BackupDeps) (Summary, error) {
 	}
 	if len(d.MissingData) > 0 {
 		notes = append(notes, store.NoteDataMissing+": "+strings.Join(d.MissingData, ", "))
+	}
+	if !imageSaved {
+		notes = append(notes, store.NoteImageNotSaved)
 	}
 	notes = append(notes, leftDown...)
 	if err := d.Runs.Finish(runID, statusSuccess, recorded, strings.Join(notes, "; ")); err != nil {
@@ -1645,15 +1669,22 @@ func clearRemoval(d RestoreDeps, name string) {
 }
 
 // restoreImage points the container's image reference back at the image it
-// ran when it was backed up. Otherwise a restore after an update starts the
-// restored data on the newer image, usually the one the user is rolling back
-// from. Without that image the reference is used as it is and pulled only when
-// it is missing too, so a locally built image or an offline host still restores.
+// ran when it was backed up, which it loads from the backup when the host
+// lacks it. Otherwise a restore after an update starts the restored data
+// on the newer image, usually the one the user is rolling back from. Without
+// that image the reference is used as it is and pulled only when it is missing
+// too, so an offline host still restores.
 func restoreImage(ctx context.Context, d RestoreDeps) error {
 	ref := pullRef(d.Inspect)
+	var loadErr error
 	if backedUp := d.Inspect.Image; backedUp != "" && backedUp != ref && tagReference(ref) {
 		id, err := d.Images.ImageID(ctx, backedUp)
-		if err == nil && id != "" {
+		if err == nil && id == "" {
+			if id, loadErr = loadImage(ctx, d.LoadImage, d.ContainerName, backedUp); ctx.Err() != nil {
+				return fmt.Errorf("restore: cancelled while loading the image: %w", ctx.Err())
+			}
+		}
+		if id != "" {
 			if now, err := d.Images.ImageID(ctx, ref); err == nil && now == id {
 				return nil
 			}
@@ -1667,9 +1698,23 @@ func restoreImage(ctx context.Context, d RestoreDeps) error {
 		return nil
 	}
 	if err := d.Docker.Pull(ctx, ref); err != nil {
-		return fmt.Errorf("restore: pull image: %w", err)
+		return errors.Join(fmt.Errorf("restore: pull image: %w", err), loadErr)
 	}
 	return nil
+}
+
+// loadImage loads the image id of a backup with load. A failure is logged as
+// well as returned, since the restore may still find another image to run on.
+func loadImage(ctx context.Context, load func(context.Context, string) (string, error), name, id string) (string, error) {
+	if load == nil {
+		return "", nil
+	}
+	loaded, err := load(ctx, id)
+	if err != nil {
+		log.Printf("restore: the image of %q could not be loaded from its backup: %v", name, err) //nolint:gosec // G706: container names from Docker
+		return "", fmt.Errorf("restore: load the image of the backup: %w", err)
+	}
+	return loaded, nil
 }
 
 // tagReference reports whether ref names an image by tag, the only kind of

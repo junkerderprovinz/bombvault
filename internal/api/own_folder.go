@@ -321,9 +321,11 @@ func (s *Service) planOwnFolder(ctx context.Context, settings store.Settings, do
 		}
 		return ownFolderStep{}, fmt.Errorf("%w: %w", errOwnFolderUnreadable, err)
 	}
-	step.Backups, step.Pending = all, len(pending)
-	step.Verify = req.CopyOver && step.CopyAt == "" && step.Pending == 0 && step.Backups > 0
-	if req.CopyOver && step.Pending > 0 {
+	step.Backups, step.Pending = all, len(withoutImages(pending))
+	// Saved images still to copy take the same way as a check of the new place,
+	// which copies what is missing first.
+	step.Verify = req.CopyOver && step.Pending == 0 && (step.CopyAt == "" && step.Backups > 0 || len(pending) > 0)
+	if req.CopyOver && len(pending) > 0 {
 		if err := step.plan.joinSignIns(); err != nil {
 			return ownFolderStep{}, err
 		}

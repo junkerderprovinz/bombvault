@@ -1399,6 +1399,7 @@ const id: Partial<Translations> = {
   "runReason.dbimportKeptOld": "folder data sebelumnya disimpan",
   "runReason.dataOutsideHost": "data berada di luar Host Data dan tidak dicadangkan",
   "runReason.dataMissing": "folder data tidak ditemukan dan tidak dicadangkan",
+  "runReason.imageNotSaved": "image buatan sendiri tidak dapat dicadangkan",
   "runReason.filesUnreadable": "beberapa file tidak bisa dibaca dan tidak ada di cadangan ini",
   "runReason.filesInUse": "beberapa file sedang terbuka di program lain dan tidak ada di cadangan ini",
   "runReason.foldersMissing": "folder yang dipilih tidak ada di cadangan ini",

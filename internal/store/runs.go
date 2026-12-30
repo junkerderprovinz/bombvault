@@ -541,6 +541,10 @@ const (
 	// inside Host Data and are not there right now.
 	NoteDataMissing = "data folders that could not be found were not backed up"
 
+	// NoteImageNotSaved is a container whose image no registry has and whose
+	// backup went on without it.
+	NoteImageNotSaved = "the self-built image could not be backed up"
+
 	// NoteFilesUnreadable is followed by ": " and restic's reason, which names
 	// a file it could not read.
 	NoteFilesUnreadable = "some files could not be read and are missing from this backup"
