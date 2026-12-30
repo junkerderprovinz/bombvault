@@ -16,6 +16,7 @@ import { EVERY_KIND, MOBILE_PROJECTS, NOW, stageEntries } from "./entries";
 import { openOverview, stageOverview } from "./overview";
 import { LOCATIONS, STORAGE_BOX, stageStorage } from "./storage";
 import { blockServerLook } from "./serverLook";
+import { RELEASES } from "../src/lib/whatsNew";
 
 // Set to a folder to keep pictures of the dots.
 const SHOTS = process.env.WHATS_NEW_SHOTS;
@@ -168,6 +169,12 @@ test("a dot leads from the navigation over the settings tile to the change, and 
   test.skip(testInfo.project.name === "desktop-768", "the path runs once at desktop width and on both phones");
   const phone = MOBILE_PROJECTS.has(testInfo.project.name);
   await stage(page);
+  // The server names only releases that have a notes file, which the next one
+  // gets last, and the count below needs the same releases throughout.
+  const versions = RELEASES.map((r) => r.version);
+  await page.route("**/api/release-notes/versions?*", (route) =>
+    route.fulfill({ json: { ok: true, versions: versions.map((v) => `v${v}`) } }),
+  );
   await openUpdated(page, "/dashboard");
 
   // The entry in the rail, or the gear in the phone's head.
@@ -195,14 +202,9 @@ test("a dot leads from the navigation over the settings tile to the change, and 
   await expect(dot).toHaveAttribute("aria-label", VERSION_NEWS);
   await expect(fromTile).toHaveCount(0);
 
-  // The Version card's button counts what is left and opens the list. Until
-  // the server's answer is in, the bundled releases stand in, and they stop at
-  // the staged release while the harness server, built without a version,
-  // names every later one too. So the count waits for a card per named release.
-  const answer = page.waitForResponse((res) => res.url().includes("/api/release-notes/versions"));
+  // The Version card's button counts what is left and opens the list.
   await openList(page);
-  const { versions } = (await (await answer).json()) as { versions: string[] };
-  for (const v of versions) await expect(list(page).locator(`[data-release="${v}"]`)).toHaveCount(1);
+  await expect(list(page).locator("[data-release]")).toHaveCount(versions.length);
   const total = await page.locator("[data-change]").count();
   const all = await unseen(page);
   await expect(markAll(page, all)).toBeVisible();
