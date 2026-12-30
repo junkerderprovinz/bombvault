@@ -1,5 +1,5 @@
 site_name: BombVault
-site_description: Backup and full disaster recovery for Unraid (Docker containers, KVM VMs, USB flash, appdata/config).
+site_description: Backup and disaster recovery for your own server. Containers, VMs, folders and ZFS datasets, restored the way they were.
 site_url: https://junkerderprovinz.github.io/bombvault/
 site_author: Junker der Provinz
 
@@ -59,7 +59,7 @@ extra:
     hero:
       claim: Drop a backup.
       accent: Detonate a restore.
-      text: Backup and full disaster recovery for Unraid and other Docker hosts. Containers, VMs, folders, ZFS datasets and the flash drive, restored the way they were.
+      text: Backup and disaster recovery for your own server. Containers, VMs, folders and ZFS datasets, restored the way they were.
       buttons:
         - { text: Get started, link: getting-started/, primary: true }
         - { text: Worked examples, link: guides/ }

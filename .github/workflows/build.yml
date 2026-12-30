@@ -316,7 +316,7 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ vars.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}
-          short-description: "Backup and full disaster recovery for Unraid: Docker containers, KVM VMs and the USB flash."
+          short-description: "Backup and disaster recovery for your server: Docker containers, VMs and folders, encrypted."
           # Docker Hub cuts descriptions at 25000 bytes, so it gets a shorter
           # README that links back to GitHub.
           readme-filepath: .github/DOCKERHUB.md
