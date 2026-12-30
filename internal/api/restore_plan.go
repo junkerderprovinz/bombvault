@@ -76,6 +76,9 @@ type RestorePlan struct {
 	// Networks are the networks the host lacks that the restore creates as
 	// the backup recorded them.
 	Networks []string `json:"networks,omitempty"`
+	// SetAside is where the program's folder that is there now moves before
+	// the restore writes a new one.
+	SetAside string `json:"setAside,omitempty"`
 }
 
 // PlanZvol is a zvol a VM restore writes whole. Change is "changed" for a zvol
@@ -130,7 +133,7 @@ func (s *Service) emptyFolders(ctx context.Context, ref repoRef, st restic.Previ
 // grows. Directories are left out; restic reports one after its contents,
 // which is how they are recognised.
 func (s *Service) previewRestore(ctx context.Context, sc restoreScope) (RestorePlan, map[string]int64, error) {
-	plan := RestorePlan{InPlace: sc.inPlace, Files: []PlanFile{}, LeftOut: sc.leftOut}
+	plan := RestorePlan{InPlace: sc.inPlace, Files: []PlanFile{}, LeftOut: sc.leftOut, SetAside: sc.setAside}
 	need := map[string]int64{}
 	listed := map[string]int{}
 	add := func(hostPath, change string) {
@@ -143,12 +146,12 @@ func (s *Service) previewRestore(ctx context.Context, sc restoreScope) (RestoreP
 	}
 	// A new dataset is empty until the restore fills it, so its dry run
 	// compares against an empty folder instead of whatever lies where it will
-	// be mounted.
+	// be mounted. A folder that moves out of the way first leaves the same.
 	var empty string
-	if sc.newDataset != "" {
+	if sc.newDataset != "" || sc.setAside != "" {
 		dir, err := os.MkdirTemp("", "bombvault-plan-")
 		if err != nil {
-			return RestorePlan{}, nil, fmt.Errorf("plan a new dataset: %w", err)
+			return RestorePlan{}, nil, fmt.Errorf("plan into an empty folder: %w", err)
 		}
 		defer func() { _ = os.RemoveAll(dir) }()
 		empty = filepath.ToSlash(dir)

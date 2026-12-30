@@ -10,10 +10,10 @@ function sentences(
   kind: EntryKind,
   what: RestoreWhat,
   where: RestoreWhere,
-  o: { stopped: boolean; backupFirst: boolean; exists: boolean }
+  o: { stopped: boolean; backupFirst: boolean; exists: boolean; setAside: boolean }
 ): TranslationKey[] {
   if (where === "zip") return ["restoreWindow.says.zip", "restoreWindow.says.zipStick", "restoreWindow.says.zipFlash"];
-  if (where === "folder") return ["restoreWindow.says.folder", "restoreWindow.untouched"];
+  if (where === "folder") return ["restoreWindow.says.folder", o.setAside ? "restoreWindow.says.setAside" : "restoreWindow.untouched"];
   if (where === "newDataset") return ["restoreWindow.says.newDataset", "restoreWindow.untouched"];
   if (where === "beside") {
     return kind === "container"
@@ -46,7 +46,7 @@ function sentences(
     return ["restoreWindow.says.replaceVM", o.stopped ? "restoreWindow.says.vmOff" : "restoreWindow.says.vmStarts", ...first];
   }
   if (kind === "zfs") return ["restoreWindow.says.replaceDataset"];
-  return ["restoreWindow.says.replaceFiles", ...first];
+  return ["restoreWindow.says.replaceFiles", ...first, ...(o.setAside ? (["restoreWindow.says.setAside"] as const) : [])];
 }
 
 export function WhatHappens({
@@ -71,19 +71,25 @@ export function WhatHappens({
   const { t } = useT();
   const beside = where === "beside" ? plan?.beside : undefined;
   const copy = beside?.container;
+  const setAside = where === "beside" ? undefined : plan?.setAside;
   const refused = backupFirst && plan?.backupFirst?.status === "fail" ? plan.backupFirst : undefined;
 
   return (
     <section className="flex flex-col gap-2 rounded-card bg-stone-surface2 p-3 text-sm text-stone-text">
       <h4 className="font-semibold">{t("restoreWindow.happens")}</h4>
       <p className="text-stone-textSub">
-        {sentences(kind, what, where, { stopped, backupFirst, exists })
+        {sentences(kind, what, where, { stopped, backupFirst, exists, setAside: setAside !== undefined })
           .map((key) => t(key))
           .join(" ")}
       </p>
       {refused && (
         <p className="text-statusWarn wrap-break-word">
           {t("restoreWindow.backupFirstRefused").replace("{reason}", () => refused.detail ?? "")}
+        </p>
+      )}
+      {setAside && (
+        <p dir="ltr" className="break-all font-mono text-start text-caption text-stone-textSub">
+          {setAside}
         </p>
       )}
       {beside && beside.folders.length > 0 && (

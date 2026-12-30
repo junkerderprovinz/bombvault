@@ -68,6 +68,24 @@ Open **Restore**, click the folder, then pick the backup and the files. They lan
 
 **The computer is lost?** Install BombVault on the new one, open **Restore** and follow **Computer lost or set up again?** For that you need the recovery kit. Download it right after setup under **Settings > Restore** and keep it somewhere other than this computer. No password is needed for it.
 
+## Firefox and Thunderbird {#programs}
+
+To back one of them up, click **Add** on the **Backups** page and choose a folder. The window lists the programs under **Found on this computer**, so click the one you want. It can stay open during the backup, and your passwords, bookmarks and mail are included. If a profile is in another folder, BombVault tells you, and you add that folder as well. Do the same if you moved your Thunderbird mail somewhere else yourself, otherwise it is missing from the backup.
+
+To get everything back, close the program and open **Restore**. Click the program's entry, pick a backup and choose **Replace original**. BombVault first renames the folder you have now and shows you its new name, which ends in `.bombvault-before-restore`. Delete the renamed folder once everything works. To go back to it instead, close the program, delete the restored folder and take the ending off again.
+
+On a new computer, **Replace original** creates the folder if your user name is the same as before. With a different user name, start Firefox or Thunderbird there once and close it, so it creates its own folder. Then restore as described above, but choose **To a folder** and pick the new folder. BombVault renames that one first too. On Linux, take whichever of the two is there:
+
+| | Firefox | Thunderbird |
+|---|---|---|
+| Windows | `%APPDATA%\Mozilla\Firefox` | `%APPDATA%\Thunderbird` |
+| macOS | `~/Library/Application Support/Firefox` | `~/Library/Thunderbird` |
+| Linux | `~/.mozilla/firefox` or `~/.config/mozilla/firefox` | `~/.thunderbird` or `~/.config/thunderbird` |
+
+On Linux, the Flatpak of BombVault cannot see a Firefox or Thunderbird that was installed as a Flatpak as well. Use the BombVault AppImage for those.
+
+Chrome and Edge are not on the list, because on Windows they tie saved passwords to your Windows account and another computer cannot read them. You can still add their folder yourself, for example to keep the bookmarks.
+
 ## Connect it to your server {#join}
 
 1. On the server, open **Settings > Instances > Open**. Pick **Add > Computer** and click **Show phrase**. The first time, the button is called **Generate phrase**.

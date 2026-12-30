@@ -26,8 +26,9 @@ func defaultHostConfigFileSet(kind platform.Kind) (name, path string, excludes [
 	}
 }
 
-// handleFileSetPreset returns the suggested file set for the current platform.
-// The UI pre-fills its add-set dialog with it; nothing is saved here.
+// handleFileSetPreset returns the suggested file set for the current platform
+// and the programs found on a desktop. The UI pre-fills its add-set dialog
+// with them; nothing is saved here.
 // GET /api/files/sets/preset
 func (h *Handler) handleFileSetPreset(w http.ResponseWriter, _ *http.Request) {
 	name, path, excludes, ok := defaultHostConfigFileSet(h.svc.platformFn().Kind())
@@ -45,5 +46,6 @@ func (h *Handler) handleFileSetPreset(w http.ResponseWriter, _ *http.Request) {
 		"path":     path,
 		"excludes": excludes,
 		"junk":     systemJunkPreset(h.svc.platformFn().Kind()),
+		"programs": h.svc.programOffers(),
 	}))
 }

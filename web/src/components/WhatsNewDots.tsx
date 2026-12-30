@@ -12,6 +12,7 @@ import { inApp } from "../lib/appServers";
 import { AttentionContext } from "../lib/attention";
 import { useT } from "../lib/i18n";
 import { useIsDesktop } from "../lib/useMediaQuery";
+import { isDesktopApp } from "../lib/usePlatform";
 import { useTipBubble } from "../lib/useTipBubble";
 import { placed, type PlacedChange, type WayStep } from "../lib/whatsNew";
 import { markAbsent, markSeen, useWhatsNew } from "../lib/whatsNewStore";
@@ -207,7 +208,7 @@ export function WhatsNewDots() {
   const isDesktop = useIsDesktop();
   const { unseen, absent } = useWhatsNew();
   const marked = useMemo(
-    () => unseen.filter(placed).filter((change) => (isDesktop || !change.wide) && (!change.app || inApp())),
+    () => unseen.filter(placed).filter((change) => (isDesktop || !change.wide) && (!change.app || inApp()) && (!change.desktop || isDesktopApp())),
     [isDesktop, unseen]
   );
   const [spots, setSpots] = useState<Spot[]>([]);

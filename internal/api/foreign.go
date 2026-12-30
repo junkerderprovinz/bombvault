@@ -1124,6 +1124,9 @@ func (s *Service) prepareForeignFileSetRestore(ctx context.Context, sess foreign
 	if err := s.markFileSubtree(ctx, &plan); err != nil {
 		return fileSetRestorePlan{}, err
 	}
+	if err := s.planProgram(&plan, snaps); err != nil {
+		return fileSetRestorePlan{}, err
+	}
 
 	// Create the target dir once every validation passed. Readable (0o755) so
 	// the operator's non-root SMB user can read what root restored onto the

@@ -23,7 +23,7 @@ const { PageLinkCard } = await import("../pages/settings/SidebarTile");
 const change = (id: string) => CHANGES.find((c) => c.id === id)!;
 const text = (id: string) => en[change(id).text];
 const ON_OVERVIEW = CHANGES.filter((c) => c.page === "/dashboard").map((c) => c.id);
-const ON_BACKUPS = CHANGES.filter(placed).filter((c) => c.way[0] === "/backups").map((c) => c.id);
+const ON_BACKUPS = CHANGES.filter(placed).filter((c) => c.way[0] === "/backups" && !c.desktop).map((c) => c.id);
 
 function Shell({ fresh = false, loaded = true, children }: { fresh?: boolean; loaded?: boolean; children: ReactNode }) {
   const base = useContext(AttentionContext);
@@ -167,6 +167,17 @@ describe("a change on the page", () => {
     vi.stubGlobal("bombvaultApp", { postMessage: () => {}, addEventListener: () => {}, removeEventListener: () => {} });
     await renderAt("/dashboard", instances);
     expect(dotOf("overview-instances")).not.toBeNull();
+  });
+
+  it("has a dot for an element only the desktop app shows, in that app alone", async () => {
+    const programs = <span data-new="browser-mail">Firefox</span>;
+    await renderAt("/backups", programs);
+    expect(dotOf("browser-mail")).toBeNull();
+
+    cleanup();
+    localStorage.setItem("bv-platform", "desktop");
+    await renderAt("/backups", programs);
+    expect(dotOf("browser-mail")).not.toBeNull();
   });
 });
 

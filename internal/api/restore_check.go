@@ -86,6 +86,7 @@ const (
 	lineSnapshot   = "snapshot"
 	lineSpace      = "space"
 	lineNetwork    = "network"
+	lineProgram    = "program"
 
 	lineOK   = "ok"
 	lineFail = "fail"
@@ -108,6 +109,7 @@ const (
 	reasonSharedGone    = "shared-network-gone"
 	reasonGone          = "gone"
 	reasonEmpty         = "empty"
+	reasonProgramOpen   = "program-open"
 )
 
 // CheckLine is one line of the pre-flight checklist. Detail carries the
@@ -179,6 +181,10 @@ type restoreScope struct {
 	// leftOut are the host paths of folders the backup holds and the restore
 	// does not write.
 	leftOut []string
+	// program is the program whose folder the restore writes, and setAside
+	// where the folder that is there moves first.
+	program  string
+	setAside string
 }
 
 // CheckRestore runs the pre-flight checks for a restore and, when they get
@@ -222,6 +228,7 @@ func (s *Service) CheckRestore(ctx context.Context, req RestoreCheckRequest) (Re
 	scope, err := s.restoreCheckScope(planOnly(ctx), req)
 	var gone *backup.NetworkGoneError
 	var sharedGone *backup.NamespaceGoneError
+	var open *programOpenErr
 	switch {
 	case ctx.Err() != nil:
 		return RestoreCheck{}, ctx.Err()
@@ -249,6 +256,11 @@ func (s *Service) CheckRestore(ctx context.Context, req RestoreCheckRequest) (Re
 		out.Checks = append(out.Checks,
 			CheckLine{ID: lineSnapshot, Status: lineOK},
 			CheckLine{ID: lineNetwork, Status: lineFail, Reason: reasonSharedGone, Detail: sharedGone.Container})
+		return out, nil
+	case errors.As(err, &open):
+		out.Checks = append(out.Checks,
+			CheckLine{ID: lineSnapshot, Status: lineOK},
+			CheckLine{ID: lineProgram, Status: lineFail, Reason: reasonProgramOpen, Detail: open.name})
 		return out, nil
 	case errors.Is(err, backup.ErrListNetworks):
 		out.Checks = append(out.Checks,
@@ -278,6 +290,9 @@ func (s *Service) CheckRestore(ctx context.Context, req RestoreCheckRequest) (Re
 		return RestoreCheck{}, err
 	}
 	out.Checks = append(out.Checks, s.spaceLine(scope, measured, plan.Zvols, plan.Partial || plan.Error != ""))
+	if scope.program != "" {
+		out.Checks = append(out.Checks, CheckLine{ID: lineProgram, Status: lineOK, Detail: scope.program})
+	}
 	if !scope.download {
 		s.definitionChanges(ctx, scope, &plan)
 		plan.Networks = s.networksToCreate(ctx, scope)
@@ -628,7 +643,10 @@ func vmScope(plan vmRestorePlan, name string) restoreScope {
 
 // fileSetScope mirrors runRestoreFileSet.
 func fileSetScope(plan fileSetRestorePlan) restoreScope {
-	sc := restoreScope{ref: repoRef{plan.repo, plan.mode}, snapshotID: plan.snapshotID}
+	sc := restoreScope{ref: repoRef{plan.repo, plan.mode}, snapshotID: plan.snapshotID, setAside: plan.aside}
+	if plan.program != nil {
+		sc.program = plan.program.Name
+	}
 	switch {
 	case plan.inPlace != "":
 		sc.inPlace = true

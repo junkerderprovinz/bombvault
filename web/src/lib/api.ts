@@ -1281,7 +1281,7 @@ export interface RestoreCheckRequest {
   toFolder?: boolean;
 }
 
-export type CheckLineId = "repository" | "key" | "snapshot" | "space" | "network";
+export type CheckLineId = "repository" | "key" | "snapshot" | "space" | "network" | "program";
 
 /** One line of the pre-flight checklist. need and free are bytes. */
 export interface CheckLine {
@@ -1332,6 +1332,9 @@ export interface RestorePlan {
   /** Networks the server lacks that the restore creates as the backup
    *  recorded them. */
   networks?: string[];
+  /** Where the folder of a program such as Firefox moves before the restore
+   *  writes a new one. */
+  setAside?: string;
 }
 
 /** A zvol a VM restore writes whole. change is "changed" for one it
@@ -5252,7 +5255,18 @@ export interface FileSetPresetResponse {
   excludes: string[];
   /** The system junk lines a folder set is offered, every one ticked. */
   junk?: ExcludePreset;
+  /** The programs the desktop app found, none on a server. */
+  programs?: ProgramFolder[];
   error?: string;
+}
+
+/** A program whose data lies in one folder. elsewhere are profiles outside
+ *  it, which a backup of the folder misses. */
+export interface ProgramFolder {
+  name: string;
+  path: string;
+  excludes: string[];
+  elsewhere: string[];
 }
 
 /** GET /api/files/sets/preset */
@@ -5353,7 +5367,8 @@ export function fileSetSnapshots(id: string, source?: string): Promise<ListSnaps
  * convention). ASYNC (see restore): the ack carries the resolved target; watch
  * the "files:<name>" SSE key + the recorded run (kind "restore") for the outcome.
  * With target "beside" and an empty targetPath the snapshot goes into a new
- * folder next to the set's own, which the ack names.
+ * folder next to the set's own, which the ack names. `aside` is where the
+ * folder that was there before is kept, when the restore moves it.
  */
 export function restoreFileSet(
   id: string,
@@ -5362,7 +5377,7 @@ export function restoreFileSet(
   targetPath = "",
   source?: string,
   opts?: RestoreOptions
-): Promise<OkEnvelope & { started?: boolean; target?: string }> {
+): Promise<OkEnvelope & { started?: boolean; target?: string; aside?: string }> {
   return fetchKeyJSON(`/api/files/sets/${encodeURIComponent(id)}/restore${srcParam(source)}`, {
     method: "POST",
     body: JSON.stringify({ snapshotId, targetPath, confirm, ...opts }),

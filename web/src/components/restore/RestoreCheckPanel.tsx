@@ -76,6 +76,8 @@ export function checkLineText(c: CheckLine, t: T): string {
   if (c.reason === "network-gone") return t("restoreCheck.reason.networkGone").replace("{name}", c.detail ?? "");
   if (c.reason === "shared-network-gone")
     return t("restoreCheck.reason.sharedNetworkGone").replaceAll("{name}", c.detail ?? "");
+  if (c.reason === "program-open")
+    return t("restoreCheck.reason.programOpen").replace("{name}", c.detail ?? "").replace("{again}", t("restoreCheck.recheck"));
   if (c.reason === "network-unreadable")
     return t("restoreCheck.reason.networkUnreadable").replace("{error}", c.detail ?? "");
   if (c.detail)
@@ -139,7 +141,8 @@ export function RestoreCheckPanel({
 }
 
 /** The lines every check answers, shown while it runs so the list stands from
- *  the start. A missing network only ever comes back as a failure. */
+ *  the start. A missing network only ever comes back as a failure,
+ *  and only a few folders belong to a program. */
 const PENDING: CheckLine["id"][] = ["repository", "key", "snapshot", "space"];
 
 function PendingLines({ t }: { t: T }) {

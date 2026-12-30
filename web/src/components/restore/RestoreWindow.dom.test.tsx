@@ -645,6 +645,33 @@ describe("a folder set", () => {
     }
   });
 
+  it("says before and after replacing a program's folder where the old one is kept", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const aside = "/home/ada/.mozilla/firefox.bombvault-before-restore";
+    checkRestore.mockImplementation(async (req) => ({
+      ok: true,
+      ready: true,
+      checks: [{ id: "program", status: "ok", detail: "Firefox" }],
+      plan: { files: [], definition: [], shared: [], ...(req.target ? {} : { setAside: aside }) } as never,
+    }));
+    restoreFileSet.mockImplementation(async () => {
+      const run = backupRun("restore-1", 0, { kind: "restore", domain: "files", target: PHOTOS.name });
+      listRuns.mockResolvedValue({ ok: true, runs: [run] });
+      return { ok: true, started: true, aside };
+    });
+    await open(entryOf("files"));
+    await press(target("replace")!);
+    await ready(() => named("restoreWindow.replaceNamed", "Photos"));
+    expect(within(dialog()).getByText(aside)).toBeTruthy();
+    expect(within(target("replace")!).getByText(en["restoreWindow.replaceSubAside"])).toBeTruthy();
+
+    await press(named("restoreWindow.replaceNamed", "Photos"));
+    await confirmOverwrite();
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(within(dialog()).getByText(en["restoreWindow.keptAside"])).toBeTruthy();
+    expect(within(dialog()).getByText(aside)).toBeTruthy();
+  });
+
   it("picks no target and checks nothing until the set is read", async () => {
     await open(entryOf("files"), { reading: true });
     const radios = within(dialog()).getAllByRole<HTMLButtonElement>("radio", { name: /./ });

@@ -1,0 +1,115 @@
+package api
+
+import (
+	"fmt"
+	"os"
+	"slices"
+	"strconv"
+
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
+	"github.com/junkerderprovinz/bombvault/internal/paths"
+	"github.com/junkerderprovinz/bombvault/internal/programs"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
+)
+
+// programOffer is a program found on this computer as the form for a new
+// folder fills it in, with its path below the host mount.
+type programOffer struct {
+	Name     string   `json:"name"`
+	Path     string   `json:"path"`
+	Excludes []string `json:"excludes"`
+	// Elsewhere are profiles outside the folder, which a backup of it misses.
+	Elsewhere []string `json:"elsewhere"`
+}
+
+// programOffers lists the programs whose data can be backed up as one folder.
+// A server has none, since the home it runs in is nobody's.
+func (s *Service) programOffers() []programOffer {
+	offers := []programOffer{}
+	if !s.onDesktop() {
+		return offers
+	}
+	for _, p := range programs.Find() {
+		rel, ok := below(hostfs.Virtual(p.Dir), s.cfg.HostMountRoot)
+		if !ok {
+			continue
+		}
+		offers = append(offers, programOffer{p.Name, rel, p.Excludes(), append([]string{}, p.Elsewhere()...)})
+	}
+	return offers
+}
+
+// programOpenErr refuses a restore into the folder of a program that runs. It
+// would write over files the program has open.
+type programOpenErr struct{ name string }
+
+func (e *programOpenErr) Error() string {
+	return e.name + " is open. Close it, then restore again"
+}
+
+// closedProgramAt is the program that keeps its data in dir, or nil when none
+// does. One that runs is refused.
+func (s *Service) closedProgramAt(dir string) (*programs.Program, error) {
+	if !s.onDesktop() {
+		return nil, nil
+	}
+	p, ok := programs.At(hostfs.Native(dir))
+	if !ok {
+		return nil, nil
+	}
+	if p.Open() {
+		return nil, &programOpenErr{p.Name}
+	}
+	return &p, nil
+}
+
+const programAsideSuffix = ".bombvault-before-restore"
+
+// planProgram has a restore of a program's whole folder move the one that is
+// there out of the way. Its databases keep unfinished changes in files next to
+// them, which would be applied to the restored ones. A backup of only some of
+// its folders leaves the rest where it is.
+func (s *Service) planProgram(plan *fileSetRestorePlan, snaps []restic.Snapshot) error {
+	dir := plan.folder()
+	p, err := s.closedProgramAt(dir)
+	if p == nil || err != nil {
+		return err
+	}
+	plan.program = p
+	whole := slices.Contains(chosenSnapshot(snaps, plan.snapshotID).Paths, plan.subtree) &&
+		(plan.inPlace == "" || plan.inPlace == plan.subtree)
+	if whole && !plan.file && !paths.EmptyOrMissing(dir) {
+		plan.aside = unusedName(p.Dir + programAsideSuffix)
+	}
+	return nil
+}
+
+// unusedName is name, or name with the first number behind it nothing has yet.
+func unusedName(name string) string {
+	free := name
+	for n := 2; ; n++ {
+		if _, err := os.Lstat(free); err != nil {
+			return free
+		}
+		free = name + "-" + strconv.Itoa(n)
+	}
+}
+
+// setAside moves the program's folder to where the plan says. The returned
+// function puts it back in place of whatever the restore left.
+func (p fileSetRestorePlan) setAside() (putBack func() error, err error) {
+	dir := p.program.Dir
+	if err := os.Rename(dir, p.aside); err != nil {
+		return nil, fmt.Errorf("move the %s folder out of the way: %w", p.program.Name, err)
+	}
+	return func() error {
+		err := os.RemoveAll(dir)
+		if err == nil {
+			err = os.Rename(p.aside, dir)
+		}
+		if err != nil {
+			return destinationRefusal("the restore failed and the %s folder from before could not be put back. It is in %s", p.program.Name, p.aside)
+		}
+		return nil
+	}, nil
+}
