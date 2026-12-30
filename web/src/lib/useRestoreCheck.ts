@@ -76,6 +76,7 @@ export const CHECK_LINE_LABEL: Record<CheckLine["id"], TranslationKey> = {
   snapshot: "restoreCheck.line.snapshot",
   space: "restoreCheck.line.space",
   network: "restoreCheck.line.network",
+  program: "restoreCheck.line.program",
 };
 
 /**

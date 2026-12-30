@@ -26,6 +26,9 @@ interface Placed {
   /** The element is there in the Android app only, so a browser marks neither
    *  it nor the way to it. */
   app?: boolean;
+  /** The element is there in the desktop app only, so a server's page marks
+   *  neither it nor the way to it. */
+  desktop?: boolean;
   /** The page is closed to a paired phone's session, so that session neither
    *  lists nor counts the change. */
   unpaired?: boolean;
@@ -93,6 +96,14 @@ export const RELEASES: Release[] = [
       { id: "phone-errors", text: "whatsNew.phoneErrors" },
       // The codes stand on GlimStone's sign-in card, which carries no marks.
       { id: "one-code-set", text: "whatsNew.oneCodeSet" },
+      {
+        id: "browser-mail",
+        page: "/backups",
+        where: ["backups.title"],
+        way: ["/backups", "add-entry", "add-folder"],
+        desktop: true,
+        text: "whatsNew.browserMail",
+      },
     ],
   },
   {

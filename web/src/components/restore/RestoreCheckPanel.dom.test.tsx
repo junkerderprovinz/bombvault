@@ -207,6 +207,19 @@ describe("the restore plan", () => {
     ).toBeTruthy();
   });
 
+  it("says which program has to be closed and what to click then", () => {
+    show({
+      ok: true,
+      ready: false,
+      checks: [
+        { id: "snapshot", status: "ok" },
+        { id: "program", status: "fail", reason: "program-open", detail: "Firefox" },
+      ],
+      plan: null,
+    });
+    expect(screen.getByText("Firefox is open. Close it, then click Check again.")).toBeTruthy();
+  });
+
   it("says which container whose network this one shares is missing", () => {
     show({
       ok: true,

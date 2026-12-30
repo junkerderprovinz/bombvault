@@ -6740,7 +6740,7 @@ func (h *Handler) handleRestoreFileSet(w http.ResponseWriter, r *http.Request) {
 	if strings.TrimSpace(body.TargetPath) != "" && h.refusePairedFolder(w, r, "files", body.TargetPath) {
 		return
 	}
-	target, started, err := h.svc.StartRestoreFileSet(r.Context(), id, body.SnapshotID, sourceParam(r), body.TargetPath, body.Confirm, RestoreOptions{Beside: beside, BackupFirst: body.BackupFirst || isPaired(r)})
+	start, started, err := h.svc.StartRestoreFileSet(r.Context(), id, body.SnapshotID, sourceParam(r), body.TargetPath, body.Confirm, RestoreOptions{Beside: beside, BackupFirst: body.BackupFirst || isPaired(r)})
 	if err != nil {
 		restoreFail(w, sourceParam(r), err)
 		return
@@ -6749,7 +6749,7 @@ func (h *Handler) handleRestoreFileSet(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": "a backup or restore is already running"})
 		return
 	}
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true, "target": target}))
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true, "target": start.target, "aside": start.aside}))
 }
 
 // handleListSnapshotFilesFileSet lists the files in a file-set snapshot for the

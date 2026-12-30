@@ -3,6 +3,7 @@ import type { FileSetPresetResponse } from "../../lib/api";
 import { folderSetError } from "../../lib/folderSetError";
 import { folderExample } from "../../lib/hostPath";
 import { useT } from "../../lib/i18n";
+import { isolateLtr } from "../../lib/ltrFragments";
 import { placementErrorText } from "../../lib/placementCodes";
 import { sizeLimitBytes, sizeLimitParts } from "../../lib/sizeLimit";
 import { browseRelToHost } from "../../lib/selectionTree";
@@ -28,6 +29,9 @@ export interface FoundFolder {
   path: string;
   /** Why the folder is offered, where its name does not say it. */
   hint?: string;
+  excludes?: string[];
+  /** Set for a program such as Firefox: its profiles outside the folder. */
+  elsewhere?: string[];
 }
 
 /** What FolderAddForm hands to the window it stands in. */
@@ -86,6 +90,8 @@ export function FolderAddForm({
   const [name, setName] = useState("");
   const [path, setPath] = useState("");
   const [excludes, setExcludes] = useState("");
+  // The lines the last choice put there, which go when another is made.
+  const [filled, setFilled] = useState("");
   const [sizeLimit, setSizeLimit] = useState(() => sizeLimitParts(0));
   const [enabled, setEnabled] = useState(true);
   const [placement, setPlacement] = useState<PlacementDraftValue>({});
@@ -99,15 +105,18 @@ export function FolderAddForm({
   const junkPicked = { ...(junk ? presetPicks(junk) : {}), ...junkFlipped };
 
   const offered: FoundFolder[] = [
+    ...(preset?.programs ?? []).map((p) => ({ ...p, hint: t("backups.add.programHint").replaceAll("{name}", p.name) })),
     ...found,
-    ...(preset?.offered ? [{ name: t("backups.add.systemConfig"), path: preset.path, hint: t("files.addPresetHint") }] : []),
+    ...(preset?.offered ? [{ name: t("backups.add.systemConfig"), path: preset.path, excludes: preset.excludes, hint: t("files.addPresetHint") }] : []),
   ];
 
   function choose(folder: FoundFolder) {
     const fromPreset = preset?.offered && folder.path === preset.path;
     setName(fromPreset ? preset.name : setNameFor(folder.name));
     setPath(folder.path);
-    if (fromPreset) setExcludes(preset.excludes.join("\n"));
+    const lines = (folder.excludes ?? []).join("\n");
+    if (lines !== "" || excludes === filled) setExcludes(lines);
+    setFilled(lines);
   }
 
   async function create() {
@@ -147,7 +156,7 @@ export function FolderAddForm({
       {offered.length > 0 && (
         <section className="flex flex-col gap-2">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
-            {t("backups.add.found")}
+            {t(desktopApp ? "backups.add.foundDesktop" : "backups.add.found")}
             {found.length > 0 && <InfoBubble tip={t("backups.add.foundHint").replace("{path}", browseRelToHost(foundUnder, hostRoot))} />}
           </h3>
           <ul data-testid="found-folders" className="max-h-44 overflow-y-auto">
@@ -155,7 +164,7 @@ export function FolderAddForm({
               const has = taken.has(folder.path);
               const on = path === folder.path;
               return (
-                <li key={folder.path} className={`flex items-center gap-2 ${desktopApp ? "" : "border-t border-stone-border first:border-t-0"}`}>
+                <li key={folder.path} className={`flex flex-wrap items-center gap-2 ${desktopApp ? "" : "border-t border-stone-border first:border-t-0"}`}>
                   <button
                     type="button"
                     disabled={has}
@@ -184,7 +193,16 @@ export function FolderAddForm({
                       )
                     )}
                   </button>
-                  {folder.hint && <InfoBubble tip={folder.hint} />}
+                  {folder.hint && (
+                    <span data-new={folder.elsewhere && "browser-mail"}>
+                      <InfoBubble tip={folder.hint} />
+                    </span>
+                  )}
+                  {folder.elsewhere && folder.elsewhere.length > 0 && (
+                    <p className="basis-full px-1.5 pb-1.5 text-xs text-statusWarn wrap-anywhere">
+                      {t("backups.add.programElsewhere").replace("{folders}", folder.elsewhere.map(isolateLtr).join(", "))}
+                    </p>
+                  )}
                 </li>
               );
             })}

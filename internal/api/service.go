@@ -52,6 +52,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
+	"github.com/junkerderprovinz/bombvault/internal/programs"
 	"github.com/junkerderprovinz/bombvault/internal/progress"
 	"github.com/junkerderprovinz/bombvault/internal/remotes"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -16876,6 +16877,16 @@ type fileSetRestorePlan struct {
 	// beside is set for a restore next to the set's folder: target then lies
 	// in the copy this names, which the restore creates.
 	beside *besideRoot
+	// program is set when the restore goes into the folder of Firefox or
+	// Thunderbird. aside is where the one that is there moves first, as a
+	// native path, empty when nothing has to.
+	program *programs.Program
+	aside   string
+}
+
+// folder is the folder the restore writes into.
+func (p fileSetRestorePlan) folder() string {
+	return cmp.Or(p.inPlace, p.target)
 }
 
 // prepareRestoreFileSet runs all of a file-set restore's validation and
@@ -16992,6 +17003,13 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 	plan.repo = repo
 	plan.mode = s.repoModeFor(settings, "files", source, repo)
 
+	if err := s.markFileSubtree(ctx, &plan); err != nil {
+		return fileSetRestorePlan{}, err
+	}
+	if err := s.planProgram(&plan, snaps); err != nil {
+		return fileSetRestorePlan{}, err
+	}
+
 	// The target folder is created only once every check has passed, and
 	// readable (0o755): it lives on a share people see and sync, where the
 	// operator's non-root SMB user must read what root restored.
@@ -16999,9 +17017,6 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 		if err := makeRestoreFolder(ctx, hostfs.Native(plan.target), paths.EnsureDirReadable); err != nil {
 			return fileSetRestorePlan{}, fmt.Errorf("create target folder: %w", err)
 		}
-	}
-	if err := s.markFileSubtree(ctx, &plan); err != nil {
-		return fileSetRestorePlan{}, err
 	}
 	return plan, nil
 }
@@ -17019,6 +17034,29 @@ func (s *Service) runRestoreFileSet(ctx context.Context, plan fileSetRestorePlan
 		if err := s.refuseLinkOutOfMount([]string{plan.inPlace}); err != nil {
 			return err
 		}
+	}
+	// The backup before a restore can take long enough for someone to start
+	// the program again.
+	if plan.program != nil && plan.program.Open() {
+		return &programOpenErr{plan.program.Name}
+	}
+	if plan.aside == "" {
+		return s.writeFileSet(ctx, plan)
+	}
+	putBack, err := plan.setAside()
+	if err != nil {
+		return err
+	}
+	err = s.writeFileSet(ctx, plan)
+	if err == nil || errors.Is(err, restic.ErrRestoreMetadataOnly) {
+		return err
+	}
+	return cmp.Or(putBack(), err)
+}
+
+// writeFileSet has restic write what the plan names.
+func (s *Service) writeFileSet(ctx context.Context, plan fileSetRestorePlan) error {
+	if plan.inPlace != "" {
 		return s.engine.RestorePath(ctx, plan.repo, plan.snapshotID, plan.inPlace, plan.mode)
 	}
 	if plan.subtree != "" {
@@ -17055,25 +17093,28 @@ func (p fileSetRestorePlan) subtreeTarget() string {
 	return p.target
 }
 
+// fileSetRestoreStart is where a started restore writes, empty for the set's
+// own folder, and where the folder that was there is kept, if it moves.
+type fileSetRestoreStart struct{ target, aside string }
+
 // StartRestoreFileSet launches a file-set restore in a background goroutine
 // and returns at once (see StartRestoreToPath for why). All validation runs
-// synchronously, so a bad request fails right away. The resolved alternate
-// target folder ("" for an in-place restore) comes back in the ack so the
-// UI can show it. The detached run publishes "files:<name>" progress (phase
+// synchronously, so a bad request fails right away. The ack names the folders
+// the UI shows. The detached run publishes "files:<name>" progress (phase
 // "restore"), registers a cancel key and records a "restore" run against
 // the set's stable id, so the outcome, with restic's real error text, lands
 // in the run history.
 //
 // Shares batchActive with backups and the other restores; returns
-// ("", false, nil) when one is already running. opts.Beside restores into a
+// started=false when one is already running. opts.Beside restores into a
 // new folder next to the set's own, which the ack then names, and takes no
 // targetSubPath.
-func (s *Service) StartRestoreFileSet(ctx context.Context, id, snapshotID, source, targetSubPath string, confirm bool, opts RestoreOptions) (string, bool, error) {
+func (s *Service) StartRestoreFileSet(ctx context.Context, id, snapshotID, source, targetSubPath string, confirm bool, opts RestoreOptions) (fileSetRestoreStart, bool, error) {
 	if opts.Beside && strings.TrimSpace(targetSubPath) != "" {
-		return "", false, errors.New("a restore next to the original takes no target folder")
+		return fileSetRestoreStart{}, false, errors.New("a restore next to the original takes no target folder")
 	}
 	if !s.batchActive.CompareAndSwap(false, true) {
-		return "", false, nil
+		return fileSetRestoreStart{}, false, nil
 	}
 	var plan fileSetRestorePlan
 	var err error
@@ -17084,7 +17125,7 @@ func (s *Service) StartRestoreFileSet(ctx context.Context, id, snapshotID, sourc
 	}
 	if err != nil {
 		s.batchActive.Store(false)
-		return "", false, err
+		return fileSetRestoreStart{}, false, err
 	}
 	bctx := context.WithoutCancel(ctx)
 	rkey := "files:" + plan.setName // the exact progBegin key this restore publishes under
@@ -17127,9 +17168,9 @@ func (s *Service) StartRestoreFileSet(ctx context.Context, id, snapshotID, sourc
 		}
 	}()
 	if plan.beside != nil {
-		return plan.beside.copy, true, nil
+		return fileSetRestoreStart{target: plan.beside.copy}, true, nil
 	}
-	return plan.target, true, nil
+	return fileSetRestoreStart{target: plan.target, aside: plan.aside}, true, nil
 }
 
 // fileSetFilesRestorePlan carries everything prepareRestoreFileSetFiles
@@ -17276,6 +17317,9 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 			return fileSetFilesRestorePlan{}, err
 		}
 		if err := s.guardInPlaceRestore(cleaned); err != nil {
+			return fileSetFilesRestorePlan{}, err
+		}
+		if _, err := s.closedProgramAt(subtree); err != nil {
 			return fileSetFilesRestorePlan{}, err
 		}
 	}

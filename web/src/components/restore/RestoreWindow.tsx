@@ -500,7 +500,7 @@ function RestoreForm({
   const runTarget = ENTRY_KIND[kind].keyedBy === "name" ? item.key : item.name;
   const cancelledRef = useRef(false);
   const retryWithoutRuntime = useRef(false);
-  const [ack, setAck] = useState<{ target: string; created?: string; safetySnapshot?: string } | null>(null);
+  const [ack, setAck] = useState<{ target: string; aside?: string; created?: string; safetySnapshot?: string } | null>(null);
   const safetyAt = ack?.safetySnapshot ? snapshotStamp(ack.safetySnapshot) : null;
   const [refusalFix, setRefusalFix] = useState<TranslationKey | null>(null);
   // What the restore that runs was asked for, kept apart from the form. The
@@ -522,7 +522,7 @@ function RestoreForm({
       const moved = res.code === SNAPSHOT_MISSING ? moveOn() : undefined;
       if (moved) return { ...res, error: moved };
       const refusal = secretsSentence(t, res.code) ?? linkRefusalText(t, res);
-      if (res.ok) setAck({ target: res.target ?? "", created: res.created, safetySnapshot: res.safetySnapshot });
+      if (res.ok) setAck({ target: res.target ?? "", aside: res.aside, created: res.created, safetySnapshot: res.safetySnapshot });
       else if (refusal) return { ...res, error: refusal };
       else if (kind === "zfs" && res.code) {
         setRefusalFix(zfsFixKey(res.code));
@@ -690,6 +690,14 @@ function RestoreForm({
           {state.phase === "success" && kind === "container" && ran?.where === "beside" && (
             <p className="text-xs text-stone-textMuted">{t("restoreWindow.copyListed")}</p>
           )}
+          {state.phase === "success" && ack?.aside && (
+            <div className="flex flex-col gap-1 text-xs text-stone-textSub">
+              <p>{t("restoreWindow.keptAside")}</p>
+              <p dir="ltr" className="break-all font-mono text-start">
+                {ack.aside}
+              </p>
+            </div>
+          )}
           {state.phase === "error" && refusalFix && <p className="text-xs text-stone-textSub">{t(refusalFix)}</p>}
         </div>
       </InstanceWindow>
@@ -732,7 +740,13 @@ function RestoreForm({
         if (!hasOriginal) return [t("restore.mode.inPlace"), t("restoreCheck.def.missing")];
         return [
           t("restoreWindow.replace"),
-          t(replaceBacksUp && backupFirst ? "restoreWindow.replaceSubBackup" : "restoreWindow.replaceSub"),
+          t(
+            where === "replace" && plan?.setAside
+              ? "restoreWindow.replaceSubAside"
+              : replaceBacksUp && backupFirst
+                ? "restoreWindow.replaceSubBackup"
+                : "restoreWindow.replaceSub"
+          ),
         ];
       case "folder":
         return [t("restore.mode.toFolder"), t("restoreWindow.folderSub")];

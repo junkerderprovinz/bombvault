@@ -677,9 +677,9 @@ func TestRestoreBesideFileSetLeavesTheOriginalUntouched(t *testing.T) {
 	}
 
 	events := r.watch(t, "files:Fotos")
-	target, started, err := r.svc.StartRestoreFileSet(context.Background(), set.ID, snap, "local", "", false, RestoreOptions{Beside: true})
-	if err != nil || !started || target != fotos+besideSuffix {
-		t.Fatalf("StartRestoreFileSet: target=%q started=%v err=%v", target, started, err)
+	start, started, err := r.svc.StartRestoreFileSet(context.Background(), set.ID, snap, "local", "", false, RestoreOptions{Beside: true})
+	if err != nil || !started || start.target != fotos+besideSuffix {
+		t.Fatalf("StartRestoreFileSet: target=%q started=%v err=%v", start.target, started, err)
 	}
 	r.wait(t)
 
