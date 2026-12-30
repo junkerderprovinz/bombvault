@@ -11,7 +11,7 @@ export type StepState = "idle" | "ok" | "warn" | "bad";
  *  the top edge, so stacked cards keep more room between them than a card gap.
  *  Pair it with the style useStepGrid hands out. */
 export const STEP_GRID =
-  "relative grid grid-cols-1 gap-10 md:grid-cols-[repeat(auto-fit,minmax(min(100%,max(var(--step-min),30%)),1fr))] md:gap-6 md:[&_h2>*]:whitespace-nowrap";
+  "relative grid grid-cols-1 gap-10 md:grid-cols-[repeat(auto-fit,minmax(min(100%,max(var(--step-min),30%)),1fr))] md:gap-6 md:[&_[data-step-head]]:whitespace-nowrap";
 
 /** Where an element lies inside an ancestor, by layout alone. A card that is
  *  still sliding in would shift what its bounding box reports. */

@@ -201,19 +201,24 @@ test("the Replica card puts each control on the row of its label on the desktop"
   }
 });
 
-// The target's select has no room beside its label on a phone, so every field
-// of the card goes under its label and takes the whole row.
-test("the Replica card puts its fields under their labels at full width @ 390px", async ({ page }, testInfo) => {
+// The target's select has no room beside its label on a phone and takes the
+// line under it. A count is short enough to stay beside its label.
+test("the Replica card moves the target under its label and keeps the counts beside theirs @ 390px", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "the phone layout lives below 48rem");
   await page.setViewportSize({ width: 390, height: 844 });
   const rows = await rowBoxes(await openReplica(page));
-  for (const name of ["Täglich", "Wöchentlich", "Auf diesem Server behalten"]) {
+  const fieldOf = (name: string) => {
     const r = rows.find((row) => row.name === name);
     expect(r?.label && r.control && r.row, `${name}: row, label and field`).toBeTruthy();
-    if (!r?.label || !r.control || !r.row) continue;
-    expect(r.control.top, `${name}: field under its label`).toBeGreaterThanOrEqual(r.label.bottom - 1);
-    expect(r.control.left, `${name}: field from the row's start`).toBeLessThan(r.row.left + 4);
-    expect(r.control.right, `${name}: field at the row's end`).toBeGreaterThan(r.row.right - 4);
+    return { label: r!.label!, control: r!.control!, row: r!.row! };
+  };
+  const target = fieldOf("Repliziert nach");
+  expect(target.control.top, "target under its label").toBeGreaterThanOrEqual(target.label.bottom - 1);
+  expect(target.control.left, "target from the row's start").toBeLessThan(target.row.left + 4);
+  for (const name of ["Täglich", "Wöchentlich", "Auf diesem Server behalten"]) {
+    const { label, control, row } = fieldOf(name);
+    expect(Math.abs(control.mid - label.mid), `${name}: field on its label's line`).toBeLessThan(16);
+    expect(control.right, `${name}: field at the row's end`).toBeGreaterThan(row.right - 4);
   }
 });
 

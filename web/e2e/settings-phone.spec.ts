@@ -885,7 +885,9 @@ test("settings: the buttons of the empty sign-in card stand in its corner under 
   await blockServerLook(page);
   await page.goto("/settings/security");
   const card = page.locator('[data-signin-card="signIn"]');
-  await expect(card.getByRole("button", { name: "Add a passkey" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "Set a password" })).toBeVisible();
+  // A browser takes no passkey for a bare IP address, which this server is under.
+  await expect(card.getByRole("button", { name: "Add a passkey" })).toHaveCount(0);
   await expect(card.getByRole("textbox", { name: "Address of this instance" })).toBeVisible();
   await expectWayOut(card, "sign-in", MOBILE_PROJECTS.has(testInfo.project.name));
 });
