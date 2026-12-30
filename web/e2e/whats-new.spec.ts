@@ -9,14 +9,13 @@
 // of a storage location, the way into the form that adds a folder, and the
 // field only some storage locations have.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { EVERY_KIND, MOBILE_PROJECTS, NOW, stageEntries } from "./entries";
 import { openOverview, stageOverview } from "./overview";
 import { LOCATIONS, STORAGE_BOX, stageStorage } from "./storage";
 import { blockServerLook } from "./serverLook";
-import { RELEASES } from "../src/lib/whatsNew";
 
 // Set to a folder to keep pictures of the dots.
 const SHOTS = process.env.WHATS_NEW_SHOTS;
@@ -171,7 +170,8 @@ test("a dot leads from the navigation over the settings tile to the change, and 
   await stage(page);
   // The server names only releases that have a notes file, which the next one
   // gets last, and the count below needs the same releases throughout.
-  const versions = RELEASES.map((r) => r.version);
+  const source = readFileSync(join(import.meta.dirname, "../src/lib/whatsNew.ts"), "utf8");
+  const versions = [...source.matchAll(/^ {4}version: "(.+)",/gm)].map((m) => m[1]);
   await page.route("**/api/release-notes/versions?*", (route) =>
     route.fulfill({ json: { ok: true, versions: versions.map((v) => `v${v}`) } }),
   );
