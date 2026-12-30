@@ -70,7 +70,7 @@ Schließt du das Fenster, bleibt BombVault im Infobereich, wo du **Jetzt sichern
 
 ## Firefox und Thunderbird {#programs}
 
-Zum Sichern klickst du auf der Seite **Sicherungen** auf **Hinzufügen** und wählst einen Ordner. Im Fenster stehen die Programme unter **Auf diesem Computer gefunden**, klick das gewünschte an. Es kann während der Sicherung offen bleiben, und Passwörter, Lesezeichen und E-Mails sind dabei. Liegt ein Profil in einem anderen Ordner, sagt dir BombVault das, und du fügst ihn ebenfalls hinzu. Genauso machst du es, wenn du deine Post in Thunderbird selbst an einen anderen Ort gelegt hast, sonst fehlt sie in der Sicherung.
+Zum Sichern klickst du auf der Seite **Sicherung** auf **Hinzufügen** und wählst einen Ordner. Im Fenster stehen die Programme unter **Auf diesem Computer gefunden**, klick das gewünschte an. Es kann während der Sicherung offen bleiben, und Passwörter, Lesezeichen und E-Mails sind dabei. Liegt ein Profil in einem anderen Ordner, sagt dir BombVault das, und du fügst ihn ebenfalls hinzu. Genauso machst du es, wenn du deine Post in Thunderbird selbst an einen anderen Ort gelegt hast, sonst fehlt sie in der Sicherung.
 
 Zum Zurückholen schließt du das Programm und öffnest **Wiederherstellung**. Klick auf den Eintrag des Programms, wähle eine Sicherung und dann **Original ersetzen**. BombVault benennt den Ordner, den du jetzt hast, vorher um und zeigt dir den neuen Namen, der auf `.bombvault-before-restore` endet. Läuft alles, kannst du den umbenannten Ordner löschen. Willst du doch zu ihm zurück, schließ das Programm, lösch den wiederhergestellten Ordner und nimm die Endung wieder weg.
 

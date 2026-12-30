@@ -70,7 +70,7 @@ Open **Restore**, click the folder, then pick the backup and the files. They lan
 
 ## Firefox and Thunderbird {#programs}
 
-To back one of them up, click **Add** on the **Backups** page and choose a folder. The window lists the programs under **Found on this computer**, so click the one you want. It can stay open during the backup, and your passwords, bookmarks and mail are included. If a profile is in another folder, BombVault tells you, and you add that folder as well. Do the same if you moved your Thunderbird mail somewhere else yourself, otherwise it is missing from the backup.
+To back one of them up, click **Add** on the **Backup** page and choose a folder. The window lists the programs under **Found on this computer**, so click the one you want. It can stay open during the backup, and your passwords, bookmarks and mail are included. If a profile is in another folder, BombVault tells you, and you add that folder as well. Do the same if you moved your Thunderbird mail somewhere else yourself, otherwise it is missing from the backup.
 
 To get everything back, close the program and open **Restore**. Click the program's entry, pick a backup and choose **Replace original**. BombVault first renames the folder you have now and shows you its new name, which ends in `.bombvault-before-restore`. Delete the renamed folder once everything works. To go back to it instead, close the program, delete the restored folder and take the ending off again.
 
