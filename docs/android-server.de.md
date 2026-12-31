@@ -30,6 +30,26 @@ Unterwegs läuft das über das Relay.
 - Quittierst du eine Anomalie auf dem Handy, löscht BombVault die alten Sicherungen des Eintrags weiter nicht. Das endet erst, wenn du im Browser auf der Seite **Anomalien** auf **Alte Sicherungen nicht mehr zurückhalten** klickst.
 - Über das Relay lassen sich keine Dateien speichern.
 
+## Das Handy vom Server aus planen {#phone-plan}
+
+Ein Server kann einstellen, wann dein Handy [sich selbst sichert](android.md#phone) und was mitkommt. Das Handy muss dem erst zustimmen.
+
+1. Öffne in der App **Einstellungen > Instanzen** und schalte unter dem Server **Darf Zeitplan und Auswahl ändern** ein.
+2. Öffne auf diesem Server **Instanzen** und klicke auf der Karte des Handys auf **Zeitplan und Auswahl**.
+3. Ändere, was du möchtest, und klicke auf **Speichern**.
+
+Das Handy holt sich die Änderung, wenn du seine App öffnest, nach einer Sicherung und etwa stündlich, während es im WLAN lädt. Bis dahin kannst du sie zurücknehmen. Danach steht im Fenster, ob das Handy sie übernommen hat, und wenn nicht, warum. Hat es sie übernommen, sagt dir das auch eine leise Benachrichtigung am Handy.
+
+| Ein Server, dem du das erlaubt hast, kann | Er kann nie |
+|---|---|
+| Deine App-Liste, deine Ordner und die Namen deiner Pläne sehen | Passwörter und Schlüssel sehen oder ändern |
+| Ändern, wann eine Sicherung läuft und unter welchen Bedingungen: Laden, WLAN, Akkustand | Ändern, wohin Sicherungen gehen oder wie viele bleiben |
+| Apps, Ordner, SMS, Anrufliste, Kontakte, Kalender und WLAN-Netze auswählen | Sicherungen löschen oder wiederherstellen oder der App Rechte geben |
+
+- Hat sich am Handy etwas geändert, seit der Server zuletzt von ihm gehört hat, behält das Handy seine eigenen Einstellungen. Der Server zeigt sie dir, und du machst deine Änderung noch einmal.
+- Braucht eine Auswahl eine Erlaubnis, die dein Handy noch nicht gegeben hat, wartet sie. In der Übersicht der App steht dann, was fehlt.
+- Schaltest du den Schalter aus, kann der Server ab sofort nichts mehr ändern, auch nicht mit einer Änderung, die noch gewartet hat. **Trennen** bewirkt dasselbe.
+
 ## Ein verlorenes Handy {#instances}
 
 Klicke auf der Seite **Instanzen** jedes Servers auf der Karte des Handys auf **Entfernen**. Das Handy kennt die zwölf Wörter aber noch. So sperrst du es endgültig aus:

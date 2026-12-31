@@ -30,6 +30,26 @@ Away from home, this goes through the relay.
 - If you acknowledge an anomaly on the phone, BombVault still deletes no old backups of that entry. That ends when you click **Stop keeping old backups** on the **Anomalies** page in a browser.
 - Over the relay, no files can be saved.
 
+## Plan the phone from a server {#phone-plan}
+
+A server can set when your phone [backs itself up](android.md#phone) and what goes in. The phone has to agree first.
+
+1. In the app, open **Settings > Instances** and turn on **May change schedule and selection** under the server.
+2. On that server, open **Instances** and click **Schedule and selection** on the phone's card.
+3. Change what you like and click **Save**.
+
+The phone fetches the change when you open its app, after a backup, and about once an hour while it charges on Wi-Fi. Until then you can take the change back. The window then says whether the phone took it over, and if not, why. When it did, a quiet notification on the phone tells you.
+
+| A server you allowed this can | It can never |
+|---|---|
+| See your list of apps, your folders and the names of your plans | See or change passwords and keys |
+| Change when a backup runs, and the conditions for it: charging, Wi-Fi, battery level | Change where backups go or how many are kept |
+| Choose apps, folders, SMS, call log, contacts, calendar and Wi-Fi networks | Delete or restore backups, or give the app permissions |
+
+- If something was changed on the phone since the server last heard from it, the phone keeps its own settings. The server shows them, and you make your change again.
+- If a choice needs a permission your phone hasn't given yet, it waits. The app's overview then says what is missing.
+- When you turn the switch off, the server can change nothing from that moment, not even with a change that was still waiting. **Unpair** does the same.
+
 ## A lost phone {#instances}
 
 On the **Instances** page of every server, click **Remove** on the phone's card. The phone still knows the twelve words, though. To lock it out for good:
