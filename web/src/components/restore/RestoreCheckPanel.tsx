@@ -78,6 +78,7 @@ export function checkLineText(c: CheckLine, t: T): string {
     return t("restoreCheck.reason.sharedNetworkGone").replaceAll("{name}", c.detail ?? "");
   if (c.reason === "program-open")
     return t("restoreCheck.reason.programOpen").replace("{name}", c.detail ?? "").replace("{again}", t("restoreCheck.recheck"));
+  if (c.reason === "program-unseen") return t("restoreCheck.reason.programUnseen").replaceAll("{name}", c.detail ?? "");
   if (c.reason === "network-unreadable")
     return t("restoreCheck.reason.networkUnreadable").replace("{error}", c.detail ?? "");
   if (c.detail)

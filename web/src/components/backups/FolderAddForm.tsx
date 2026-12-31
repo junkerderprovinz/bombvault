@@ -144,6 +144,7 @@ export function FolderAddForm({
           excludes: lines,
           ...(maxFileSize > 0 ? { maxFileSize } : {}),
           enabled,
+          ...(program && !program.tried ? { program: program.id } : {}),
         },
         placement,
         (repo) => setPlacement((prev) => ({ ...prev, home: { repo } })),
@@ -171,13 +172,19 @@ export function FolderAddForm({
     <>
       {program && (
         <div className="flex flex-col gap-2">
-          <Note hint={program.closeFirst ? named("backups.add.programHint") : `${named("backups.add.programHint")} ${named("backups.add.programOpen")}`}>
-            {named("backups.add.programSet")}
-          </Note>
+          {program.tried ? (
+            <Note hint={program.closeFirst ? named("backups.add.programHint") : `${named("backups.add.programHint")} ${named("backups.add.programOpen")}`}>
+              {named("backups.add.programSet")}
+            </Note>
+          ) : program.path ? (
+            <Note hint={named("backups.add.programUntriedHint")}>{named("backups.add.programUntried")}</Note>
+          ) : (
+            <Note hint={named("backups.add.programNoFolderHint")}>{named("backups.add.programNoFolder")}</Note>
+          )}
           {program.closeFirst && <Note tone="warn">{named("backups.add.programCloseFirst")}</Note>}
           {program.bound && <Note tone="warn">{named(program.group === "mail" ? "backups.add.programBoundMail" : "backups.add.programBound")}</Note>}
           {program.elsewhere.length > 0 && (
-            <Note tone="warn">{t("backups.add.programElsewhere").replace("{folders}", program.elsewhere.map(isolateLtr).join(", "))}</Note>
+            <Note tone="warn">{named(program.tried ? "backups.add.programElsewhere" : "backups.add.programAlso").replace("{folders}", program.elsewhere.map(isolateLtr).join(", "))}</Note>
           )}
         </div>
       )}

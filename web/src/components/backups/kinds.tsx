@@ -1,10 +1,11 @@
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { BackupItem } from "../../lib/api";
 import type { EntryKind } from "../../lib/backupEntry";
 import { NOT_INSTALLED, TILE_KINDS, type Tile } from "../../lib/backupList";
+import { withinBase } from "../../lib/base";
 import type { TranslationKey } from "../../lib/i18n";
 import { IconArchive, IconClearSelection } from "../glyphs";
-import { IconConfig, IconContainers, IconFlash, IconFolder, IconVM, IconZFS } from "../navGlyphs";
+import { IconConfig, IconContainers, IconFlash, IconFolder, IconTabApps, IconVM, IconZFS } from "../navGlyphs";
 import { programMark } from "./programMarks";
 
 type T = (key: TranslationKey, n?: number) => string;
@@ -42,10 +43,26 @@ export function KindGlyph({ kind }: { kind: EntryKind }) {
   return <Glyph />;
 }
 
+/** ProgramIcon is the icon a program brings along, or a plain one where that
+ *  cannot be read. It stays an image, in which no foreign drawing can do
+ *  anything. */
+export function ProgramIcon({ id }: { id: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <IconTabApps />;
+  const src = withinBase(`/api/files/programs/icon?id=${encodeURIComponent(id)}`);
+  return <img src={src} alt="" loading="lazy" className="size-full object-contain" onError={() => setFailed(true)} />;
+}
+
 /** EntryGlyph draws an entry by its kind, or a program by its logo. */
 export function EntryGlyph({ item }: { item: BackupItem }) {
   const mark = programMark(item.program, useId());
-  if (!mark) return <KindGlyph kind={item.kind} />;
+  if (!mark && !item.program) return <KindGlyph kind={item.kind} />;
+  if (!mark)
+    return (
+      <span data-logo aria-hidden className="flex size-6 items-center justify-center">
+        <ProgramIcon id={item.program!} />
+      </span>
+    );
   return <span data-logo aria-hidden className="flex *:size-6!" dangerouslySetInnerHTML={{ __html: mark.svg }} />;
 }
 

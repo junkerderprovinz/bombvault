@@ -6,6 +6,7 @@ import {
   getFileSetPreset,
   listFileSets,
   type FileSetPresetResponse,
+  type FileSetView,
   type ProgramFolder,
 } from "../../lib/api";
 import type { EntryKind } from "../../lib/backupEntry";
@@ -20,12 +21,15 @@ import { IconBack } from "../glyphs";
 import { ZFSAddForm } from "../zfs/ZFSAddDialog";
 import { FolderAddForm, type FoundFolder } from "./FolderAddForm";
 import { IconLocal, IconTabApps } from "../navGlyphs";
-import { KindGlyph } from "./kinds";
+import { KindGlyph, ProgramIcon } from "./kinds";
 import { programMark } from "./programMarks";
 
 // Unraid keeps its user shares in this folder of the host mount. Elsewhere it
 // does not exist and nothing is offered.
 const SHARES = "user";
+
+// With more programs than fit three rows of tiles a search stands over them.
+const SEARCH_FROM = 13;
 
 /**
  * AddWindow adds what BombVault cannot find by itself: a folder, a ZFS dataset
@@ -58,7 +62,7 @@ export function AddWindow({
   const [kind, setKind] = useState<AddedKind | "program" | null>(start === "choose" ? null : start);
   const [program, setProgram] = useState<ProgramFolder | null>(null);
   const [shares, setShares] = useState<FoundFolder[]>([]);
-  const [taken, setTaken] = useState<ReadonlySet<string>>(new Set());
+  const [sets, setSets] = useState<FileSetView[]>([]);
   const [preset, setPreset] = useState<FileSetPresetResponse | null>(null);
 
   // None of these holds the window up: a failed read leaves its list out.
@@ -69,7 +73,7 @@ export function AddWindow({
         .catch(() => undefined);
     }
     listFileSets()
-      .then((res) => setTaken(new Set((res.fileSets ?? []).map((set) => set.path))))
+      .then((res) => setSets(res.fileSets ?? []))
       .catch(() => undefined);
     getFileSetPreset()
       .then((res) => setPreset(res.ok ? res : null))
@@ -77,6 +81,11 @@ export function AddWindow({
   }, [phone, desktopApp]);
 
   const programs = preset?.programs ?? [];
+  const taken = new Set(sets.map((set) => set.path));
+  // One without a folder is known by the set that was made for it.
+  const has = (p: ProgramFolder) => (p.path ? taken.has(p.path) : sets.some((set) => set.program === p.id));
+  // Two installs of a browser share their id.
+  const tileId = (p: ProgramFolder) => `${p.id} ${p.path}`;
 
   const found: FoundFolder[] =
     shares.length > 0 ? [...shares, { name: t("backups.add.allShares"), path: SHARES }] : [];
@@ -135,21 +144,22 @@ export function AddWindow({
         title={t("backups.add.programTitle")}
         hint={t("backups.add.programTitleHint")}
         items={programs.map((p, i) => ({
-          id: p.path,
+          id: tileId(p),
           label: p.name,
-          mark: programMark(p.id, `pick${i}`) ?? <IconTabApps />,
-          status: taken.has(p.path) ? t("backups.add.taken") : undefined,
+          mark: programMark(p.id, `pick${i}`) ?? (p.icon ? <ProgramIcon id={p.id} /> : <IconTabApps />),
+          status: has(p) ? t("backups.add.taken") : undefined,
         }))}
+        search={programs.length >= SEARCH_FROM}
         text={{
-          search: "",
-          none: "",
-          clear: "",
+          search: t("backups.add.programSearch"),
+          none: t("backups.add.programNoMatch"),
+          clear: t("settings.search.clear"),
           close: t("common.cancel"),
           cancel: t("common.cancel"),
           back: t("common.back"),
         }}
         start={back}
-        onPick={(path) => setProgram(programs.find((p) => p.path === path) ?? null)}
+        onPick={(id) => setProgram(programs.find((p) => tileId(p) === id) ?? null)}
         onClose={onClose}
       />
     );

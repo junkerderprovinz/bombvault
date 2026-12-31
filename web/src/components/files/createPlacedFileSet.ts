@@ -8,6 +8,7 @@ export interface NewFileSet {
   excludes: string[];
   maxFileSize?: number;
   enabled: boolean;
+  program?: string;
 }
 
 /**

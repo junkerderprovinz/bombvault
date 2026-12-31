@@ -35,6 +35,8 @@ const firefox: ProgramFolder = {
   path: "home/ada/.mozilla/firefox",
   excludes: ["firefox/*/lock", "firefox/*/cache2"],
   elsewhere: [],
+  tried: true,
+  icon: false,
   bound: false,
   closeFirst: false,
 };
@@ -45,6 +47,8 @@ const chrome: ProgramFolder = {
   path: "home/ada/.config/google-chrome",
   excludes: ["google-chrome/*/Cache"],
   elsewhere: [],
+  tried: true,
+  icon: false,
   bound: true,
   closeFirst: true,
 };
@@ -55,9 +59,24 @@ const thunderbird: ProgramFolder = {
   path: "home/ada/.thunderbird",
   excludes: [".thunderbird/*/lock"],
   elsewhere: ["/data/mail"],
+  tried: true,
+  icon: false,
   bound: false,
   closeFirst: false,
 };
+const vlc: ProgramFolder = {
+  id: "snap:vlc",
+  name: "VLC Snap",
+  group: "other",
+  path: "home/ada/snap/vlc",
+  excludes: ["vlc/Cache"],
+  elsewhere: [],
+  tried: false,
+  icon: true,
+  bound: false,
+  closeFirst: false,
+};
+const git: ProgramFolder = { ...vlc, id: "app:git", name: "Git", path: "", excludes: [], icon: false };
 
 async function open(programs: ProgramFolder[] = [firefox, chrome, thunderbird]) {
   calls.getFileSetPreset.mockResolvedValue({ ok: true, offered: false, name: "", path: "", excludes: [], programs });
@@ -73,6 +92,8 @@ async function open(programs: ProgramFolder[] = [firefox, chrome, thunderbird]) 
 const choice = () => screen.getByRole<HTMLButtonElement>("menuitem", { name: new RegExp(`^${en["backups.add.program"]}`) });
 const tile = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name: new RegExp(`^${name}`) });
 const press = (el: HTMLElement) => act(async () => void fireEvent.click(el));
+
+const said = (key: keyof typeof en, name: string) => screen.queryByText(en[key].replaceAll("{name}", name));
 
 async function create() {
   await press(screen.getByRole("button", { name: en["dest.folder.create"] }));
@@ -141,6 +162,61 @@ describe("one program", () => {
     await press(tile("Thunderbird"));
     const [before] = en["backups.add.programElsewhere"].split("{folders}");
     expect(screen.getByText((text) => text.startsWith(before)).textContent).toContain("/data/mail");
+  });
+
+  it("says that nobody tried the program and has the server remember it", async () => {
+    await open([firefox, { ...vlc, elsewhere: ["/home/ada/.vlcrc"] }]);
+    await press(choice());
+    await press(tile("VLC Snap"));
+    expect(said("backups.add.programUntried", "VLC Snap")).toBeTruthy();
+    expect(said("backups.add.programSet", "VLC Snap")).toBeNull();
+    const [before] = en["backups.add.programAlso"].replaceAll("{name}", "VLC Snap").split("{folders}");
+    expect(screen.getByText((text) => text.startsWith(before)).textContent).toContain("/home/ada/.vlcrc");
+    expect(await create()).toMatchObject({ path: vlc.path, excludes: vlc.excludes, program: "snap:vlc" });
+
+    await press(screen.getByRole("button", { name: en["common.back"] }));
+    await press(tile("Firefox"));
+    expect(said("backups.add.programUntried", "Firefox")).toBeNull();
+    expect(await create()).not.toHaveProperty("program");
+  });
+
+  it("asks for the folder of a program without one", async () => {
+    await open([git, { ...git, id: "app:zip", name: "7-Zip" }]);
+    await press(choice());
+    await press(tile("Git"));
+    expect(said("backups.add.programNoFolder", "Git")).toBeTruthy();
+    expect(said("backups.add.programUntried", "Git")).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: en["dest.folder.create"] }).disabled).toBe(true);
+  });
+
+  it("holds back a program without a folder once a set is made for it", async () => {
+    calls.listFileSets.mockResolvedValue({ ok: true, fileSets: [{ id: "f1", name: "Git", path: "home/ada/git", program: "app:git" }] });
+    await open([git, vlc]);
+    await press(choice());
+    expect(screen.queryByRole("button", { name: /^Git/ })).toBeNull();
+    expect(tile("VLC Snap")).toBeTruthy();
+  });
+
+  it("shows the program's own icon and a plain one where that cannot be read", async () => {
+    await open([firefox, vlc, git]);
+    await press(choice());
+    const icon = tile("VLC Snap").querySelector("img")!;
+    expect(icon.getAttribute("src")).toContain("/api/files/programs/icon?id=snap%3Avlc");
+    expect(tile("Git").querySelector("img")).toBeNull();
+    await act(async () => void fireEvent.error(icon));
+    expect(tile("VLC Snap").querySelector("img")).toBeNull();
+    expect(tile("VLC Snap").querySelector("svg")).toBeTruthy();
+  });
+
+  it("finds a program by its name among many", async () => {
+    await open([firefox, chrome]);
+    await press(choice());
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    cleanup();
+    await open([firefox, ...Array.from({ length: 20 }, (_, i) => ({ ...vlc, id: `snap:p${i}`, path: `p${i}`, name: `Player ${i}` }))]);
+    await press(choice());
+    await act(async () => void fireEvent.change(screen.getByRole("searchbox"), { target: { value: "fire" } }));
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Firefox"]);
   });
 
   it("says what a backup misses, for the programs it concerns", async () => {
