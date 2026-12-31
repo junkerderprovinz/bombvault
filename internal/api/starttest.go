@@ -835,7 +835,7 @@ func (s *Service) CleanupStartTestLeftovers(ctx context.Context) {
 			log.Printf("api: removed %d leftovers of an interrupted start test", n)
 		}
 	}
-	for _, dir := range s.leftSandboxes(startTestSandboxPrefix+"-", "bombvault-probe-") {
+	for _, dir := range s.leftSandboxes(startTestSandboxPrefix+"-", sqliteSandboxPrefix+"-", "bombvault-probe-") {
 		if err := cleanupDrillSandbox(dir); err != nil {
 			log.Printf("api: start test leftovers: %v", err)
 		}

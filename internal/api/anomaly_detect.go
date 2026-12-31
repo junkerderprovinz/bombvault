@@ -60,6 +60,7 @@ const (
 	metricDumpFlaky          = "dump_flaky"
 	metricDrillSubset        = "drill_subset"
 	metricDrillDR            = "drill_dr"
+	metricSQLiteDamaged      = "sqlite_damaged"
 	metricCapacityETA        = "capacity_eta"
 	metricCapacityLow        = "capacity_low"
 )
@@ -84,6 +85,7 @@ var anomalyDetectors = map[string]string{
 	metricDumpFlaky:          detectorReliability,
 	metricDrillSubset:        detectorIntegrity,
 	metricDrillDR:            detectorIntegrity,
+	metricSQLiteDamaged:      detectorIntegrity,
 	metricCapacityETA:        detectorCapacity,
 	metricCapacityLow:        detectorCapacity,
 }
@@ -242,6 +244,9 @@ type itemInput struct {
 	// newer runs are judged now, so two runs coalesced into one pass are both
 	// seen.
 	EvaluateFrom int64
+	// SQLite are the database files in the item's backups, under the paths the
+	// host knows them by.
+	SQLite []store.SQLiteFile
 }
 
 // finding is one raised event or condition, in the shape a row is written from.
@@ -941,6 +946,31 @@ func detectIntegrity(key store.DrillKey, checks []store.RestoreDrill) ([]finding
 	}}, nil
 }
 
+// detectSQLite raises the database files whose copy in the newest backups is
+// damaged, as one finding. It names the file that has been broken the longest,
+// because the backup before that one holds a sound copy of the others as well.
+func detectSQLite(files []store.SQLiteFile) ([]finding, []absence) {
+	damaged := slices.DeleteFunc(slices.Clone(files), func(f store.SQLiteFile) bool { return f.Problem == "" })
+	if len(damaged) == 0 {
+		return nil, []absence{{Metric: metricSQLiteDamaged}}
+	}
+	first := slices.MinFunc(damaged, func(a, b store.SQLiteFile) int {
+		if (a.LastGoodAt == 0) != (b.LastGoodAt == 0) {
+			return cmp.Compare(b.LastGoodAt, a.LastGoodAt)
+		}
+		return cmp.Or(cmp.Compare(a.LastGoodAt, b.LastGoodAt), cmp.Compare(a.Path, b.Path))
+	})
+	details := map[string]any{"file": first.Path, "problem": first.Problem}
+	if first.LastGoodAt > 0 {
+		details["lastGoodAt"] = float64(first.LastGoodAt)
+	}
+	return []finding{{
+		Metric: metricSQLiteDamaged, Severity: "critical",
+		RunID: first.RunID, OnsetRunID: first.BadRunID, RunAt: first.RunAt, LastGoodRunID: first.LastGoodRunID,
+		Observed: float64(len(damaged)), Details: details,
+	}}, nil
+}
+
 // verdict turns one metric's rules into what the lifecycle needs: the finding
 // while the condition holds, an absence once it is gone. An open row carries
 // the level its episode started from, and only a return to that level ends it,
@@ -1278,6 +1308,12 @@ func evaluateItem(in itemInput) itemResult {
 	}
 	res.Findings = append(append(append(append(res.Findings, newData...), source...), duration...), reliability...)
 	res.Absent = append(append(append(res.Absent, sourceGone...), durationGone...), reliabilityGone...)
+
+	if in.Kind == seriesItem {
+		damaged, sound := detectSQLite(in.SQLite)
+		res.Findings = append(res.Findings, damaged...)
+		res.Absent = append(res.Absent, sound...)
+	}
 
 	eligible := oldestFirst(eligibleRuns(in.Series))
 	sizes := measurements(eligible, func(run store.SeriesRun) *int64 { return run.SourceBytes })

@@ -248,10 +248,11 @@ var anomalyFamilies = map[string]string{
 }
 
 // holdingMetrics are the critical findings that pause deleting old backups of
-// their series: the three ways a source can lose data, and the run that rewrote
-// most of it.
+// their series: the three ways a source can lose data, the run that rewrote
+// most of it, and a database file that is backed up broken.
 var holdingMetrics = []string{
 	metricSourceBytesShrink, metricSourceFilesShrink, metricDumpBytesShrink, metricNewDataRewrite,
+	metricSQLiteDamaged,
 }
 
 // ListAnomalies serves one page of findings, each with the name and the flags

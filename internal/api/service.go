@@ -7594,10 +7594,11 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		Caches:   enabledKeys(tg.ExcludeCaches),
 	})
 	readerTags := withTags(s.directTags(settings, "containers", repo), append(beforeRestoreTags(ctx), imageTags(in)...))
+	databases := s.watchSQLiteFiles(settings, tg.ID, selectionFP)
 	reader := func(root string) backup.Restic {
 		m := readMode
 		m.Root = root
-		return &resticAdapter{engine: step.engine, mode: m, selectionFP: selectionFP, extraTags: readerTags, missing: selectedFoldersGone(selection, configured, effective)}
+		return &resticAdapter{engine: step.engine, mode: m, selectionFP: selectionFP, extraTags: readerTags, missing: selectedFoldersGone(selection, configured, effective), watch: databases}
 	}
 	var snapshot backup.ContainerSnapshot
 	if plan != nil {
@@ -7721,6 +7722,11 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 			log.Printf("api: backup: %v", err)
 		}
 	}
+	steps.enter("checking its database files")
+	s.checkSQLiteFiles(ctx, sqliteCheck{
+		engine: step.engine, repo: repo, mode: mode, settings: settings,
+		targetID: tg.ID, runID: runs.id, snapshotID: sum.SnapshotID, watch: databases,
+	})
 	steps.enter("applying retention")
 	// The dumps are their own retention series, forgotten without a prune so
 	// the container's pass below reclaims both at once.
@@ -13282,6 +13288,8 @@ type resticAdapter struct {
 	// run found gone or emptied, and whether a run that reads nothing is news.
 	missing    string
 	watchEmpty bool
+	// watch looks at the item's database files around the read.
+	watch *sqliteWatch
 }
 
 var (
@@ -13305,7 +13313,11 @@ func nativePaths(ps []string) []string {
 }
 
 func (a *resticAdapter) Backup(ctx context.Context, repo string, paths, tags []string, excludes ...string) (backup.Summary, error) {
-	sum, err := a.engine.Backup(ctx, repo, nativePaths(paths), withTags(tags, a.extraTags), a.mode, nativePaths(excludes)...)
+	var sum restic.Summary
+	err := a.watch.during(a.mode.Root, func() (err error) {
+		sum, err = a.engine.Backup(ctx, repo, nativePaths(paths), withTags(tags, a.extraTags), a.mode, nativePaths(excludes)...)
+		return err
+	})
 	if err != nil {
 		return backup.Summary{}, err
 	}
@@ -16162,7 +16174,7 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		MaxFileSize: set.MaxFileSize,
 	})
 	excludes := s.fileSetExcludes(set.Excludes, anchored)
-	runs := notedRuns{runsAdapter: runsAdapter{st: s.store, ctx: ctx, svc: s, cancelKey: "files:" + set.Name}}
+	noted := notedRuns{runsAdapter: runsAdapter{st: s.store, ctx: ctx, svc: s, cancelKey: "files:" + set.Name}}
 	inside, err := s.reposInsideFolders(settings, repo, present)
 	if err != nil {
 		return backup.Summary{}, fmt.Errorf("files backup: %q: %w", set.Name, err)
@@ -16171,8 +16183,10 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		excludes = append(excludes, restic.EscapeGlob(p))
 	}
 	if len(inside) > 0 {
-		runs.note = store.NoteRepoLeftOut + ": " + s.shownPaths(strings.Join(inside, ", "), ", ")
+		noted.note = store.NoteRepoLeftOut + ": " + s.shownPaths(strings.Join(inside, ", "), ", ")
 	}
+	runs := &runIDRecorder{Runs: noted}
+	databases := s.watchSQLiteFiles(settings, set.ID, selectionFP)
 	sum, err := backup.BackupFileSetDir(fctx, backup.FileSetBackupDeps{
 		SourceDir:   src,
 		SourcePaths: present,
@@ -16182,7 +16196,7 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		Excludes:    excludes,
 		Restic: &resticAdapter{
 			engine: step.engine, mode: mode, selectionFP: selectionFP, extraTags: withTags(s.directTags(settings, "files", repo), beforeRestoreTags(ctx)),
-			missing: strings.Join(missing, ", "), watchEmpty: true,
+			missing: strings.Join(missing, ", "), watchEmpty: true, watch: databases,
 		},
 		Runs: runs,
 	})
@@ -16192,6 +16206,10 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		return backup.Summary{}, err
 	}
 	s.queueFirstProbe(set.ID)
+	s.checkSQLiteFiles(ctx, sqliteCheck{
+		engine: step.engine, repo: repo, mode: mode, settings: settings,
+		targetID: set.ID, runID: runs.id, snapshotID: sum.SnapshotID, watch: databases,
+	})
 	s.applyRetention(ctx, repo, settings, mode, tagIdentity("fileset:"+set.Name), "files", anomalyScope{Kind: anomalyScopeItem, ID: set.ID})
 	s.relaxAfterBackup(ctx, "files", repo)
 	s.replicateOffsite(ctx, "files", settings, repo, "fileset:"+set.Name)

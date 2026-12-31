@@ -4525,6 +4525,21 @@ ALTER TABLE android_runs ADD COLUMN error_count INTEGER NOT NULL DEFAULT 0;`,
 		alreadySatisfied: columnPresent("start_tests", "dump_id"),
 		sql:              `ALTER TABLE start_tests ADD COLUMN dump_id TEXT NOT NULL DEFAULT '';`,
 	},
+	{
+		version: sqliteFilesMigration,
+		name:    "database_files",
+		sql: `CREATE TABLE IF NOT EXISTS database_files (
+  target_id TEXT NOT NULL, path TEXT NOT NULL,
+  checked_at INTEGER NOT NULL DEFAULT 0, content TEXT NOT NULL DEFAULT '',
+  run_id TEXT NOT NULL DEFAULT '', run_at INTEGER NOT NULL DEFAULT 0,
+  problem TEXT NOT NULL DEFAULT '', bad_run_id TEXT NOT NULL DEFAULT '',
+  last_good_run_id TEXT NOT NULL DEFAULT '', last_good_at INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (target_id, path)
+);
+CREATE TABLE IF NOT EXISTS database_listings (
+  target_id TEXT PRIMARY KEY, listed_at INTEGER NOT NULL, selection TEXT NOT NULL
+);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -5569,3 +5584,7 @@ const androidChecksMigration = passwordKeysMigration + 3
 
 // startTestDumpMigration records which database dump a start test loaded.
 const startTestDumpMigration = androidChecksMigration + 2
+
+// sqliteFilesMigration keeps what the checks of the SQLite files in the backups
+// found.
+const sqliteFilesMigration = startTestDumpMigration + 1
