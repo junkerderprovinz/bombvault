@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"os"
 	"os/exec"
@@ -2406,8 +2407,12 @@ func commandRunError(args []string, runErr error, stderr string) error {
 // stderrError is the concise, path-scrubbed error runError returns.
 func stderrError(args []string, stderr string) error {
 	sub := subcommand(args)
+	reason := lastReason(stderr)
+	if sub == "check" && strings.Contains(reason, damageTally) {
+		reason = checkReason(reason, stderr)
+	}
 	msg := fmt.Sprintf("restic %s failed", sub)
-	if reason := lastReason(stderr); reason != "" {
+	if reason != "" {
 		msg = fmt.Sprintf("restic %s failed: %s", sub, reason)
 	}
 	// A restore whose only errors were ownership or metadata permission errors on
@@ -2441,7 +2446,11 @@ type repoDamagedErr struct{ msg string }
 func (e *repoDamagedErr) Error() string        { return e.msg }
 func (e *repoDamagedErr) Is(target error) bool { return target == ErrRepoDamaged }
 
-var damageMarkers = []string{"repository contains errors", "config or key"}
+// damageTally is how restic ends a check that met any error, a lost connection
+// included.
+const damageTally = "repository contains errors"
+
+var damageMarkers = []string{damageTally, "config or key"}
 
 // notReadMarkers are the traces of a file that did not arrive whole, which
 // restic counts among the errors of the repository.
@@ -2451,12 +2460,58 @@ var notReadMarkers = []string{
 	"name resolution", "context deadline exceeded", "context canceled", "permission denied", "forbidden", "unauthorized",
 }
 
+func containsMarker(s string, markers []string) bool {
+	lower := strings.ToLower(s)
+	return slices.ContainsFunc(markers, func(m string) bool { return strings.Contains(lower, m) })
+}
+
 // checkFoundDamage reports whether a failed check says that the repository is
-// damaged. A file it could not fetch leaves that open.
+// damaged. A file it could not fetch leaves that open, unless it names a
+// damaged pack as well.
 func checkFoundDamage(stderr string) bool {
-	lower := strings.ToLower(stderr)
-	has := func(marker string) bool { return strings.Contains(lower, marker) }
-	return slices.ContainsFunc(damageMarkers, has) && !slices.ContainsFunc(notReadMarkers, has)
+	return len(damagedPacks(stderr)) > 0 || containsMarker(stderr, damageMarkers) && !containsMarker(stderr, notReadMarkers)
+}
+
+// damagedPackRe finds the line restic check writes for a pack that is missing,
+// cut short or has broken contents.
+var damagedPackRe = regexp.MustCompile(`(?m)^pack ([0-9a-f]{64})(?:: | contains \d+ errors: ).*$`)
+
+// damagedPacks are the packs a check found damaged, without those it only
+// failed to fetch.
+func damagedPacks(stderr string) []string {
+	var ids []string
+	for _, m := range damagedPackRe.FindAllStringSubmatch(stderr, -1) {
+		if !containsMarker(m[0], notReadMarkers) && !slices.Contains(ids, m[1]) {
+			ids = append(ids, m[1])
+		}
+	}
+	return ids
+}
+
+// maxNamedPacks keeps the reason below the length a run record stores.
+const maxNamedPacks = 3
+
+// checkReason says what stands behind restic's closing tally: the damaged
+// packs, or the first line that names a damaged snapshot or a file that did not
+// arrive.
+func checkReason(tally, stderr string) string {
+	if ids := damagedPacks(stderr); len(ids) > 0 {
+		named := ids[:min(len(ids), maxNamedPacks)]
+		more := ""
+		if rest := len(ids) - len(named); rest > 0 {
+			more = fmt.Sprintf(", +%d more", rest)
+		}
+		return tally + " (damaged packs: " + strings.Join(named, ", ") + more + ")"
+	}
+	for line := range strings.Lines(stderr) {
+		if strings.Contains(line, "retrying after") {
+			continue
+		}
+		if snapshotDamagedRe.MatchString(line) || containsMarker(line, notReadMarkers) {
+			return lastReason(line)
+		}
+	}
+	return tally
 }
 
 // snapshotDamagedRe finds the snapshot restic names when it cannot load one,
@@ -3566,7 +3621,7 @@ func (r Restic) Forget(ctx context.Context, repo string, snapshotIDs []string, p
 // (`restic check`). It returns nil when the repo is healthy, or a scrubbed error
 // describing the problem.
 func (r Restic) Check(ctx context.Context, repo string, m Mode) error {
-	return r.runCounted(ctx, CheckArgs(repo, m), m)
+	return r.runCheck(ctx, repo, CheckArgs(repo, m), m)
 }
 
 // CheckData runs a restore-readiness drill: `restic check
@@ -3574,7 +3629,19 @@ func (r Restic) Check(ctx context.Context, repo string, m Mode) error {
 // real pack data (not just metadata). It returns nil when the checked data is
 // intact, or a scrubbed error describing the corruption.
 func (r Restic) CheckData(ctx context.Context, repo string, sample Sample, m Mode) error {
-	return r.runCounted(ctx, CheckDataArgs(repo, sample, m), m)
+	return r.runCheck(ctx, repo, CheckDataArgs(repo, sample, m), m)
+}
+
+// runCheck tells a drive pulled during the check from damage. restic reads the
+// empty folder it leaves behind as a repository that lost all its packs.
+func (r Restic) runCheck(ctx context.Context, repo string, args []string, m Mode) error {
+	err := r.runCounted(ctx, args, m)
+	if errors.Is(err, ErrRepoDamaged) && !IsRemoteRepo(repo) {
+		if _, statErr := os.Stat(filepath.Join(hostfs.Native(repo), "config")); errors.Is(statErr, fs.ErrNotExist) {
+			return errors.New("restic check failed: the storage location went away during the check")
+		}
+	}
+	return err
 }
 
 // ForgetPolicy applies a keep-policy to the repo. An inert policy (no keep

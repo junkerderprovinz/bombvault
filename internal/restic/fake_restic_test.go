@@ -77,6 +77,10 @@ func TestMain(m *testing.M) {
 			fmt.Fprintln(os.Stderr, `failed to load snapshot c54c84f7: LoadRaw(<snapshot/c54c84f7cf>): invalid data returned`)
 		}
 		os.Exit(1)
+	case "pack-missing":
+		fmt.Fprintln(os.Stderr, "pack "+strings.Repeat("a", 64)+": does not exist")
+		fmt.Fprintln(os.Stderr, "Fatal: repository contains errors")
+		os.Exit(1)
 	case "restore-unwritten", "restore-owner-only":
 		fakeRestoreAnswer(os.Getenv(fakeResticEnv))
 	case "vss-fails", "vss-then-locked", "vss-volume", "locked":
@@ -228,6 +232,30 @@ func TestADamagedSnapshotFailsTheListingAndNamesTheSnapshot(t *testing.T) {
 		damaged, ok := errors.AsType[*SnapshotDamagedError](err)
 		if !ok || damaged.ID != "c54c84f7" {
 			t.Fatalf("%s: err = %#v, want the damaged snapshot c54c84f7", name, err)
+		}
+	}
+}
+
+func TestACheckWhoseDriveWasPulledFindsNoDamage(t *testing.T) {
+	r := Restic{Bin: os.Args[0]}
+	t.Setenv(fakeResticEnv, "pack-missing")
+	repo := t.TempDir()
+	config := filepath.Join(repo, "config")
+	if err := os.WriteFile(config, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.CheckData(context.Background(), repo, Sample{Percent: 5}, Mode{}); !errors.Is(err, ErrRepoDamaged) {
+		t.Fatalf("err = %v, want ErrRepoDamaged", err)
+	}
+	if err := os.Remove(config); err != nil {
+		t.Fatal(err)
+	}
+	for name, err := range map[string]error{
+		"check":           r.Check(context.Background(), repo, Mode{}),
+		"check with data": r.CheckData(context.Background(), repo, Sample{Percent: 5}, Mode{}),
+	} {
+		if err == nil || errors.Is(err, ErrRepoDamaged) || !strings.Contains(err.Error(), "the storage location went away") {
+			t.Errorf("%s: err = %v, want the storage location gone", name, err)
 		}
 	}
 }
