@@ -273,7 +273,9 @@ function PeerCard({
               <Button label={t("fleet.details")} labelKey="fleet.details" glyph={<IconInfo />} tone="neutral" onClick={onDetails} />
             )}
             {paired && instance.app && (
-              <Button label={t("phonePlan.open")} labelKey="phonePlan.open" glyph={<IconSchedules />} tone="neutral" onClick={onDetails} />
+              <span data-new="phone-plan-from-server" className="flex">
+                <Button label={t("phonePlan.open")} labelKey="phonePlan.open" glyph={<IconSchedules />} tone="neutral" onClick={onDetails} />
+              </span>
             )}
             {/* A phone's window holds its plan alone, so the card carries the button the window has for an instance. */}
             {paired && instance.app && <ForgetKeyButton memberId={instance.memberId} />}

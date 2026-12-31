@@ -94,6 +94,7 @@ export function AnomalyCard({
             disabled={busy?.anomalyRetentionHold}
             shakeNonce={shake?.anomalyRetentionHold}
             pulseNonce={pulse?.anomalyRetentionHold}
+            newId="damaged-sqlite"
           />
 
           <div className="flex flex-col gap-1 text-xs text-stone-textSub">

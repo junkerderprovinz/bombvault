@@ -29,6 +29,9 @@ interface Placed {
   /** The element is there in the desktop app only, so a server's page marks
    *  neither it nor the way to it. */
   desktop?: boolean;
+  /** The element is there on a server only, so the desktop app marks neither
+   *  it nor the way to it. */
+  server?: boolean;
   /** The page is closed to a paired phone's session, so that session neither
    *  lists nor counts the change. */
   unpaired?: boolean;
@@ -75,6 +78,49 @@ export const RELEASES: Release[] = [
         where: ["nav.settings", "settings.tab.look"],
         way: ["/settings", "/settings/look"],
         text: "whatsNew.signInPicture",
+      },
+      {
+        id: "more-dumps",
+        page: "/settings/general",
+        where: ["nav.settings", "settings.tab.general"],
+        way: ["/settings", "/settings/general"],
+        server: true,
+        text: "whatsNew.moreDumps",
+      },
+      // Start test shows under Trial restore once that is on.
+      {
+        id: "start-test-dump",
+        page: "/settings/integrity",
+        where: ["nav.settings", "activityLog.typeVerify"],
+        way: ["/settings", "/settings/integrity", "trial-restore"],
+        server: true,
+        text: "whatsNew.startTestDump",
+      },
+      {
+        id: "damaged-sqlite",
+        page: "/settings/integrity",
+        where: ["nav.settings", "activityLog.typeVerify"],
+        way: ["/settings", "/settings/integrity"],
+        text: "whatsNew.damagedSqlite",
+      },
+      {
+        id: "nearly-all-programs",
+        page: "/backups",
+        where: ["backups.title"],
+        way: ["/backups", "add-entry"],
+        desktop: true,
+        text: "whatsNew.nearlyAllPrograms",
+      },
+      // The button stands on the card of a paired phone, and another phone's
+      // session may not use it.
+      {
+        id: "phone-plan-from-server",
+        page: "/instances",
+        where: ["instances.title"],
+        way: TO_INSTANCES,
+        unpaired: true,
+        server: true,
+        text: "whatsNew.phonePlanFromServer",
       },
     ],
   },

@@ -208,7 +208,10 @@ export function WhatsNewDots() {
   const isDesktop = useIsDesktop();
   const { unseen, absent } = useWhatsNew();
   const marked = useMemo(
-    () => unseen.filter(placed).filter((change) => (isDesktop || !change.wide) && (!change.app || inApp()) && (!change.desktop || isDesktopApp())),
+    () =>
+      unseen
+        .filter(placed)
+        .filter((change) => (isDesktop || !change.wide) && (!change.app || inApp()) && (isDesktopApp() ? !change.server : !change.desktop)),
     [isDesktop, unseen]
   );
   const [spots, setSpots] = useState<Spot[]>([]);

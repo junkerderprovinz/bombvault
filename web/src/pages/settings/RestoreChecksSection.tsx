@@ -55,13 +55,15 @@ export function RestoreChecksSection({
     <Card title={t("verify.autoChecks")} hueIndex={hueIndex}>
       <Rows>
         <SettingRow label={t("verify.trialRestore")} hint={t("verify.trialRestoreHint")} newId="weekly-check">
-          <PlanButton
-            label={t("verify.trialRestore")}
-            value={settings.drillsEnabled ? settings.drillsSchedule : "off"}
-            onChange={setDrills}
-            disabled={busy?.drillsEnabled}
-            hueIndex={hueIndex}
-          />
+          <span data-new-way={settings.containersEnabled && !settings.drillsEnabled ? "trial-restore" : undefined} className="flex min-w-0">
+            <PlanButton
+              label={t("verify.trialRestore")}
+              value={settings.drillsEnabled ? settings.drillsSchedule : "off"}
+              onChange={setDrills}
+              disabled={busy?.drillsEnabled}
+              hueIndex={hueIndex}
+            />
+          </span>
         </SettingRow>
         {settings.drillsEnabled && (
           <div className="flex flex-col gap-4 py-3 ps-4">
@@ -83,6 +85,7 @@ export function RestoreChecksSection({
                 onChange={(v) => update({ startTestEnabled: v })}
                 shakeNonce={shake?.startTestEnabled}
                 pulseNonce={pulse?.startTestEnabled}
+                newId="start-test-dump"
               />
             )}
             <SettingRow label={t("verify.subsetPct")} hint={t("verify.subsetPctHint")} compact>

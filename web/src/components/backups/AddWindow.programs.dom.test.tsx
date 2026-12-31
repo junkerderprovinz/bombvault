@@ -115,6 +115,13 @@ describe("one program", () => {
     expect(choice().disabled).toBe(false);
   });
 
+  it("carries its two changes on the entry and on its icon", async () => {
+    await open();
+    const icon = choice().querySelector('[data-new="nearly-all-programs"]');
+    expect(icon?.querySelector("svg")).not.toBeNull();
+    expect(choice().closest('[data-new="browser-mail"]')).not.toBeNull();
+  });
+
   it("cannot be chosen where none was found", async () => {
     await open([]);
     expect(choice().disabled).toBe(true);

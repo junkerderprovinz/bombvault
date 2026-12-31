@@ -81,6 +81,12 @@ describe("AnomalyCard", () => {
     expect(save).toHaveBeenCalledWith("anomalyRetentionHold", false);
   });
 
+  it("marks the hold switch as the place of damaged SQLite files", () => {
+    renderCard();
+    const row = document.querySelector('[data-new="damaged-sqlite"]');
+    expect(row?.contains(screen.getByRole("switch", { name: en["anomaly.settings.holdToggle"] }))).toBe(true);
+  });
+
   it("saves a new sensitivity and a new notification minimum", async () => {
     const { save } = renderCard();
     await pick(en["anomaly.settings.sensitivity"], en["anomaly.sensitivity.strict"]);
