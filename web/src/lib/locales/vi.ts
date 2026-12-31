@@ -6501,7 +6501,6 @@ const vi: Partial<Translations> = {
   "restoreRequest.settled": "Yêu cầu này đã được trả lời hoặc đã hết hạn.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Bất thường hoặc đang chờ",
-  "runsBand.legendOrder": "Mười lần chạy gần nhất, mới nhất ở bên phải",
   "runsBand.dayToday": "Hôm nay",
   "runsBand.dayYesterday": "Hôm qua",
   "runsBand.dayRuns": "Số lần chạy: {n}",

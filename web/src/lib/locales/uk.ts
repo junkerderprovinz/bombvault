@@ -6509,7 +6509,6 @@ const uk: Partial<Translations> = {
   "restoreRequest.settled": "На цей запит уже відповіли, або він спливув.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Аномалія або очікування",
-  "runsBand.legendOrder": "Останні десять запусків, найновіший праворуч",
   "runsBand.dayToday": "Сьогодні",
   "runsBand.dayYesterday": "Вчора",
   "runsBand.dayRuns": "Запуски: {n}",

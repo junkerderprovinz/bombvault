@@ -63,7 +63,6 @@ export function RunLegend() {
           {label}
         </span>
       ))}
-      <span className="ms-auto">{t("runsBand.legendOrder")}</span>
     </div>
   );
 }

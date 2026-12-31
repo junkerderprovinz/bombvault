@@ -6501,7 +6501,6 @@ const ja: Partial<Translations> = {
   "restoreRequest.settled": "このリクエストはすでに回答済みか、失効しています。",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "異常または待機中",
-  "runsBand.legendOrder": "直近10回の実行、右が最新",
   "runsBand.dayToday": "今日",
   "runsBand.dayYesterday": "昨日",
   "runsBand.dayRuns": "実行: {n}",

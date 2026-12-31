@@ -6510,7 +6510,6 @@ const tr: Partial<Translations> = {
   "restoreRequest.settled": "Bu isteğe zaten yanıt verilmiş ya da süresi dolmuş.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anormallik veya bekliyor",
-  "runsBand.legendOrder": "Son on çalıştırma, en yenisi sağda",
   "runsBand.dayToday": "Bugün",
   "runsBand.dayYesterday": "Dün",
   "runsBand.dayRuns": "Çalıştırmalar: {n}",

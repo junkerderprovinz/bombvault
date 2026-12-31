@@ -6501,7 +6501,6 @@ const ko: Partial<Translations> = {
   "restoreRequest.settled": "이 요청은 이미 답했거나 만료되었습니다.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "이상 징후 또는 대기 중",
-  "runsBand.legendOrder": "최근 실행 10건, 가장 최근이 오른쪽",
   "runsBand.dayToday": "오늘",
   "runsBand.dayYesterday": "어제",
   "runsBand.dayRuns": "실행: {n}",

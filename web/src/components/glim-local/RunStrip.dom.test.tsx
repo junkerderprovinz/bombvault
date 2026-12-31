@@ -29,6 +29,5 @@ it("says no runs for an entry that has none", () => {
 
 it("names what the colours mean", () => {
   render(<RunLegend />);
-  expect(screen.getByText("Failed")).toBeTruthy();
-  expect(screen.getByText("The last ten runs, newest on the right")).toBeTruthy();
+  for (const label of ["Success", "Anomaly or waiting", "Failed"]) expect(screen.getByText(label)).toBeTruthy();
 });

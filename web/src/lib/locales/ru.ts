@@ -6510,7 +6510,6 @@ const ru: Partial<Translations> = {
   "restoreRequest.settled": "На этот запрос уже ответили, или он истёк.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Аномалия или ожидание",
-  "runsBand.legendOrder": "Последние десять запусков, новейший справа",
   "runsBand.dayToday": "Сегодня",
   "runsBand.dayYesterday": "Вчера",
   "runsBand.dayRuns": "Запуски: {n}",

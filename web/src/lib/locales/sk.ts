@@ -6520,7 +6520,6 @@ const sk: Partial<Translations> = {
   "restoreRequest.settled": "Na túto žiadosť sa už odpovedalo, alebo vypršala.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomália alebo čaká",
-  "runsBand.legendOrder": "Posledných desať behov, najnovší vpravo",
   "runsBand.dayToday": "Dnes",
   "runsBand.dayYesterday": "Včera",
   "runsBand.dayRuns": "Behy: {n}",

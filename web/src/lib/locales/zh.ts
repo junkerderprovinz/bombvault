@@ -6501,7 +6501,6 @@ const zh: Partial<Translations> = {
   "restoreRequest.settled": "此请求已被回复或已失效。",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "异常或等待中",
-  "runsBand.legendOrder": "最近十次运行，最新的在右侧",
   "runsBand.dayToday": "今天",
   "runsBand.dayYesterday": "昨天",
   "runsBand.dayRuns": "运行：{n}",

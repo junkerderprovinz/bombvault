@@ -6510,7 +6510,6 @@ const it: Partial<Translations> = {
   "restoreRequest.settled": "Questa richiesta ha già avuto risposta o è scaduta.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomalia o in attesa",
-  "runsBand.legendOrder": "Le ultime dieci esecuzioni, la più recente a destra",
   "runsBand.dayToday": "Oggi",
   "runsBand.dayYesterday": "Ieri",
   "runsBand.dayRuns": "Esecuzioni: {n}",

@@ -6510,7 +6510,6 @@ const pl: Partial<Translations> = {
   "restoreRequest.settled": "Na tę prośbę już odpowiedziano albo wygasła.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomalia lub oczekiwanie",
-  "runsBand.legendOrder": "Ostatnie dziesięć uruchomień, najnowsze po prawej",
   "runsBand.dayToday": "Dzisiaj",
   "runsBand.dayYesterday": "Wczoraj",
   "runsBand.dayRuns": "Uruchomienia: {n}",

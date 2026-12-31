@@ -6511,7 +6511,6 @@ const el: Partial<Translations> = {
   "restoreRequest.settled": "Αυτό το αίτημα απαντήθηκε ήδη ή έχει λήξει.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Ανωμαλία ή αναμονή",
-  "runsBand.legendOrder": "Οι τελευταίες δέκα εκτελέσεις, η νεότερη δεξιά",
   "runsBand.dayToday": "Σήμερα",
   "runsBand.dayYesterday": "Χθες",
   "runsBand.dayRuns": "Εκτελέσεις: {n}",

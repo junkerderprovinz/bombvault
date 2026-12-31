@@ -6520,7 +6520,6 @@ const bg: Partial<Translations> = {
   "restoreRequest.settled": "На тази заявка вече е отговорено или е изтекла.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Аномалия или изчакване",
-  "runsBand.legendOrder": "Последните десет изпълнения, най-новото вдясно",
   "runsBand.dayToday": "Днес",
   "runsBand.dayYesterday": "Вчера",
   "runsBand.dayRuns": "Изпълнения: {n}",

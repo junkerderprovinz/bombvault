@@ -6519,7 +6519,6 @@ const lt: Partial<Translations> = {
   "restoreRequest.settled": "Į šią užklausą jau atsakyta arba ji nebegalioja.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomalija arba laukia",
-  "runsBand.legendOrder": "Paskutiniai dešimt paleidimų, naujausias dešinėje",
   "runsBand.dayToday": "Šiandien",
   "runsBand.dayYesterday": "Vakar",
   "runsBand.dayRuns": "Paleidimai: {n}",

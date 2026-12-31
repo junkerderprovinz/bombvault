@@ -6520,7 +6520,6 @@ const ms: Partial<Translations> = {
   "restoreRequest.settled": "Permintaan ini sudah dijawab atau sudah tamat tempoh.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomali atau menunggu",
-  "runsBand.legendOrder": "Sepuluh larian terakhir, yang terbaru di sebelah kanan",
   "runsBand.dayToday": "Hari ini",
   "runsBand.dayYesterday": "Semalam",
   "runsBand.dayRuns": "Larian: {n}",

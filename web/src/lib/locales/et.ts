@@ -6520,7 +6520,6 @@ const et: Partial<Translations> = {
   "restoreRequest.settled": "Sellele taotlusele on juba vastatud või see on aegunud.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Kõrvalekalle või ootel",
-  "runsBand.legendOrder": "Viimased kümme käivitust, uusim paremal",
   "runsBand.dayToday": "Täna",
   "runsBand.dayYesterday": "Eile",
   "runsBand.dayRuns": "Käivitusi: {n}",

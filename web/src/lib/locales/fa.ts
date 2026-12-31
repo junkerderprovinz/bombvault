@@ -6520,7 +6520,6 @@ const fa: Partial<Translations> = {
   "restoreRequest.settled": "به این درخواست قبلاً پاسخ داده شده یا منقضی شده است.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "ناهنجاری یا در انتظار",
-  "runsBand.legendOrder": "ده اجرای آخر، جدیدترین سمت راست",
   "runsBand.dayToday": "امروز",
   "runsBand.dayYesterday": "دیروز",
   "runsBand.dayRuns": "اجراها: {n}",
