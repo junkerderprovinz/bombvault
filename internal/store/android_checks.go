@@ -57,3 +57,20 @@ func (r *Repo) SetAndroidAutoCheck(on bool) error {
 	}
 	return nil
 }
+
+// AndroidCheckPercent is how much of a place each check of the phone reads.
+func (r *Repo) AndroidCheckPercent() (int, error) {
+	var percent int
+	if err := r.db.QueryRow(`SELECT check_percent FROM android_settings`).Scan(&percent); err != nil {
+		return 0, fmt.Errorf("AndroidCheckPercent: %w", err)
+	}
+	return percent, nil
+}
+
+// SetAndroidCheckPercent sets how much of a place each check of the phone reads.
+func (r *Repo) SetAndroidCheckPercent(percent int) error {
+	if _, err := r.db.Exec(`UPDATE android_settings SET check_percent = ?`, percent); err != nil {
+		return fmt.Errorf("SetAndroidCheckPercent: %w", err)
+	}
+	return nil
+}

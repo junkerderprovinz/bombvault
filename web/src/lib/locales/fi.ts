@@ -5039,6 +5039,7 @@ const fi: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault huomaa, kun sovelluksen SQLite-tiedosto on vioittunut, ja säilyttää vanhemmat varmuuskopiot, kunnes asia on selvitetty.",
   "whatsNew.nearlyAllPrograms": "Työpöytäsovellus löytää lähes kaikki tietokoneellesi asennetut ohjelmat. Kohdassa ”Yksi ohjelma” valitset, mikä niistä varmuuskopioidaan.",
   "whatsNew.phonePlanFromServer": "Puhelimen kortin painikkeella ”Aikataulu ja valinta” määrität, milloin se varmuuskopioi ja mitä otetaan mukaan. Puhelimessa tämä pitää sallia kerran sovelluksessa.",
+  "whatsNew.phoneCheckAmount": "Puhelimessa voit asettaa, kuinka suuren osan sen varmuuskopioista kukin tarkistus lukee.",
   "whatsNew.desktopApprovesServer": "Työpöytäsovelluksen Pariliitos-sivu näyttää palvelimen, joka odottaa tämän tietokoneen hyväksyntää, ja Hyväksy-painikkeen.",
   "whatsNew.androidSettingsExport": "Android-sovellus tallentaa asetuksesi tiedostoon ja palauttaa ne sieltä.",
   "whatsNew.backupPassword": "Palvelimella säilytettävä varmuuskopioiden salasana sinetöi jokaisen asetusviennin, salasanat ja tunnistetiedot mukaan lukien.",

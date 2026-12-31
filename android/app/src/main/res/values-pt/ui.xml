@@ -742,6 +742,8 @@
     <string name="ui_check_start_fail">Não consegui iniciar a verificação.</string>
     <string name="ui_check_auto">Verificar uma vez por mês</string>
     <string name="ui_check_auto_tip">Depois de um backup, o celular verifica sozinho enquanto está carregando e em um Wi-Fi sem limite de dados. Você só fica sabendo se algo estiver danificado.</string>
+    <string name="ui_check_percent">Amostra de dados</string>
+    <string name="ui_check_percent_tip" formatted="false">Que parte dos seus backups cada verificação lê. Com 1, 2, 4, 5, 10, 20, 25 ou 50%, cada verificação lê a parte seguinte, então com 5% e uma verificação por mês tudo foi lido uma vez após 20 meses. Com qualquer outro valor abaixo de 100%, ela escolhe ao acaso e pode deixar dados sem ler por muito tempo. Com 100%, ela lê tudo todas as vezes. Um valor mais alto encontra danos mais cedo, mas demora mais. Se os seus backups estão em uma nuvem, o celular baixa o que lê, e alguns provedores cobram por isso.</string>
     <string name="ui_yes">Sim</string>
     <string name="ui_no">Não</string>
     <string name="ui_add">Adicionar</string>

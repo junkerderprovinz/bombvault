@@ -41,6 +41,8 @@ When the place is full, **Make room** lists backups you can delete. Protected ba
 
 Once a month, the phone reads back part of your backups and checks that everything is whole. It does so after a backup, while it charges and is on Wi-Fi without a data limit. You only hear about it when something is damaged. To turn this off, use **Check once a month** under **Settings > Storage place**.
 
+**Data sample** in the same place sets how much each check reads, including one you start yourself. It starts at 5%, so with one check a month everything has been read once after 20 months. With values such as 7% or 30%, which don't split everything into equal parts, the check picks at random and can miss things for a long time. At 100%, it reads everything every time. If your backups are in a cloud, the phone downloads what it reads, and some providers charge for that.
+
 ## What is backed up {#plans}
 
 - **Apps you installed.** With root also their data and permissions. Root is full access to the phone. If you never unlocked it yourself, you do not have it. Apps that came with the phone are not backed up.

@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Kontrolü başlatamadım.</string>
     <string name="ui_check_auto">Ayda bir kontrol et</string>
     <string name="ui_check_auto_tip">Yedeklemeden sonra telefon, şarj olurken ve veri sınırı olmayan bir Wi-Fi ağındayken kendiliğinden kontrol eder. Yalnızca bir şey hasarlıysa haberin olur.</string>
+    <string name="ui_check_percent">Veri örneği</string>
+    <string name="ui_check_percent_tip" formatted="false">Her kontrolün yedeklerinin ne kadarını okuduğu. %1, 2, 4, 5, 10, 20, 25 veya 50 ile her kontrol sıradaki bölümü alır, yani %5 ve ayda bir kontrolle 20 ay sonra her şey bir kez okunmuş olur. %100\'ün altındaki diğer değerlerde rastgele seçer ve bazı verileri uzun süre atlayabilir. %100 ile her seferinde her şeyi okur. Daha yüksek bir değer hasarı daha erken bulur ama daha uzun sürer. Yedeklerin bir buluttaysa telefon okuduğunu indirir ve bazı sağlayıcılar bunun için ücret alır.</string>
     <string name="ui_yes">Evet</string>
     <string name="ui_no">Hayır</string>
     <string name="ui_add">Ekle</string>

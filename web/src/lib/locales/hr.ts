@@ -5048,6 +5048,7 @@ const hr: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault primijeti kad je SQLite datoteka neke aplikacije oštećena i čuva starije sigurnosne kopije dok se to ne riješi.",
   "whatsNew.nearlyAllPrograms": "Aplikacija za računalo pronalazi gotovo svaki program instaliran na tvom računalu. Pod „Jedan program“ biraš koji će se kopirati.",
   "whatsNew.phonePlanFromServer": "Pomoću „Raspored i odabir“ na kartici telefona određuješ kada izrađuje sigurnosnu kopiju i što u nju ulazi. Na telefonu to moraš jednom dopustiti u aplikaciji.",
+  "whatsNew.phoneCheckAmount": "Na telefonu možete postaviti koliko njegovih sigurnosnih kopija čita svaka provjera.",
   "whatsNew.desktopApprovesServer": "Stranica Uparivanje u aplikaciji za radnu površinu prikazuje poslužitelj koji čeka odobrenje ovog računala, s gumbom Odobri.",
   "whatsNew.androidSettingsExport": "Android aplikacija sprema tvoje postavke u datoteku i vraća ih iz nje.",
   "whatsNew.backupPassword": "Lozinka sigurnosnih kopija pohranjena na poslužitelju zapečaćuje svaki izvoz postavki, uključujući lozinke i vjerodajnice.",

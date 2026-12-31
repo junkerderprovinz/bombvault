@@ -230,8 +230,8 @@ data class CheckJob(val running: Boolean = false, val repo: String = "", val dam
 /** The last check of a place that came to a result. */
 data class LastCheck(val at: Long, val damaged: Boolean)
 
-/** The checks of a place: the one going on, the last result and whether the phone checks by itself once a month. */
-data class PlaceCheck(val job: CheckJob = CheckJob(), val last: LastCheck? = null, val auto: Boolean = true)
+/** The checks of a place: the one going on, the last result, whether the phone checks by itself once a month and how much each check reads. */
+data class PlaceCheck(val job: CheckJob = CheckJob(), val last: LastCheck? = null, val auto: Boolean = true, val percent: Int = 5)
 
 /** An app of an old phone. [minSdk] and [abis] are what it needs to run, 0 and empty when unknown. */
 data class OldApp(
@@ -616,11 +616,16 @@ class EngineApi(private val transport: Transport) {
             job = CheckJob(job.optBoolean("running"), job.optString("repo"), job.optBoolean("damaged"), failure(job), job.optLong("endedAt")),
             last = o.optJSONObject("last")?.let { LastCheck(it.getLong("at"), it.optBoolean("damaged")) },
             auto = o.optBoolean("auto"),
+            percent = o.optInt("percent"),
         )
     }
 
     suspend fun setAutoCheck(on: Boolean) {
         send("PUT", "/api/android/check", JSONObject().put("auto", on))
+    }
+
+    suspend fun setCheckPercent(percent: Int) {
+        send("PUT", "/api/android/check", JSONObject().put("percent", percent))
     }
 
     /** Hands over the name of this phone and the app's choices, which go along with the next backup for a later move. */

@@ -5037,6 +5037,7 @@ const es: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault detecta cuándo el archivo SQLite de una aplicación está dañado y conserva las copias anteriores hasta que se resuelva.",
   "whatsNew.nearlyAllPrograms": "La aplicación de escritorio encuentra casi todos los programas instalados en tu ordenador. En «Un programa» eliges cuál se copia.",
   "whatsNew.phonePlanFromServer": "Con «Horario y selección» en la tarjeta de un teléfono decides cuándo hace la copia y qué incluye. En el teléfono tienes que permitirlo una vez en la app.",
+  "whatsNew.phoneCheckAmount": "En el móvil puedes ajustar qué parte de sus copias lee cada comprobación.",
   "whatsNew.desktopApprovesServer": "La página Emparejamiento de la aplicación de escritorio muestra un servidor que espera la aprobación de este equipo, con un botón Aprobar.",
   "whatsNew.androidSettingsExport": "La app de Android guarda tus ajustes en un archivo y los recupera de él.",
   "whatsNew.backupPassword": "Una contraseña de las copias guardada en el servidor sella cada exportación de los ajustes, con contraseñas y credenciales incluidas.",

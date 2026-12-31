@@ -5038,6 +5038,7 @@ const ro: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault observă când fișierul SQLite al unei aplicații este deteriorat și păstrează copiile de rezervă mai vechi până se rezolvă.",
   "whatsNew.nearlyAllPrograms": "Aplicația pentru computer găsește aproape orice program instalat pe computerul tău. La „Un program” alegi care să fie copiat.",
   "whatsNew.phonePlanFromServer": "Cu „Programare și selecție” de pe cardul unui telefon stabilești când își face copia de rezervă și ce intră în ea. Pe telefon trebuie să permiți asta o dată în aplicație.",
+  "whatsNew.phoneCheckAmount": "Pe telefon poți seta cât din copiile lui de rezervă citește fiecare verificare.",
   "whatsNew.desktopApprovesServer": "Pagina Împerechere din aplicația desktop arată un server care așteaptă aprobarea acestui computer, cu un buton Aprobă.",
   "whatsNew.androidSettingsExport": "Aplicația Android îți salvează setările într-un fișier și le readuce de acolo.",
   "whatsNew.backupPassword": "O parolă a copiilor de rezervă, păstrată pe server, sigilează fiecare export al setărilor, cu tot cu parole și credențiale.",

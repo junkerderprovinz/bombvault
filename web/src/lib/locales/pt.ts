@@ -5039,6 +5039,7 @@ const pt: Partial<Translations> = {
   "whatsNew.damagedSqlite": "O BombVault repara quando o ficheiro SQLite de uma aplicação está danificado e guarda os backups mais antigos até isso ficar resolvido.",
   "whatsNew.nearlyAllPrograms": "A aplicação de computador encontra quase todos os programas instalados no teu computador. Em «Um programa» escolhes qual entra no backup.",
   "whatsNew.phonePlanFromServer": "Com «Agendamento e seleção» no cartão de um telemóvel defines quando faz o backup e o que inclui. No telemóvel tens de o permitir uma vez na app.",
+  "whatsNew.phoneCheckAmount": "No telemóvel podes definir que parte dos seus backups cada verificação lê.",
   "whatsNew.desktopApprovesServer": "A página Emparelhamento da aplicação de ambiente de trabalho mostra um servidor que aguarda a aprovação deste computador, com um botão Aprovar.",
   "whatsNew.androidSettingsExport": "A app Android guarda as tuas definições num ficheiro e recupera-as de lá.",
   "whatsNew.backupPassword": "Uma palavra-passe dos backups guardada no servidor sela cada exportação das definições, palavras-passe e credenciais incluídas.",

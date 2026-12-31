@@ -715,6 +715,8 @@
     <string name="ui_check_start_fail">검사를 시작하지 못했어요.</string>
     <string name="ui_check_auto">한 달에 한 번 검사</string>
     <string name="ui_check_auto_tip">백업이 끝나면 충전 중이고 데이터 제한이 없는 Wi-Fi에 연결된 동안 휴대폰이 알아서 검사해요. 손상된 것이 있을 때만 알려 드려요.</string>
+    <string name="ui_check_percent">데이터 표본</string>
+    <string name="ui_check_percent_tip" formatted="false">검사할 때마다 백업을 얼마나 읽을지 정해요. 1, 2, 4, 5, 10, 20, 25, 50%에서는 검사할 때마다 다음 부분을 읽으니, 5%로 한 달에 한 번 검사하면 20개월 뒤에 모든 데이터를 한 번씩 읽게 돼요. 100% 미만의 다른 값에서는 무작위로 고르기 때문에 일부를 오랫동안 놓칠 수 있어요. 100%에서는 매번 모두 읽어요. 값이 클수록 손상을 더 빨리 찾지만 시간이 더 걸려요. 백업이 클라우드에 있으면 휴대폰이 읽는 만큼 내려받고, 여기에 요금을 받는 제공업체도 있어요.</string>
     <string name="ui_yes">예</string>
     <string name="ui_no">아니요</string>
     <string name="ui_add">추가</string>

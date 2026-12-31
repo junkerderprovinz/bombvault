@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">En voinut aloittaa tarkistusta.</string>
     <string name="ui_check_auto">Tarkista kerran kuussa</string>
     <string name="ui_check_auto_tip">Varmuuskopion jälkeen puhelin tarkistaa itse, kun se latautuu ja on Wi-Fi-verkossa ilman datarajaa. Kuulet siitä vain, jos jokin on vioittunut.</string>
+    <string name="ui_check_percent">Datanäyte</string>
+    <string name="ui_check_percent_tip" formatted="false">Kuinka suuren osan varmuuskopioistasi kukin tarkistus lukee. Arvoilla 1, 2, 4, 5, 10, 20, 25 ja 50 % jokainen tarkistus ottaa seuraavan osan, joten 5 %:lla ja yhdellä tarkistuksella kuussa kaikki on luettu kerran 20 kuukauden jälkeen. Muilla alle 100 %:n arvoilla se valitsee satunnaisesti ja voi ohittaa jotain pitkään. 100 %:lla se lukee joka kerta kaiken. Suurempi arvo löytää vauriot aiemmin mutta kestää kauemmin. Jos varmuuskopiosi ovat pilvessä, puhelin lataa sen, minkä se lukee, ja jotkin palveluntarjoajat laskuttavat siitä.</string>
     <string name="ui_yes">Kyllä</string>
     <string name="ui_no">Ei</string>
     <string name="ui_add">Lisää</string>

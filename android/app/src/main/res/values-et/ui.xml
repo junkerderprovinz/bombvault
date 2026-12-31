@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Ma ei saanud kontrolli alustada.</string>
     <string name="ui_check_auto">Kontrolli kord kuus</string>
     <string name="ui_check_auto_tip">Pärast varundamist kontrollib telefon ise, kuni see laeb ja on andmemahu piiranguta Wi-Fi-võrgus. Kuuled sellest ainult siis, kui midagi on rikutud.</string>
+    <string name="ui_check_percent">Andmevalim</string>
+    <string name="ui_check_percent_tip" formatted="false">Kui suure osa sinu varukoopiatest iga kontroll loeb. Väärtuste 1, 2, 4, 5, 10, 20, 25 või 50% korral võtab iga kontroll järgmise osa, nii et 5% ja ühe kontrolliga kuus on 20 kuu pärast kõik ühe korra loetud. Muu alla 100% väärtuse korral valib see juhuslikult ja võib midagi kauaks vahele jätta. 100% korral loeb see iga kord kõik. Suurem väärtus leiab kahjustused varem, kuid võtab kauem aega. Kui sinu varukoopiad on pilves, laadib telefon loetava alla ja mõni teenusepakkuja võtab selle eest tasu.</string>
     <string name="ui_yes">Jah</string>
     <string name="ui_no">Ei</string>
     <string name="ui_add">Lisa</string>

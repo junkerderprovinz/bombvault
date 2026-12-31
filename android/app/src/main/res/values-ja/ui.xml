@@ -715,6 +715,8 @@
     <string name="ui_check_start_fail">確認を開始できませんでした。</string>
     <string name="ui_check_auto">月に1回確認する</string>
     <string name="ui_check_auto_tip">バックアップのあと、充電中でデータ制限のないWi-Fiにつながっていれば、スマホが自動で確認します。お知らせするのは、壊れたものが見つかったときだけです。</string>
+    <string name="ui_check_percent">データサンプル</string>
+    <string name="ui_check_percent_tip" formatted="false">確認のたびにバックアップのどれだけを読み取るかを決めます。1、2、4、5、10、20、25、50% では、確認のたびに次の部分へ進むため、5% で月に 1 回なら 20 か月ですべてを一度読み取ります。100% 未満のそれ以外の値ではランダムに選ぶため、長い間読み取られない部分が残ることがあります。100% では毎回すべてを読み取ります。値が大きいほど破損を早く見つけられますが、時間もかかります。バックアップがクラウドにある場合、スマホは読み取る分をダウンロードします。これに料金がかかるプロバイダーもあります。</string>
     <string name="ui_yes">はい</string>
     <string name="ui_no">いいえ</string>
     <string name="ui_add">追加</string>

@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Jeg kunne ikke starte sjekken.</string>
     <string name="ui_check_auto">Sjekk en gang i måneden</string>
     <string name="ui_check_auto_tip">Etter en sikkerhetskopi sjekker telefonen selv, så lenge den lader og er på Wi-Fi uten datagrense. Du hører bare om det hvis noe er skadet.</string>
+    <string name="ui_check_percent">Datautvalg</string>
+    <string name="ui_check_percent_tip" formatted="false">Hvor mye av sikkerhetskopiene dine hver sjekk leser. Med 1, 2, 4, 5, 10, 20, 25 eller 50 % tar hver sjekk den neste delen, så med 5 % og én sjekk i måneden er alt lest én gang etter 20 måneder. Med andre verdier under 100 % velger den tilfeldig og kan hoppe over noe lenge. Med 100 % leser den alt hver gang. En høyere verdi finner skader tidligere, men tar lengre tid. Ligger sikkerhetskopiene dine i en sky, laster telefonen ned det den leser, og noen leverandører tar betalt for det.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nei</string>
     <string name="ui_add">Legg til</string>

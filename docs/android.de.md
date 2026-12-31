@@ -41,6 +41,8 @@ Ist der Speicherort voll, listet **Platz schaffen** Sicherungen auf, die du lös
 
 Einmal im Monat liest das Handy einen Teil deiner Sicherungen zurück und prüft, ob alles heil ist. Das passiert nach einer Sicherung, wenn es lädt und in einem WLAN ohne Datenlimit ist. Du hörst nur davon, wenn etwas beschädigt ist. Abschalten kannst du das mit **Einmal im Monat prüfen** unter **Einstellungen > Speicherort**.
 
+Wie viel jede Prüfung liest, stellst du dort mit **Datenstichprobe** ein, auch für Prüfungen, die du selbst startest. Voreingestellt sind 5 %, bei einer Prüfung im Monat ist also nach 20 Monaten alles einmal gelesen. Bei Werten wie 7 % oder 30 %, die nicht alles in gleiche Teile zerlegen, wählt die Prüfung zufällig und kann manches lange auslassen. Bei 100 % liest sie jedes Mal alles. Liegen deine Sicherungen in einer Cloud, lädt das Handy herunter, was es liest, und manche Anbieter verlangen Geld dafür.
+
 ## Was gesichert wird {#plans}
 
 - **Apps, die du installiert hast.** Mit Root auch ihre Daten und Berechtigungen. Root ist der volle Zugriff auf das Handy. Hast du ihn nie selbst freigeschaltet, hast du ihn nicht. Apps, die schon beim Handy dabei waren, werden nicht gesichert.

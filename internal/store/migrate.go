@@ -4571,6 +4571,12 @@ CREATE TABLE IF NOT EXISTS database_listings (
   PRIMARY KEY (repo, parts)
 );`,
 	},
+	{
+		version:          androidChecksMigration + 7,
+		name:             "android_check_percent",
+		alreadySatisfied: columnPresent("android_settings", "check_percent"),
+		sql:              `ALTER TABLE android_settings ADD COLUMN check_percent INTEGER NOT NULL DEFAULT 5;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

@@ -741,6 +741,8 @@
     <string name="ui_check_start_fail">No he podido iniciar la comprobación.</string>
     <string name="ui_check_auto">Comprobar una vez al mes</string>
     <string name="ui_check_auto_tip">Después de una copia, el móvil comprueba por su cuenta mientras carga y está en una Wi-Fi sin límite de datos. Solo te enteras si hay algo dañado.</string>
+    <string name="ui_check_percent">Muestra de datos</string>
+    <string name="ui_check_percent_tip" formatted="false">Qué parte de tus copias lee cada comprobación. Con 1, 2, 4, 5, 10, 20, 25 o 50 %, cada comprobación toma la parte siguiente, así que con un 5 % y una comprobación al mes todo se ha leído una vez tras 20 meses. Con cualquier otro valor por debajo del 100 %, elige al azar y puede dejar datos sin leer durante mucho tiempo. Con el 100 % lo lee todo cada vez. Un valor más alto encuentra antes los daños, pero tarda más. Si tus copias están en una nube, el móvil descarga lo que lee, y algunos proveedores lo cobran.</string>
     <string name="ui_yes">Sí</string>
     <string name="ui_no">No</string>
     <string name="ui_add">Añadir</string>

@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Jeg kunne ikke starte tjekket.</string>
     <string name="ui_check_auto">Tjek en gang om måneden</string>
     <string name="ui_check_auto_tip">Efter en sikkerhedskopi tjekker telefonen selv, så længe den lader og er på Wi-Fi uden datagrænse. Du hører kun om det, hvis noget er beskadiget.</string>
+    <string name="ui_check_percent">Datastikprøve</string>
+    <string name="ui_check_percent_tip" formatted="false">Hvor meget af dine sikkerhedskopier hvert tjek læser. Ved 1, 2, 4, 5, 10, 20, 25 eller 50 % tager hvert tjek den næste del, så ved 5 % og ét tjek om måneden er alt læst én gang efter 20 måneder. Ved andre værdier under 100 % vælger det tilfældigt og kan springe noget over i lang tid. Ved 100 % læser det alt hver gang. En højere værdi finder skader tidligere, men tager længere tid. Ligger dine sikkerhedskopier i en sky, henter telefonen det, den læser, og nogle udbydere tager betaling for det.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nej</string>
     <string name="ui_add">Tilføj</string>

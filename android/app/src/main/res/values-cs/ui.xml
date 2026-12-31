@@ -754,6 +754,8 @@
     <string name="ui_check_start_fail">Kontrolu se mi nepodařilo spustit.</string>
     <string name="ui_check_auto">Kontrolovat jednou za měsíc</string>
     <string name="ui_check_auto_tip">Po záloze telefon kontroluje sám, dokud se nabíjí a je na Wi-Fi bez datového limitu. Dozvíš se o tom, jen když je něco poškozené.</string>
+    <string name="ui_check_percent">Vzorek dat</string>
+    <string name="ui_check_percent_tip" formatted="false">Jak velkou část tvých záloh každá kontrola přečte. Při 1, 2, 4, 5, 10, 20, 25 nebo 50 % vezme každá kontrola další část, takže při 5 % a jedné kontrole měsíčně je po 20 měsících všechno jednou přečtené. Při jiné hodnotě pod 100 % vybírá náhodně a něco může dlouho vynechávat. Při 100 % přečte pokaždé všechno. Vyšší hodnota najde poškození dříve, ale trvá déle. Pokud máš zálohy v cloudu, telefon stahuje to, co čte, a někteří poskytovatelé si za to účtují peníze.</string>
     <string name="ui_yes">Ano</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Přidat</string>

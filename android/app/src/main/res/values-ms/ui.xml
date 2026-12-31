@@ -715,6 +715,8 @@
     <string name="ui_check_start_fail">Saya tidak dapat memulakan pemeriksaan.</string>
     <string name="ui_check_auto">Periksa sebulan sekali</string>
     <string name="ui_check_auto_tip">Selepas sandaran, telefon memeriksa sendiri selagi ia dicas dan berada pada Wi-Fi tanpa had data. Anda hanya diberitahu jika ada yang rosak.</string>
+    <string name="ui_check_percent">Sampel data</string>
+    <string name="ui_check_percent_tip" formatted="false">Berapa banyak sandaran anda yang dibaca oleh setiap semakan. Dengan 1, 2, 4, 5, 10, 20, 25 atau 50%, setiap semakan mengambil bahagian seterusnya, jadi pada 5% dengan satu semakan sebulan semuanya telah dibaca sekali selepas 20 bulan. Dengan nilai lain di bawah 100%, semakan memilih secara rawak dan boleh terlepas sesuatu untuk masa yang lama. Pada 100%, semuanya dibaca setiap kali. Nilai yang lebih tinggi menemui kerosakan lebih awal tetapi mengambil masa lebih lama. Jika sandaran anda berada dalam awan, telefon memuat turun apa yang dibacanya, dan sesetengah penyedia mengenakan bayaran untuk itu.</string>
     <string name="ui_yes">Ya</string>
     <string name="ui_no">Tidak</string>
     <string name="ui_add">Tambah</string>

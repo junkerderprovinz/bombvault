@@ -2,18 +2,26 @@ package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.CheckJob
 import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.Failure
 import bombvault.halleluja.design.engine.LastCheck
 import bombvault.halleluja.design.engine.PlaceCheck
+import bombvault.halleluja.design.engine.Reply
+import bombvault.halleluja.design.engine.Transport
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CheckModelTest {
     private fun answer(running: Boolean, damaged: Boolean = false, error: String = "", endedAt: Long = 0, last: String = "") =
-        """{"ok":true,"auto":true$last,"check":{"running":$running,"repo":"r1","damaged":$damaged,"error":"$error","endedAt":$endedAt}}"""
+        """{"ok":true,"auto":true,"percent":5$last,"check":{"running":$running,"repo":"r1","damaged":$damaged,"error":"$error","endedAt":$endedAt}}"""
 
     private fun last(at: Long, damaged: Boolean) = ""","last":{"at":$at,"damaged":$damaged,"automatic":true}"""
 
@@ -55,5 +63,38 @@ class CheckModelTest {
         m.setAuto(false)
         assertEquals(false, engine.bodies("PUT /api/android/check").single().getBoolean("auto"))
         assertFalse(m.state.value.auto)
+    }
+
+    @Test
+    fun theShareIsSetWithoutTheSwitch() = runBlocking {
+        val engine = FakeEngine("PUT /api/android/check" to """{"ok":true}""")
+        val m = model(engine)
+        m.setPercent(40)
+        assertEquals("""{"percent":40}""", engine.bodies("PUT /api/android/check").single().toString())
+        assertEquals(40, m.state.value.percent)
+    }
+
+    @Test
+    fun aShareTheEngineRefusesIsNotShown() = runBlocking {
+        val m = model(FakeEngine("PUT /api/android/check" to """{"ok":false,"error":"no"}"""))
+        assertThrows(EngineRefused::class.java) { runBlocking { m.setPercent(40) } }
+        assertEquals(5, m.state.value.percent)
+    }
+
+    @Test
+    fun theLastOfTwoSharesTypedInARowStays() = runBlocking {
+        val sent = mutableListOf<Int>()
+        val slowAtFirst = object : Transport {
+            override suspend fun send(method: String, path: String, body: String?): Reply {
+                val percent = JSONObject(body!!).getInt("percent")
+                if (percent == 2) delay(20)
+                sent += percent
+                return Reply(200, """{"ok":true}""")
+            }
+        }
+        val m = CheckModel(EngineApi(slowAtFirst), phoneStore())
+        listOf(launch { m.setPercent(2) }, launch { m.setPercent(25) }).joinAll()
+        assertEquals(listOf(2, 25), sent)
+        assertEquals(25, m.state.value.percent)
     }
 }

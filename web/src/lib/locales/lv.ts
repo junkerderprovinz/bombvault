@@ -5048,6 +5048,7 @@ const lv: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault pamana, ja kādas lietotnes SQLite fails ir bojāts, un patur vecākās rezerves kopijas, līdz tas ir atrisināts.",
   "whatsNew.nearlyAllPrograms": "Datora lietotne atrod gandrīz visas datorā instalētās programmas. Sadaļā “Viena programma” izvēlies, kuru dublēt.",
   "whatsNew.phonePlanFromServer": "Ar “Grafiks un izvēle” tālruņa kartītē iestati, kad tas veido rezerves kopiju un kas tajā nonāk. Tālrunī tas vienreiz jāatļauj lietotnē.",
+  "whatsNew.phoneCheckAmount": "Tālrunī varat iestatīt, cik daudz no tā rezerves kopijām nolasa katra pārbaude.",
   "whatsNew.desktopApprovesServer": "Darbvirsmas lietotnes lapa Pārošana parāda serveri, kas gaida šī datora apstiprinājumu, ar pogu Apstiprināt.",
   "whatsNew.androidSettingsExport": "Android lietotne saglabā tavus iestatījumus failā un atjauno tos no tā.",
   "whatsNew.backupPassword": "Serverī glabātā rezerves kopiju parole noslēdz katru iestatījumu eksportu, arī paroles un akreditācijas datus.",

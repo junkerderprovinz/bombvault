@@ -153,11 +153,11 @@ class EngineApiTest {
     fun aCheckNamesItsPlaceAndSaysHowItWent() = runBlocking {
         val (api, fake) = api(
             "POST /api/android/check" to """{"ok":true}""",
-            "GET /api/android/check?repo=r1" to """{"ok":true,"check":{"running":false,"repo":"r1","damaged":true,"error":"pack 1a is damaged","endedAt":9},"last":{"at":9,"damaged":true},"auto":true}""",
+            "GET /api/android/check?repo=r1" to """{"ok":true,"check":{"running":false,"repo":"r1","damaged":true,"error":"pack 1a is damaged","endedAt":9},"last":{"at":9,"damaged":true},"auto":true,"percent":30}""",
         )
         api.startCheck("r1")
         assertEquals("""{"repo":"r1"}""", fake.sent.single().third)
-        assertEquals(PlaceCheck(CheckJob(repo = "r1", damaged = true, failure = Failure("pack 1a is damaged"), endedAt = 9), LastCheck(9, true)), api.check("r1"))
+        assertEquals(PlaceCheck(CheckJob(repo = "r1", damaged = true, failure = Failure("pack 1a is damaged"), endedAt = 9), LastCheck(9, true), percent = 30), api.check("r1"))
     }
 
     @Test

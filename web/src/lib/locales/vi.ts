@@ -5030,6 +5030,7 @@ const vi: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault nhận ra khi tệp SQLite của một ứng dụng bị hỏng và giữ lại các bản sao lưu cũ hơn cho đến khi giải quyết xong.",
   "whatsNew.nearlyAllPrograms": "Ứng dụng máy tính tìm thấy gần như mọi chương trình đã cài trên máy tính của bạn. Trong “Một chương trình”, bạn chọn chương trình cần sao lưu.",
   "whatsNew.phonePlanFromServer": "Với “Lịch trình và lựa chọn” trên thẻ của điện thoại, bạn đặt khi nào điện thoại sao lưu và sao lưu những gì. Trên điện thoại, bạn cần cho phép việc này một lần trong ứng dụng.",
+  "whatsNew.phoneCheckAmount": "Trên điện thoại, bạn có thể đặt mỗi lần kiểm tra đọc bao nhiêu phần bản sao lưu của máy.",
   "whatsNew.desktopApprovesServer": "Trang Ghép nối của ứng dụng máy tính hiển thị máy chủ đang chờ máy tính này duyệt, kèm nút Duyệt.",
   "whatsNew.androidSettingsExport": "Ứng dụng Android lưu cài đặt của bạn vào một tệp và khôi phục lại từ đó.",
   "whatsNew.backupPassword": "Mật khẩu sao lưu được giữ trên máy chủ niêm phong mọi bản xuất cài đặt, kể cả mật khẩu và thông tin xác thực.",

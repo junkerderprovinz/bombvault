@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Nem tudtam elindítani az ellenőrzést.</string>
     <string name="ui_check_auto">Ellenőrzés havonta egyszer</string>
     <string name="ui_check_auto_tip">Mentés után a telefon magától ellenőriz, amíg tölt és adatkorlát nélküli Wi-Fi-n van. Csak akkor hallasz róla, ha valami megsérült.</string>
+    <string name="ui_check_percent">Adatminta</string>
+    <string name="ui_check_percent_tip" formatted="false">A mentéseid mekkora részét olvassa be egy-egy ellenőrzés. 1, 2, 4, 5, 10, 20, 25 vagy 50% esetén minden ellenőrzés a következő részt veszi, így 5%-nál és havi egy ellenőrzésnél 20 hónap után minden egyszer be lett olvasva. Bármely más, 100% alatti értéknél véletlenszerűen választ, és egyes adatokat sokáig kihagyhat. 100%-nál minden alkalommal mindent beolvas. A magasabb érték hamarabb megtalálja a sérülést, de tovább tart. Ha a mentéseid felhőben vannak, a telefon letölti, amit beolvas, és egyes szolgáltatók ezért díjat kérnek.</string>
     <string name="ui_yes">Igen</string>
     <string name="ui_no">Nem</string>
     <string name="ui_add">Hozzáadás</string>
