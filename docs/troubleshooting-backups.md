@@ -46,7 +46,7 @@ The backup itself is fine. The reason is on the dump's own run:
 
 | Reason | What to do |
 |---|---|
-| Login refused | Check the password variable on the database container, such as `POSTGRES_PASSWORD`. |
+| Login refused | Check the password variable on the database container, such as `POSTGRES_PASSWORD`. For Redis and Valkey, set `REDIS_PASSWORD`. |
 | Missing privileges | Set a real root password instead of a random one. |
 | System tables need an upgrade | Set `MARIADB_AUTO_UPGRADE=1` and restart the container. |
 | No dump tool | Use the official image, or switch the dump off. |
