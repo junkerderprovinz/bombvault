@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 
 import { useLocation } from "react-router-dom";
 
+import { findingWhen } from "../components/anomalies/FindingLine";
 import * as api from "../lib/api";
 import { ATTENTION_CHANGED_EVENT } from "../lib/attention";
 import { en } from "../lib/i18n";
@@ -339,6 +340,18 @@ describe("NeedsCard", () => {
     expect(link.getAttribute("href")).toBe("/anomalies?scope=item:tg-immich");
     expect(row.getByLabelText(en["anomaly.retentionPaused"])).toBeTruthy();
     expect(row.getByRole("button", { name: en["overview.needs.check"] })).toBeTruthy();
+  });
+
+  it("puts the last good backup beside an anomaly's sentence, when one is known", () => {
+    const at = NOW - 3 * DAY;
+    renderCard([
+      { is: "anomaly", finding: finding({ id: "a1", lastGood: { runId: "r1", snapshotId: "s1", at } }) },
+      { is: "anomaly", finding: finding({ id: "a2" }) },
+    ]);
+
+    const [known, unknown] = screen.getAllByTestId("need-anomaly");
+    expect(known.textContent).toContain(en["anomaly.lastGood"].replace("{date}", findingWhen(at)));
+    expect(unknown.textContent).not.toContain(en["anomaly.lastGood"].replace("{date}", ""));
   });
 
   it("says that no backup runs while the key is locked, with both remedies and the way to the emergency", () => {

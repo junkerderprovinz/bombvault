@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 
-import { HeldMark } from "../../components/anomalies/FindingLine";
+import { HeldMark, findingWhen } from "../../components/anomalies/FindingLine";
 import type { MenuAction } from "../../components/backups/ActionMenu";
 import { MoreMenu } from "../../components/backups/MoreMenu";
 import { CopyDecisionActions, useCopyDecisionText } from "../../components/storage/CopyDecision";
@@ -429,6 +429,9 @@ function AnomalyRow({ finding, t, lang }: { finding: AnomalyView; t: T; lang: st
       }
     >
       <p className={WHOLE}>{anomalySentence(finding, t, lang)}</p>
+      {finding.lastGood && (
+        <p className={WHOLE}>{t("anomaly.lastGood").replace("{date}", findingWhen(finding.lastGood.at))}</p>
+      )}
     </Row>
   );
 }

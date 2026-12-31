@@ -4,6 +4,7 @@
 // fails here instead of showing an empty bubble.
 import { describe, expect, it } from "vitest";
 import type { Container, DbEngine } from "./api";
+import { en, type TranslationKey } from "./i18n";
 import {
   coverageKey,
   dbDumpNameOf,
@@ -18,6 +19,7 @@ import {
   isDbDumpIdentity,
   pairsWith,
   remedyKey,
+  remedyText,
   updateWarnKey,
 } from "./dbdump";
 import { RUN_REASON_PREFIXES } from "./runReason";
@@ -67,6 +69,17 @@ describe("remedyKey", () => {
     expect(remedyKey("database dump failed: the dump tool reported an error")).toBe("dbdump.fixDumpData");
     expect(remedyKey("database dump failed: the repository did not accept it")).toBe("dbdump.fixRepository");
     expect(remedyKey("database dump failed: the stored size does not match what was dumped")).toBe("dbdump.fixRepository");
+  });
+
+  it("names the variables of the database that asks for a login", () => {
+    const t = (key: TranslationKey) => en[key];
+    const missing = (engine: string) =>
+      remedyText(`database dump failed: ${engine} asks for a login that is not in the container settings: NOAUTH`, t);
+    expect(missing("Redis")).toMatch(/^Redis asks .*REDIS_PASSWORD/);
+    expect(missing("Valkey")).toMatch(/^Valkey asks .*REDIS_PASSWORD/);
+    expect(missing("MongoDB")).toMatch(/^MongoDB asks .*MONGO_INITDB_ROOT_PASSWORD/);
+    expect(remedyText("database dump failed: no usable credentials in the container settings", t)).not.toMatch(/REDIS|MONGO/);
+    expect(remedyText("cancelled by the user", t)).toBeNull();
   });
 
   it("leaves an error from restic or Docker without advice of ours", () => {

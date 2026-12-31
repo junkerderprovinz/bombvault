@@ -463,6 +463,7 @@ func (a *dbDumpAdapter) Dump(ctx context.Context, req backup.DBDumpRequest) (bac
 // wrote is the truth about the dump unless the helper contradicts it.
 func (a *dbDumpAdapter) decide(ctx, dumpCtx context.Context, req backup.DBDumpRequest, sum restic.Summary, lines []string, err error) (backup.DBDumpResult, error) {
 	res, hasRes := dbdump.ParseResult(lines)
+	engine, _ := dbdump.ParseEngine(req.Plan.Engine)
 	fail := func(reason string) (backup.DBDumpResult, error) {
 		return backup.DBDumpResult{}, &backup.DBDumpError{Reason: reason}
 	}
@@ -485,7 +486,7 @@ func (a *dbDumpAdapter) decide(ctx, dumpCtx context.Context, req backup.DBDumpRe
 	if err == nil && sum.SnapshotID != "" {
 		switch {
 		case hasRes && !res.OK:
-			return a.forget(ctx, req.Repo, sum.SnapshotID, dbDumpReasonText(res.Reason, res.Detail))
+			return a.forget(ctx, req.Repo, sum.SnapshotID, dbDumpReasonText(engine, res.Reason, res.Detail))
 		case hasRes && sum.TotalBytesProcessed != uint64(res.Bytes): //nolint:gosec // G115: ParseResult refuses a negative byte count
 			return a.forget(ctx, req.Repo, sum.SnapshotID, store.ReasonDBDumpMismatch)
 		}
@@ -494,7 +495,7 @@ func (a *dbDumpAdapter) decide(ctx, dumpCtx context.Context, req backup.DBDumpRe
 
 	switch {
 	case hasRes && !res.OK:
-		return fail(dbDumpReasonText(res.Reason, res.Detail))
+		return fail(dbDumpReasonText(engine, res.Reason, res.Detail))
 	case hasRes && res.OK:
 		return fail(store.ReasonDBDumpRepository + ": " + scrubError(err))
 	case err != nil:
@@ -671,7 +672,7 @@ func (s *Service) publishDBDumpStage(key, phase, stage string, startedAt, bytes 
 
 // dbDumpReasonText maps a helper reason id to the one run reason it stands
 // for, with the tool's own message behind it when there is one.
-func dbDumpReasonText(reasonID, detail string) string {
+func dbDumpReasonText(engine dbdump.Engine, reasonID, detail string) string {
 	reason := store.ReasonDBDumpHelper
 	switch reasonID {
 	case dbdump.ReasonAuth:
@@ -685,7 +686,7 @@ func dbDumpReasonText(reasonID, detail string) string {
 	case dbdump.ReasonSecret:
 		reason = store.ReasonDBDumpSecret
 	case dbdump.ReasonNoCredentials:
-		reason = store.ReasonDBDumpNoCredentials
+		reason = missingLoginReason(engine)
 	case dbdump.ReasonNotRunning:
 		reason = store.ReasonDBDumpNotRunning
 	case dbdump.ReasonNeedsUpgrade:
@@ -709,6 +710,20 @@ func dbDumpReasonText(reasonID, detail string) string {
 		return reason + ": " + detail
 	}
 	return reason
+}
+
+// missingLoginReason names the database where the remedy depends on it: each of
+// these takes its login from variables of its own.
+func missingLoginReason(engine dbdump.Engine) string {
+	switch engine {
+	case dbdump.EngineRedis:
+		return store.ReasonDBDumpRedisLogin
+	case dbdump.EngineValkey:
+		return store.ReasonDBDumpValkeyLogin
+	case dbdump.EngineMongoDB:
+		return store.ReasonDBDumpMongoDBLogin
+	}
+	return store.ReasonDBDumpNoCredentials
 }
 
 // forgetDBDumpSeries applies the retention policy to a container's dumps as
@@ -950,6 +965,7 @@ func (s *Service) dbDumpFailedBefore(targetID string, o backup.DBDumpOutcome) bo
 var dbDumpReasonConstants = []string{
 	store.ReasonDBDumpAuth, store.ReasonDBDumpPrivileges, store.ReasonDBDumpUnreachable,
 	store.ReasonDBDumpNoClient, store.ReasonDBDumpSecret, store.ReasonDBDumpNoCredentials,
+	store.ReasonDBDumpRedisLogin, store.ReasonDBDumpValkeyLogin, store.ReasonDBDumpMongoDBLogin,
 	store.ReasonDBDumpNotRunning, store.ReasonDBDumpNeedsUpgrade, store.ReasonDBDumpTimeout,
 	store.ReasonDBDumpBackupCap, store.ReasonDBDumpStalled, store.ReasonDBDumpEmpty,
 	store.ReasonDBDumpIncomplete, store.ReasonDBDumpTool, store.ReasonDBDumpDocker,

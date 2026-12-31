@@ -214,7 +214,7 @@ func TestBrokenSQLiteFileIsReportedWithTheLastGoodBackup(t *testing.T) {
 		t.Fatalf("findings = %+v, %v", page.Anomalies, err)
 	}
 	line := anomalyMessageLine(page.Anomalies[0])
-	for _, want := range []string{"database appdata/sonarr/sonarr.db", "sonarr", "is damaged", "Last good backup: ", "until the file is fine again or you acknowledge this"} {
+	for _, want := range []string{"database appdata/sonarr/sonarr.db", "sonarr", "is damaged. Restore a backup from before that, even if the app still seems to work. Last good backup: ", "until the file is fine again or you acknowledge this"} {
 		if !strings.Contains(line, want) {
 			t.Errorf("message = %q, want %q in it", line, want)
 		}

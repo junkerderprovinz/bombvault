@@ -61,7 +61,7 @@ var rules = []rule{
 	{BucketMissing, []string{"specified bucket does not exist", "nosuchbucket", "bucket does not exist"}},
 	{StorageGone, []string{"the storage location went away", "the storage location disappeared", "the storage location is not on this computer"}},
 	{SourceUnreachable, []string{"backup folders are not reachable right now", "data folders that could not be found"}},
-	{DBDumpLogin, []string{"database dump failed: the database refused the login", "database dump failed: the database user lacks a privilege", "database dump failed: no usable credentials", "database dump failed: a password file could not be read"}},
+	{DBDumpLogin, []string{"database dump failed: the database refused the login", "database dump failed: the database user lacks a privilege", "database dump failed: no usable credentials", "asks for a login that is not in the container settings", "database dump failed: a password file could not be read"}},
 	{DBDumpFailed, []string{"database dump failed"}},
 	{DiskFull, []string{"no space left on device", "disk quota exceeded", "not enough space on the disk", "storagequotaexceeded", "quotalimitreached", "insufficient_space", "insufficient storage"}},
 	{SSHHostKey, []string{"host key verification failed", "remote host identification has changed", "host key differs from the one pinned"}},

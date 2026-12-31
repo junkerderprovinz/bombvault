@@ -45,17 +45,20 @@ Sonarr, Radarr, Home Assistant und viele andere Apps speichern alles in einer ei
 
 Nach einer Sicherung kopiert es die Datenbankdateien aus der Sicherung in den Wiederherstellungsordner und lässt sie dort von SQLite prüfen. Die Datei der App selbst öffnet es nie. Der Fund nennt die Datei und, wenn BombVault sie kennt, die letzte Sicherung, in der sie noch heil war.
 
-Das tust du: Stoppe die App, stelle die letzte gute Sicherung wieder her und starte die App wieder.
+Das tust du: Stoppe die App, stelle die letzte gute Sicherung wieder her und starte die App wieder. Mach das auch dann, wenn die App noch zu laufen scheint. Nennt der Fund keine letzte gute Sicherung, hat BombVault die Datei noch nie heil gesehen oder diese Sicherung nicht mehr. Stell dann eine ältere Sicherung wieder her, starte die App und sichere sie neu. Bleibt der Fund offen, war die Datei auch dort schon beschädigt, und du gehst weiter zurück.
 
-Nicht jede Datei wird nach jeder Sicherung geprüft:
+BombVault prüft eine Datei nur dann erneut, wenn sie sich seit der letzten Prüfung geändert hat. Wie oft, hängt von der Größe der Datei ab und davon, wo ihre Sicherung liegt:
 
-| Datei | Wird geprüft |
-|---|---|
-| Bis 200 MB, an einem lokalen Speicherort | Nach jeder Sicherung, in der sie sich geändert hat |
-| 200 MB bis 4 GB, an einem lokalen Speicherort | Einmal pro Woche. War sie beschädigt, sobald sie sich ändert |
-| Bis 100 MB, an einem entfernten Speicherort | Einmal pro Woche. War sie beschädigt, sobald sie sich ändert |
-| Größer | Nie |
-| Während der Sicherung geändert | Nach der nächsten Sicherung, während der sie unverändert bleibt |
+| Größe der Datei | Sicherung an einem lokalen Speicherort | Sicherung an einem entfernten Speicherort |
+|---|---|---|
+| Bis 100 MB | Nach jeder Sicherung | Einmal pro Woche |
+| 100 MB bis 200 MB | Nach jeder Sicherung | Nie |
+| 200 MB bis 4 GB | Einmal pro Woche | Nie |
+| Größer als 4 GB | Nie | Nie |
+
+Wo in der Tabelle einmal pro Woche steht, wartet BombVault bei einer beschädigten Datei nicht so lange. Es prüft sie schon nach der nächsten Sicherung wieder, in der sie sich geändert hat. So siehst du bald, ob sie wieder heil ist.
+
+Schreibt eine App in ihre Datei, während die Sicherung sie liest, überspringt BombVault die Datei und versucht es nach der nächsten Sicherung noch einmal.
 
 BombVault sucht nach Dateien, die auf `.db`, `.db3`, `.sqlite` oder `.sqlite3` enden, und behält je Eintrag die 200 größten im Blick. Eine neue Datei prüft es ab der zweiten Sicherung. Schreibt eine App ständig, lass BombVault sie [für die Sicherung stoppen](stop-containers.md). Dann lässt sich auch ihre Datei prüfen.
 
@@ -68,6 +71,6 @@ BombVault sucht nach Dateien, die auf `.db`, `.db3`, `.sqlite` oder `.sqlite3` e
 | **Anomalien erkennen** | An | Aus blendet auch die Seite aus. |
 | **Empfindlichkeit** | Ausgewogen | Streng meldet kleinere Änderungen, Nachsichtig nur große. |
 | **Benachrichtigen bei** | Nur kritische Funde | Ab dieser Stufe geht eine Nachricht raus. |
-| **Alte Sicherungen behalten, wenn eine Quelle stark schrumpft oder neu geschrieben wird** | An | Siehe oben. Das gilt auch für beschädigte SQLite-Dateien. |
+| **Alte Sicherungen behalten, solange eine ernste Anomalie offen ist** | An | Ernst heißt verlorene Daten, neu geschriebene Daten oder eine beschädigte SQLite-Datei. |
 
 Ein Eintrag kann in seinem Tab **Prüfung** eine eigene Empfindlichkeit haben.

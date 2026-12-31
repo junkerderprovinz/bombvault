@@ -45,17 +45,20 @@ Sonarr, Radarr, Home Assistant and many other apps keep everything in one SQLite
 
 After a backup, it copies the database files out of the backup into the restore folder and lets SQLite check them there. It never opens the app's own file. The finding names the file and, if BombVault knows it, the last backup in which the file was fine.
 
-What to do: stop the app, restore the last good backup, then start the app again.
+What to do: stop the app, restore the last good backup, then start the app again. Do that even if the app still seems to work. If the finding names no last good backup, BombVault has never seen the file intact or no longer has that backup. Then restore an older backup, start the app and back it up again. If the finding stays open, that backup held the damaged file too, so go further back.
 
-Not every file is checked after every backup:
+BombVault checks a file again only if it has changed since the last check. How often depends on the size of the file and on where its backup is:
 
-| File | Checked |
-|---|---|
-| Up to 200 MB, on a local storage location | After every backup in which it changed |
-| 200 MB to 4 GB, on a local storage location | Once a week, or as soon as it changes if it was damaged |
-| Up to 100 MB, on a remote storage location | Once a week, or as soon as it changes if it was damaged |
-| Larger than that | Never |
-| Changed while the backup was reading it | After the next backup during which it stays unchanged |
+| Size of the file | Backup on a local storage location | Backup on a remote storage location |
+|---|---|---|
+| Up to 100 MB | After every backup | Once a week |
+| 100 MB to 200 MB | After every backup | Never |
+| 200 MB to 4 GB | Once a week | Never |
+| Larger than 4 GB | Never | Never |
+
+Where the table says once a week, BombVault does not wait that long with a damaged file. It checks that file again after the next backup in which it changed, so you soon see whether it is fine again.
+
+If an app writes to its file while the backup reads it, BombVault skips the file and tries again after the next backup.
 
 BombVault looks for files that end in `.db`, `.db3`, `.sqlite` or `.sqlite3`, and watches the 200 largest of each entry. It checks a new file from the second backup on. If an app writes all the time, let BombVault [stop it for the backup](stop-containers.md), and its file can be checked too.
 
@@ -68,6 +71,6 @@ BombVault looks for files that end in `.db`, `.db3`, `.sqlite` or `.sqlite3`, an
 | **Detect anomalies** | On | Off also hides the page. |
 | **Sensitivity** | Balanced | Strict reports smaller changes, Permissive only large ones. |
 | **Send a notification for** | Critical findings only | The lowest level that sends a message. |
-| **Keep old backups when a source shrinks sharply or is rewritten** | On | See above. This includes damaged SQLite files. |
+| **Keep old backups while a serious anomaly is open** | On | Serious means lost data, rewritten data or a damaged SQLite file. |
 
 An entry can have a sensitivity of its own on its **Verify** tab.

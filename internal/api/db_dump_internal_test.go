@@ -312,8 +312,27 @@ func TestDBDumpAdapterReasons(t *testing.T) {
 		})
 	}
 
+	for engine, reason := range map[string]string{
+		"redis":   store.ReasonDBDumpRedisLogin,
+		"valkey":  store.ReasonDBDumpValkeyLogin,
+		"mongodb": store.ReasonDBDumpMongoDBLogin,
+	} {
+		t.Run(engine+" without its password", func(t *testing.T) {
+			eng := &dumpFakeEngine{
+				lines: []string{resultLine(dbdump.Result{V: 1, Reason: dbdump.ReasonNoCredentials, Exit: 1})},
+				err:   errors.New("restic backup: exit status 1"),
+			}
+			req := dumpRequest()
+			req.Plan.Engine = engine
+			res, err := dumpAdapter(eng, &dumpFakeDocker{}).Dump(context.Background(), req)
+			if fail := dumpFailure(t, res, err); fail.Reason != reason {
+				t.Fatalf("reason = %q, want %q", fail.Reason, reason)
+			}
+		})
+	}
+
 	t.Run("an id nothing maps", func(t *testing.T) {
-		if got := dbDumpReasonText("nonsense", ""); got != store.ReasonDBDumpHelper {
+		if got := dbDumpReasonText(dbdump.EnginePostgres, "nonsense", ""); got != store.ReasonDBDumpHelper {
 			t.Fatalf("reason = %q, want %q", got, store.ReasonDBDumpHelper)
 		}
 	})

@@ -177,6 +177,9 @@ const REMEDIES: Record<string, TranslationKey> = {
   "database dump failed: no dump tool found in the container": "dbdump.fixNoClient",
   "database dump failed: a password file could not be read": "dbdump.fixSecret",
   "database dump failed: no usable credentials in the container settings": "dbdump.fixNoCredentials",
+  "database dump failed: Redis asks for a login that is not in the container settings": "dbdump.fixNoCredentialsRedis",
+  "database dump failed: Valkey asks for a login that is not in the container settings": "dbdump.fixNoCredentialsRedis",
+  "database dump failed: MongoDB asks for a login that is not in the container settings": "dbdump.fixNoCredentialsMongo",
   "database dump failed: the database's system tables need an upgrade": "dbdump.fixNeedsUpgrade",
   "database dump failed: time limit reached": "dbdump.fixTimeout",
   "database dump failed: the backup's own time limit was reached": "dbdump.fixBackupCap",
@@ -195,7 +198,7 @@ const REMEDIES: Record<string, TranslationKey> = {
  * remedyKey maps a recorded reason to the advice shown next to it. A reason
  * that carries the tool's own message behind ": " still matches. Cancellations,
  * the success notes, imports and errors from restic or Docker have no advice of
- * ours, and their callers then render no bubble.
+ * ours.
  */
 export function remedyKey(reason: string | null | undefined): TranslationKey | null {
   const text = reason?.trim() ?? "";
@@ -206,4 +209,12 @@ export function remedyKey(reason: string | null | undefined): TranslationKey | n
     if (text.startsWith(failure + ": ")) return key;
   }
   return null;
+}
+
+const ASKING_ENGINE = /^database dump failed: (\S+) asks for a login/;
+
+/** The advice of remedyKey as text, with the name of the engine that asks for a login filled in. */
+export function remedyText(reason: string | null | undefined, t: (key: TranslationKey) => string): string | null {
+  const key = remedyKey(reason);
+  return key && t(key).replace("{engine}", ASKING_ENGINE.exec(reason ?? "")?.[1] ?? "");
 }
