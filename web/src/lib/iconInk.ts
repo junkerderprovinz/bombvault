@@ -98,7 +98,7 @@ function inkShares(dots: Dot[], rgba: Uint8ClampedArray, width: number, ink: str
     const sign = parted.map((p) => unit(((high > 0.5 ? 1 - p : p) - 0.3) / 0.7));
     const cover = sum(sign) / dots.length;
     // A sign as large as its ground is a sheet with a frame around it.
-    if (cover > 0.03 && cover < 0.7) return sign;
+    if (cover > 0.03 && cover < 0.7) return sign.map((s) => 1 - s);
   }
   const bodyIsHigh = Math.abs(high - 0.5) < 0.2 ? ink === WHITE : high > 0.5;
   return parted.map((p) => FAINT + (1 - FAINT) * (bodyIsHigh ? p : 1 - p));

@@ -16,10 +16,19 @@ describe("programMark", () => {
   });
 
   it("shows the logo in its own colours and in one colour on the lit tile", () => {
-    for (const id of ["firefox", "chrome", "edge", "brave", "vivaldi", "opera", "zen", "floorp"]) {
+    for (const id of ["firefox", "chrome", "edge", "brave", "vivaldi", "opera", "floorp"]) {
       const mark = programMark(id, "a")!;
       expect(mark.svg, id).not.toContain("--mark-ink");
       expect(mark.hover, id).toContain("--mark-ink");
+    }
+  });
+
+  it("cuts the sign out of a logo that brings its own tile", () => {
+    for (const id of ["librewolf", "zen"]) {
+      const mark = programMark(id, "a")!;
+      const lit = mark.hover ?? mark.svg;
+      expect(lit, id).toContain("--mark-ink");
+      expect(lit, id).toContain("--mark-cut");
     }
   });
 

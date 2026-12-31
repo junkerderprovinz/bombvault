@@ -61,19 +61,23 @@ describe("the ink of an icon", () => {
     expect([...icon!.pixels.slice(4, 8)]).toEqual([255, 255, 255, 255]);
   });
 
-  it("drops the ground an icon stands on and keeps the sign", () => {
+  it("keeps the ground an icon stands on and cuts the sign out of it", () => {
     expect(drawn(picture("bbbbbb", "bbwwbb", "bbbwbb", "bbbwbb", "bbwwbb", "bbbbbb"), 6)).toEqual([
-      "......",
-      "..##..",
-      "...#..",
-      "...#..",
-      "..##..",
-      "......",
+      "######",
+      "##..##",
+      "###.##",
+      "###.##",
+      "##..##",
+      "######",
     ]);
   });
 
+  it("does the same for a coloured sign on a white ground", () => {
+    expect(drawn(picture("wwww", "wbbw", "wbbw", "wwww"), 4)).toEqual(["####", "#..#", "#..#", "####"]);
+  });
+
   it("tells a sign from a ground of the same lightness by its colour", () => {
-    expect(drawn(picture("GGGG", "GMMG", "GMMG", "GGGG"), 4)).toEqual(["....", ".##.", ".##.", "...."]);
+    expect(drawn(picture("GGGG", "GMMG", "GMMG", "GGGG"), 4)).toEqual(["####", "#..#", "#..#", "####"]);
   });
 
   it("shows a framed sheet with its frame", () => {

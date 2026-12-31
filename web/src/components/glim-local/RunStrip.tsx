@@ -47,7 +47,7 @@ export function RunStrip({ tones }: { tones: RunTone[] }) {
   );
 }
 
-/** What the strip's colours mean. */
+/** What the strip's colours mean, at the end of the list as the strips are. */
 export function RunLegend() {
   const { t } = useT();
   const shown: [RunTone, string][] = [
@@ -56,7 +56,7 @@ export function RunLegend() {
     ["fail", t("run.statusFailed")],
   ];
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-1.5 pt-3 text-meta text-stone-textSub @max-[36rem]:hidden">
+    <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-1 px-1.5 pt-3 text-meta text-stone-textSub @max-[36rem]:hidden">
       {shown.map(([tone, label]) => (
         <span key={tone} className="flex items-center gap-1.5">
           <span aria-hidden="true" className={`h-3 w-1.5 rounded-[2px] ${FILL[tone]}`} />
