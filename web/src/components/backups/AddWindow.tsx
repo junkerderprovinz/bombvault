@@ -21,6 +21,7 @@ import { IconBack } from "../glyphs";
 import { ZFSAddForm } from "../zfs/ZFSAddDialog";
 import { FolderAddForm, type FoundFolder } from "./FolderAddForm";
 import { IconLocal, IconTabApps } from "../navGlyphs";
+import { useIconTiles } from "./iconTiles";
 import { KindGlyph, ProgramIcon } from "./kinds";
 import { programMark } from "./programMarks";
 
@@ -81,6 +82,7 @@ export function AddWindow({
   }, [phone, desktopApp]);
 
   const programs = preset?.programs ?? [];
+  const iconTiles = useIconTiles(kind === "program" ? programs.filter((p) => p.icon && !programMark(p.id, "")).map((p) => p.id) : []);
   const taken = new Set(sets.map((set) => set.path));
   // One without a folder is known by the set that was made for it.
   const has = (p: ProgramFolder) => (p.path ? taken.has(p.path) : sets.some((set) => set.program === p.id));
@@ -151,7 +153,7 @@ export function AddWindow({
         items={programs.map((p, i) => ({
           id: tileId(p),
           label: p.name,
-          mark: programMark(p.id, `pick${i}`) ?? (p.icon ? <ProgramIcon id={p.id} /> : <IconTabApps />),
+          mark: programMark(p.id, `pick${i}`) ?? iconTiles.get(p.id) ?? (p.icon ? <ProgramIcon id={p.id} /> : <IconTabApps />),
           status: has(p) ? t("backups.add.taken") : undefined,
         }))}
         search={programs.length >= SEARCH_FROM}
