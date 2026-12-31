@@ -12,6 +12,8 @@ Das klappt mit den offiziellen Images, dem Community-Server-Image von MongoDB, P
 
 Geht ein Dump schief, läuft die Sicherung trotzdem weiter. Der Dump steht dann als eigener fehlgeschlagener Lauf mit dem Grund im Verlauf. Siehe [Ein Datenbank-Dump ist fehlgeschlagen](troubleshooting-backups.md#a-database-dump-failed).
 
+Ob sich ein Dump wirklich laden lässt, zeigt dir ein [Start-Test](entry.md#verify-tab) des Containers. Er lädt den neuesten Dump in eine leere Datenbank und entfernt sie danach wieder.
+
 ## MongoDB, Redis und Valkey {#nosql}
 
 | Datenbank | Datei | Was drin ist |

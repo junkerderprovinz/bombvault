@@ -56,3 +56,4 @@ Switch on **Accept without delete protection** on the location's page. On the **
 |---|---|
 | **Check backups** | Reads part of your local backups and checks them, once a week in a new installation. The plan is under **Settings > Verify > Automatic checks**. |
 | **Trial restore** | Restores a real entry from off-site into a closed-off folder, compares every file and cleans up. Click a section under **Protection status** to start it. |
+| **Start test** | Starts a copy of a container from its newest backup and loads its newest database dump into an empty database. Each scheduled check tests one container. See [Verify tab](entry.md#verify-tab). |

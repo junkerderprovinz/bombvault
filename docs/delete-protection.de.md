@@ -56,3 +56,4 @@ Schalte auf der Seite des Speicherorts **Ohne Löschschutz akzeptieren** ein. Au
 |---|---|
 | **Sicherungen prüfen** | Liest einen Teil deiner lokalen Sicherungen und prüft ihn, in einer neuen Installation einmal pro Woche. Den Zeitplan findest du unter **Einstellungen > Prüfung > Automatische Prüfungen**. |
 | **Probe-Wiederherstellung** | Stellt einen echten Eintrag aus der Off-site-Kopie in einen abgeschotteten Ordner wieder her, vergleicht jede Datei und räumt auf. Klicke unter **Schutzstatus** auf einen Bereich, um sie zu starten. |
+| **Start-Test** | Startet eine Kopie eines Containers aus seiner neuesten Sicherung und lädt seinen neuesten Datenbank-Dump in eine leere Datenbank. Jede geplante Prüfung testet einen Container. Siehe [Tab Prüfung](entry.md#verify-tab). |

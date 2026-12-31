@@ -12,6 +12,8 @@ This works for the official images, MongoDB's own community server image, PostGI
 
 If a dump fails, the backup still goes on. The dump then shows in the history as a failed run of its own, with the reason. See [A database dump failed](troubleshooting-backups.md#a-database-dump-failed).
 
+To find out whether a dump really loads, run a [start test](entry.md#verify-tab) of the container. It loads the newest dump into an empty database and removes that again.
+
 ## MongoDB, Redis and Valkey {#nosql}
 
 | Database | File | What is in it |
