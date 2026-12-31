@@ -66,30 +66,44 @@ Closing the window keeps BombVault in the tray, where **Back up now** and **Quit
 
 Open **Restore**, click the folder, then pick the backup and the files. They land in `BombVault/Restored` in your home folder, so nothing is overwritten.
 
-**The computer is lost?** Install BombVault on the new one, open **Restore** and follow **Computer lost or set up again?** For that you need the recovery kit. Download it right after setup under **Settings > Restore** and keep it somewhere other than this computer. No password is needed for it.
+**The computer is lost?** Two things bring your files back: a second storage location, since the first one is gone with the computer, and the recovery kit. Once you have that second location, download the kit under **Settings > Restore** and keep it somewhere other than this computer. It holds the key to your backups, so you need no password.
+
+1. Install BombVault on the new computer and choose **I already have backups**. Later you find the same under **Restore**, in **Computer lost or set up again?** Do it before this computer makes its first own backup.
+2. If your backups are on a USB disk, connect it, with the same drive letter or path as before. Choose **I have the recovery kit** and pick the file. The storage location on the old computer does not open, so click **Go on without it**.
+3. Every folder in your backups is listed. Switch off what you do not need. The rest lands in `BombVault/Restored`, unless you change the **Target folder** of an entry. Click **Restore**.
+
+To back a folder up again, open it on the **Backup** page. On its **Settings** tab, set the folder and turn on **On schedule**. Your old plans do not come back, so set **Plan for every folder** again too.
 
 ## Programs {#programs}
 
-Click **Add** on the **Backup** page and choose **One program**. BombVault shows the programs it found on this computer. Pick one, and BombVault fills in its folder and skips what the program makes again by itself, such as its cache. Then click **Create**. On the **Backup** page your programs have a card of their own, **Programs**. The restore was tried by hand with these browsers and mail programs:
+Click **Add** on the **Backup** page and choose **One program**. BombVault shows the programs it found on this computer. Pick one, and BombVault fills in its folder and skips what the program makes again by itself, such as its cache. Then click **Create**. The program is now in **Plan for every folder**, and **Back up now** starts the first backup right away. On the **Backup** page your programs have a card of their own, **Programs**. The restore was tried by hand with these browsers and mail programs:
 
 - Browsers: Firefox, LibreWolf, Waterfox, Floorp, Zen, Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera and Opera GX.
 - Mail programs: Thunderbird, Betterbird and Mailspring.
 
-A program keeps each user's data in a profile. If one of its profiles is in another folder, BombVault tells you. Then click **Add** again and choose **One folder** for it. Do the same if you moved your Thunderbird mail somewhere else yourself, otherwise it is missing from the backup.
+These programs keep your data in one or more profiles. If a profile is in another folder, BombVault tells you. Then click **Add** again and choose **One folder** for it. Do the same if you moved your Thunderbird mail somewhere else yourself, otherwise it is missing from the backup.
+
+**Your program is not in the list?** Start it once, so it creates its folder, then look again. If it is still missing, click **Add**, choose **One folder** and pick the program's folder yourself. It usually has the name of the program or its maker and is in your user folder:
+
+- Windows: under `AppData\Roaming` or `AppData\Local`
+- macOS: under `Library/Application Support`
+- Linux: under `.config` or `.local/share`, for a Flatpak under `.var/app`, for a Snap under `snap`
+
+On Linux, the Flatpak of BombVault cannot see programs that were installed as a Flatpak as well. Use the BombVault AppImage for those.
 
 ### All other programs {#programs-other}
 
-For the other programs BombVault looks at what is installed on this computer and at the list of [Mackup](https://github.com/lra/mackup). It recognises their folder by its name. Nobody has tried a restore with them yet, and the form says so. Check that the folder belongs to the program before you click **Create**.
+For the other programs BombVault looks at what is installed on this computer and at the list of [Mackup](https://github.com/lra/mackup), a free tool that knows where many programs keep their settings. It recognises their folder by its name. Nobody has tried a restore with them yet, and the form says so. Before you click **Create**, check that the folder is named after the program or its maker.
 
 - **Windows:** everything in the list of installed apps that has a folder or an entry in the Start menu, and apps from the Microsoft Store.
 - **macOS:** the apps in the **Applications** folders and the programs in Mackup's list. Apple's own apps are only offered if they have a folder. Apps that keep their data in `Library/Containers` are not offered, since macOS guards that folder against other programs. Many apps also keep settings in a `.plist` file in `Library/Preferences`, which is not part of their folder.
 - **Linux:** the programs in your application menu, Flatpaks, Snaps and the programs in Mackup's list. Settings, system tools and programs that run in a terminal are only offered if they are in the list. Programs made for GNOME, KDE or another desktop are only offered if they have a folder. If you installed BombVault as a Flatpak, it cannot see programs installed for all users, except those in the list. A Snap keeps part of its data in a folder numbered by version. After an update of the Snap, restored settings may be in the folder of the older version.
 
-If BombVault finds no folder for a program, choose it with **Browse folders**. Behind the (i) the form says where to look.
+If BombVault finds no folder for a program, choose it with **Browse folders**. It is in one of the places listed under **Your program is not in the list?**
 
-For these programs BombVault only leaves out caches and lock files. It cannot tell if one is open, so close it before each backup, or files in use may be missing or incomplete. Close it before a restore too, also if it only runs in the background. Otherwise it may overwrite the restored files. If the program keeps more in other places BombVault knows, the form names them. Add those afterwards with **One folder**. Saved passwords and sign-ins may not work on another computer.
+For these programs BombVault only leaves out caches and lock files. It cannot tell if one is open, so close it before each backup, scheduled ones included, or files in use may be missing or incomplete. Close it before a restore too, also if it only runs in the background. Otherwise it may overwrite the restored files. If the program keeps more in other places BombVault knows, the form names them. Add those afterwards with **One folder**. Saved passwords and sign-ins may not work on another computer.
 
-A folder that several programs use, such as `.ssh` in your home folder, is not offered here. Add it with **One folder**.
+A folder that several programs use, such as `.ssh` in your home folder, is not offered here. Your own documents, such as your notes in Obsidian, are usually not in the program's folder either. Add both with **One folder**.
 
 ### What comes back from browsers and mail programs {#programs-limits}
 
@@ -97,21 +111,23 @@ Firefox, LibreWolf, Waterfox, Floorp, Zen, Thunderbird and Betterbird come back 
 
 Chrome, Chromium, Edge, Brave, Vivaldi, Opera and Opera GX lock saved passwords to the computer they were saved on, and also what keeps you signed in to websites. On the same computer everything comes back. On another one you get your bookmarks and browsing history, but you sign in to websites again, and you may have to turn your extensions back on. If you are moving to a new computer, export the passwords in the old browser's password settings first and import that file in the new one.
 
-On Windows, close these browsers before each backup, scheduled ones included. While one is open, BombVault cannot read your open tabs or what keeps you signed in. The backup still runs, and its entry in BombVault says that files are missing.
+On Windows, close these browsers and Mailspring before each backup, scheduled ones included. While one is open, BombVault cannot read your open tabs or what keeps you signed in. The backup still runs, and its entry in BombVault says that files are missing. On Linux and macOS they can stay open.
 
 Mailspring asks for the passwords of your mail accounts again on another computer.
 
 ### Bring it back {#programs-restore}
 
-Close the program and open **Restore**. Click the program's entry, pick a backup and choose **Replace original**. The folder you have now is not lost: BombVault renames it first and shows you where it is. Its new name ends in `.bombvault-before-restore`. Delete it once everything works. To go back to it instead, close the program, delete the restored folder in your file manager and remove `.bombvault-before-restore` from the name of the other one. If you chose the folder of a program yourself, BombVault does not rename it. The restored files then replace those of the same name, and all others stay.
+Close the program and open **Restore**. Click the program's entry, pick a backup and choose **Replace original**. The folder you have now is not lost: BombVault renames it first and shows you where it is. Its new name ends in `.bombvault-before-restore`. Delete it once everything works. To go back to it instead, close the program, delete the restored folder in your file manager and remove `.bombvault-before-restore` from the name of the other one.
 
-On a new computer, **Replace original** creates the folder if your user name is the same as before. If it is different:
+BombVault always renames the folder of the browsers and mail programs above. It does not rename that of another program if you picked the folder yourself. The restored files then replace those of the same name, and all others stay.
+
+**On a new computer** you tell BombVault where the program keeps its folder there. If you still have the old one, click **Back up now** there one last time and wait until the backup is at your second storage location too.
 
 1. Start the program on the new computer once and close it, so it creates its own folder.
-2. In BombVault, click **Add**, choose **One program** and pick it. Note what the **Folder** field says, then close the window.
-3. Open **Restore**, click the program's entry and pick a backup. This time choose **To a folder** and pick the folder you noted. BombVault renames the folder that is there first, just like above.
+2. Install BombVault and click **Skip** at the first start. On the **Backup** page, click **Add**, choose **One program** and pick it. Note what the **Folder** field says, then click **Cancel**.
+3. Open **Restore**, click **Computer lost or set up again?** and go on with step 2 under [Get files back](#restore). In step 3, set the **Target folder** of the program to the folder you noted.
 
-On Linux, the Flatpak of BombVault cannot see programs that were installed as a Flatpak as well. Use the BombVault AppImage for those.
+BombVault renames the new folder of a browser or mail program first, just like above. With any other program it does not. Move what is in that folder somewhere else before you click **Restore**, so old and new files do not mix.
 
 ## Connect it to your server {#join}
 

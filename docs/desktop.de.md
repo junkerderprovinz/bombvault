@@ -66,30 +66,44 @@ Schließt du das Fenster, bleibt BombVault im Infobereich, wo du **Jetzt sichern
 
 Öffne **Wiederherstellung**, klicke auf den Ordner und wähle dann die Sicherung und die Dateien. Sie landen in `BombVault/Restored` in deinem persönlichen Ordner, es wird also nichts überschrieben.
 
-**Der Computer ist verloren?** Installiere BombVault auf dem neuen, öffne **Wiederherstellung** und folge **Computer verloren oder neu aufgesetzt?** Dafür brauchst du das Recovery-Kit. Lade es gleich nach dem Einrichten unter **Einstellungen > Wiederherstellung** herunter und bewahre es nicht auf diesem Computer auf. Ein Passwort ist dafür nicht nötig.
+**Der Computer ist verloren?** Zwei Dinge bringen deine Dateien zurück: ein zweiter Speicherort, denn der erste ist mit dem Computer weg, und das Recovery-Kit. Hast du diesen zweiten Speicherort, lade das Kit unter **Einstellungen > Wiederherstellung** herunter und bewahre es nicht auf diesem Computer auf. Der Schlüssel zu deinen Sicherungen steckt darin, ein Passwort brauchst du also nicht.
+
+1. Installiere BombVault auf dem neuen Computer und wähle **Ich habe schon Sicherungen**. Später findest du dasselbe unter **Wiederherstellung** bei **Computer verloren oder neu aufgesetzt?** Mach das, bevor dieser Computer seine erste eigene Sicherung anlegt.
+2. Liegen deine Sicherungen auf einer USB-Festplatte, schließ sie an, mit demselben Laufwerksbuchstaben oder Pfad wie vorher. Wähle **Ich habe das Recovery-Kit** und dann die Datei. Der Speicherort auf dem alten Computer öffnet sich nicht, klicke also auf **Ohne weitermachen**.
+3. Du siehst jeden Ordner aus deinen Sicherungen. Schalte aus, was du nicht brauchst. Der Rest landet in `BombVault/Restored`, wenn du den **Zielordner** eines Eintrags nicht änderst. Klicke auf **Zurückholen**.
+
+Soll ein Ordner wieder gesichert werden, öffne ihn auf der Seite **Sicherung**. Trage in seinem Tab **Einstellungen** den Ordner ein und schalte **Im Zeitplan** an. Deine alten Pläne kommen nicht zurück, stelle also auch den **Plan für alle Ordner** neu ein.
 
 ## Programme {#programs}
 
-Klick auf der Seite **Sicherung** auf **Hinzufügen** und wähle **Ein Programm**. BombVault zeigt dir die Programme, die es auf diesem Computer gefunden hat. Wähl eins aus, dann trägt BombVault den Ordner ein und lässt weg, was das Programm von selbst neu anlegt, zum Beispiel den Zwischenspeicher. Klick danach auf **Anlegen**. Auf der Seite **Sicherung** haben deine Programme eine eigene Karte, **Programme**. Bei diesen Browsern und Mailprogrammen ist das Wiederherstellen von Hand ausprobiert:
+Klick auf der Seite **Sicherung** auf **Hinzufügen** und wähle **Ein Programm**. BombVault zeigt dir die Programme, die es auf diesem Computer gefunden hat. Wähl eins aus, dann trägt BombVault den Ordner ein und lässt weg, was das Programm von selbst neu anlegt, zum Beispiel den Zwischenspeicher. Klick danach auf **Anlegen**. Das Programm gehört jetzt zum **Plan für alle Ordner**, und **Jetzt sichern** startet die erste Sicherung sofort. Auf der Seite **Sicherung** haben deine Programme eine eigene Karte, **Programme**. Bei diesen Browsern und Mailprogrammen ist das Wiederherstellen von Hand ausprobiert:
 
 - Browser: Firefox, LibreWolf, Waterfox, Floorp, Zen, Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera und Opera GX.
 - Mailprogramme: Thunderbird, Betterbird und Mailspring.
 
-Ein Programm legt die Daten jedes Benutzers in einem Profil ab. Liegt eins der Profile in einem anderen Ordner, sagt dir BombVault das. Klick dann noch einmal auf **Hinzufügen** und wähle dafür **Einen Ordner**. Genauso machst du es, wenn du deine Post in Thunderbird selbst an einen anderen Ort gelegt hast, sonst fehlt sie in der Sicherung.
+Diese Programme speichern deine Daten in einem oder mehreren Profilen. Liegt ein Profil in einem anderen Ordner, sagt dir BombVault das. Klick dann noch einmal auf **Hinzufügen** und wähle dafür **Einen Ordner**. Genauso machst du es, wenn du deine Post in Thunderbird selbst an einen anderen Ort gelegt hast, sonst fehlt sie in der Sicherung.
+
+**Dein Programm fehlt in der Liste?** Starte es einmal, damit es seinen Ordner anlegt, und schau noch einmal nach. Fehlt es immer noch, klick auf **Hinzufügen**, wähle **Einen Ordner** und such den Ordner des Programms selbst aus. Er heißt meist wie das Programm oder sein Hersteller und liegt in deinem persönlichen Ordner:
+
+- Windows: unter `AppData\Roaming` oder `AppData\Local`
+- macOS: unter `Library/Application Support`
+- Linux: unter `.config` oder `.local/share`, bei einem Flatpak unter `.var/app`, bei einem Snap unter `snap`
+
+Unter Linux sieht das Flatpak von BombVault keine Programme, die ebenfalls als Flatpak installiert sind. Nimm dafür das AppImage von BombVault.
 
 ### Alle anderen Programme {#programs-other}
 
-Bei den anderen Programmen schaut BombVault nach, was auf diesem Computer installiert ist und was in der Liste von [Mackup](https://github.com/lra/mackup) steht. Ihren Ordner erkennt es am Namen. Das Wiederherstellen hat bei ihnen noch niemand ausprobiert, und das steht auch im Formular. Schau nach, ob der Ordner zum Programm gehört, bevor du auf **Anlegen** klickst.
+Bei den anderen Programmen schaut BombVault nach, was auf diesem Computer installiert ist und was in der Liste von [Mackup](https://github.com/lra/mackup) steht, einem freien Werkzeug, das von vielen Programmen weiß, wo sie ihre Einstellungen speichern. Ihren Ordner erkennt es am Namen. Das Wiederherstellen hat bei ihnen noch niemand ausprobiert, und das steht auch im Formular. Schau vor dem **Anlegen** nach, ob der Ordner wie das Programm oder sein Hersteller heißt.
 
 - **Windows:** alles aus der Liste der installierten Apps, was einen Ordner oder einen Eintrag im Startmenü hat, und Apps aus dem Microsoft Store.
 - **macOS:** die Apps in den Ordnern **Programme** und die Programme aus der Liste von Mackup. Apps von Apple sind nur dabei, wenn sie einen Ordner haben. Apps, die ihre Daten in `Library/Containers` speichern, fehlen, denn macOS schützt diesen Ordner vor anderen Programmen. Viele Apps speichern Einstellungen auch in einer `.plist`-Datei in `Library/Preferences`, und die gehört nicht zu ihrem Ordner.
 - **Linux:** die Programme aus deinem Anwendungsmenü, Flatpaks, Snaps und die Programme aus der Liste von Mackup. Einstellungen, Systemwerkzeuge und Programme fürs Terminal sind nur dabei, wenn sie in der Liste stehen. Programme für GNOME, KDE oder einen anderen Desktop sind nur dabei, wenn sie einen Ordner haben. Hast du BombVault als Flatpak installiert, sieht es Programme nicht, die für alle Benutzer installiert sind, außer sie stehen in der Liste. Ein Snap speichert einen Teil seiner Daten in einem Ordner mit der Nummer der Version. Nach einem Update des Snaps liegen wiederhergestellte Einstellungen vielleicht noch im Ordner der älteren Version.
 
-Findet BombVault zu einem Programm keinen Ordner, wählst du ihn mit **Ordner durchsuchen** aus. Hinter dem (i) im Formular steht, wo du suchen kannst.
+Findet BombVault zu einem Programm keinen Ordner, wählst du ihn mit **Ordner durchsuchen** aus. Er liegt an einem der Orte, die unter **Dein Programm fehlt in der Liste?** stehen.
 
-Bei diesen Programmen lässt BombVault nur Zwischenspeicher und Sperrdateien weg. Ob eins offen ist, merkt es nicht. Schließ das Programm deshalb vor jeder Sicherung, denn offene Dateien können fehlen oder unvollständig sein. Schließ es auch vor dem Wiederherstellen, selbst wenn es nur im Hintergrund läuft. Sonst überschreibt es vielleicht die wiederhergestellten Dateien. Kennt BombVault weitere Orte, an denen das Programm etwas speichert, stehen sie im Formular. Füg sie danach über **Einen Ordner** hinzu. Gespeicherte Passwörter und Anmeldungen funktionieren auf einem anderen Computer vielleicht nicht.
+Bei diesen Programmen lässt BombVault nur Zwischenspeicher und Sperrdateien weg. Ob eins offen ist, merkt es nicht. Schließ das Programm deshalb vor jeder Sicherung, auch vor einer geplanten, denn offene Dateien können fehlen oder unvollständig sein. Schließ es auch vor dem Wiederherstellen, selbst wenn es nur im Hintergrund läuft. Sonst überschreibt es vielleicht die wiederhergestellten Dateien. Kennt BombVault weitere Orte, an denen das Programm etwas speichert, stehen sie im Formular. Füg sie danach über **Einen Ordner** hinzu. Gespeicherte Passwörter und Anmeldungen funktionieren auf einem anderen Computer vielleicht nicht.
 
-Ein Ordner, den mehrere Programme nutzen, fehlt in der Auswahl, zum Beispiel `.ssh` in deinem persönlichen Ordner. Füg ihn über **Einen Ordner** hinzu.
+Ein Ordner, den mehrere Programme nutzen, fehlt in der Auswahl, zum Beispiel `.ssh` in deinem persönlichen Ordner. Auch deine eigenen Dokumente, etwa deine Notizen in Obsidian, liegen meist nicht im Ordner des Programms. Füg beides über **Einen Ordner** hinzu.
 
 ### Was bei Browsern und Mailprogrammen zurückkommt {#programs-limits}
 
@@ -97,21 +111,23 @@ Firefox, LibreWolf, Waterfox, Floorp, Zen, Thunderbird und Betterbird kommen vol
 
 Chrome, Chromium, Edge, Brave, Vivaldi, Opera und Opera GX binden gespeicherte Passwörter an den Computer, auf dem du sie gespeichert hast. Dasselbe gilt für das, was dich auf Webseiten angemeldet hält. Auf demselben Computer kommt alles zurück. Auf einem anderen bekommst du Lesezeichen und den Browserverlauf, meldest dich aber auf Webseiten neu an und musst vielleicht deine Erweiterungen wieder einschalten. Ziehst du auf einen neuen Computer um, exportier vorher die Passwörter in den Passworteinstellungen des alten Browsers und importier die Datei im neuen.
 
-Unter Windows schließt du diese Browser vor jeder Sicherung, auch vor einer geplanten. Solange einer offen ist, kann BombVault deine offenen Tabs nicht lesen und auch nicht das, was dich angemeldet hält. Die Sicherung läuft trotzdem, und bei ihrem Eintrag in BombVault steht, dass Dateien fehlen.
+Unter Windows schließt du diese Browser und Mailspring vor jeder Sicherung, auch vor einer geplanten. Solange eins davon offen ist, kann BombVault deine offenen Tabs nicht lesen und auch nicht das, was dich angemeldet hält. Die Sicherung läuft trotzdem, und bei ihrem Eintrag in BombVault steht, dass Dateien fehlen. Unter Linux und macOS können sie offen bleiben.
 
 Mailspring fragt auf einem anderen Computer noch einmal nach den Passwörtern deiner Mailkonten.
 
 ### Zurückholen {#programs-restore}
 
-Schließ das Programm und öffne **Wiederherstellung**. Klick auf den Eintrag des Programms, wähle eine Sicherung und dann **Original ersetzen**. Der Ordner, den du jetzt hast, geht dabei nicht verloren: BombVault benennt ihn vorher um und zeigt dir, wo er liegt. Sein neuer Name endet auf `.bombvault-before-restore`. Läuft alles, kannst du ihn löschen. Willst du doch zu ihm zurück, schließ das Programm, lösch im Dateimanager den wiederhergestellten Ordner und entfern beim anderen `.bombvault-before-restore` aus dem Namen. Hast du den Ordner eines Programms selbst ausgewählt, benennt BombVault ihn nicht um. Die wiederhergestellten Dateien ersetzen dann die mit demselben Namen, alle anderen bleiben.
+Schließ das Programm und öffne **Wiederherstellung**. Klick auf den Eintrag des Programms, wähle eine Sicherung und dann **Original ersetzen**. Der Ordner, den du jetzt hast, geht dabei nicht verloren: BombVault benennt ihn vorher um und zeigt dir, wo er liegt. Sein neuer Name endet auf `.bombvault-before-restore`. Läuft alles, kannst du ihn löschen. Willst du doch zu ihm zurück, schließ das Programm, lösch im Dateimanager den wiederhergestellten Ordner und entfern beim anderen `.bombvault-before-restore` aus dem Namen.
 
-Auf einem neuen Computer legt **Original ersetzen** den Ordner an, wenn dein Benutzername derselbe ist wie vorher. Heißt du dort anders:
+Bei den Browsern und Mailprogrammen von oben benennt BombVault den Ordner immer um. Bei einem anderen Programm tut es das nicht, wenn du den Ordner selbst ausgesucht hast. Die wiederhergestellten Dateien ersetzen dann die mit demselben Namen, alle anderen bleiben.
+
+**Auf einem neuen Computer** sagst du BombVault, wo das Programm dort seinen Ordner hat. Hast du den alten noch, klick dort ein letztes Mal auf **Jetzt sichern** und warte, bis die Sicherung auch an deinem zweiten Speicherort liegt.
 
 1. Starte das Programm auf dem neuen Computer einmal und schließ es wieder, damit es seinen eigenen Ordner anlegt.
-2. Klick in BombVault auf **Hinzufügen**, wähle **Ein Programm** und dann das Programm. Merk dir, was im Feld **Ordner** steht, und schließ das Fenster.
-3. Öffne **Wiederherstellung**, klick auf den Eintrag des Programms und wähle eine Sicherung. Nimm diesmal **In einen Ordner** und dann den Ordner, den du dir gemerkt hast. Den Ordner, der dort schon liegt, benennt BombVault wie oben vorher um.
+2. Installiere BombVault und klick beim ersten Start auf **Überspringen**. Klick auf der Seite **Sicherung** auf **Hinzufügen**, wähle **Ein Programm** und dann das Programm. Merk dir, was im Feld **Ordner** steht, und klick auf **Abbrechen**.
+3. Öffne **Wiederherstellung**, klick auf **Computer verloren oder neu aufgesetzt?** und mach mit Schritt 2 unter [Dateien zurückholen](#restore) weiter. Trag in Schritt 3 als **Zielordner** des Programms den Ordner ein, den du dir gemerkt hast.
 
-Unter Linux sieht das Flatpak von BombVault keine Programme, die ebenfalls als Flatpak installiert sind. Nimm dafür das AppImage von BombVault.
+Den neuen Ordner eines Browsers oder Mailprogramms benennt BombVault wie oben vorher um. Bei jedem anderen Programm tut es das nicht. Verschieb dann alles aus dem Ordner an einen anderen Ort, bevor du auf **Zurückholen** klickst, damit sich alte und neue Dateien nicht mischen.
 
 ## Mit deinem Server verbinden {#join}
 
