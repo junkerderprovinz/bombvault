@@ -25,6 +25,7 @@ import {
   type BackupItem,
   type DomainStatus,
 } from "../../lib/api";
+import { isErrorCode } from "../../lib/errorCode";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { STALE_MS, useProgress, type ProgressState } from "../../lib/progress";
 import { useToast } from "../../lib/toast";
@@ -181,7 +182,9 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
         const paused: string[] = "paused" in r && Array.isArray(r.paused) ? r.paused : [];
         if (r.ok && paused.length) push(t("anomaly.prunePaused").replace("{names}", heldTagLabels(paused, t).join(", ")), "warn");
         if (!r.ok) {
-          if (!ownLogin.handled(r)) push(r.error ?? t("integrity.failed"), "fail");
+          const code = r.errorCode;
+          const why = isErrorCode(code) ? `${t(`errorCode.${code}.what` as TranslationKey)} ${t(`errorCode.${code}.next` as TranslationKey)}` : r.error;
+          if (!ownLogin.handled(r)) push(why ?? t("integrity.failed"), "fail");
         }
         else if (action === "unlock") push(say("integrity.unlocked"), "success");
         else if (action === "prune") push(say("integrity.pruned"), "success");

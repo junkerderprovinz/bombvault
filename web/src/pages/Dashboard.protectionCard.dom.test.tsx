@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 
 import type { DomainStatus } from "../lib/api";
 import { en } from "../lib/i18n";
-import { domain, item, resetServer, server } from "./overview/overview.testsupport";
+import { HOUR, NOW, domain, item, resetServer, server } from "./overview/overview.testsupport";
 import { inApp } from "./overview/overviewApp.testsupport";
 import { ProtectionCard } from "./overview/ProtectionCard";
 import { sectionsOf, type Section } from "./overview/protectionChecks";
@@ -150,6 +150,20 @@ describe("ProtectionWindow", () => {
     render(inApp(<ProtectionWindow section={section} trial={trial} t={t} onClose={() => {}} />));
     return within(screen.getByRole("dialog"));
   }
+
+  it("explains the damage the last check found and keeps the packs under Details", () => {
+    const verifiedDetail = "reading back containers: restic check failed: Fatal: repository contains errors (damaged packs: 1cd2b202)";
+    const window = renderWindow(domain({ lastVerified: NOW - HOUR, lastVerifiedOK: false, verifiedDetail, verifiedCode: "repo-damaged" }));
+
+    expect(window.getByText(en["errorCode.repo-damaged.what"])).toBeTruthy();
+    expect(window.getByText(en["errorCode.repo-damaged.next"])).toBeTruthy();
+    expect(window.getByText(verifiedDetail).closest("details")?.open).toBe(false);
+  });
+
+  it("explains nothing once a check passes again", () => {
+    const window = renderWindow(domain({ lastVerified: NOW - HOUR, lastVerifiedOK: true }));
+    expect(window.queryByText(en["errorCode.details"])).toBeNull();
+  });
 
   it("lists the four checks with encryption and the prune rule", () => {
     const window = renderWindow(domain({ encryptionOn: false, pruneStrategySet: false }));

@@ -54,6 +54,15 @@ it("says a check whose answer a proxy gave up on carries on", async () => {
   expect(push.mock.calls.some(([, tone]) => tone === "fail")).toBe(false);
 });
 
+it("says what to do about damage a check found", async () => {
+  checkDomain.mockResolvedValue({ ok: false, error: "restic check failed: Fatal: repository contains errors", errorCode: "repo-damaged" });
+  render(<IntegrityCard t={t} />);
+  await pickAction("containers", en["integrity.checkReadable"]);
+  await waitFor(() =>
+    expect(push).toHaveBeenCalledWith(`${en["errorCode.repo-damaged.what"]} ${en["errorCode.repo-damaged.next"]}`, "fail")
+  );
+});
+
 it("still reports a check the server refused", async () => {
   checkDomain.mockRejectedValue(new ApiError(500, "restic check failed"));
   render(<IntegrityCard t={t} />);

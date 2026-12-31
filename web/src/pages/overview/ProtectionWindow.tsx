@@ -4,10 +4,12 @@ import { AnomalyWindow } from "../../components/anomalies/AnomalyWindow";
 import { KIND_LABEL, KIND_SCHEDULE_LABEL, entryName } from "../../components/backups/kinds";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ErrorExplanation } from "../../components/ErrorExplanation";
 import { useScheduleSentence } from "../../components/EffectiveScheduleLine";
 import { IconForward, IconPlay } from "../../components/glyphs";
 import type { BackupItem } from "../../lib/api";
 import { entryTarget, protection, waitingLabel, type Protection } from "../../lib/backupList";
+import { isErrorCode } from "../../lib/errorCode";
 import type { TranslationKey, useT } from "../../lib/i18n";
 import { formatTs, relativeTime } from "../../lib/reltime";
 import { TONE_DOT } from "./ProtectionCard";
@@ -188,6 +190,10 @@ export function ProtectionWindow({
             </Badge>
           )}
         </div>
+      )}
+
+      {!status.lastVerifiedOK && isErrorCode(status.verifiedCode) && (
+        <ErrorExplanation reason={status.verifiedDetail} code={status.verifiedCode} className="text-xs text-statusFail" />
       )}
 
       {drillable && ((drillFailed && status.drillDetail && !drilling) || refused) && (
