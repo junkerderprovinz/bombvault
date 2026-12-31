@@ -28,7 +28,7 @@ BombVault removes a lock left by a restart by itself after ten minutes, and trie
 
 Part of the stored backups is damaged, often by a failing disk or an interrupted transfer. Your own files are not affected, and most damage can be repaired. Take your time.
 
-**Look at the disk first.** Check its cable and its SMART values, which show the health of a drive. On Unraid, click the disk on the **Main** page to see them. A repair on a failing disk only adds damage. In that case copy the storage location, the folder with your backups, to a good disk first and keep its path the same, so BombVault still finds it. If the disk is fine, make a spare copy of the folder anyway if you have room, because some steps below delete data.
+**Look at the disk first.** Check its cable and its SMART values, which show the health of a drive. On Unraid, click the disk on the **Main** page to see them. A repair on a failing disk only adds damage. In that case copy the storage location, the folder with your backups, to a good disk first and keep its path the same, so BombVault still finds it. On Unraid, a path such as `/mnt/user/backups` stays the same whichever disk of the array holds the folder. If the disk is fine, make a spare copy of the folder anyway if you have room, because some steps below delete data.
 
 **Then open restic**, the program behind the backups. Pick a time when no scheduled backup is due, and type this in your server's terminal:
 
@@ -42,15 +42,15 @@ export RESTIC_REPOSITORY='<repo>'
 
 The [recovery kit](recovery-kit.md) has what goes in place of `<password>` and `<repo>`. Keep the quotes. If the backups are on S3 or a REST server, the kit also lists sign-in lines. Enter each of them with `export` in front. If your backups are not encrypted, type `alias restic='restic --insecure-no-password'` instead of the password line.
 
-Leave the terminal open and please keep to this order. Step 6 shortens old backups that step 5 could still have saved.
+Leave the terminal open. If it closes, enter the lines above again and go on where you stopped. Please keep to this order. Step 6 shortens old backups that step 5 could still have saved.
 
 | Step | What it does | Deletes something? |
 |---|---|---|
 | 1. `restic repair index` | Rebuilds the list of what is stored where. | No |
-| 2. `restic check --read-data` | Reads everything, which can take hours. If it ends with `no errors were found`, you are done. Otherwise it says which of steps 3 and 4 you need. If it names no command, go on with step 5. | No |
+| 2. `restic check --read-data` | Reads everything, which can take hours. If it ends with `no errors were found`, you are done. Otherwise it says which of steps 3 and 4 you need. If it names no command, skip both. | No |
 | 3. `restic --no-cache repair snapshots --forget <ID>` | Only if step 2 printed `restic repair snapshots --forget` with a long ID after it. Type the command as it is here, with `--no-cache` and that ID. If there are several, put a space between them. A printed line without an ID is step 6 and has to wait. | **Yes,** each backup you name. It was already unreadable. |
-| 4. `restic repair packs <IDs>` | Only if step 2 printed this line. Copy it as it is. It saves what is still readable in the damaged files. | **Yes,** the damaged files. A copy of each stays in the container's `/tmp`, and you can delete it once step 7 is clean. |
-| 5. **Back up everything now** in BombVault, under **Backups** | Stores the missing pieces again from your files. That also makes old backups whole. The warning `storing the file again` is the repair at work. | No |
+| 4. `restic repair packs <IDs>` | Only if step 2 printed this line. Copy it as it is. It saves what is still readable in the damaged files. | **Yes,** the damaged files. A copy of each stays in the container's `/tmp`, with a name that starts with `pack-`. You can delete them once step 7 is clean. |
+| 5. **Back up everything now** in BombVault, under **Backups** | Stores the missing pieces again from your files. Wait until it is done. That also makes old backups whole. The warning `storing the file again` is the repair at work. | No |
 | 6. `restic repair snapshots --forget` | Cleans up what step 5 could not bring back, such as files you no longer have. Add `--dry-run` at the end to see first what it would change. | **Yes.** It cuts the lost parts out of old backups. A backup with nothing left goes completely. |
 | 7. `restic check --read-data` | Has to end with `no errors were found`. | No |
 
@@ -58,7 +58,7 @@ The red mark in BombVault goes when its own next check finds nothing.
 
 **The damage is in an off-site copy or a received repository?** Skip step 5. Between steps 6 and 7, click **Replicate now** under **Settings > Storage locations > Off-site copies**. For a received repository, do that on the server that sends it. This brings the backups back whole, as long as the original still has them. A received repository opens with the password from the sending server's kit.
 
-**A REST server answers `403 Forbidden`?** It does not allow deleting. Use restic on the machine that holds the folder, enter the folder's path there as `<repo>` and leave out the sign-in lines.
+**A REST server answers `403 Forbidden`?** It does not allow deleting. Use restic on the machine that holds the folder, and install it there if it is missing. Enter the `export` lines there with the folder's path on that machine as `<repo>`, leave out the sign-in lines and go on with the step that was refused.
 
 **BombVault does not run in Docker?** Install [restic](https://restic.net), open a terminal in an empty folder and sign in [as the recovery kit describes](recovery-kit.md#restic).
 

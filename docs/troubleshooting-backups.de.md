@@ -28,7 +28,7 @@ Eine Sperre, die nach einem Neustart zurückbleibt, entfernt BombVault nach zehn
 
 Ein Teil der gespeicherten Sicherungen ist beschädigt, oft durch eine defekte Festplatte oder eine abgebrochene Übertragung. Deine eigenen Dateien sind nicht betroffen, und das meiste lässt sich reparieren. Lass dir ruhig Zeit.
 
-**Sieh dir zuerst die Festplatte an.** Prüfe ihr Kabel und ihre SMART-Werte, die zeigen, wie gesund ein Laufwerk ist. In Unraid klickst du dafür auf der Seite **Main** auf die Festplatte. Auf einer defekten Platte macht eine Reparatur den Schaden nur größer. Kopiere in dem Fall zuerst den Speicherort, also den Ordner mit deinen Sicherungen, auf eine gesunde Platte und behalte den Pfad bei, damit BombVault ihn weiter findet. Ist die Platte in Ordnung, leg trotzdem eine Kopie des Ordners an, wenn Platz da ist, denn einige Schritte unten löschen Daten.
+**Sieh dir zuerst die Festplatte an.** Prüfe ihr Kabel und ihre SMART-Werte, die zeigen, wie gesund ein Laufwerk ist. In Unraid klickst du dafür auf der Seite **Main** auf die Festplatte. Auf einer defekten Platte macht eine Reparatur den Schaden nur größer. Kopiere in dem Fall zuerst den Speicherort, also den Ordner mit deinen Sicherungen, auf eine gesunde Platte und behalte den Pfad bei, damit BombVault ihn weiter findet. In Unraid bleibt ein Pfad wie `/mnt/user/backups` gleich, egal auf welcher Platte des Arrays der Ordner liegt. Ist die Platte in Ordnung, leg trotzdem eine Kopie des Ordners an, wenn Platz da ist, denn einige Schritte unten löschen Daten.
 
 **Öffne dann restic**, das Programm hinter den Sicherungen. Nimm dir eine Zeit, in der keine geplante Sicherung ansteht, und gib im Terminal deines Servers ein:
 
@@ -42,15 +42,15 @@ export RESTIC_REPOSITORY='<repo>'
 
 Was du für `<password>` und `<repo>` einsetzt, steht im [Recovery-Kit](recovery-kit.md). Die Anführungszeichen bleiben. Liegen die Sicherungen bei S3 oder auf einem REST-Server, nennt das Kit auch Zeilen für die Anmeldung. Gib jede davon mit `export` davor ein. Sind deine Sicherungen nicht verschlüsselt, gib statt der Passwortzeile `alias restic='restic --insecure-no-password'` ein.
 
-Lass das Terminal offen und halte bitte die Reihenfolge ein. Schritt 6 kürzt alte Sicherungen, die Schritt 5 noch retten könnte.
+Lass das Terminal offen. Geht es doch zu, gib die Zeilen oben noch einmal ein und mach dort weiter, wo du warst. Halte bitte die Reihenfolge ein. Schritt 6 kürzt alte Sicherungen, die Schritt 5 noch retten könnte.
 
 | Schritt | Was er macht | Löscht er etwas? |
 |---|---|---|
 | 1. `restic repair index` | Baut die Liste neu auf, in der steht, was wo gespeichert ist. | Nein |
-| 2. `restic check --read-data` | Liest alles, das kann Stunden dauern. Steht am Ende `no errors were found`, bist du fertig. Sonst steht in der Ausgabe, ob du Schritt 3 oder 4 brauchst. Nennt sie keinen Befehl, mach mit Schritt 5 weiter. | Nein |
+| 2. `restic check --read-data` | Liest alles, das kann Stunden dauern. Steht am Ende `no errors were found`, bist du fertig. Sonst steht in der Ausgabe, ob du Schritt 3 oder 4 brauchst. Nennt sie keinen Befehl, lass beide weg. | Nein |
 | 3. `restic --no-cache repair snapshots --forget <ID>` | Nur wenn Schritt 2 `restic repair snapshots --forget` mit einer langen ID dahinter ausgegeben hat. Gib den Befehl so ein, wie er hier steht, mit `--no-cache` und dieser ID. Mehrere IDs trennst du mit einem Leerzeichen. Eine ausgegebene Zeile ohne ID ist Schritt 6 und muss warten. | **Ja,** jede Sicherung, die du nennst. Sie war schon vorher unlesbar. |
-| 4. `restic repair packs <IDs>` | Nur wenn Schritt 2 diese Zeile ausgegeben hat. Kopiere sie, wie sie ist. Sie rettet, was in den beschädigten Dateien noch lesbar ist. | **Ja,** die beschädigten Dateien. Eine Kopie von jeder bleibt in `/tmp` im Container. Du kannst sie löschen, sobald Schritt 7 sauber ist. |
-| 5. **Jetzt alles sichern** in BombVault unter **Sicherungen** | Speichert die fehlenden Teile aus deinen Dateien neu. Damit werden auch alte Sicherungen wieder ganz. Die Warnung `storing the file again` ist schon die Reparatur. | Nein |
+| 4. `restic repair packs <IDs>` | Nur wenn Schritt 2 diese Zeile ausgegeben hat. Kopiere sie, wie sie ist. Sie rettet, was in den beschädigten Dateien noch lesbar ist. | **Ja,** die beschädigten Dateien. Eine Kopie von jeder bleibt in `/tmp` im Container, ihr Name beginnt mit `pack-`. Du kannst die Kopien löschen, sobald Schritt 7 sauber ist. |
+| 5. **Jetzt alles sichern** in BombVault unter **Sicherungen** | Speichert die fehlenden Teile aus deinen Dateien neu. Warte, bis alles durch ist. Damit werden auch alte Sicherungen wieder ganz. Die Warnung `storing the file again` ist schon die Reparatur. | Nein |
 | 6. `restic repair snapshots --forget` | Räumt auf, was Schritt 5 nicht zurückbringen konnte, etwa Dateien, die du nicht mehr hast. Mit `--dry-run` am Ende siehst du vorher, was sich ändern würde. | **Ja.** Er schneidet die verlorenen Teile aus alten Sicherungen heraus. Bleibt von einer Sicherung nichts übrig, verschwindet sie ganz. |
 | 7. `restic check --read-data` | Muss mit `no errors were found` enden. | Nein |
 
@@ -58,7 +58,7 @@ Die rote Markierung verschwindet, sobald BombVaults eigene nächste Prüfung nic
 
 **Der Schaden steckt in einer Off-site-Kopie oder einem empfangenen Repository?** Lass Schritt 5 weg. Klicke zwischen Schritt 6 und 7 unter **Einstellungen > Speicherorte > Off-site-Kopien** auf **Jetzt replizieren**. Bei einem empfangenen Repository machst du das auf dem Server, der es sendet. Das bringt die Sicherungen ganz zurück, solange das Original sie noch hat. Ein empfangenes Repository öffnest du mit dem Passwort aus dem Kit des sendenden Servers.
 
-**Ein REST-Server antwortet mit `403 Forbidden`?** Er erlaubt kein Löschen. Nimm restic auf dem Rechner, auf dem der Ordner liegt, gib dort den Pfad des Ordners als `<repo>` an und lass die Zeilen für die Anmeldung weg.
+**Ein REST-Server antwortet mit `403 Forbidden`?** Er erlaubt kein Löschen. Nimm restic auf dem Rechner, auf dem der Ordner liegt, und installiere es dort, falls es fehlt. Gib dort die Zeilen mit `export` ein, mit dem Pfad des Ordners auf diesem Rechner als `<repo>`. Lass die Zeilen für die Anmeldung weg und mach mit dem Schritt weiter, der abgelehnt wurde.
 
 **BombVault läuft nicht in Docker?** Installiere [restic](https://restic.net), öffne ein Terminal in einem leeren Ordner und melde dich an, [wie es das Recovery-Kit beschreibt](recovery-kit.md#restic).
 
