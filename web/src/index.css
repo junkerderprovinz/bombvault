@@ -1186,6 +1186,34 @@
     height: var(--glyph-l);
     flex: none;
   }
+  /* The magnifier of the settings search on the chosen Settings row. */
+  .glim-nav-search {
+    --focus-ring: var(--accent-contrast);
+    position: absolute;
+    inset-inline-end: var(--space-4);
+    top: calc(50% - 0.875rem);
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-pill);
+    color: var(--accent-contrast);
+    transition: background-color var(--motion-control-dur) var(--motion-ease);
+  }
+  .glim-nav-search:is(:hover, [aria-expanded="true"]) {
+    background-color: color-mix(in srgb, var(--accent-contrast) 16%, transparent);
+  }
+  .glim-nav-search:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  .glim-nav-search > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .glim-rail-quake .glim-nav-search {
+    visibility: hidden;
+  }
   .glim-nav-label {
     min-width: 0;
     overflow: hidden;

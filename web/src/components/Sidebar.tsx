@@ -8,8 +8,9 @@ import { useNavCounts, type NavCount as Count } from "../lib/navCounts";
 import { useNavPins } from "../lib/navPins";
 import { signOut } from "../lib/session";
 
-import { IconSignOut } from "./glyphs";
+import { IconSearch, IconSignOut } from "./glyphs";
 import { NavCount } from "./NavCount";
+import { turnSettingsSearch, useSettingsSearchShown } from "../lib/settingsSearchBar";
 import { useLabelMode } from "../lib/useLabelMode";
 import { hidesLabel, labelWidth } from "../lib/controls";
 import { useTipBubble } from "../lib/useTipBubble";
@@ -139,6 +140,31 @@ function NavItem({ destination, hueIndex, count }: NavItem) {
   );
 }
 
+// SettingsSearchButton lies over the end of the Settings row, since a link may
+// not hold a button.
+function SettingsSearchButton() {
+  const { t } = useT();
+  const shown = useSettingsSearchShown();
+  const label = t("settings.search.placeholder");
+  const tooltip = useTipBubble(label);
+  return (
+    <>
+      <button
+        type="button"
+        ref={tooltip.ref}
+        aria-label={label}
+        aria-expanded={shown}
+        {...tooltip.handlers}
+        onClick={turnSettingsSearch}
+        className="glim-nav-search"
+      >
+        <IconSearch />
+      </button>
+      {tooltip.bubble}
+    </>
+  );
+}
+
 // SidebarSignOut is the footer's sign-out row.
 function SidebarSignOut({ hueIndex }: { hueIndex: number }) {
   const { t } = useT();
@@ -196,6 +222,8 @@ export function Sidebar({ settings, authEnabled, desktop = false }: SidebarProps
   // included, so a hidden entry leaves no gap and the rows before it keep
   // their colour.
   const footHue = list.length + (authEnabled ? 1 : 0);
+
+  const onSettings = useLocation().pathname.startsWith("/settings");
 
   // The brand block is GlimStone's: the mark centred above the name, smaller
   // and without the name in the narrow rail. The button's aria-label names it
@@ -263,7 +291,10 @@ export function Sidebar({ settings, authEnabled, desktop = false }: SidebarProps
       <div className="flex flex-col gap-1 p-3">
         {authEnabled && <SidebarSignOut hueIndex={list.length} />}
         {foot.map((d, i) => (
-          <NavItem key={d.to} destination={d} hueIndex={footHue + i} count={d.count && counts[d.count]} />
+          <div key={d.to} className="relative flex flex-col">
+            <NavItem destination={d} hueIndex={footHue + i} count={d.count && counts[d.count]} />
+            {d.to === "/settings" && onSettings && !railNarrow && <SettingsSearchButton />}
+          </div>
         ))}
       </div>
     </aside>

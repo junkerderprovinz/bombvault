@@ -2,13 +2,14 @@
 // names, the card titles, the caption beside each control and the text behind
 // its (i), in the reader's language, and a result opens its page and marks the
 // card or row (see useSearchJump).
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { IconSearch } from "../../components/glyphs";
 import { IconClose } from "../../components/navGlyphs";
 import { Badge } from "../../components/Badge";
 import { InfoBubble } from "../../components/InfoBubble";
 import { useT, type TranslationKey } from "../../lib/i18n";
+import { onSettingsSearchTurn, setSettingsSearchShown } from "../../lib/settingsSearchBar";
 import { useRevealOnScrollUp } from "./revealOnScrollUp";
 import { kitWords, SETTINGS_INDEX, type SearchCard, type SearchText } from "./searchIndex";
 import { FORMER_NAMES, FORMER_PAGES, type SettingsPageDef, type SettingsPageId } from "./settingsPages";
@@ -155,6 +156,12 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
   // page scrolled up leaves the focus where it is.
   const cursorOwed = useRef(false);
 
+  const summon = useCallback(() => {
+    cursorOwed.current = true;
+    show();
+    setSummoned((n) => n + 1);
+  }, [show]);
+
   // A slash outside a field brings the search up with the cursor in it. Ctrl+K
   // belongs to the quick search, which finds settings too.
   useEffect(() => {
@@ -164,13 +171,30 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
       const slash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !typing;
       if (!slash) return;
       e.preventDefault();
-      cursorOwed.current = true;
-      show();
-      setSummoned((n) => n + 1);
+      summon();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [show]);
+  }, [summon]);
+
+  useEffect(() => {
+    setSettingsSearchShown(revealed);
+    return () => setSettingsSearchShown(false);
+  }, [revealed]);
+
+  useEffect(
+    () =>
+      onSettingsSearchTurn(() => {
+        if (!revealed) {
+          summon();
+          return;
+        }
+        setQuery("");
+        setOpen(false);
+        hide();
+      }),
+    [revealed, summon, hide],
+  );
 
   useEffect(() => {
     if (!cursorOwed.current || !field.current) return;
