@@ -133,6 +133,11 @@ it("keeps a changed condition for the phone to fetch", async () => {
   expect(screen.getByRole("switch", { name: en["android.cond.charging"] }).getAttribute("aria-checked")).toBe("true");
 });
 
+it("draws the battery level as a field of its own", async () => {
+  await open();
+  expect(screen.getByLabelText(en["android.cond.battery"]).className).toContain("glim-field-focus");
+});
+
 it("ticks the apps that go in and sends the ones left out", async () => {
   await open();
   await selection();

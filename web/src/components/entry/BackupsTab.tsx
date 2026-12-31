@@ -146,6 +146,7 @@ export function BackupsTab({
               label={t("backups.title")}
               select="one"
               variant="well"
+              buttonHeight
               active={view}
               onChange={(id) => setView(id as View)}
             />

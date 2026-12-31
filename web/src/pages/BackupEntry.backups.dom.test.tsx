@@ -488,6 +488,18 @@ describe("the database dumps", () => {
     expect(rows()[0].closest("[hidden]")).not.toBeNull();
   });
 
+  it("are chosen in a strip as high as the one for their source beside it", async () => {
+    serveEntries(mocks, {
+      runs: RUNS,
+      containers: [containerView({ dbEngine: "postgres", dbTier: "curated", dbDataCoverage: "stopped" })],
+    });
+    await renderPage("/backups/container/immich");
+    const dumps = screen.getByRole("tab", { name: en["dbdump.listTitle"] });
+    await press(dumps);
+    for (const segment of [dumps, screen.getByRole("tab", { name: en["source.local"] })])
+      expect(segment.classList).toContain("glim-seg-btn");
+  });
+
   it("stay away from a container that is none", async () => {
     await renderPage("/backups/container/immich");
     expect(screen.queryByRole("tab", { name: en["dbdump.listTitle"] })).toBeNull();

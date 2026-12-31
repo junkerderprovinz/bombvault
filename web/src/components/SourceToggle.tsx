@@ -72,6 +72,7 @@ export function SourceToggle({
         label={t("source.label")}
         select="one"
         equalWidth
+        buttonHeight
         active={offsite ? "offsite" : "local"}
         onChange={(id) => onChange(id as RepoSource)}
         disabled={disabled}

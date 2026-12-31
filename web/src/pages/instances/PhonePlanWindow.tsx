@@ -164,6 +164,7 @@ export function PhonePlanWindow({ instance, onClose }: { instance: Instance; onC
                         min={0}
                         max={100}
                         value={settings.minBattery}
+                        className="rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
                         onChange={(e) => change({ minBattery: Math.min(100, Math.max(0, Math.round(Number(e.target.value)) || 0)) })}
                       />
                     </SettingRow>
