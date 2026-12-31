@@ -190,14 +190,19 @@ exit 0
 // fresh data folder under a temporary server that listens on the socket alone
 // and is shut down again before the real one starts. A server set up to listen
 // on the socket or on another address only is asked over the socket once no
-// entrypoint script runs any more; the kernel names a script's process after
-// the script, cut to 15 bytes. ping answers 0 even when the login is refused,
-// so a real query proves the credentials are in place.
+// shell runs an entrypoint script any more. The command line tells, because a
+// script that starts through env has a process named after the shell. ping
+// answers 0 even when the login is refused, so a real query proves the
+// credentials are in place.
 const entrypointRunning = `entrypoint_running() {
-  for comm in /proc/[0-9]*/comm; do
-    read -r name 2>/dev/null <"$comm" || continue
-    case "$name" in docker-entrypoi*) return 0 ;; esac
-  done
+  for args in /proc/[0-9]*/cmdline; do
+    tr '\0' '\n' <"$args" | {
+      read -r shell; read -r script
+      case "$script" in -*) read -r script ;; esac
+      case "${shell##*/}:$script" in sh:*docker-entrypoint.sh|bash:*docker-entrypoint.sh|dash:*docker-entrypoint.sh|ash:*docker-entrypoint.sh) exit 0 ;; esac
+      exit 1
+    } && return 0
+  done 2>/dev/null
   return 1
 }
 `
