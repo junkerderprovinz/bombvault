@@ -85,7 +85,7 @@ BombVault finds the other programs by the name of their folder or in the list of
 - **macOS:** the programs in Mackup's list. Apps that keep their data in `Library/Containers` are not offered.
 - **Linux:** the programs in Mackup's list, Flatpaks and Snaps. A Snap keeps part of its data in a folder numbered by version. After an update of the Snap, restored settings may be in the folder of the older version.
 
-For these programs BombVault only leaves out caches. It cannot tell if one is open, so close it before each backup and before a restore. If BombVault knows other places the program keeps something in, the form names them. Saved passwords and sign-ins may not work on another computer.
+For these programs BombVault only leaves out caches and lock files. It cannot tell if one is open, so close it before each backup and before a restore. If BombVault knows other places the program keeps something in, the form names them. Saved passwords and sign-ins may not work on another computer.
 
 A folder that several programs use, such as `.ssh` in your home folder, is not offered here. Add it with **One folder**.
 

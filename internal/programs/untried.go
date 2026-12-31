@@ -137,8 +137,8 @@ var chromiumCaches = []string{"Cache", "Code Cache", "GPUCache", "DawnCache", "D
 // has directly in the home elsewhere.
 var cacheRoots = []string{".", "config/*", "*/.config/*", "LocalCache/Roaming/*", "LocalCache/Local/*"}
 
-// cacheExcludes leaves out caches alone, since nobody knows what else an
-// untried program could make again.
+// cacheExcludes leaves out caches and the locks of a Chromium alone, since
+// nobody knows what else an untried program could make again.
 func cacheExcludes(dir string) []string {
 	base := filepath.Base(dir)
 	// restic would read these as a pattern of its own.
@@ -162,12 +162,19 @@ func cacheExcludes(dir string) []string {
 		}
 	}
 	for _, root := range cacheRoots {
+		chromium := false
 		for _, profile := range []string{"", "*", "Partitions/*"} {
 			if !hasChromium(below, path.Join(root, profile)) {
 				continue
 			}
+			chromium = true
 			for _, name := range chromiumCaches {
 				add(root, profile, name)
+			}
+		}
+		if chromium {
+			for _, name := range chromiumLocks {
+				add(root, name)
 			}
 		}
 	}

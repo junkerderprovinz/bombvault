@@ -196,6 +196,16 @@ func TestASandboxedProgramIsFoundWithoutAList(t *testing.T) {
 	}
 }
 
+func TestALockOfAnUntriedProgramStaysOnItsComputer(t *testing.T) {
+	for holds, want := range map[string]string{"GPUCache/a": "SingletonLock", "Default/GPUCache/a": "lockfile", "config/Slack/GPUCache/a": "config/*/SingletonLock"} {
+		dir := filepath.Join(t.TempDir(), "app")
+		write(t, filepath.Join(dir, filepath.FromSlash(holds)), "x")
+		if got := cacheExcludes(dir); !slices.Contains(got, path.Join("app", want)) {
+			t.Errorf("with %s: %q lacks %s", holds, got, want)
+		}
+	}
+}
+
 func TestAnUntriedProgramLeavesOutCachesAlone(t *testing.T) {
 	plain := filepath.Join(t.TempDir(), "kitty")
 	write(t, filepath.Join(plain, "logs", "a"), "x")
@@ -214,8 +224,8 @@ func TestAnUntriedProgramLeavesOutCachesAlone(t *testing.T) {
 			t.Errorf("with %s: %q lacks %s", c.holds, got, c.want)
 		}
 		for _, line := range got {
-			if !strings.Contains(strings.ToLower(path.Base(line)), "cache") {
-				t.Errorf("%s is no cache", line)
+			if name := path.Base(line); !strings.Contains(strings.ToLower(name), "cache") && !slices.Contains(chromiumLocks, name) {
+				t.Errorf("%s is neither a cache nor a lock", line)
 			}
 		}
 	}

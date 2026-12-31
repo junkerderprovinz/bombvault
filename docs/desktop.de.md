@@ -85,7 +85,7 @@ Die anderen Programme findet BombVault am Namen ihres Ordners oder in der Liste 
 - **macOS:** die Programme aus der Liste von Mackup. Apps, die ihre Daten in `Library/Containers` speichern, sind nicht dabei.
 - **Linux:** die Programme aus der Liste von Mackup, Flatpaks und Snaps. Ein Snap speichert einen Teil seiner Daten in einem Ordner mit der Nummer der Version. Nach einem Update des Snaps liegen wiederhergestellte Einstellungen vielleicht noch im Ordner der älteren Version.
 
-Bei diesen Programmen lässt BombVault nur Zwischenspeicher weg. Ob eins offen ist, merkt es nicht. Schließ das Programm deshalb vor jeder Sicherung und vor dem Wiederherstellen. Kennt BombVault weitere Orte, an denen das Programm etwas speichert, stehen sie im Formular. Gespeicherte Passwörter und Anmeldungen funktionieren auf einem anderen Computer vielleicht nicht.
+Bei diesen Programmen lässt BombVault nur Zwischenspeicher und Sperrdateien weg. Ob eins offen ist, merkt es nicht. Schließ das Programm deshalb vor jeder Sicherung und vor dem Wiederherstellen. Kennt BombVault weitere Orte, an denen das Programm etwas speichert, stehen sie im Formular. Gespeicherte Passwörter und Anmeldungen funktionieren auf einem anderen Computer vielleicht nicht.
 
 Ein Ordner, den mehrere Programme nutzen, fehlt in der Auswahl, zum Beispiel `.ssh` in deinem persönlichen Ordner. Füg ihn über **Einen Ordner** hinzu.
 
