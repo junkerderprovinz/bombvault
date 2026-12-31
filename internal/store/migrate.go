@@ -4520,7 +4520,7 @@ ALTER TABLE android_runs ADD COLUMN error_item TEXT NOT NULL DEFAULT '';
 ALTER TABLE android_runs ADD COLUMN error_count INTEGER NOT NULL DEFAULT 0;`,
 	},
 	{
-		version:          androidChecksMigration + 2,
+		version:          androidChecksMigration + 4,
 		name:             "phone_plans",
 		alreadySatisfied: tablePresent("phone_plans"),
 		sql: `CREATE TABLE IF NOT EXISTS phone_plans (
