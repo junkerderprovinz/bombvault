@@ -54,6 +54,8 @@ The other cards depend on the kind:
 
 **Start test** runs the copy in an isolated network without access to your LAN, with 1 CPU and 2 GB of memory. It passes when the copy reports healthy, answers on its port or keeps running. The original is not touched, and the copy is removed afterwards. Containers that use the host network, devices, privileged mode or another container cannot be tested.
 
+If the container has [database dumps](database-dumps.md), the test then starts the same image once more, with an empty data folder and no network at all, and loads the newest dump into it. It passes when every database and at least some of the tables, collections or keys are there. If they are not, the result says what is missing or why the import stopped. A dump needs free space in the restore folder for about twice its size.
+
 ## Rarely needed actions {#entry-page}
 
 These buttons are at the top beside the entry's name. Which ones there are depends on its kind.

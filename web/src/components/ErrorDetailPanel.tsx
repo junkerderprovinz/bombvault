@@ -20,7 +20,7 @@ import type { TranslationKey } from "../lib/i18n";
 import { LOG_FILTER_DOMAINS, LOG_FILTER_KINDS } from "../lib/activityLog";
 import type { LogFilterDomain, LogFilterKind } from "../lib/activityLog";
 import { SelectField } from "./SelectField";
-import { remedyKey } from "../lib/dbdump";
+import { remedyText } from "../lib/dbdump";
 import { runKindLabel } from "../lib/runKind";
 import { isErrorCode } from "../lib/errorCode";
 import { ErrorExplanation } from "./ErrorExplanation";
@@ -235,7 +235,7 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
               {groups.map((g) => {
                 // Only a dump failure has advice of ours; everything else in
                 // here is a message from restic, rclone or Docker.
-                const remedy = g.kind === "dbdump" ? remedyKey(g.message) : null;
+                const remedy = g.kind === "dbdump" ? remedyText(g.message, t) : null;
                 return (
                 <div key={g.key} className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0">
                   <div className="flex items-start justify-between gap-3">
@@ -257,7 +257,7 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
                           )}
                         </p>
                       )}
-                      {remedy && <InfoBubble tip={t(remedy)} />}
+                      {remedy && <InfoBubble tip={remedy} />}
                     </div>
                     {/* Both badges take size="large" so they are the same height,
                         although one renders a span and the other a button. */}

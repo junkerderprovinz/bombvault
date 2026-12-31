@@ -211,7 +211,7 @@ describe("the database dump list", () => {
       });
     renderList();
 
-    await pickOption(await screen.findByRole("combobox", { name: en["dbdump.format"] }), en["dbdump.formatGz"]);
+    await pickOption(await screen.findByRole("combobox", { name: en["dbdump.format"] }), filled("dbdump.formatGz", { ext: ".sql" }));
     fireEvent.click(screen.getByRole("button", { name: en["dbdump.download"] }));
 
     await waitFor(() => expect(clicks.length).toBe(1));

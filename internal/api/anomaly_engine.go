@@ -850,9 +850,19 @@ func (e *anomalyEngine) readSeries(sc anomalyScope, ref anomalyItemRef, p *anoma
 	if err != nil {
 		return itemInput{}, store.ScopeState{}, err
 	}
+	var databases []store.SQLiteFile
+	if series == seriesItem {
+		if databases, _, err = e.svc.store.SQLiteFiles(sc.ID); err != nil {
+			return itemInput{}, store.ScopeState{}, err
+		}
+		for i := range databases {
+			databases[i].Path = e.svc.toHostPath(databases[i].Path)
+		}
+	}
 	return itemInput{
-		Kind: series, Domain: ref.Domain, Series: rows, NewData: window,
-		Open: openByMetric(state.Open), Expectations: byFamily(expectations),
+		Kind: series, Domain: ref.Domain, Series: rows, NewData: window, SQLite: databases,
+		Cache: series == seriesDump && e.svc.dumpEngineOf(ref.TargetID).LoadsAtStart(),
+		Open:  openByMetric(state.Open), Expectations: byFamily(expectations),
 		Sens:         resolveSensitivity(p.prefs[ref.TargetID].Sensitivity, p.settings.AnomalySensitivity),
 		ChangedAt:    changedAt,
 		EvaluateFrom: from,
@@ -1050,8 +1060,11 @@ func (e *anomalyEngine) RetentionHeld(ctx context.Context, sc anomalyScope) (boo
 		if row.ScopeKind != sc.Kind || row.ScopeID != sc.ID || !anomalyHolds(row, settings) {
 			continue
 		}
-		if row.Metric == metricNewDataRewrite {
+		switch row.Metric {
+		case metricNewDataRewrite:
 			return true, "most of its data was rewritten", nil
+		case metricSQLiteDamaged:
+			return true, "a database file in it is damaged", nil
 		}
 		return true, "its source shrank sharply", nil
 	}

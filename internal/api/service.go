@@ -39,6 +39,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/dbdump"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/errcode"
@@ -7577,6 +7578,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		dumper = &dbDumpAdapter{
 			svc: s, engine: step.engine, docker: s.docker, mode: mode,
 			container: name, containerID: in.ID, progressKey: pkey, startedAt: startedAt,
+			serverEnv: serverEnvOf(dbdump.Engine(dumpPlan.Engine), in),
 			extraTags: withTags(s.directTags(settings, "containers", repo), beforeRestoreTags(ctx)),
 		}
 	}
@@ -7593,10 +7595,11 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		Caches:   enabledKeys(tg.ExcludeCaches),
 	})
 	readerTags := withTags(s.directTags(settings, "containers", repo), append(beforeRestoreTags(ctx), imageTags(in)...))
+	databases := s.watchSQLiteFiles(settings, tg.ID, selectionFP)
 	reader := func(root string) backup.Restic {
 		m := readMode
 		m.Root = root
-		return &resticAdapter{engine: step.engine, mode: m, selectionFP: selectionFP, extraTags: readerTags, missing: selectedFoldersGone(selection, configured, effective)}
+		return &resticAdapter{engine: step.engine, mode: m, selectionFP: selectionFP, extraTags: readerTags, missing: selectedFoldersGone(selection, configured, effective), watch: databases}
 	}
 	var snapshot backup.ContainerSnapshot
 	if plan != nil {
@@ -7720,6 +7723,11 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 			log.Printf("api: backup: %v", err)
 		}
 	}
+	steps.enter("checking its database files")
+	s.checkSQLiteFiles(ctx, sqliteCheck{
+		engine: step.engine, repo: repo, mode: mode, settings: settings,
+		targetID: tg.ID, runID: runs.id, snapshotID: sum.SnapshotID, watch: databases,
+	})
 	steps.enter("applying retention")
 	// The dumps are their own retention series, forgotten without a prune so
 	// the container's pass below reclaims both at once.
@@ -12058,7 +12066,7 @@ func vmrunGroupSnapshot(group []restic.Snapshot, tag string) (restic.Snapshot, b
 // refuses them.
 var reservedTagPrefixes = []string{
 	"container:", "vm:", "fileset:", "stack:", "vmrun:", "formerly:",
-	dbDumpIdentityPrefix, "dbengine:", "dbimage:", "dbversion:", "dbname:", "bvrun:", "zfs:",
+	dbDumpIdentityPrefix, "dbengine:", "dbimage:", "dbversion:", "dbname:", dbDumpItemsTagPrefix, "bvrun:", "zfs:",
 	appdataImportTagPrefix, "blocks-partial:", "bv:",
 	appExportTagPrefix, appTagPrefix, appNameTagPrefix, imageIdentityPrefix,
 }
@@ -13281,6 +13289,8 @@ type resticAdapter struct {
 	// run found gone or emptied, and whether a run that reads nothing is news.
 	missing    string
 	watchEmpty bool
+	// watch looks at the item's database files around the read.
+	watch *sqliteWatch
 }
 
 var (
@@ -13304,7 +13314,11 @@ func nativePaths(ps []string) []string {
 }
 
 func (a *resticAdapter) Backup(ctx context.Context, repo string, paths, tags []string, excludes ...string) (backup.Summary, error) {
-	sum, err := a.engine.Backup(ctx, repo, nativePaths(paths), withTags(tags, a.extraTags), a.mode, nativePaths(excludes)...)
+	var sum restic.Summary
+	err := a.watch.during(a.mode.Root, func() (err error) {
+		sum, err = a.engine.Backup(ctx, repo, nativePaths(paths), withTags(tags, a.extraTags), a.mode, nativePaths(excludes)...)
+		return err
+	})
 	if err != nil {
 		return backup.Summary{}, err
 	}
@@ -16161,7 +16175,7 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		MaxFileSize: set.MaxFileSize,
 	})
 	excludes := s.fileSetExcludes(set.Excludes, anchored)
-	runs := notedRuns{runsAdapter: runsAdapter{st: s.store, ctx: ctx, svc: s, cancelKey: "files:" + set.Name}}
+	noted := notedRuns{runsAdapter: runsAdapter{st: s.store, ctx: ctx, svc: s, cancelKey: "files:" + set.Name}}
 	inside, err := s.reposInsideFolders(settings, repo, present)
 	if err != nil {
 		return backup.Summary{}, fmt.Errorf("files backup: %q: %w", set.Name, err)
@@ -16170,8 +16184,10 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		excludes = append(excludes, restic.EscapeGlob(p))
 	}
 	if len(inside) > 0 {
-		runs.note = store.NoteRepoLeftOut + ": " + s.shownPaths(strings.Join(inside, ", "), ", ")
+		noted.note = store.NoteRepoLeftOut + ": " + s.shownPaths(strings.Join(inside, ", "), ", ")
 	}
+	runs := &runIDRecorder{Runs: noted}
+	databases := s.watchSQLiteFiles(settings, set.ID, selectionFP)
 	sum, err := backup.BackupFileSetDir(fctx, backup.FileSetBackupDeps{
 		SourceDir:   src,
 		SourcePaths: present,
@@ -16181,7 +16197,7 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		Excludes:    excludes,
 		Restic: &resticAdapter{
 			engine: step.engine, mode: mode, selectionFP: selectionFP, extraTags: withTags(s.directTags(settings, "files", repo), beforeRestoreTags(ctx)),
-			missing: strings.Join(missing, ", "), watchEmpty: true,
+			missing: strings.Join(missing, ", "), watchEmpty: true, watch: databases,
 		},
 		Runs: runs,
 	})
@@ -16191,6 +16207,10 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		return backup.Summary{}, err
 	}
 	s.queueFirstProbe(set.ID)
+	s.checkSQLiteFiles(ctx, sqliteCheck{
+		engine: step.engine, repo: repo, mode: mode, settings: settings,
+		targetID: set.ID, runID: runs.id, snapshotID: sum.SnapshotID, watch: databases,
+	})
 	s.applyRetention(ctx, repo, settings, mode, tagIdentity("fileset:"+set.Name), "files", anomalyScope{Kind: anomalyScopeItem, ID: set.ID})
 	s.relaxAfterBackup(ctx, "files", repo)
 	s.replicateOffsite(ctx, "files", settings, repo, "fileset:"+set.Name)
@@ -21128,7 +21148,9 @@ const dbDumpKitSection = `
 
 Recognised database containers are dumped before each backup into the containers
 repository as snapshots of their own, tagged dbdump:<container>. Each holds one
-file, /dbdump/<container>.sql.
+file: /dbdump/<container>.sql for PostgreSQL, MySQL and MariaDB,
+/dbdump/<container>.archive for MongoDB and /dbdump/<container>.rdb for Redis and
+Valkey. The commands below name the .sql file, so put your extension in.
 
 1. List the dumps of one container (the tags dbversion:<version> and
    dbname:<database> show the server version and the databases each dump holds):
@@ -21136,7 +21158,7 @@ file, /dbdump/<container>.sql.
        restic -r <repo> snapshots {hosts} --tag dbdump:<container>
 
 2. Write the newest dump to a file (or replace "latest" with a snapshot id). A
-   complete file ends with "-- PostgreSQL database cluster dump complete" or
+   complete .sql file ends with "-- PostgreSQL database cluster dump complete" or
    "-- Dump completed":
 
        restic -r <repo> dump {hosts} --tag dbdump:<container> latest /dbdump/<container>.sql > <container>.sql
@@ -21157,6 +21179,25 @@ file, /dbdump/<container>.sql.
          docker exec -i <container> sh -c 'exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"' < <container>.sql
        MySQL (and MariaDB images before 11):
          docker exec -i <container> sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < <container>.sql
+
+       MongoDB (leave out -u, -p and --authenticationDatabase without a password):
+         docker exec -i <container> sh -c 'exec mongorestore --archive -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin' < <container>.archive
+
+   Redis and Valkey have no import command. They read a file from the data
+   folder when they start, and the setting appendonly decides which one. Ask the
+   running container for it. The answer is yes or no. The second command is for
+   a server with a password and asks for it. For Valkey write valkey-cli:
+
+         docker exec <container> redis-cli config get appendonly
+         docker exec -it <container> redis-cli --askpass config get appendonly
+
+   Stop the container and move everything in its data folder to another folder,
+   except .conf and .acl files. If old data stays there, such as the folder
+   appendonlydir, the server can load that instead of the dump. Then copy the
+   dump into the data folder and start the container. Name the copy dump.rdb if
+   the answer was no, and appendonly.aof if it was yes. It is the same file
+   either way: with appendonly on, the server looks only for that name and reads
+   an .rdb file under it too.
 
    A dump taken with an app user instead of root (it holds one database) is
    imported the same way with that user and its password variable.

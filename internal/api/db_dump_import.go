@@ -17,6 +17,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/compose"
 	"github.com/junkerderprovinz/bombvault/internal/dbdump"
+	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -31,6 +32,8 @@ const (
 	importRefusedVersion        = "version"
 	importRefusedDamaged        = "damaged"
 	importRefusedNotADump       = "notADump"
+	importRefusedNoAnswer       = "noAnswer"
+	importRefusedReplicaSet     = "replicaSet"
 )
 
 const (
@@ -157,13 +160,17 @@ func importToolFailure(kept, detail string) error {
 // dbImportPlan is what an import resolved while the request was still open: the
 // container by name and by id, the dump, the engine, the data folder in this
 // process's view and the role and database a PostgreSQL dump always recreates.
+// env goes with every exec, and loadFile is only set for a server that reads
+// its dump at start-up.
 type dbImportPlan struct {
 	name    string
 	id      string
 	src     dbDumpSource
-	dump    DBDumpView
+	dump    dbDumpSnapshot
 	engine  dbdump.Engine
+	env     []string
 	dataDir string
+	load    loadFile
 	pgUser  string
 	pgDB    string
 }
@@ -199,7 +206,7 @@ func (s *Service) StartImportDBDump(ctx context.Context, name, source, snapshotI
 		defer cancel()
 		runID = s.beginDBDumpRun(name, "dbimport", "import database dump")
 		if backupFirst {
-			if err := s.saveContainerState(WithBulkReplicateSuppressed(withBeforeRestore(ictx, plan.dump.ID)), name, nil); err != nil {
+			if err := s.saveContainerState(WithBulkReplicateSuppressed(withBeforeRestore(ictx, plan.dump.view.ID)), name, nil); err != nil {
 				s.finishDBImportRun(runID, "", "", fmt.Errorf("nothing was imported, because the backup of the current state failed: %w", err))
 				return
 			}
@@ -207,7 +214,7 @@ func (s *Service) StartImportDBDump(ctx context.Context, name, source, snapshotI
 		pctx, startedAt := s.progBeginStage(ictx, rkey, "restore", "dbimport")
 		note, ierr := s.importDBDump(pctx, plan, rkey, startedAt, &stopped)
 		s.progEndStage(rkey, "restore", "dbimport", ierr == nil, startedAt)
-		s.finishDBImportRun(runID, plan.dump.ID, note, ierr)
+		s.finishDBImportRun(runID, plan.dump.view.ID, note, ierr)
 		if ierr != nil {
 			log.Printf("api: import database dump into %q failed: %s", name, shareableRunError("dbimport", ierr.Error())) //nolint:gosec // G706: name is %q-quoted
 		}
@@ -245,7 +252,13 @@ func (s *Service) prepareImportDBDump(ctx context.Context, name, source, snapsho
 		return dbImportPlan{}, refuseImport(importRefusedNoDataMount,
 			"the data folder of %q cannot be reached under the host mount", name)
 	}
-	server := s.databaseServerVersion(ctx, name, in.ID, engine)
+	env := serverEnvOf(engine, in)
+	probe := s.probeDatabase(ctx, name, in.ID, engine, env)
+	load, env, err := importSetup(name, engine, probe, env)
+	if err != nil {
+		return dbImportPlan{}, err
+	}
+	server := probe.Version
 	if !dbdump.VersionMajorOK(engine, dump.view.Version, server) {
 		return dbImportPlan{}, &importRefusal{
 			code:   importRefusedVersion,
@@ -261,9 +274,11 @@ func (s *Service) prepareImportDBDump(ctx context.Context, name, source, snapsho
 		name:    name,
 		id:      in.ID,
 		src:     src,
-		dump:    dump.view,
+		dump:    dump,
 		engine:  engine,
+		env:     env,
 		dataDir: dataDir,
+		load:    load,
 		pgUser:  postgresRole(in.Config.Env),
 		pgDB:    postgresDatabase(in.Config.Env),
 	}, nil
@@ -291,28 +306,60 @@ func (s *Service) importEngineFor(name string, in model.Inspect) (dbdump.Engine,
 
 // databaseDataDir locates the engine's data directory in this process's view.
 func (s *Service) databaseDataDir(in model.Inspect, e dbdump.Engine) (string, bool) {
-	host, found := dbdump.DataMount(e, in.Config.Env, dumpMounts(in))
+	data, found := dbdump.DataMount(e, in.Config.Env, dumpMounts(in))
 	if !found {
 		return "", false
 	}
-	return s.toContainerPath(host)
+	return s.toContainerPath(data.Source)
 }
 
-// databaseServerVersion asks the running server which version it is. An answer
-// that does not come is not a reason to refuse the import.
-func (s *Service) databaseServerVersion(ctx context.Context, name, id string, e dbdump.Engine) string {
+// serverEnvOf reads how the container starts its database server.
+func serverEnvOf(e dbdump.Engine, in model.Inspect) []string {
+	return dbdump.ServerEnv(e, slices.Concat(in.Config.Entrypoint, in.Config.Cmd), in.Config.Env)
+}
+
+// importSetup reads from the probe what an import needs beyond the data
+// folder. The SQL servers need nothing. The others have to answer first: only
+// the running server knows where it reads its data from and who else is in its
+// replica set, and once its folder is empty it is too late to ask.
+func importSetup(name string, e dbdump.Engine, p dbdump.Probe, env []string) (loadFile, []string, error) {
+	if e != dbdump.EngineMongoDB && !e.LoadsAtStart() {
+		return loadFile{}, env, nil
+	}
+	if p.Items == nil {
+		return loadFile{}, nil, refuseImport(importRefusedNoAnswer, "the database in %q did not answer or refused the login", name)
+	}
+	if e.LoadsAtStart() {
+		f, ok := loadFileOf(e, p.Settings)
+		if !ok {
+			return loadFile{}, nil, refuseImport(importRefusedNoDataMount, "%q keeps its data in %s, outside its data folder", name, p.Settings["dir"])
+		}
+		return f, env, nil
+	}
+	if members, _ := strconv.Atoi(p.Settings["members"]); members > 1 {
+		return loadFile{}, nil, refuseImport(importRefusedReplicaSet, "%q is in a replica set with %d members", name, members)
+	}
+	if host := p.Settings["host"]; host != "" {
+		env = append(env, dbdump.ReplicaHostEnv(host))
+	}
+	return loadFile{}, env, nil
+}
+
+// probeDatabase asks the running server for its version and what it holds. An
+// answer that does not come leaves the probe empty.
+func (s *Service) probeDatabase(ctx context.Context, name, id string, e dbdump.Engine, env []string) dbdump.Probe {
 	argv, err := dbdump.ProbeArgv(e)
 	if err != nil {
-		return ""
+		return dbdump.Probe{}
 	}
-	pctx, cancel := context.WithTimeout(ctx, dbDumpProbeTimeout)
+	pctx, cancel := context.WithTimeout(dockercli.WithExecEnv(ctx, env), dbDumpProbeTimeout)
 	defer cancel()
 	out, _, err := s.docker.ExecOutput(pctx, id, argv, 16<<10)
 	if err != nil {
-		log.Printf("api: import database dump into %q: the probe did not answer, importing without a version check: %v", name, err) //nolint:gosec // G706: name is %q-quoted
-		return ""
+		log.Printf("api: import database dump into %q: the probe did not answer: %v", name, err) //nolint:gosec // G706: name is %q-quoted
+		return dbdump.Probe{}
 	}
-	return dbdump.ParseProbe(out).Version
+	return dbdump.ParseProbe(out)
 }
 
 func versionMajor(version string) int {
@@ -359,7 +406,8 @@ func (s *Service) importDBDump(ctx context.Context, plan dbImportPlan, key strin
 
 	*stopped = s.stopImportDependents(ctx, plan.name)
 	var note string
-	kept, err := s.freshDataDirFor(ctx, plan)
+	publish := func(n int64) { s.publishDBDumpStage(key, "restore", "dbimport", startedAt, n) }
+	kept, err := s.freshDataDirFor(ctx, plan, publish)
 	if kept != "" {
 		// The database is new and its old folder sits beside it, whatever the
 		// import itself does from here on.
@@ -369,8 +417,12 @@ func (s *Service) importDBDump(ctx context.Context, plan dbImportPlan, key strin
 		}
 		defer s.rebaseAnomaliesFor([]string{s.toHostPath(plan.dataDir), s.toHostPath(kept)}, also...)
 	}
-	if err == nil {
-		note, err = s.feedDBImport(ctx, plan, kept, key, startedAt)
+	switch {
+	case err != nil:
+	case plan.engine.LoadsAtStart():
+		note = store.NoteDBImportKeptOld + ": " + s.toHostPath(kept)
+	default:
+		note, err = s.feedDBImport(ctx, plan, kept, publish)
 	}
 	var ierr *dbImportErr
 	if errors.As(err, &ierr) && !ierr.dataBack {
@@ -494,8 +546,9 @@ func (s *Service) startImportDependents(ctx context.Context, deps []importDepend
 }
 
 // freshDataDirFor stops the container, sets its data folder aside and lets the
-// image initialise an empty one in its place. It returns the folder it kept.
-func (s *Service) freshDataDirFor(ctx context.Context, plan dbImportPlan) (string, error) {
+// image initialise an empty one in its place. A server that reads its dump at
+// start-up finds it there. It returns the folder it kept.
+func (s *Service) freshDataDirFor(ctx context.Context, plan dbImportPlan, publish func(int64)) (string, error) {
 	if err := s.docker.Stop(ctx, plan.id, dbImportStopTimeout); err != nil {
 		return "", importPrepareFailure(fmt.Errorf("stop the container: %w", err))
 	}
@@ -514,13 +567,52 @@ func (s *Service) freshDataDirFor(ctx context.Context, plan dbImportPlan) (strin
 		return "", s.rollbackImport(ctx, plan, kept, err)
 	}
 	log.Printf("api: import database dump into %q: the previous data folder is kept at %s", plan.name, kept) //nolint:gosec // G706: name is %q-quoted
+	if plan.engine.LoadsAtStart() {
+		if err := s.placeDump(ctx, plan, kept, publish); err != nil {
+			return "", s.rollbackImport(ctx, plan, kept, err)
+		}
+	}
 	if err := s.docker.Start(ctx, plan.id); err != nil {
 		return "", s.rollbackImport(ctx, plan, kept, fmt.Errorf("start the container: %w", err))
 	}
-	if err := s.waitDatabaseReady(ctx, plan); err != nil {
+	if err := s.waitDatabaseReady(ctx, plan.engine, plan.id, plan.env, nil); err != nil {
 		return "", s.rollbackImport(ctx, plan, kept, err)
 	}
+	if plan.engine.LoadsAtStart() {
+		if err := s.checkLoaded(ctx, plan); err != nil {
+			return "", s.rollbackImport(ctx, plan, kept, err)
+		}
+	}
 	return kept, nil
+}
+
+// placeDump writes the dump into the fresh data folder, beside the config files
+// the old one held.
+func (s *Service) placeDump(ctx context.Context, plan dbImportPlan, kept string, publish func(int64)) error {
+	if err := copyServerConfig(kept, plan.dataDir); err != nil {
+		return fmt.Errorf("copy the server's config: %w", err)
+	}
+	return s.writeLoadFile(plan.dataDir, plan.load, func(w io.Writer) error {
+		return s.engine.DumpRaw(ctx, plan.src.repo, plan.dump.view.ID, plan.dump.path(plan.name), &countingWriter{w: w, publish: publish}, plan.src.mode)
+	})
+}
+
+// checkLoaded refuses a server that came up without the keys of the dump.
+func (s *Service) checkLoaded(ctx context.Context, plan dbImportPlan) error {
+	if plan.dump.items == nil || *plan.dump.items == 0 {
+		return nil
+	}
+	if keysArrived(s.probeDatabase(ctx, plan.name, plan.id, plan.engine, plan.env)) {
+		return nil
+	}
+	return errors.New("the server started without the keys of the dump")
+}
+
+// keysArrived reports whether a key-value server took a dump in. Keys that ran
+// out since the dump was taken are dropped while it loads, and those count too.
+func keysArrived(p dbdump.Probe) bool {
+	expired, _ := strconv.ParseInt(p.Settings["expired"], 10, 64)
+	return p.Items != nil && *p.Items+expired > 0
 }
 
 // recreateDataDir puts an empty directory where the old one was, with the
@@ -611,17 +703,28 @@ func (s *Service) rollbackImport(ctx context.Context, plan dbImportPlan, kept st
 	return importPrepareFailure(cause)
 }
 
-// waitDatabaseReady polls the engine's own readiness check until the freshly
-// initialised server answers.
-func (s *Service) waitDatabaseReady(ctx context.Context, plan dbImportPlan) error {
-	argv, err := dbdump.ReadyArgv(plan.engine)
+// waitDatabaseReady polls the engine's own readiness check in the container
+// until the freshly initialised server answers. While it says that it is still
+// loading, the wait does not run out. stopped, when given, ends the wait early
+// with the reason the container is gone.
+func (s *Service) waitDatabaseReady(ctx context.Context, e dbdump.Engine, container string, env []string, stopped func(context.Context) error) error {
+	argv, err := dbdump.ReadyArgv(e)
 	if err != nil {
 		return err
 	}
+	ctx = dockercli.WithExecEnv(ctx, env)
 	deadline := time.Now().Add(dbImportReadyFor)
 	for {
-		if s.databaseAnswers(ctx, plan.id, argv) {
+		switch s.databaseAnswers(ctx, container, argv) {
+		case 0:
 			return nil
+		case dbdump.ExitLoading:
+			deadline = time.Now().Add(dbImportReadyFor)
+		}
+		if stopped != nil {
+			if err := stopped(ctx); err != nil {
+				return err
+			}
 		}
 		if time.Now().After(deadline) {
 			return fmt.Errorf("the database was not ready within %v", dbImportReadyFor)
@@ -634,49 +737,69 @@ func (s *Service) waitDatabaseReady(ctx context.Context, plan dbImportPlan) erro
 	}
 }
 
-func (s *Service) databaseAnswers(ctx context.Context, name string, argv []string) bool {
+// databaseAnswers returns the exit code of the readiness check, and 1 when it
+// could not run.
+func (s *Service) databaseAnswers(ctx context.Context, name string, argv []string) int {
 	rctx, cancel := context.WithTimeout(ctx, dbDumpProbeTimeout)
 	defer cancel()
 	_, exit, err := s.docker.ExecOutput(rctx, name, argv, 1<<10)
-	return err == nil && exit == 0
+	if err != nil {
+		return 1
+	}
+	return exit
 }
 
-// feedDBImport streams the dump into the engine's client and reads the outcome
-// off its stderr.
-func (s *Service) feedDBImport(ctx context.Context, plan dbImportPlan, keptHere, key string, startedAt int64) (string, error) {
-	// The user looks for the kept folder on the host, not in this process.
-	kept := s.toHostPath(keptHere)
-	argv, err := dbdump.ImportArgv(plan.engine)
+// dbImportResult is how the engine's client took a dump: the end of its stderr,
+// its exit code, and what kept it from running or from getting the whole dump.
+type dbImportResult struct {
+	tail    string
+	exit    int
+	execErr error
+	readErr error
+}
+
+// runDBImport streams what read writes into the engine's client in container.
+func (s *Service) runDBImport(ctx context.Context, container string, e dbdump.Engine, env []string, read func(io.Writer) error) dbImportResult {
+	argv, err := dbdump.ImportArgv(e)
 	if err != nil {
-		return "", importToolFailure(kept, err.Error())
+		return dbImportResult{execErr: err}
 	}
 	pr, pw := io.Pipe()
-	counted := &countingWriter{w: pw, publish: func(n int64) {
-		s.publishDBDumpStage(key, "restore", "dbimport", startedAt, n)
-	}}
-	read := make(chan error, 1)
+	done := make(chan error, 1)
 	go func() {
-		err := s.engine.DumpRaw(ctx, plan.src.repo, plan.dump.ID, dbDumpStdinPath(plan.name), counted, plan.src.mode)
+		err := read(pw)
 		_ = pw.CloseWithError(err)
-		read <- err
+		done <- err
 	}()
-
-	tail, exit, err := s.docker.ExecStdin(ctx, plan.id, argv, pr, dbImportStderrTail)
+	var res dbImportResult
+	res.tail, res.exit, res.execErr = s.docker.ExecStdin(dockercli.WithExecEnv(ctx, env), container, argv, pr, dbImportStderrTail)
 	// Closing the read side releases the dump stream when the client gives up
 	// before the last byte.
 	_ = pr.Close()
 	// A client handed a script that just stops can exit 0 on it, so a dump
 	// that could not be read fails the import whatever the client said.
-	readErr := <-read
+	res.readErr = <-done
+	return res
+}
+
+// feedDBImport streams the dump into the engine's client and reads the outcome
+// off its stderr.
+func (s *Service) feedDBImport(ctx context.Context, plan dbImportPlan, keptHere string, publish func(int64)) (string, error) {
+	// The user looks for the kept folder on the host, not in this process.
+	kept := s.toHostPath(keptHere)
+	res := s.runDBImport(ctx, plan.id, plan.engine, plan.env, func(w io.Writer) error {
+		counted := &countingWriter{w: w, publish: publish}
+		return s.engine.DumpRaw(ctx, plan.src.repo, plan.dump.view.ID, plan.dump.path(plan.name), counted, plan.src.mode)
+	})
 	switch {
-	case err != nil:
-		return "", importToolFailure(kept, importDetail(err.Error()))
-	case exit != 0:
-		return "", importToolFailure(kept, fmt.Sprintf("exit %d: %s", exit, importToolTail(tail)))
-	case readErr != nil:
-		return "", importToolFailure(kept, importDetail("read the dump: "+readErr.Error()))
+	case res.execErr != nil:
+		return "", importToolFailure(kept, importDetail(res.execErr.Error()))
+	case res.exit != 0:
+		return "", importToolFailure(kept, fmt.Sprintf("exit %d: %s", res.exit, importToolTail(res.tail)))
+	case res.readErr != nil:
+		return "", importToolFailure(kept, importDetail("read the dump: "+res.readErr.Error()))
 	}
-	if n := dbdump.CountImportErrors(plan.engine, tail, plan.pgUser, plan.pgDB); n > 0 {
+	if n := dbdump.CountImportErrors(plan.engine, res.tail, plan.pgUser, plan.pgDB); n > 0 {
 		return fmt.Sprintf("%s: %d, the previous data folder is kept at %s", store.NoteDBImportErrors, n, kept), nil
 	}
 	return store.NoteDBImportKeptOld + ": " + kept, nil

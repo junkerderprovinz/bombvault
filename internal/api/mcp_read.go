@@ -369,6 +369,7 @@ type mcpStartTest struct {
 	Detail          string `json:"detail,omitempty"`
 	Method          string `json:"method,omitempty"`
 	DurationSeconds int64  `json:"durationSeconds,omitempty"`
+	DumpID          string `json:"dumpId,omitempty"`
 	NotTestable     string `json:"notTestable,omitempty"`
 }
 
@@ -1230,7 +1231,7 @@ func (h *Handler) mcpStartTests(rows []mcpItemView) error {
 	for i := range rows {
 		if t, ok := tests[rows[i].ID]; ok {
 			rows[i].StartTest = &mcpStartTest{
-				At: t.At, OK: t.OK, Detail: mcpScrubText(t.Detail), Method: t.Method, DurationSeconds: t.DurationMS / 1000,
+				At: t.At, OK: t.OK, Detail: mcpScrubText(t.Detail), Method: t.Method, DurationSeconds: t.DurationMS / 1000, DumpID: t.DumpID,
 			}
 			continue
 		}

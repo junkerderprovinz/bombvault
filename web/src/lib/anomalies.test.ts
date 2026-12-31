@@ -276,6 +276,18 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
     ["Folders", "wasabi"],
   ],
   [
+    "a damaged SQLite file",
+    view({ metric: "sqlite_damaged", observed: 1, details: { file: "/mnt/user/$&/sonarr.db" } }),
+    "anomaly.sentence.sqliteDamaged",
+    ["plex", "/mnt/user/$&/sonarr.db"],
+  ],
+  [
+    "several damaged SQLite files",
+    view({ metric: "sqlite_damaged", observed: 3, details: { file: "/mnt/user/sonarr.db" } }),
+    "anomaly.sentence.sqliteDamagedMany",
+    ["plex", "3", "/mnt/user/sonarr.db"],
+  ],
+  [
     "a disk that fills up",
     view({
       metric: "capacity_eta",
@@ -677,5 +689,10 @@ describe("anomalyFigures", () => {
   it("falls back to the moment it was noticed when the run is gone", () => {
     const { main } = anomalyFigures(view({ firstSeenAt: 900 }), t, "en", stamp);
     expect(main).toContainEqual([en["anomaly.detail.firstSeen"], "@900"]);
+  });
+
+  it("shows no measurement for a damaged file, which has none", () => {
+    const { main } = anomalyFigures(view({ metric: "sqlite_damaged", observed: 1, firstRunAt: 100 }), t, "en", stamp);
+    expect(main).toEqual([[en["anomaly.detail.firstBackup"], "@100"]]);
   });
 });

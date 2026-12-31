@@ -54,6 +54,8 @@ Die anderen Karten hängen von der Art ab:
 
 **Start-Test** führt die Kopie in einem abgeschotteten Netz ohne Zugriff auf dein LAN aus, mit 1 CPU und 2 GB Arbeitsspeicher. Er ist bestanden, wenn die Kopie sich gesund meldet, auf ihrem Port antwortet oder weiterläuft. Das Original bleibt unberührt, und die Kopie wird danach entfernt. Container, die das Host-Netz, Geräte, den privilegierten Modus oder einen anderen Container nutzen, lassen sich nicht testen.
 
+Hat der Container [Datenbank-Dumps](database-dumps.md), startet der Test danach dasselbe Image noch einmal, mit leerem Datenordner und ganz ohne Netz, und lädt den neuesten Dump hinein. Bestanden ist er, wenn alle Datenbanken da sind und Tabellen, Sammlungen oder Schlüssel angekommen sind. Sonst steht im Ergebnis, was fehlt oder warum der Import abgebrochen ist. Im Wiederherstellungsordner braucht ein Dump dafür etwa das Doppelte seiner Größe an freiem Platz.
+
 ## Selten gebrauchte Aktionen {#entry-page}
 
 Diese Knöpfe stehen oben neben dem Namen des Eintrags. Welche es gibt, hängt von seiner Art ab.

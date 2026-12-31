@@ -60,6 +60,10 @@ func TestEngineForCuratedList(t *testing.T) {
 		{"linuxserver/mariadb:latest", dbdump.EngineMariaDB},
 		{"yobasystems/alpine-mariadb:11.4.5", dbdump.EngineMariaDB},
 		{"jc21/mariadb-aria:latest", dbdump.EngineMariaDB},
+		{"mongo:8", dbdump.EngineMongoDB},
+		{"mongodb/mongodb-community-server:8.0-ubi9", dbdump.EngineMongoDB},
+		{"redis:8-alpine", dbdump.EngineRedis},
+		{"valkey/valkey:8-bookworm@sha256:42cb", dbdump.EngineValkey},
 	}
 	for _, tc := range tests {
 		t.Run(tc.image, func(t *testing.T) {
@@ -87,6 +91,14 @@ func TestEngineForRejectsLookalikes(t *testing.T) {
 		{"ghcr.io/immich-app/immich-server:v1.119.0", []string{"POSTGRES_PASSWORD"}},
 		{"timescale/timescaledb-ha:pg16", []string{"POSTGRES_PASSWORD"}},
 		{"prodrigestivill/postgres-backup-local:16", []string{"POSTGRES_PASSWORD"}},
+		{"bitnami/mongodb:8.0", []string{"MONGODB_ROOT_PASSWORD"}},
+		{"bitnami/redis:7.4", []string{"REDIS_PASSWORD"}},
+		{"bitnami/valkey:8.0", []string{"VALKEY_PASSWORD"}},
+		{"mongo-express:1", []string{"MONGO_INITDB_ROOT_USERNAME"}},
+		{"percona/mongodb_exporter:0.44", []string{"MONGODB_URI"}},
+		{"oliver006/redis_exporter", []string{"REDIS_ADDR"}},
+		{"rediscommander/redis-commander", []string{"REDIS_HOSTS"}},
+		{"redis/redisinsight", []string{"REDIS_HOST"}},
 		{"", []string{"POSTGRES_PASSWORD"}},
 		{"sha256:c0ffee0000000000000000000000000000000000000000000000000000000000", []string{"POSTGRES_PASSWORD"}},
 	}
@@ -132,6 +144,24 @@ func TestLookalikeEngine(t *testing.T) {
 			image:    "somebody/mariadb-custom:1",
 			envNames: []string{"MYSQL_ROOT_PASSWORD"},
 			want:     dbdump.EngineMariaDB,
+		},
+		{
+			name:     "private mirrors of the key-value and document servers",
+			image:    "myregistry.example:5000/redis:7",
+			envNames: []string{"PATH", "REDIS_VERSION"},
+			want:     dbdump.EngineRedis,
+		},
+		{
+			name:     "valkey build",
+			image:    "somebody/valkey-tls",
+			envNames: []string{"VALKEY_VERSION"},
+			want:     dbdump.EngineValkey,
+		},
+		{
+			name:     "mongodb build",
+			image:    "percona/percona-server-mongodb:8.0",
+			envNames: []string{"MONGO_INITDB_ROOT_USERNAME"},
+			want:     dbdump.EngineMongoDB,
 		},
 		{
 			name:     "curated image is tier one, not a lookalike",

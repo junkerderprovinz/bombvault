@@ -46,7 +46,7 @@ Die Sicherung selbst ist in Ordnung. Der Grund steht beim Lauf des Dumps:
 
 | Grund | Was du tust |
 |---|---|
-| Anmeldung abgelehnt | Prüfe die Passwortvariable am Datenbank-Container, etwa `POSTGRES_PASSWORD`. |
+| Anmeldung abgelehnt | Prüfe die Passwortvariable am Datenbank-Container, etwa `POSTGRES_PASSWORD`. Bei Redis und Valkey setzt du `REDIS_PASSWORD`. |
 | Fehlende Rechte | Setze ein echtes Root-Passwort statt eines zufälligen. |
 | Systemtabellen brauchen ein Upgrade | Setze `MARIADB_AUTO_UPGRADE=1` und starte den Container neu. |
 | Kein Dump-Werkzeug | Nimm das offizielle Image, oder schalte den Dump aus. |

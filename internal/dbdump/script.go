@@ -19,6 +19,9 @@ const (
 	ExitNoClient      = 64
 	ExitSecret        = 65
 	ExitNoCredentials = 66
+	// ExitLoading is the readiness check's word for a server that is up and
+	// still reading its data.
+	ExitLoading = 75
 )
 
 const (
@@ -142,10 +145,26 @@ echo "bombvault-dbdump-pid $$" >&2
 exec "$@"
 `
 
+// The probes report how many tables the server holds, so a loaded dump can be
+// told from an empty server. A PostgreSQL connection sees one database only,
+// and the tables an extension brings are left out because the image can create
+// those by itself.
 const postgresProbeTail = `echo "bombvault-dbdump-version $(pg_dumpall --version 2>/dev/null)"
 psql -XAtq --no-password -d postgres \
-  -c "select datname from pg_database where datallowconn and not datistemplate order by 1" 2>/dev/null |
-  while IFS= read -r n; do echo "bombvault-dbdump-db $n"; done
+  -c "select datname from pg_database where datallowconn and not datistemplate order by 1" 2>/dev/null | {
+  tables=none
+  while IFS= read -r n; do
+    echo "bombvault-dbdump-db $n"
+    [ "$tables" != none ] || tables=0
+    count=$(PGDATABASE="$n" psql -XAtq --no-password </dev/null 2>/dev/null -c "select count(*)
+      from pg_class c join pg_namespace s on s.oid = c.relnamespace
+      where c.relkind in ('r', 'p') and s.nspname !~ '^pg_' and s.nspname <> 'information_schema'
+      and not exists (select 1 from pg_depend d
+        where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e')") || count=""
+    case "$tables:$count" in *[!0-9:]*|*:) tables=failed ;; *) tables=$((tables + count)) ;; esac
+  done
+  echo "bombvault-dbdump-items $tables"
+}
 exit 0
 `
 
@@ -154,6 +173,16 @@ if [ "$scope" = database ]; then echo "bombvault-dbdump-db $db"
 elif [ -n "$client" ]; then "$client" $conn -N -B --user=root -e 'SHOW DATABASES' 2>/dev/null |
   while IFS= read -r n; do echo "bombvault-dbdump-db $n"; done
 fi
+tables() { "$client" $conn -N -B "$@" 2>/dev/null; }
+if [ -n "$client" ]; then
+  count="select count(*) from information_schema.tables where table_type = 'BASE TABLE'"
+  if [ "$scope" = all ]; then
+    n=$(tables --user=root -e "$count and table_schema not in ('mysql', 'sys', 'information_schema', 'performance_schema')")
+  else
+    n=$(tables --user="$user" -e "$count and table_schema = database()" "$db")
+  fi
+  echo "bombvault-dbdump-items $n"
+fi
 exit 0
 `
 
@@ -161,14 +190,19 @@ exit 0
 // fresh data folder under a temporary server that listens on the socket alone
 // and is shut down again before the real one starts. A server set up to listen
 // on the socket or on another address only is asked over the socket once no
-// entrypoint script runs any more; the kernel names a script's process after
-// the script, cut to 15 bytes. ping answers 0 even when the login is refused,
-// so a real query proves the credentials are in place.
+// shell runs an entrypoint script any more. The command line tells, because a
+// script that starts through env has a process named after the shell. ping
+// answers 0 even when the login is refused, so a real query proves the
+// credentials are in place.
 const entrypointRunning = `entrypoint_running() {
-  for comm in /proc/[0-9]*/comm; do
-    read -r name 2>/dev/null <"$comm" || continue
-    case "$name" in docker-entrypoi*) return 0 ;; esac
-  done
+  for args in /proc/[0-9]*/cmdline; do
+    tr '\0' '\n' <"$args" | {
+      read -r shell; read -r script
+      case "$script" in -*) read -r script ;; esac
+      case "${shell##*/}:$script" in sh:*docker-entrypoint.sh|bash:*docker-entrypoint.sh|dash:*docker-entrypoint.sh|ash:*docker-entrypoint.sh) exit 0 ;; esac
+      exit 1
+    } && return 0
+  done 2>/dev/null
   return 1
 }
 `
@@ -214,7 +248,7 @@ exec "$client" $conn --user="$user" "$db"
 // parent costs the database. In practice the first signal is enough, because
 // pg_dumpall ends when its pg_dump does and timeout ends with the tool it
 // wraps.
-const orphanStopScript = `case "$(tr '\0' ' ' </proc/$1/cmdline 2>/dev/null)" in *dump*) ;; *) exit 0 ;; esac
+const orphanStopScript = `case "$(tr '\0' ' ' </proc/$1/cmdline 2>/dev/null)" in *dump*|*--rdb*) ;; *) exit 0 ;; esac
 bv_parent() {
   [ -r "/proc/$1/stat" ] || return 1
   read -r bv_stat <"/proc/$1/stat" || return 1
@@ -249,21 +283,33 @@ done
 exit 0
 `
 
-func buildScript(e Engine, head, postgresTail, mysqlTail string) (string, error) {
+// scripts are the parts of an engine's shell scripts. preamble settles the
+// client and the login, and each of the others builds on it.
+type scripts struct{ preamble, dump, probe, ready, load string }
+
+func scriptsOf(e Engine) (scripts, error) {
 	switch e {
 	case EnginePostgres:
-		return head + postgresPreamble + postgresTail, nil
+		return scripts{postgresPreamble, postgresDumpTail, postgresProbeTail, postgresReadyTail, postgresImportTail}, nil
 	case EngineMySQL, EngineMariaDB:
-		return head + mysqlPreamble + mysqlTail, nil
+		return scripts{mysqlPreamble, mysqlDumpTail, mysqlProbeTail, mysqlReadyTail, mysqlImportTail}, nil
+	case EngineMongoDB:
+		return scripts{mongoPreamble, mongoDumpTail, mongoProbeTail, mongoReadyTail, mongoImportTail}, nil
+	case EngineRedis, EngineValkey:
+		return scripts{preamble: redisPreamble, dump: redisDumpTail, probe: redisProbeTail, ready: redisReadyTail}, nil
 	}
-	return "", fmt.Errorf("dbdump: engine %q has no script", e)
+	return scripts{}, fmt.Errorf("dbdump: engine %q has no script", e)
 }
 
 // Script returns the dump script of an engine. It is a constant per engine:
 // container configuration reaches it only as the container shell's own
 // variable expansions.
 func Script(e Engine) (string, error) {
-	return buildScript(e, dumpHead, postgresDumpTail, mysqlDumpTail)
+	s, err := scriptsOf(e)
+	if err != nil {
+		return "", err
+	}
+	return dumpHead + s.preamble + s.dump, nil
 }
 
 // ExecArgv is the argv of a dump exec. maxSeconds is the in-container time
@@ -280,32 +326,36 @@ func ExecArgv(e Engine, maxSeconds int) ([]string, error) {
 }
 
 // ProbeArgv is the argv of the read-only exec that reports the server version
-// and the database names right before a dump.
+// and the database names right before a dump. For the engines an import has to
+// know more about, it reports that too.
 func ProbeArgv(e Engine) ([]string, error) {
-	script, err := buildScript(e, shellHead, postgresProbeTail, mysqlProbeTail)
+	s, err := scriptsOf(e)
 	if err != nil {
 		return nil, err
 	}
-	return []string{"sh", "-c", script, "bombvault-dbdump-probe"}, nil
+	return []string{"sh", "-c", shellHead + s.preamble + s.probe, "bombvault-dbdump-probe"}, nil
 }
 
 // ReadyArgv is the argv of the readiness check an import waits on.
 func ReadyArgv(e Engine) ([]string, error) {
-	script, err := buildScript(e, shellHead, postgresReadyTail, mysqlReadyTail)
+	s, err := scriptsOf(e)
 	if err != nil {
 		return nil, err
 	}
-	return []string{"sh", "-c", script, "bombvault-dbdump-ready"}, nil
+	return []string{"sh", "-c", shellHead + s.preamble + s.ready, "bombvault-dbdump-ready"}, nil
 }
 
 // ImportArgv is the argv of the exec that reads a dump from stdin into the
 // container's database.
 func ImportArgv(e Engine) ([]string, error) {
-	script, err := buildScript(e, shellHead, postgresImportTail, mysqlImportTail)
+	s, err := scriptsOf(e)
 	if err != nil {
 		return nil, err
 	}
-	return []string{"sh", "-c", script, "bombvault-dbdump-import"}, nil
+	if s.load == "" {
+		return nil, fmt.Errorf("dbdump: %s reads its dump from the data folder", e)
+	}
+	return []string{"sh", "-c", shellHead + s.preamble + s.load, "bombvault-dbdump-import"}, nil
 }
 
 // OrphanStopArgv signals the dump process a helper left behind.

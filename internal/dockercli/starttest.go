@@ -39,7 +39,8 @@ const startTestOrphanAge = time.Hour
 // restore would create the container from, Binds are the bind mounts already
 // pointed at the restored copy of its data.
 type IsolatedSpec struct {
-	Name        string
+	Name string
+	// Network is the test network to join, or empty for none at all.
 	Network     string
 	From        model.Inspect
 	Binds       []string
@@ -137,7 +138,7 @@ func (c *Client) RemoveTestNetwork(ctx context.Context, name string) error {
 // StartIsolated creates and starts the isolated copy. An image that is not on
 // the host any more is pulled once.
 func (c *Client) StartIsolated(ctx context.Context, spec IsolatedSpec) error {
-	if !strings.HasPrefix(spec.Name, StartTestPrefix) || !strings.HasPrefix(spec.Network, StartTestPrefix) {
+	if !strings.HasPrefix(spec.Name, StartTestPrefix) || (spec.Network != "" && !strings.HasPrefix(spec.Network, StartTestPrefix)) {
 		return fmt.Errorf("dockercli: isolated copy %q: %w", spec.Name, errNotStartTest)
 	}
 	cfg, hostCfg, err := isolatedConfig(spec)
@@ -196,7 +197,10 @@ func isolatedConfig(spec IsolatedSpec) (*container.Config, *container.HostConfig
 	hostCfg.VolumesFrom = nil
 	hostCfg.PortBindings = nil
 	hostCfg.PublishAllPorts = false
-	hostCfg.NetworkMode = container.NetworkMode(spec.Network)
+	hostCfg.NetworkMode = "none"
+	if spec.Network != "" {
+		hostCfg.NetworkMode = container.NetworkMode(spec.Network)
+	}
 	hostCfg.RestartPolicy = container.RestartPolicy{Name: container.RestartPolicyDisabled}
 	hostCfg.Privileged = false
 	hostCfg.Devices = nil

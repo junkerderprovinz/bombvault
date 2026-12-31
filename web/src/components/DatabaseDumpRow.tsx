@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { setDbDumpEngine, setDbDumpOff, type Container, type DbEngine } from "../lib/api";
-import { coverageKey, dumpLeftRunning, dumpWasCancelled, ENGINE_NAMES, remedyKey } from "../lib/dbdump";
+import { coverageKey, dumpLeftRunning, dumpWasCancelled, ENGINE_NAMES, remedyText } from "../lib/dbdump";
 import { humanBytes } from "../lib/forecast";
 import type { TranslationKey, useT } from "../lib/i18n";
 import { relativeTime } from "../lib/reltime";
@@ -96,7 +96,7 @@ export function DatabaseDumpRow({
 
   const last = container.lastDbDump;
 
-  function lastResult(): { node: ReactNode; remedy: TranslationKey | null } {
+  function lastResult(): { node: ReactNode; remedy: string | null } {
     if (!last) return { node: null, remedy: null };
     if (dumpWasCancelled(last.error)) {
       return {
@@ -122,7 +122,7 @@ export function DatabaseDumpRow({
       const { head, note } = runReasonParts(last.error, t);
       return {
         node: <span className="text-statusFail">{note ? `${head}; ${note}` : head}</span>,
-        remedy: remedyKey(last.error),
+        remedy: remedyText(last.error, t),
       };
     }
     return {
@@ -187,7 +187,7 @@ export function DatabaseDumpRow({
             {result.node}
             {afterResult}
           </span>
-          {result.remedy && <InfoBubble tip={t(result.remedy)} />}
+          {result.remedy && <InfoBubble tip={result.remedy} />}
         </p>
       )}
       {!last && shownOn && (

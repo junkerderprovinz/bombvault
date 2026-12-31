@@ -11,13 +11,15 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/dbdump"
+	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 )
 
 // fakeExecer plays the container side of a dump: run writes what the dump tool
 // would write and returns its exit code.
 type fakeExecer struct {
-	run func(ctx context.Context, stdout, stderr io.Writer) (int, error)
+	run       func(ctx context.Context, stdout, stderr io.Writer) (int, error)
+	inspected model.Inspect
 
 	mu    sync.Mutex
 	quick [][]string
@@ -25,6 +27,10 @@ type fakeExecer struct {
 
 func (f *fakeExecer) ExecStream(ctx context.Context, _ string, _ []string, stdout, stderr io.Writer) (int, error) {
 	return f.run(ctx, stdout, stderr)
+}
+
+func (f *fakeExecer) Inspect(context.Context, string) (model.Inspect, error) {
+	return f.inspected, nil
 }
 
 func (f *fakeExecer) ExecQuick(_ context.Context, _ string, cmd []string) error {
@@ -131,7 +137,7 @@ func (w *blockedWriter) Write(p []byte) (int, error) {
 }
 
 func postgresDump(size int) string {
-	marker := dbdump.EnginePostgres.CompletionMarker() + "\n"
+	const marker = "-- PostgreSQL database cluster dump complete\n"
 	return strings.Repeat("x", size-len(marker)) + marker
 }
 
@@ -140,9 +146,9 @@ func helperArgs() []string {
 	return []string{"--container", "pg", "--engine", "postgres", "--max-seconds", "60"}
 }
 
-func testDeps(ex dbdump.Execer) dbdumpDeps {
+func testDeps(ex dumpServer) dbdumpDeps {
 	return dbdumpDeps{
-		newExecer: func() (dbdump.Execer, func(), error) { return ex, func() {}, nil },
+		newExecer: func() (dumpServer, func(), error) { return ex, func() {}, nil },
 		exit:      func(int) {},
 		signals:   func(context.CancelFunc) func() { return func() {} },
 	}
@@ -207,6 +213,32 @@ func TestDBDumpStreamUsage(t *testing.T) {
 				t.Errorf("reason = %q, want %q", res.Reason, dbdump.ReasonUsage)
 			}
 		})
+	}
+}
+
+func TestDBDumpStreamHandsTheScriptTheServersArguments(t *testing.T) {
+	var env []string
+	ex := &fakeExecer{
+		inspected: model.Inspect{Config: model.Config{
+			Entrypoint: []string{"docker-entrypoint.sh"},
+			Cmd:        []string{"redis-server", "--requirepass", "pw"},
+		}},
+		run: func(ctx context.Context, stdout, _ io.Writer) (int, error) {
+			env = dockercli.ExecEnv(ctx)
+			_, err := io.WriteString(stdout, "REDIS0011\xff12345678")
+			return 0, err
+		},
+	}
+	args := []string{"--container", "cache", "--engine", "redis", "--max-seconds", "60"}
+	stdout, stderr := &recordedStdout{log: &eventLog{}}, &recordedStderr{}
+	if code := runDBDumpStream(context.Background(), args, stdout, stderr, testDeps(ex)); code != 0 {
+		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
+	}
+	if len(env) != 1 || env[0] != "BV_SERVER_PASSWORD=pw" {
+		t.Errorf("exec variables = %q, want the server's password", env)
+	}
+	if strings.Contains(stderr.String(), "pw") {
+		t.Errorf("stderr = %q, want no password in it", stderr.String())
 	}
 }
 

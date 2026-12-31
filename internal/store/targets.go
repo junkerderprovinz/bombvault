@@ -80,7 +80,7 @@ type Target struct {
 	// reset by Upsert).
 	DBDumpOff bool
 	// DBDumpEngine is the engine chosen for a container that only looks like a
-	// database: '', 'postgres', 'mysql' or 'mariadb'. Empty means no choice, so
+	// database, one of DBDumpEngines or ''. Empty means no choice, so
 	// a lookalike is not dumped while a curated image dumps by its own
 	// recognition. Owned by SetDBDumpEngine (never reset by Upsert).
 	DBDumpEngine string
@@ -390,7 +390,7 @@ func (r *Repo) SetDBDumpOff(containerName string, off bool) error {
 
 // DBDumpEngines are the engines a dump can be taken with; empty means the user
 // made no choice.
-var DBDumpEngines = []string{"postgres", "mysql", "mariadb"}
+var DBDumpEngines = []string{"postgres", "mysql", "mariadb", "mongodb", "redis", "valkey"}
 
 // SetDBDumpEngine records the engine chosen for a container that only looks
 // like a database, creating the target row if it does not exist yet. An engine

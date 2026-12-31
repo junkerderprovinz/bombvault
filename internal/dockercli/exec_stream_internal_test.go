@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -107,6 +110,33 @@ func TestExecCreateConflictMapsToNotRunning(t *testing.T) {
 	other := errors.New("dial unix /var/run/docker.sock: no such file")
 	if err := mapExecCreateErr(other); !errors.Is(err, other) || errors.Is(err, dbdump.ErrNotRunning) {
 		t.Errorf("err = %v, want the original error unchanged", err)
+	}
+}
+
+// A password an exec needs travels in its environment, so it never shows in a
+// process list.
+func TestExecCarriesTheContextsVariables(t *testing.T) {
+	var created [][]string
+	c := imageDaemon(t, "1.47", map[string]http.HandlerFunc{
+		"POST /containers/redis/exec": func(w http.ResponseWriter, r *http.Request) {
+			var req struct{ Env []string }
+			_ = json.NewDecoder(r.Body).Decode(&req)
+			created = append(created, req.Env)
+			w.WriteHeader(http.StatusInternalServerError)
+		},
+	})
+
+	ctx := WithExecEnv(context.Background(), []string{"BV_SERVER_PASSWORD=pw"})
+	_, _, _ = c.ExecOutput(ctx, "redis", []string{"sh"}, 1)
+	_, _, _ = c.ExecOutput(context.Background(), "redis", []string{"sh"}, 1)
+	if len(created) != 2 {
+		t.Fatalf("%d execs created, want 2", len(created))
+	}
+	if !slices.Equal(created[0], []string{"BV_SERVER_PASSWORD=pw"}) {
+		t.Errorf("env = %q, want the context's variables", created[0])
+	}
+	if len(created[1]) != 0 {
+		t.Errorf("env = %q without any in the context, want none", created[1])
 	}
 }
 

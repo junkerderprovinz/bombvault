@@ -746,6 +746,64 @@ func TestProbeScriptPrintsVersionAndDatabases(t *testing.T) {
 	})
 }
 
+func TestProbeScriptCountsTheTables(t *testing.T) {
+	probe := func(t *testing.T, c *shellCase, engine dbdump.Engine, env []string) *int64 {
+		t.Helper()
+		argv, err := dbdump.ProbeArgv(engine)
+		if err != nil {
+			t.Fatalf("ProbeArgv: %v", err)
+		}
+		return dbdump.ParseProbe(c.run(argv, env, "").stdout).Items
+	}
+	// The stub names three databases and counts the letters of the one it is
+	// asked in, so a connection to the wrong database shows in the sum.
+	const databases = `case "$*" in
+  *datallowconn*) printf 'postgres\nmy shop\nwiki\n' ;;
+  *relkind*) [ "$PGDATABASE" != "$REFUSED" ] || exit 2; echo ${#PGDATABASE} ;;
+esac`
+
+	t.Run("postgres in every database", func(t *testing.T) {
+		c := newShellCase(t)
+		c.stub("pg_dumpall", "exit 0")
+		c.stub("psql", databases)
+		if got := probe(t, c, dbdump.EnginePostgres, nil); got == nil || *got != 19 {
+			t.Errorf("tables = %v, want the 19 of all three databases", got)
+		}
+	})
+
+	t.Run("postgres with a database that refuses", func(t *testing.T) {
+		c := newShellCase(t)
+		c.stub("pg_dumpall", "exit 0")
+		c.stub("psql", databases)
+		if got := probe(t, c, dbdump.EnginePostgres, []string{"REFUSED=my shop"}); got != nil {
+			t.Errorf("tables = %d, want no count when one database is missing from it", *got)
+		}
+	})
+
+	t.Run("postgres that does not answer", func(t *testing.T) {
+		c := newShellCase(t)
+		c.stub("pg_dumpall", "exit 0")
+		c.stub("psql", "exit 2")
+		if got := probe(t, c, dbdump.EnginePostgres, nil); got != nil {
+			t.Errorf("tables = %d, want no count", *got)
+		}
+	})
+
+	for name, env := range map[string][]string{
+		"mariadb as root":      {"MARIADB_ROOT_PASSWORD=r"},
+		"mariadb one database": {"MARIADB_USER=app", "MARIADB_PASSWORD=p", "MARIADB_DATABASE=appdb"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := newShellCase(t)
+			c.stub("mariadb-dump", "exit 0")
+			c.stub("mariadb", `case "$*" in *information_schema.tables*) echo 12 ;; esac`)
+			if got := probe(t, c, dbdump.EngineMariaDB, env); got == nil || *got != 12 {
+				t.Errorf("tables = %v, want 12", got)
+			}
+		})
+	}
+}
+
 func TestReadyScriptWaitsForTheRealServer(t *testing.T) {
 	ready := func(t *testing.T, c *shellCase, engine dbdump.Engine, env []string) shellResult {
 		t.Helper()
@@ -761,16 +819,18 @@ func TestReadyScriptWaitsForTheRealServer(t *testing.T) {
 exit 0`
 	rootEnv := []string{"MARIADB_ROOT_PASSWORD=r"}
 
-	t.Run("postgres during initialisation", func(t *testing.T) {
-		c := newShellCase(t)
-		c.stub("pg_dumpall", "exit 0")
-		c.stub("pg_isready", socketOnly)
-		runEntrypoint(t)
+	for _, shebang := range []string{"#!/bin/sh", "#!/bin/bash -e", "#!/usr/bin/env bash"} {
+		t.Run("postgres during initialisation by "+shebang, func(t *testing.T) {
+			c := newShellCase(t)
+			c.stub("pg_dumpall", "exit 0")
+			c.stub("pg_isready", socketOnly)
+			runEntrypoint(t, shebang)
 
-		if res := ready(t, c, dbdump.EnginePostgres, nil); res.exit == 0 {
-			t.Error("the temporary server passed the ready check")
-		}
-	})
+			if res := ready(t, c, dbdump.EnginePostgres, nil); res.exit == 0 {
+				t.Error("the temporary server passed the ready check")
+			}
+		})
+	}
 
 	t.Run("postgres once the real server listens", func(t *testing.T) {
 		c := newShellCase(t)
@@ -796,12 +856,26 @@ exit 0`
 		}
 	})
 
+	t.Run("postgres on the socket alone under an init that keeps the command line", func(t *testing.T) {
+		waitForNoEntrypoint(t)
+		c := newShellCase(t)
+		c.stub("pg_dumpall", "exit 0")
+		c.stub("pg_isready", socketOnly)
+		cmd := exec.Command("/bin/sh", entrypointScript(t, "#!/bin/sh")) //nolint:gosec // G204: a script this test wrote
+		cmd.Args[0] = "/sbin/docker-init"
+		runUntilTheEnd(t, cmd)
+
+		if res := ready(t, c, dbdump.EnginePostgres, nil); res.exit != 0 {
+			t.Fatalf("exit %d, stderr %q", res.exit, res.stderr)
+		}
+	})
+
 	t.Run("mariadb during initialisation", func(t *testing.T) {
 		c := newShellCase(t)
 		c.stub("mariadb-dump", "exit 0")
 		c.stub("mariadb-admin", socketOnly)
 		c.stub("mariadb", "exit 0")
-		runEntrypoint(t)
+		runEntrypoint(t, "#!/usr/bin/env bash")
 
 		if res := ready(t, c, dbdump.EngineMariaDB, rootEnv); res.exit == 0 {
 			t.Error("the temporary server passed the ready check")
@@ -853,19 +927,27 @@ exit 0`
 	})
 }
 
-// runEntrypoint keeps a process named like the official images' entrypoint
-// script running until the test ends, as one runs while it initialises a data
-// folder.
-func runEntrypoint(t *testing.T) {
+// runEntrypoint keeps a script named like the official images' entrypoint
+// running until the test ends, as one runs while it initialises a data folder.
+func runEntrypoint(t *testing.T, shebang string) {
 	t.Helper()
-	if _, err := os.Stat("/proc/self/comm"); err != nil {
+	runUntilTheEnd(t, exec.Command(entrypointScript(t, shebang))) //nolint:gosec // G204: a script this test wrote
+}
+
+func entrypointScript(t *testing.T, shebang string) string {
+	t.Helper()
+	if _, err := os.Stat("/proc/self/cmdline"); err != nil {
 		t.Skip("no /proc to find the entrypoint in")
 	}
 	script := filepath.Join(t.TempDir(), "docker-entrypoint.sh")
-	if err := os.WriteFile(script, []byte("#!/bin/sh\nwhile :; do sleep 1; done\n"), 0o755); err != nil { //nolint:gosec // G306: the script has to be executable
+	if err := os.WriteFile(script, []byte(shebang+"\nwhile :; do sleep 1; done\n"), 0o755); err != nil { //nolint:gosec // G306: the script has to be executable
 		t.Fatal(err)
 	}
-	cmd := exec.Command(script) //nolint:gosec // G204: a script this test wrote
+	return script
+}
+
+func runUntilTheEnd(t *testing.T, cmd *exec.Cmd) {
+	t.Helper()
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -875,8 +957,8 @@ func runEntrypoint(t *testing.T) {
 	})
 }
 
-// waitForNoEntrypoint waits until no process on the machine carries the
-// entrypoint script's name. The ready check looks at every process it can see,
+// waitForNoEntrypoint waits until no process on the machine runs an entrypoint
+// script. The ready check looks at every process it can see,
 // which in a database container is the container's own, but on a test machine
 // includes whatever else runs there.
 func waitForNoEntrypoint(t *testing.T) {
@@ -888,7 +970,7 @@ func waitForNoEntrypoint(t *testing.T) {
 			return
 		}
 		if time.Now().After(deadline) {
-			t.Skipf("another process is named like the entrypoint script: %s", strings.Join(found, "; "))
+			t.Skipf("another entrypoint script is running: %s", strings.Join(found, "; "))
 		}
 		if !waited {
 			t.Logf("waiting for %s", strings.Join(found, "; "))
@@ -897,19 +979,17 @@ func waitForNoEntrypoint(t *testing.T) {
 	}
 }
 
-// runningEntrypoints lists the pid and command line of every process whose
-// name the ready check takes for an entrypoint script.
+// runningEntrypoints lists the pid and command line of every process the ready
+// check takes for an entrypoint script.
 func runningEntrypoints() []string {
-	comms, _ := filepath.Glob("/proc/[0-9]*/comm")
+	files, _ := filepath.Glob("/proc/[0-9]*/cmdline")
 	var found []string
-	for _, comm := range comms {
-		name, err := os.ReadFile(comm) //nolint:gosec // G304: a path under /proc
-		if err != nil || !strings.HasPrefix(string(name), "docker-entrypoi") {
+	for _, file := range files {
+		cmdline, err := os.ReadFile(file) //nolint:gosec // G304: a path under /proc
+		if err != nil || !strings.Contains(string(cmdline), "docker-entrypoint.sh\x00") {
 			continue
 		}
-		dir := filepath.Dir(comm)
-		cmdline, _ := os.ReadFile(filepath.Join(dir, "cmdline")) //nolint:gosec // G304: a path under /proc
-		found = append(found, filepath.Base(dir)+" "+strings.TrimSpace(strings.ReplaceAll(string(cmdline), "\x00", " ")))
+		found = append(found, filepath.Base(filepath.Dir(file))+" "+strings.TrimSpace(strings.ReplaceAll(string(cmdline), "\x00", " ")))
 	}
 	return found
 }

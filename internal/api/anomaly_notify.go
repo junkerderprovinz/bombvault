@@ -53,16 +53,19 @@ func anomalyNotifyText(views []AnomalyView) (title, body string) {
 // on: that deleting old backups is waiting, and which backup to restore from.
 func anomalyMessageLine(v AnomalyView) string {
 	parts := []string{anomalySentence(v)}
-	if v.RetentionHeld {
-		parts = append(parts, "Deleting old backups of "+anomalyNotifyName(v)+
-			" is paused until you acknowledge this or mark it as expected.")
-	}
 	at := anomalyDetailInt(v, "lastGoodAt")
 	if v.LastGood != nil && v.LastGood.At > 0 {
 		at = v.LastGood.At
 	}
 	if at > 0 {
 		parts = append(parts, "Last good backup: "+time.Unix(at, 0).Format("2006-01-02 15:04")+".")
+	}
+	if v.RetentionHeld {
+		until := "you acknowledge this or mark it as expected."
+		if v.Metric == metricSQLiteDamaged {
+			until = "the file is fine again or you acknowledge this."
+		}
+		parts = append(parts, "Deleting old backups of "+anomalyNotifyName(v)+" is paused until "+until)
 	}
 	return strings.Join(parts, " ")
 }
@@ -136,6 +139,12 @@ func anomalySentence(v AnomalyView) string {
 		return fmt.Sprintf("Backing up %s took %s, usually %s.", name, anomalyRuntime(v.Observed), anomalyRuntime(v.Expected))
 	case metricDumpDurationSlower:
 		return fmt.Sprintf("The database dump of %s took %s, usually %s.", v.Name, anomalyRuntime(v.Observed), anomalyRuntime(v.Expected))
+	case metricSQLiteDamaged:
+		file := fmt.Sprint(v.Details["file"])
+		if observed > 1 {
+			return fmt.Sprintf("%d SQLite databases in the backup of %s are damaged, among them %s. Restore a backup from before that, even if the app still seems to work.", observed, name, file)
+		}
+		return fmt.Sprintf("The SQLite database %s in the backup of %s is damaged. Restore a backup from before that, even if the app still seems to work.", file, name)
 	case metricCapacityETA:
 		return fmt.Sprintf("The disk holding %s will be full in about %s at the current rate.",
 			name, anomalyDays(v.Observed))

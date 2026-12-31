@@ -49,9 +49,17 @@ func Stream(ctx context.Context, ex Execer, opts StreamOptions, stdout, stderr i
 		return Result{V: 1, Reason: ReasonUsage, Detail: ScrubDetail(err.Error())}
 	}
 	dump := &dumpWriter{out: stdout, tail: tailKeeper{max: markerTailBytes}}
+	var sink io.Writer = dump
+	finish := func() error { return nil }
+	if opts.Engine.LoadsAtStart() {
+		rdb := &rdbTrimmer{out: dump}
+		sink, finish = rdb, rdb.finish
+	}
 	errs := &logWriter{out: stderr, detail: tailKeeper{max: detailTailBytes}}
 
-	exit, execErr := ex.ExecStream(ctx, opts.Container, argv, dump, errs)
+	exit, execErr := ex.ExecStream(ctx, opts.Container, argv, sink, errs)
+	// A failed write is on dump already, where the observation reads it.
+	_ = finish()
 	errs.flush()
 
 	obs := Observation{
@@ -62,7 +70,7 @@ func Stream(ctx context.Context, ex Execer, opts StreamOptions, stdout, stderr i
 		Exit:        exit,
 		StderrTail:  errs.detail.String(),
 		Bytes:       dump.bytes,
-		MarkerSeen:  strings.Contains(dump.tail.String(), opts.Engine.CompletionMarker()),
+		MarkerSeen:  opts.Engine.Complete(dump.tail.String()),
 	}
 	obs.DockerErr = execErr != nil && !obs.Cancelled && !obs.TimedOut && !obs.NotRunning && !obs.WriteFailed
 

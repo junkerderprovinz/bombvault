@@ -27,6 +27,14 @@ func TestRecoveryKitCoversDumpsZFSAnomaliesAndMCP(t *testing.T) {
 	kit := recoveryKitText(t)
 	for _, want := range []string{
 		"## Database dumps without BombVault",
+		"/dbdump/<container>.archive",
+		"/dbdump/<container>.rdb",
+		"mongorestore",
+		"redis-cli config get appendonly",
+		"redis-cli --askpass config get appendonly",
+		"valkey-cli",
+		"appendonly.aof",
+		"move everything in its data folder to another folder",
 		"## ZFS datasets",
 		"- zfs (local):",
 		"Anomalies page",

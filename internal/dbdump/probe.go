@@ -14,6 +14,8 @@ const maxProbeDatabases = 32
 const (
 	probeVersionPrefix  = "bombvault-dbdump-version "
 	probeDatabasePrefix = "bombvault-dbdump-db "
+	probeItemsPrefix    = "bombvault-dbdump-items "
+	probeSettingPrefix  = "bombvault-dbdump-set "
 )
 
 // Probe is what the read-only exec before a dump found out about the server.
@@ -21,6 +23,12 @@ type Probe struct {
 	Version   string
 	Databases []string
 	Dropped   int
+	// Items is how many tables, collections or keys the server holds, nil when
+	// it did not say.
+	Items *int64
+	// Settings are what an import has to know about this server, by the key the
+	// engine's probe script gives them.
+	Settings map[string]string
 }
 
 // versionAnchors precede the server version in the --version formats of
@@ -28,7 +36,7 @@ type Probe struct {
 // format of both MySQL and MariaDB prints the dump tool's own version after
 // "Ver " and the server's after "Distrib ", so "Ver " is the last resort: it
 // is the server version only where the tool shares its number, as MySQL 8 does.
-var versionAnchors = []string{"(PostgreSQL) ", "from ", "Distrib ", "Ver "}
+var versionAnchors = []string{"(PostgreSQL) ", "from ", "Distrib ", "Ver ", "_version:", "db version v"}
 
 var versionRe = regexp.MustCompile(`\d+\.\d+(\.\d+)?`)
 
@@ -61,6 +69,16 @@ func ParseProbe(out string) Probe {
 				continue
 			}
 			p.Databases = append(p.Databases, name)
+		case strings.HasPrefix(line, probeItemsPrefix):
+			if n, err := strconv.ParseInt(strings.TrimSpace(line[len(probeItemsPrefix):]), 10, 64); err == nil && n >= 0 {
+				p.Items = &n
+			}
+		case strings.HasPrefix(line, probeSettingPrefix):
+			key, value, _ := strings.Cut(line[len(probeSettingPrefix):], " ")
+			if p.Settings == nil {
+				p.Settings = map[string]string{}
+			}
+			p.Settings[key] = strings.TrimSpace(value)
 		}
 	}
 	return p
@@ -92,8 +110,8 @@ func tagSafe(name string) bool {
 }
 
 // VersionMajorOK reports whether a server of version server can take a dump
-// written by version dump. PostgreSQL reads older dumps, MySQL and MariaDB
-// want the major version they were dumped from. An unknown version on either
+// written by version dump. MySQL and MariaDB want the major version they were
+// dumped from, the others read older dumps too. An unknown version on either
 // side is no reason to refuse.
 func VersionMajorOK(e Engine, dump, server string) bool {
 	dumpMajor, haveDump := majorOf(dump)
@@ -101,10 +119,10 @@ func VersionMajorOK(e Engine, dump, server string) bool {
 	if !haveDump || !haveServer {
 		return true
 	}
-	if e == EnginePostgres {
-		return serverMajor >= dumpMajor
+	if e == EngineMySQL || e == EngineMariaDB {
+		return serverMajor == dumpMajor
 	}
-	return serverMajor == dumpMajor
+	return serverMajor >= dumpMajor
 }
 
 func majorOf(version string) (int, bool) {
@@ -116,11 +134,21 @@ func majorOf(version string) (int, bool) {
 	return major, true
 }
 
+var mongoFailedRe = regexp.MustCompile(`(\d+) document\(s\) failed to restore`)
+
 // CountImportErrors counts the errors an import reported. A cluster the image
 // just initialised already holds the role and the database the container was
 // created with, so pg_dumpall's CREATE for each of them collides once and is
 // not an error of the import.
 func CountImportErrors(e Engine, stderr, pguser, pgdb string) int {
+	if e == EngineMongoDB {
+		count := 0
+		for _, m := range mongoFailedRe.FindAllStringSubmatch(stderr, -1) {
+			n, _ := strconv.Atoi(m[1])
+			count += n
+		}
+		return count
+	}
 	var expected []string
 	if e == EnginePostgres {
 		if pguser != "" {

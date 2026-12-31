@@ -320,8 +320,10 @@ func TestDBDumpTargetFieldsSurviveUpsert(t *testing.T) {
 	if err := r.SetDBDumpOff("pg", true); err != nil {
 		t.Fatalf("SetDBDumpOff: %v", err)
 	}
-	if err := r.SetDBDumpEngine("pg", "mariadb"); err != nil {
-		t.Fatalf("SetDBDumpEngine: %v", err)
+	for _, engine := range []string{"mongodb", "redis", "valkey", "mariadb"} {
+		if err := r.SetDBDumpEngine("pg", engine); err != nil {
+			t.Fatalf("SetDBDumpEngine: %v", err)
+		}
 	}
 
 	// A backup runs UpsertTarget on every pass; it must not reset the choice.

@@ -190,6 +190,7 @@ function StartTestRow({ checks, onChanged, t }: { checks: ItemChecks; onChanged?
     state = [
       t("checks.startOk").replace("{time}", relativeTime(t, test.at)),
       mk ? t(mk) : "",
+      test.dumpId ? t("checks.startDump") : "",
       t("checks.startDuration", Math.max(1, Math.round(test.durationMs / 1000))),
     ]
       .filter(Boolean)

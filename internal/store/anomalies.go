@@ -776,11 +776,12 @@ func (r *Repo) RecordAnomalyBackfill(s AnomalyBackfillSlot) error {
 }
 
 // deleteAnomalyState removes the findings, preferences and expectations of the
-// items whose target id the predicate matches. It runs inside the transaction
-// that deletes the item and its runs, so a deleted item never leaves a finding
-// behind that nothing resolves to any more.
+// items whose target id the predicate matches, and what is known about their
+// database files. It runs inside the transaction that deletes the item and its
+// runs, so a deleted item never leaves a finding behind that nothing resolves
+// to any more.
 func deleteAnomalyState(tx *sql.Tx, predicate string, args ...any) error {
-	for _, table := range []string{"anomalies", "anomaly_item_prefs", "anomaly_expectations"} {
+	for _, table := range []string{"anomalies", "anomaly_item_prefs", "anomaly_expectations", "database_files", "database_listings"} {
 		//nolint:gosec // G202: table and predicate are literals from this package;
 		// the values travel as bound parameters.
 		if _, err := tx.Exec(`DELETE FROM `+table+` WHERE target_id `+predicate, args...); err != nil {

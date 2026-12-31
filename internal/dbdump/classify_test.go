@@ -75,6 +75,46 @@ func TestClassify(t *testing.T) {
 			},
 			dbdump.ReasonNeedsUpgrade,
 		},
+		{
+			"redis wants a password",
+			dbdump.Observation{Exit: 1, StderrTail: "sending REPLCONF capa eof\nSYNC with master failed: -NOAUTH Authentication required."},
+			dbdump.ReasonNoCredentials,
+		},
+		{
+			"redis refuses the password",
+			dbdump.Observation{Exit: 1, StderrTail: "AUTH failed: WRONGPASS invalid username-password pair or user is disabled."},
+			dbdump.ReasonAuth,
+		},
+		{
+			"redis account without the right to copy",
+			dbdump.Observation{Exit: 1, StderrTail: "SYNC with master failed: -NOPERM User app has no permissions to run the 'psync' command"},
+			dbdump.ReasonPrivileges,
+		},
+		{
+			"redis not reachable",
+			dbdump.Observation{Exit: 1, StderrTail: "Could not connect to Redis at 127.0.0.1:6379: Connection refused"},
+			dbdump.ReasonUnreachable,
+		},
+		{
+			"mongodb wants a login",
+			dbdump.Observation{Exit: 1, StderrTail: "Failed: error getting database names: (Unauthorized) Command listDatabases requires authentication"},
+			dbdump.ReasonNoCredentials,
+		},
+		{
+			"mongodb refuses the login",
+			dbdump.Observation{Exit: 1, StderrTail: `Failed: can't create session: failed to connect: connection() error occurred during connection handshake: auth error: sasl conversation error: unable to authenticate using mechanism "SCRAM-SHA-256": (AuthenticationFailed) Authentication failed.`},
+			dbdump.ReasonAuth,
+		},
+		{
+			"mongodb account without the right to read",
+			dbdump.Observation{Exit: 1, StderrTail: "Failed: (Unauthorized) not authorized on admin to execute command { listDatabases: 1 }"},
+			dbdump.ReasonPrivileges,
+		},
+		{
+			"mongodb not reachable",
+			dbdump.Observation{Exit: 1, StderrTail: "could not connect to server: server selection error: server selection timeout, connect: connection refused"},
+			dbdump.ReasonUnreachable,
+		},
 		{"tool error without a known message", dbdump.Observation{Exit: 3, StderrTail: "mysqldump: unknown variable"}, dbdump.ReasonTool},
 		{"empty dump", dbdump.Observation{Exit: 0, Bytes: 0, MarkerSeen: true}, dbdump.ReasonEmpty},
 		{"truncated dump", dbdump.Observation{Exit: 0, Bytes: 1024}, dbdump.ReasonIncomplete},

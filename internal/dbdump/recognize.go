@@ -25,6 +25,11 @@ var curatedRepos = map[string]Engine{
 	"ghcr.io/linuxserver/mariadb":           EngineMariaDB,
 	"docker.io/yobasystems/alpine-mariadb":  EngineMariaDB,
 	"docker.io/jc21/mariadb-aria":           EngineMariaDB,
+	"docker.io/library/mongo":               EngineMongoDB,
+	"docker.io/library/redis":               EngineRedis,
+	"docker.io/valkey/valkey":               EngineValkey,
+
+	"docker.io/mongodb/mongodb-community-server": EngineMongoDB,
 }
 
 // lookalikeNegatives carry a database word in their name without being a
@@ -44,6 +49,14 @@ var lookalikeNegatives = map[string]bool{
 	"docker.io/timescale/timescaledb-ha":              true,
 	"docker.io/prodrigestivill/postgres-backup-local": true,
 	"ghcr.io/immich-app/immich-server":                true,
+	"docker.io/bitnami/mongodb":                       true,
+	"docker.io/bitnami/redis":                         true,
+	"docker.io/bitnami/valkey":                        true,
+	"docker.io/library/mongo-express":                 true,
+	"docker.io/percona/mongodb_exporter":              true,
+	"docker.io/oliver006/redis_exporter":              true,
+	"docker.io/rediscommander/redis-commander":        true,
+	"docker.io/redis/redisinsight":                    true,
 }
 
 // CanonicalRepo reduces an image reference to "<registry>/<path>", so that
@@ -103,6 +116,12 @@ func LookalikeEngine(image string, envNames []string) Engine {
 		return engineIfEnv(EnginePostgres, envNames, "POSTGRES_")
 	case strings.Contains(name, "mysql"):
 		return engineIfEnv(EngineMySQL, envNames, "MYSQL_")
+	case strings.Contains(name, "mongo"):
+		return engineIfEnv(EngineMongoDB, envNames, "MONGO_", "MONGODB_")
+	case strings.Contains(name, "valkey"):
+		return engineIfEnv(EngineValkey, envNames, "VALKEY_")
+	case strings.Contains(name, "redis"):
+		return engineIfEnv(EngineRedis, envNames, "REDIS_")
 	}
 	return EngineNone
 }

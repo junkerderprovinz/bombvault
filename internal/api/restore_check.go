@@ -809,7 +809,7 @@ func (s *Service) dbImportScope(ctx context.Context, req RestoreCheckRequest) (r
 		return restoreScope{}, err
 	}
 	return restoreScope{
-		ref: repoRef{plan.src.repo, plan.src.mode}, snapshotID: plan.dump.ID, owner: req.Name, inPlace: true,
-		written: []string{plan.dataDir}, fixedNeed: plan.dump.Bytes, fixedAt: plan.dataDir,
+		ref: repoRef{plan.src.repo, plan.src.mode}, snapshotID: plan.dump.view.ID, owner: req.Name, inPlace: true,
+		written: []string{plan.dataDir}, fixedNeed: plan.dump.view.Bytes, fixedAt: plan.dataDir,
 	}, nil
 }
