@@ -169,7 +169,7 @@ export function settingsOfPlaces(places: EmergencyPlace[]): PlaceSettings {
     if (place.kind === "local" && place.folder) patch[keys[0]] = place.folder;
     else if (place.domain === "config") continue;
     else if (place.kind === "local" && remotePlace(place)) patch[keys[0]] = place.location;
-    else if (place.kind === "offsite") patch[keys[1]] = place.location;
+    else if (place.kind === "offsite") patch[keys[1]] = place.folder ?? place.location;
   }
   return patch;
 }

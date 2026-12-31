@@ -77,6 +77,36 @@ func TestAWrittenRecoveryKitReadsBackItsKeyAndItsRepositories(t *testing.T) {
 	}
 }
 
+func TestAKitFromAComputerNamesItsFoldersFromTheRoot(t *testing.T) {
+	f := newPlacementFixture(t)
+	f.svc.cfg.HostMountRoot = "/"
+	settings, err := f.st.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings.FilesPath, settings.FilesOffsite = "home/me/backups/files", "media/usb/files"
+	if err := f.st.UpdateSettings(settings); err != nil {
+		t.Fatal(err)
+	}
+	text, err := f.svc.RecoveryKit()
+	if err != nil {
+		t.Fatal(err)
+	}
+	kit, err := readRecoveryKit(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	folders := map[string]string{}
+	for _, loc := range kit.Locations {
+		if loc.Domain == "files" {
+			folders[loc.Kind] = loc.Folder
+		}
+	}
+	if folders[kitLocal] != settings.FilesPath || folders[kitOffsite] != settings.FilesOffsite {
+		t.Errorf("the kit names %v, want %s and %s", folders, settings.FilesPath, settings.FilesOffsite)
+	}
+}
+
 func TestAKitThatCannotBeUsedSaysWhy(t *testing.T) {
 	f := newPlacementFixture(t)
 	text := writtenKit(t, f)

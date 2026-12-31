@@ -278,9 +278,13 @@ func readRecoveryKit(text string) (recoveryKit, error) {
 	if kit.sealingKey == "" {
 		kit.sealingKey = kit.appKey
 	}
-	mount = strings.TrimRight(filepath.ToSlash(mount), "/")
+	if mount == "" {
+		return kit, nil
+	}
+	// The desktop app mounts at "/", which is all slash.
+	mount = strings.TrimRight(filepath.ToSlash(mount), "/") + "/"
 	for i, loc := range kit.Locations {
-		if rest, ok := strings.CutPrefix(filepath.ToSlash(loc.Location), mount+"/"); ok && mount != "" {
+		if rest, ok := strings.CutPrefix(filepath.ToSlash(loc.Location), mount); ok {
 			kit.Locations[i].Folder = rest
 		}
 	}
