@@ -72,6 +72,8 @@ Schließt du das Fenster, bleibt BombVault im Infobereich, wo du **Jetzt sichern
 2. Liegen deine Sicherungen auf einer USB-Festplatte, schließ sie an, mit demselben Laufwerksbuchstaben oder Pfad wie vorher. Wähle **Ich habe das Recovery-Kit** und dann die Datei. Der Speicherort auf dem alten Computer öffnet sich nicht, klicke also auf **Ohne weitermachen**.
 3. Du siehst jeden Ordner aus deinen Sicherungen. Schalte aus, was du nicht brauchst. Der Rest landet in `BombVault/Restored`, wenn du den **Zielordner** eines Eintrags nicht änderst. Klicke auf **Zurückholen**.
 
+Die Einträge bleiben auf der Seite **Wiederherstellung** stehen. Öffne dort einen, wenn du eine ältere Sicherung oder eine einzelne Datei brauchst. Liegen deine Sicherungen auf einer USB-Festplatte, schließ sie vorher an.
+
 Soll ein Ordner wieder gesichert werden, öffne ihn auf der Seite **Sicherung**. Trage in seinem Tab **Einstellungen** den Ordner ein und schalte **Im Zeitplan** an. Deine alten Pläne kommen nicht zurück, stelle also auch den **Plan für alle Ordner** neu ein.
 
 ## Programme {#programs}
@@ -127,7 +129,7 @@ Bei den Browsern und Mailprogrammen von oben benennt BombVault den Ordner immer 
 2. Installiere BombVault und klick beim ersten Start auf **Überspringen**. Klick auf der Seite **Sicherung** auf **Hinzufügen**, wähle **Ein Programm** und dann das Programm. Merk dir, was im Feld **Ordner** steht, und klick auf **Abbrechen**.
 3. Öffne **Wiederherstellung**, klick auf **Computer verloren oder neu aufgesetzt?** und mach mit Schritt 2 unter [Dateien zurückholen](#restore) weiter. Trag in Schritt 3 als **Zielordner** des Programms den Ordner ein, den du dir gemerkt hast.
 
-Den neuen Ordner eines Browsers oder Mailprogramms benennt BombVault wie oben vorher um. Bei jedem anderen Programm tut es das nicht. Verschieb dann alles aus dem Ordner an einen anderen Ort, bevor du auf **Zurückholen** klickst, damit sich alte und neue Dateien nicht mischen.
+Den neuen Ordner eines Browsers oder Mailprogramms benennt BombVault wie oben vorher um. Bei jedem anderen Programm tut es das auch, wenn BombVault es auf dem neuen Computer findet und die Sicherung mit BombVault 10.10.2 oder neuer entstanden ist. Sonst verschieb alles aus dem Ordner an einen anderen Ort, bevor du auf **Zurückholen** klickst, damit sich alte und neue Dateien nicht mischen.
 
 ## Mit deinem Server verbinden {#join}
 

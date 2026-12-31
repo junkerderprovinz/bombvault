@@ -72,6 +72,8 @@ Open **Restore**, click the folder, then pick the backup and the files. They lan
 2. If your backups are on a USB disk, connect it, with the same drive letter or path as before. Choose **I have the recovery kit** and pick the file. The storage location on the old computer does not open, so click **Go on without it**.
 3. Every folder in your backups is listed. Switch off what you do not need. The rest lands in `BombVault/Restored`, unless you change the **Target folder** of an entry. Click **Restore**.
 
+The entries stay on the **Restore** page. Open one there when you need an older backup or a single file. If your backups are on a USB disk, connect it first.
+
 To back a folder up again, open it on the **Backup** page. On its **Settings** tab, set the folder and turn on **On schedule**. Your old plans do not come back, so set **Plan for every folder** again too.
 
 ## Programs {#programs}
@@ -127,7 +129,7 @@ BombVault always renames the folder of the browsers and mail programs above. It 
 2. Install BombVault and click **Skip** at the first start. On the **Backup** page, click **Add**, choose **One program** and pick it. Note what the **Folder** field says, then click **Cancel**.
 3. Open **Restore**, click **Computer lost or set up again?** and go on with step 2 under [Get files back](#restore). In step 3, set the **Target folder** of the program to the folder you noted.
 
-BombVault renames the new folder of a browser or mail program first, just like above. With any other program it does not. Move what is in that folder somewhere else before you click **Restore**, so old and new files do not mix.
+BombVault renames the new folder of a browser or mail program first, just like above. It does the same for any other program if BombVault finds it on the new computer and the backup was made with BombVault 10.10.2 or newer. Otherwise move what is in that folder somewhere else before you click **Restore**, so old and new files do not mix.
 
 ## Connect it to your server {#join}
 
