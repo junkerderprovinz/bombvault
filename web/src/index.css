@@ -2800,6 +2800,190 @@ body {
   letter-spacing: 0.2em;
 }
 
+/* The sign-in screens (signInScene): the logo stands in a picture that fills
+   the page, and the form lies free beside it, under it on a narrow page. The
+   picture keeps its side in every language, so nothing here is mirrored. */
+.glim-signin[data-scene] {
+  position: relative;
+  display: block;
+  height: calc(100dvh - var(--window-bar));
+  min-height: 0;
+  padding: 0;
+  overflow: hidden auto;
+  container-type: size;
+  isolation: isolate;
+}
+.glim-signin-scene {
+  position: sticky;
+  top: 0;
+  height: 100cqh;
+  margin-bottom: -100cqh;
+  overflow: hidden;
+}
+.glim-signin-scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.glim-signin-scene-logo {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.glim-signin-scene-logo > * {
+  grid-area: 1 / 1;
+  width: var(--fill);
+  height: var(--fill);
+  max-width: none;
+}
+/* The room for the shadow around a sheet, ROOM in signInScene.ts. */
+.glim-signin-scene-logo > .glim-signin-scene-sheet {
+  width: calc(var(--fill) * 1.2);
+  height: calc(var(--fill) * 1.2);
+}
+.glim-signin[data-scene="glass"] .glim-signin-scene-logo {
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--scene-light) 18%, var(--stone-ground)), var(--stone-ground) 68%);
+  box-shadow: 0 0 0 4px #c8963f, 0 0 90px color-mix(in srgb, var(--scene-metal) 55%, transparent);
+}
+.glim-signin-scene-glint {
+  mask: center / contain no-repeat;
+  background: linear-gradient(105deg, transparent 42%, #fff9 49%, #fffc 50%, #fff9 51%, transparent 58%) 130% 0 / 320% 100% no-repeat;
+}
+.glim-signin[data-scene] .glim-signin-card {
+  position: absolute;
+  inset: 0 9cqw auto auto;
+  justify-content: center;
+  gap: var(--space-12);
+  width: clamp(17rem, 28cqw, 23rem);
+  min-height: 100cqh;
+  padding: var(--space-8) 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.glim-signin[data-scene] .glim-signin-head { align-items: flex-start; }
+.glim-signin[data-scene] .glim-signin-logo { display: none; }
+/* A long name runs on into the free edge of the page before it wraps. */
+.glim-signin[data-scene] .glim-signin-name {
+  max-width: calc(100% + 7cqw);
+  margin-inline-end: -7cqw;
+  font-family: "Bree Serif", var(--font-sans);
+  font-size: clamp(2.7rem, 4cqw, 3.9rem);
+  font-weight: var(--font-weight-regular);
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: start;
+}
+.glim-signin[data-scene] :is(.glim-input, .glim-btn:not(.glim-btn--icon)) {
+  min-height: 50px;
+  font-size: var(--text-title);
+}
+@container (max-width: 699px) {
+  .glim-signin[data-scene] .glim-signin-card {
+    inset: 0 max(var(--space-10), calc(50cqw - 210px)) auto;
+    justify-content: flex-end;
+    gap: var(--space-9);
+    width: auto;
+    padding: var(--space-10) 0 max(var(--space-10), env(safe-area-inset-bottom));
+  }
+  .glim-signin[data-scene] .glim-signin-head { align-items: center; }
+  .glim-signin[data-scene] .glim-signin-name {
+    max-width: 100%;
+    margin-inline-end: 0;
+    text-align: center;
+  }
+  .glim-signin[data-scene] .glim-signin-form { gap: 14px; }
+  .glim-signin[data-scene] :is(.glim-input, .glim-btn:not(.glim-btn--icon)) { min-height: 52px; }
+  .glim-signin[data-scene] .glim-signin-forgot { min-height: 44px; }
+}
+/* The picture over the app while the way in opens. */
+.glim-signin.glim-signin-opening {
+  position: fixed;
+  z-index: 60;
+  overflow: hidden;
+  background: none;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .glim-signin[data-scene]:not(.glim-signin-opening) :is(.glim-signin-name, .glim-signin-form > :not(.glim-signin-error)) {
+    animation: glim-signin-rise 700ms calc(var(--signin-wait, 350ms) + var(--i, 0) * 70ms) cubic-bezier(.16, 1, .3, 1) backwards;
+  }
+  .glim-signin-form > :nth-child(1) { --i: 1; }
+  .glim-signin-form > :nth-child(2) { --i: 2; }
+  .glim-signin-form > :nth-child(3) { --i: 3; }
+  .glim-signin-form > :nth-child(n + 4) { --i: 4; }
+  :root:not([data-motion="off"]) .glim-signin:not(.glim-signin-opening) .glim-signin-scene-sheet {
+    animation: glim-signin-lay 800ms calc(550ms + var(--n) * 170ms) cubic-bezier(.2, .9, .25, 1.12) backwards;
+  }
+  .glim-signin-scene-sheet:nth-child(2n) {
+    --from: 16deg;
+    --from-x: 9%;
+  }
+  .glim-signin-scene-sheet:last-child {
+    --from: 4deg;
+    --from-x: 1%;
+    --from-y: -34%;
+  }
+  :root:not([data-motion="off"]) .glim-signin[data-scene="glass"]:not(.glim-signin-opening) .glim-signin-scene-logo { animation: glim-signin-grow 800ms 150ms cubic-bezier(.16, 1, .3, 1) backwards; }
+  :root:not([data-motion="off"]) .glim-signin:not(.glim-signin-opening) .glim-signin-scene-picture { animation: glim-signin-rise 900ms 450ms cubic-bezier(.16, 1, .3, 1) backwards; }
+  :root:not([data-motion="off"]) .glim-signin:not(.glim-signin-opening) .glim-signin-scene-glint {
+    opacity: .55;
+    animation: glim-signin-glint 1700ms 1500ms ease-in-out both;
+  }
+}
+.glim-signin.glim-signin-opening .glim-signin-card { animation: glim-signin-go 300ms cubic-bezier(.6, 0, .9, .3) both; }
+.glim-signin.glim-signin-opening .glim-signin-scene-glint { display: none; }
+.glim-signin.glim-signin-opening .glim-signin-scene-sheet {
+  animation: glim-signin-off 500ms calc((var(--sheets) - 1 - var(--n)) * 55ms) cubic-bezier(.5, 0, .9, .5) both;
+}
+.glim-signin.glim-signin-opening[data-scene="glass"] .glim-signin-scene-logo { animation: glim-signin-through 1s cubic-bezier(.7, 0, .84, 0) both; }
+@keyframes glim-signin-rise { from { opacity: 0; transform: translateY(18px); } to { transform: none; } }
+@keyframes glim-signin-go { to { opacity: 0; transform: translateY(14px); } }
+@keyframes glim-signin-lay {
+  from { opacity: 0; transform: translate(var(--from-x, -9%), var(--from-y, -16%)) rotate(var(--from, -16deg)) scale(1.55); }
+  45% { opacity: 1; }
+  to { transform: none; }
+}
+@keyframes glim-signin-off { to { opacity: 0; transform: translateY(-6%) rotate(calc((var(--n) - (var(--sheets) - 1) / 2) * 9deg)) scale(calc(1.7 + var(--n) * .35)); } }
+@keyframes glim-signin-grow { from { opacity: 0; transform: scale(.6); } to { transform: none; } }
+@keyframes glim-signin-through { 60% { opacity: 1; } to { opacity: 0; transform: scale(4.5); } }
+@keyframes glim-signin-glint { to { background-position: -30% 0; } }
+
+/* The picker of the sign-in screens (SignInSceneChoice): a small picture per
+   screen with its name under it, two to a row on a narrow card. */
+.glim-scene-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100% / 2 - var(--space-6)), 1fr));
+  gap: var(--space-6);
+}
+.glim-scene-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 0 var(--space-4);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: var(--stone-surface2);
+  color: var(--stone-text);
+  font-family: inherit;
+  font-size: var(--text-subline);
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--stone-border);
+}
+.glim-scene-tile > canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.glim-scene-tile > span { padding-inline: var(--space-3); }
+.glim-scene-tile[aria-checked="true"] {
+  box-shadow: 0 0 0 3px var(--accent);
+  font-weight: var(--font-weight-strong);
+}
+
 /* Toast chrome. The layout is Tailwind classes in components/Toast.tsx, but
    the elevation and the hairline are not in Tailwind's shadow scale, so the
    shadow needs a rule. A toast floats over the page on the overlay surface.
@@ -4880,6 +5064,9 @@ a.glim-version-number {
   --motion-art-depth: .032;
   --motion-art-burst: 1;
   --motion-art-idle: 1;
+  /* How far a sign-in screen's picture answers the pointer. At 0 it stands
+     still and the way into the app is a plain change of page. */
+  --motion-signin-reach: 1.25;
   --motion-drive-spin-dur: 2400ms;
   --motion-drive-seek-dur: 1700ms;
   --motion-drive-seek: 7deg;
@@ -5006,6 +5193,7 @@ a.glim-version-number {
   --motion-art-depth: .05;
   --motion-art-burst: 1.6;
   --motion-art-idle: 1.5;
+  --motion-signin-reach: 1.7;
   --motion-drive-spin-dur: 1000ms;
   --motion-drive-seek-dur: 700ms;
   --motion-drive-seek: 12deg;
@@ -5118,6 +5306,7 @@ a.glim-version-number {
   --motion-art-depth: .018;
   --motion-art-burst: .6;
   --motion-art-idle: .6;
+  --motion-signin-reach: 1;
   --motion-drive-spin-dur: 5200ms;
   --motion-drive-seek-dur: 3200ms;
   --motion-drive-seek: 4deg;
@@ -5246,6 +5435,7 @@ a.glim-version-number {
   --motion-art-depth: 0;
   --motion-art-burst: 0;
   --motion-art-idle: 0;
+  --motion-signin-reach: 0;
   --motion-drive-spin-dur: 0s;
   --motion-drive-seek-dur: 0s;
   --motion-drive-seek: 0deg;

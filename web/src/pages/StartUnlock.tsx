@@ -4,6 +4,7 @@ import { getAuth, openStart, type AuthStatusResponse } from "../lib/api";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
 import { signIn } from "../lib/signInKit";
+import { LOGO_MARK, storedScene } from "../lib/signInScene";
 import { cardText } from "../lib/signInWords";
 
 /** How often the page asks whether the server has started, and how many times. */
@@ -55,6 +56,8 @@ export function StartUnlock({ onOpen }: { onOpen: () => void }) {
       labelKeys={{ signIn: "startLock.open" }}
       note={t("startLock.waiting")}
       idPrefix="start"
+      scene={storedScene()}
+      mark={LOGO_MARK}
       onSignIn={open}
     />
   );

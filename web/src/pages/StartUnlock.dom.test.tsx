@@ -39,6 +39,10 @@ afterEach(() => {
 });
 
 describe("settings from another machine", () => {
+  it("stands in the same picture as the sign-in page that follows", () => {
+    expect(document.querySelector<HTMLElement>(".glim-signin")?.dataset.scene).toBe("grains");
+  });
+
   it("opens the app once the server has started", async () => {
     expect(screen.getByText(en["startLock.waiting"])).toBeTruthy();
     await type("a code");

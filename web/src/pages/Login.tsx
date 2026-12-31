@@ -6,6 +6,7 @@ import { Button } from "../components/Button";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
 import { signIn } from "../lib/signInKit";
+import { LOGO_MARK, storedScene } from "../lib/signInScene";
 import { arrivedWords, cardText, errorWords, resetNote } from "../lib/signInWords";
 
 interface LoginPageProps {
@@ -62,6 +63,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       appName={t("auth.loginTitle")}
       text={text}
       idPrefix="bv"
+      scene={storedScene()}
+      mark={LOGO_MARK}
       reset
       minPassword={offer.minPassword}
       error={refused}

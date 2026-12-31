@@ -10,6 +10,7 @@ import type { Settings } from "../lib/api";
 import { LABEL_MODES } from "../lib/controls";
 import { collect } from "../lib/displayPrefs";
 import { humanRate } from "../lib/numberFormat";
+import { storedScene } from "../lib/signInScene";
 import { componentText } from "@glimstone/core";
 
 function baseSettings(over: Partial<Settings> = {}): Settings {
@@ -278,5 +279,18 @@ it("shows speeds in megabits once that is chosen, and keeps the choice", async (
     expect(collect()["bv-speed-unit"]).toBe("bits");
   } finally {
     localStorage.removeItem("bv-speed-unit");
+  }
+});
+
+it("picks the sign-in screen by its picture and keeps it in this browser", async () => {
+  try {
+    await renderAt("/settings/look");
+    const group = within(await screen.findByRole("radiogroup", { name: componentText("en").signInScene.label }));
+    expect(group.getByRole("radio", { name: "Particles" }).getAttribute("aria-checked")).toBe("true");
+    await act(async () => group.getByRole("radio", { name: "Paper cut" }).click());
+    expect(group.getByRole("radio", { name: "Paper cut" }).getAttribute("aria-checked")).toBe("true");
+    expect(storedScene()).toBe("paper");
+  } finally {
+    localStorage.removeItem("bv-sign-in-scene");
   }
 });

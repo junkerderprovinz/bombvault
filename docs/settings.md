@@ -52,4 +52,4 @@ Under **System > Performance**:
 
 ## Look {#appearance}
 
-The server remembers the look for new browsers. You set **OLED** and **System color** on each device separately. If your system asks for less motion, BombVault follows it.
+The server remembers the look for new browsers. You set **OLED**, **System color** and **Sign-in screen** on each device separately. **Sign-in screen** is the picture on the sign-in page: **Particles**, **Paper cut**, **Stained glass** or **Plain** (no picture). If your system asks for less motion, BombVault follows it.

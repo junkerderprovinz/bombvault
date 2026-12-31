@@ -1,4 +1,5 @@
 import { componentText, speedUnitItems, type SpeedUnit } from "@glimstone/core";
+import { SignInSceneChoice } from "@glimstone/react/SignInSceneChoice";
 import { useRef, useState, type ReactNode } from "react";
 import { AccentCard, IconResetArrow, ToneRow, ToneStrengthRow } from "../AccentCard";
 import { OledRow, ThemePicker } from "../ThemeCard";
@@ -37,6 +38,7 @@ import {
 } from "../../../lib/controls";
 import { labelModeChanged } from "../../../lib/useLabelMode";
 import { Badge } from "../../../components/Badge";
+import { InfoBubble } from "../../../components/InfoBubble";
 import { useT, type TranslationKey } from "../../../lib/i18n";
 import { ColorPickerSwatch } from "../../../components/ColorPickerPopover";
 import { RAINBOW, getRainbow, setRainbow, type RainbowState } from "../../../lib/appearance";
@@ -64,6 +66,7 @@ import {
   type Layout,
   type Light,
 } from "../../../lib/look";
+import { LOGO_MARK, storedScene, storeScene } from "../../../lib/signInScene";
 import { setSpeedUnit, useSpeedUnit } from "../../../lib/speedUnit";
 import { LABEL_GLYPHS } from "../../../components/labelGlyphs";
 import { Selector } from "../../../components/Selector";
@@ -128,6 +131,30 @@ function PaletteSwatch({
       disabled={disabled}
       className="h-8 w-8 shrink-0 rounded-pill border-2 border-stone-border transition-transform hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
     />
+  );
+}
+
+/** SignInSceneRow picks the picture on the sign-in page. Its tiles need the card's width, so they stand under the label. */
+function SignInSceneRow() {
+  const { t, lang } = useT();
+  const text = componentText(lang).signInScene;
+  const [scene, setScene] = useState(storedScene);
+  return (
+    <div data-search-row={text.label} data-new="sign-in-picture" className="flex flex-col gap-2 py-3">
+      <span className="flex items-center gap-1.5 text-sm text-stone-text">
+        {text.label}
+        <InfoBubble tip={t("settings.signInSceneHint")} />
+      </span>
+      <SignInSceneChoice
+        value={scene}
+        onChange={(next) => {
+          storeScene(next);
+          setScene(next);
+        }}
+        mark={LOGO_MARK}
+        text={text}
+      />
+    </div>
   );
 }
 
@@ -320,6 +347,7 @@ export function LookPage() {
               }}
             />
           </SettingRow>
+          <SignInSceneRow />
           <div className="py-3">
             <ToggleRow
               label={t("settings.quietToasts")}

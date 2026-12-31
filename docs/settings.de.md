@@ -52,4 +52,4 @@ Unter **System > Leistung**:
 
 ## Aussehen {#appearance}
 
-Der Server merkt sich das Aussehen für neue Browser. **OLED** und **Systemfarbe** stellst du auf jedem Gerät einzeln ein. Wünscht dein System weniger Bewegung, hält sich BombVault daran.
+Der Server merkt sich das Aussehen für neue Browser. **OLED**, **Systemfarbe** und **Anmeldebildschirm** stellst du auf jedem Gerät einzeln ein. **Anmeldebildschirm** ist das Bild auf der Anmeldeseite: **Teilchen**, **Papierschnitt**, **Glasscherben** oder **Schlicht** (ohne Bild). Wünscht dein System weniger Bewegung, hält sich BombVault daran.
