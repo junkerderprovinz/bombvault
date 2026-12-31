@@ -2907,8 +2907,6 @@ const nl: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Automatische back-ups",
   "settingsCopies.failed": "De laatste back-up kon niet worden geschreven: {error}. BombVault probeert het over een uur opnieuw.",
-  "settingsIO.guarded": "Beveiligd met je wachtwoord",
-  "settingsIO.credentialsWaiting": "Inloggegevens blijven erbuiten tot je onder Beveiliging een wachtwoord instelt.",
   "settingsIO.ageKeys": "Je eigen age-sleutels",
   "settingsIO.ageKeysLine": "Ze openen je exports van containers, VM's en flash en je herstelkit.",
   "settingsIO.ageKeysRemove": "Nieuwe exports gaan met deze sleutels niet meer open en de herstelkit is dan niet meer versleuteld.",

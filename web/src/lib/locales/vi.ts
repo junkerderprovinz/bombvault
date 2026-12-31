@@ -2897,8 +2897,6 @@ const vi: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Sao lưu tự động",
   "settingsCopies.failed": "Không ghi được bản sao lưu gần nhất: {error}. BombVault sẽ thử lại sau một giờ.",
-  "settingsIO.guarded": "Được bảo vệ bằng mật khẩu của bạn",
-  "settingsIO.credentialsWaiting": "Thông tin đăng nhập nằm ngoài cho đến khi bạn đặt mật khẩu trong mục Bảo mật.",
   "settingsIO.ageKeys": "Khóa age của riêng bạn",
   "settingsIO.ageKeysLine": "Các khóa này mở bản xuất container, VM và flash cùng bộ khôi phục của bạn.",
   "settingsIO.ageKeysRemove": "Các khóa này sẽ không mở được bản xuất mới, và bộ khôi phục sẽ không còn được mã hóa.",

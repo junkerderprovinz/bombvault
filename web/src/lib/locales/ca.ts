@@ -3367,8 +3367,6 @@ const ca: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Còpies automàtiques",
   "settingsCopies.failed": "No s'ha pogut escriure l'última còpia: {error}. BombVault ho tornarà a provar d'aquí a una hora.",
-  "settingsIO.guarded": "Protegit amb la teva contrasenya",
-  "settingsIO.credentialsWaiting": "Les credencials en queden fora fins que configuris una contrasenya a Seguretat.",
   "settingsIO.ageKeys": "Les teves claus age",
   "settingsIO.ageKeysLine": "Obren les exportacions de contenidors, VM i Flash i el teu kit de recuperació.",
   "settingsIO.ageKeysRemove": "Aquestes claus no obriran les exportacions noves i el kit de recuperació ja no estarà xifrat.",

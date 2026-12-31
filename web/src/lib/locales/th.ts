@@ -2905,8 +2905,6 @@ const th: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "สำรองข้อมูลอัตโนมัติ",
   "settingsCopies.failed": "เขียนสำเนาสำรองล่าสุดไม่สำเร็จ: {error} BombVault จะลองใหม่ในอีกหนึ่งชั่วโมง",
-  "settingsIO.guarded": "ป้องกันด้วยรหัสผ่านของคุณ",
-  "settingsIO.credentialsWaiting": "ข้อมูลเข้าสู่ระบบจะไม่ถูกรวมไว้จนกว่าคุณจะตั้งรหัสผ่านในหน้าความปลอดภัย",
   "settingsIO.ageKeys": "คีย์ age ของคุณเอง",
   "settingsIO.ageKeysLine": "คีย์เหล่านี้เปิดไฟล์ส่งออกของคอนเทนเนอร์ VM และแฟลช รวมถึงชุดกู้คืนของคุณ",
   "settingsIO.ageKeysRemove": "คีย์เหล่านี้จะเปิดไฟล์ส่งออกใหม่ไม่ได้ และชุดกู้คืนจะไม่ถูกเข้ารหัสอีกต่อไป",

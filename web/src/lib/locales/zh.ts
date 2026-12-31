@@ -2897,8 +2897,6 @@ const zh: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "自动备份",
   "settingsCopies.failed": "上一次备份未能写入：{error}。BombVault 会在一小时后重试。",
-  "settingsIO.guarded": "已用你的密码保护",
-  "settingsIO.credentialsWaiting": "在“安全”中设置密码之前，不包含登录凭据。",
   "settingsIO.ageKeys": "你自己的 age 密钥",
   "settingsIO.ageKeysLine": "它们可以打开容器、虚拟机和 flash 的导出以及你的恢复工具包。",
   "settingsIO.ageKeysRemove": "这些密钥将无法打开新的导出，恢复工具包也不再加密。",

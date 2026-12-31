@@ -2905,8 +2905,6 @@ const hu: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Automatikus mentések",
   "settingsCopies.failed": "A legutóbbi mentést nem sikerült kiírni: {error}. Az BombVault egy óra múlva újra megpróbálja.",
-  "settingsIO.guarded": "A jelszavad védi",
-  "settingsIO.credentialsWaiting": "A belépési adatok kimaradnak, amíg be nem állítasz egy jelszót a Biztonság alatt.",
   "settingsIO.ageKeys": "A saját age kulcsaid",
   "settingsIO.ageKeysLine": "Ezek nyitják a konténerek, VM-ek és a flash exportjait, valamint a helyreállítási csomagodat.",
   "settingsIO.ageKeysRemove": "Ezek a kulcsok az új exportokat nem nyitják, és a helyreállítási csomag sem lesz többé titkosítva.",

@@ -2904,8 +2904,6 @@ const cs: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Automatické zálohy",
   "settingsCopies.failed": "Poslední zálohu se nepodařilo zapsat: {error}. BombVault to zkusí znovu za hodinu.",
-  "settingsIO.guarded": "Chráněno tvým heslem",
-  "settingsIO.credentialsWaiting": "Přihlašovací údaje zůstávají venku, dokud v části Zabezpečení nenastavíš heslo.",
   "settingsIO.ageKeys": "Tvoje vlastní klíče age",
   "settingsIO.ageKeysLine": "Otevírají exporty kontejnerů, VM a flash i tvou sadu pro obnovu.",
   "settingsIO.ageKeysRemove": "Nové exporty tyto klíče neotevřou a sada pro obnovu už nebude šifrovaná.",

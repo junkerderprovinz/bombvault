@@ -3957,8 +3957,6 @@ export const en = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Automatic backups",
   "settingsCopies.failed": "The last backup couldn't be written: {error}. BombVault tries again in an hour.",
-  "settingsIO.guarded": "Protected by your password",
-  "settingsIO.credentialsWaiting": "Credentials stay out until you set a password under Security.",
   "settingsIO.ageKeys": "Your own age keys",
   "settingsIO.ageKeysLine": "They open your container, VM and flash exports and your recovery kit.",
   "settingsIO.ageKeysRemove": "These keys won't open new exports, and the recovery kit won't be encrypted any more.",
@@ -10656,8 +10654,6 @@ export const de: Translations = {
   // Einstellungen exportieren / importieren (portable Konfigurationsdatei)
   "settingsCopies.title": "Automatische Sicherungen",
   "settingsCopies.failed": "Die letzte Sicherung ließ sich nicht schreiben: {error}. BombVault versucht es in einer Stunde wieder.",
-  "settingsIO.guarded": "Mit deinem Passwort geschützt",
-  "settingsIO.credentialsWaiting": "Zugangsdaten bleiben draußen, bis du unter Sicherheit ein Passwort setzt.",
   "settingsIO.ageKeys": "Deine eigenen age-Schlüssel",
   "settingsIO.ageKeysLine": "Sie öffnen deine Container-, VM- und Flash-Exporte und dein Recovery-Kit.",
   "settingsIO.ageKeysRemove": "Neue Exporte gehen mit diesen Schlüsseln nicht mehr auf, und das Recovery-Kit ist dann nicht mehr verschlüsselt.",

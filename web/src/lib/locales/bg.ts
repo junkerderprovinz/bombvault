@@ -3367,8 +3367,6 @@ const bg: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Автоматични резервни копия",
   "settingsCopies.failed": "Последното копие не можа да бъде записано: {error}. BombVault ще опита отново след час.",
-  "settingsIO.guarded": "Защитено с твоята парола",
-  "settingsIO.credentialsWaiting": "Данните за вход остават навън, докато не зададеш парола в Сигурност.",
   "settingsIO.ageKeys": "Твоите собствени ключове age",
   "settingsIO.ageKeysLine": "Те отварят експортите на контейнери, VM и Flash и комплекта за възстановяване.",
   "settingsIO.ageKeysRemove": "Тези ключове няма да отварят нови експорти, а комплектът за възстановяване вече няма да е криптиран.",

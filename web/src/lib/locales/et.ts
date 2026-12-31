@@ -3367,8 +3367,6 @@ const et: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Automaatsed varukoopiad",
   "settingsCopies.failed": "Viimast varukoopiat ei õnnestunud kirjutada: {error}. BombVault proovib tunni aja pärast uuesti.",
-  "settingsIO.guarded": "Kaitstud sinu parooliga",
-  "settingsIO.credentialsWaiting": "Sisselogimisandmed jäävad välja, kuni määrad jaotises Turvalisus parooli.",
   "settingsIO.ageKeys": "Sinu enda age-võtmed",
   "settingsIO.ageKeysLine": "Need avavad konteinerite, VM-ide ja flashi ekspordid ning sinu taastekomplekti.",
   "settingsIO.ageKeysRemove": "Uusi eksporte need võtmed enam ei ava ja taastekomplekt pole enam krüpteeritud.",

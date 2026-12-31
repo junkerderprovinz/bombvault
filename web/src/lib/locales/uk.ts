@@ -2905,8 +2905,6 @@ const uk: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Автоматичні резервні копії",
   "settingsCopies.failed": "Не вдалося записати останню копію: {error}. BombVault спробує знову за годину.",
-  "settingsIO.guarded": "Захищено твоїм паролем",
-  "settingsIO.credentialsWaiting": "Дані для входу лишаються ззовні, доки ти не встановиш пароль у розділі «Безпека».",
   "settingsIO.ageKeys": "Твої власні ключі age",
   "settingsIO.ageKeysLine": "Вони відкривають експорти контейнерів, ВМ і Flash та набір для відновлення.",
   "settingsIO.ageKeysRemove": "Нових експортів ці ключі не відкриють, а набір для відновлення більше не буде зашифрований.",

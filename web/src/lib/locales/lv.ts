@@ -3367,8 +3367,6 @@ const lv: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Automātiskie dublējumi",
   "settingsCopies.failed": "Pēdējo dublējumu neizdevās ierakstīt: {error}. BombVault mēģinās vēlreiz pēc stundas.",
-  "settingsIO.guarded": "Aizsargāts ar tavu paroli",
-  "settingsIO.credentialsWaiting": "Pieteikšanās dati paliek ārpusē, līdz sadaļā Drošība iestatīsi paroli.",
   "settingsIO.ageKeys": "Tavas paša age atslēgas",
   "settingsIO.ageKeysLine": "Tās atver konteineru, VM un Flash eksportus un tavu atkopšanas komplektu.",
   "settingsIO.ageKeysRemove": "Jaunus eksportus šīs atslēgas neatvērs, un atkopšanas komplekts vairs nebūs šifrēts.",

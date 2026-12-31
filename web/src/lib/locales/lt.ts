@@ -3367,8 +3367,6 @@ const lt: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Automatinės atsarginės kopijos",
   "settingsCopies.failed": "Paskutinės kopijos nepavyko įrašyti: {error}. BombVault bandys dar kartą po valandos.",
-  "settingsIO.guarded": "Apsaugota tavo slaptažodžiu",
-  "settingsIO.credentialsWaiting": "Prisijungimo duomenys neįtraukiami, kol skiltyje Saugumas nenustatysi slaptažodžio.",
   "settingsIO.ageKeys": "Tavo paties age raktai",
   "settingsIO.ageKeysLine": "Jie atidaro konteinerių, VM ir Flash eksportus bei tavo atkūrimo rinkinį.",
   "settingsIO.ageKeysRemove": "Naujų eksportų šie raktai neatidarys, o atkūrimo rinkinys nebebus užšifruotas.",

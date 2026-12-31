@@ -2897,8 +2897,6 @@ const ko: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "자동 백업",
   "settingsCopies.failed": "마지막 백업을 쓰지 못했습니다: {error}. BombVault이 한 시간 뒤에 다시 시도합니다.",
-  "settingsIO.guarded": "내 비밀번호로 보호됨",
-  "settingsIO.credentialsWaiting": "보안에서 비밀번호를 설정할 때까지 로그인 정보는 빠집니다.",
   "settingsIO.ageKeys": "내 age 키",
   "settingsIO.ageKeysLine": "컨테이너, VM, 플래시 내보내기와 복구 키트를 엽니다.",
   "settingsIO.ageKeysRemove": "이 키로는 새 내보내기를 열 수 없고, 복구 키트는 더 이상 암호화되지 않습니다.",

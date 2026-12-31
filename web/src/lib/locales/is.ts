@@ -3367,8 +3367,6 @@ const is: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Sjálfvirk afrit",
   "settingsCopies.failed": "Ekki tókst að skrifa síðasta afrit: {error}. BombVault reynir aftur eftir klukkustund.",
-  "settingsIO.guarded": "Varið með lykilorðinu þínu",
-  "settingsIO.credentialsWaiting": "Innskráningarupplýsingar verða eftir þar til þú setur lykilorð undir Öryggi.",
   "settingsIO.ageKeys": "Þínir eigin age-lyklar",
   "settingsIO.ageKeysLine": "Þeir opna útflutning á gámum, sýndarvélum og Flash og endurheimtarpakkann þinn.",
   "settingsIO.ageKeysRemove": "Þessir lyklar opna ekki nýjan útflutning og endurheimtarpakkinn verður ekki lengur dulkóðaður.",

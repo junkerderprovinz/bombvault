@@ -3367,8 +3367,6 @@ const id: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Cadangan otomatis",
   "settingsCopies.failed": "Cadangan terakhir tidak bisa ditulis: {error}. BombVault mencoba lagi dalam satu jam.",
-  "settingsIO.guarded": "Dilindungi kata sandi Anda",
-  "settingsIO.credentialsWaiting": "Kredensial tetap di luar sampai Anda mengatur kata sandi di Keamanan.",
   "settingsIO.ageKeys": "Kunci age Anda sendiri",
   "settingsIO.ageKeysLine": "Kunci ini membuka ekspor kontainer, VM, dan flash serta kit pemulihan Anda.",
   "settingsIO.ageKeysRemove": "Kunci ini tidak akan membuka ekspor baru, dan kit pemulihan tidak lagi terenkripsi.",

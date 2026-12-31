@@ -3367,8 +3367,6 @@ const fa: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "پشتیبان‌گیری خودکار",
   "settingsCopies.failed": "آخرین پشتیبان نوشته نشد: {error}. BombVault یک ساعت دیگر دوباره تلاش می‌کند.",
-  "settingsIO.guarded": "محافظت‌شده با رمز عبور تو",
-  "settingsIO.credentialsWaiting": "اطلاعات ورود بیرون می‌مانند تا در بخش امنیت رمز عبور تنظیم کنی.",
   "settingsIO.ageKeys": "کلیدهای age خودت",
   "settingsIO.ageKeysLine": "این کلیدها خروجی‌های کانتینر، ماشین مجازی و فلش و کیت بازیابی‌ات را باز می‌کنند.",
   "settingsIO.ageKeysRemove": "این کلیدها خروجی‌های جدید را باز نمی‌کنند و کیت بازیابی دیگر رمزنگاری نمی‌شود.",

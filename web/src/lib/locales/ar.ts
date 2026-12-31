@@ -2905,8 +2905,6 @@ const ar: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "النسخ الاحتياطية التلقائية",
   "settingsCopies.failed": "تعذّرت كتابة آخر نسخة احتياطية: {error}. سيحاول BombVault مجددًا بعد ساعة.",
-  "settingsIO.guarded": "محمي بكلمة مرورك",
-  "settingsIO.credentialsWaiting": "تبقى بيانات الدخول خارجه حتى تعيّن كلمة مرور ضمن الأمان.",
   "settingsIO.ageKeys": "مفاتيح age الخاصة بك",
   "settingsIO.ageKeysLine": "تفتح عمليات تصدير الحاويات والأجهزة الافتراضية والفلاش وحقيبة الاستعادة.",
   "settingsIO.ageKeysRemove": "لن تفتح هذه المفاتيح عمليات التصدير الجديدة، ولن تعود حقيبة الاستعادة مشفّرة.",

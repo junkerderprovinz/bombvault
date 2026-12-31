@@ -2897,8 +2897,6 @@ const ja: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "自動バックアップ",
   "settingsCopies.failed": "前回のバックアップを書き込めませんでした: {error}。BombVault は 1 時間後にもう一度試します。",
-  "settingsIO.guarded": "あなたのパスワードで保護",
-  "settingsIO.credentialsWaiting": "「セキュリティ」でパスワードを設定するまで、ログイン情報は含まれません。",
   "settingsIO.ageKeys": "自分の age 鍵",
   "settingsIO.ageKeysLine": "コンテナ、VM、フラッシュのエクスポートとリカバリーキットを開けます。",
   "settingsIO.ageKeysRemove": "新しいエクスポートはこの鍵では開けなくなり、リカバリーキットは暗号化されなくなります。",

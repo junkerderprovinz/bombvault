@@ -3367,8 +3367,6 @@ const hi: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "स्वचालित बैकअप",
   "settingsCopies.failed": "पिछला बैकअप लिखा नहीं जा सका: {error}। BombVault एक घंटे बाद फिर कोशिश करेगा।",
-  "settingsIO.guarded": "आपके पासवर्ड से सुरक्षित",
-  "settingsIO.credentialsWaiting": "जब तक आप सुरक्षा में पासवर्ड सेट नहीं करते, लॉगिन जानकारी बाहर रहती है।",
   "settingsIO.ageKeys": "आपकी अपनी age कुंजियाँ",
   "settingsIO.ageKeysLine": "ये आपके कंटेनर, VM और फ़्लैश एक्सपोर्ट और रिकवरी किट खोलती हैं।",
   "settingsIO.ageKeysRemove": "ये कुंजियाँ नए एक्सपोर्ट नहीं खोलेंगी और रिकवरी किट अब एन्क्रिप्टेड नहीं रहेगी।",

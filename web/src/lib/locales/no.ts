@@ -2906,8 +2906,6 @@ const no: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Automatiske sikkerhetskopier",
   "settingsCopies.failed": "Den siste sikkerhetskopien kunne ikke skrives: {error}. BombVault prøver igjen om en time.",
-  "settingsIO.guarded": "Beskyttet med passordet ditt",
-  "settingsIO.credentialsWaiting": "Påloggingsdetaljer blir utenfor til du angir et passord under Sikkerhet.",
   "settingsIO.ageKeys": "Dine egne age-nøkler",
   "settingsIO.ageKeysLine": "De åpner eksportene av containere, VM-er og flash og gjenopprettingssettet ditt.",
   "settingsIO.ageKeysRemove": "Disse nøklene åpner ikke nye eksporter, og gjenopprettingssettet er ikke lenger kryptert.",
