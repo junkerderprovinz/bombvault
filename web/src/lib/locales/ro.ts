@@ -6513,7 +6513,6 @@ const ro: Partial<Translations> = {
   "restoreRequest.settled": "La această cerere s-a răspuns deja sau a expirat.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomalie sau în așteptare",
-  "runsBand.legendOrder": "Ultimele zece rulări, cea mai nouă în dreapta",
   "runsBand.dayToday": "Astăzi",
   "runsBand.dayYesterday": "Ieri",
   "runsBand.dayRuns": "Rulări: {n}",

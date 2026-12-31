@@ -6509,7 +6509,6 @@ const sr: Partial<Translations> = {
   "restoreRequest.settled": "На овај захтев је већ одговорено или је истекао.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Аномалија или чека",
-  "runsBand.legendOrder": "Последњих десет покретања, најновије десно",
   "runsBand.dayToday": "Данас",
   "runsBand.dayYesterday": "Јуче",
   "runsBand.dayRuns": "Покретања: {n}",

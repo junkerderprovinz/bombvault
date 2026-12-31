@@ -37,7 +37,7 @@ type T = (key: TranslationKey, n?: number) => string;
 
 // Where the list has room for the run strips, its rows share their columns:
 // the widest status sets the width of them all, so every status stays on one
-// line in any language and the strips after them line up. In a narrower
+// line in any language and the strips before them line up. In a narrower
 // list each row is a line of its own and a long status wraps. LIST_SPAN is
 // what a sub-list, a row or a line across the list takes the columns with.
 export const LIST_SPAN = "@min-[36rem]:col-span-full @min-[36rem]:grid @min-[36rem]:grid-cols-subgrid";
@@ -55,12 +55,15 @@ const NAME =
 const TEXT = "flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 @min-[36rem]:contents";
 const NAME_ROOM = "@max-[36rem]:basis-auto @max-[36rem]:w-max @max-[36rem]:max-w-full";
 const BEFORE_STATUS = "flex flex-none items-center gap-2 @max-[36rem]:hidden";
-const AFTER_STATUS = "flex flex-none items-center @max-[36rem]:hidden";
+// The status and the (i) wrap as one and stay at the row's end. The (i) keeps
+// its place in a row that has none, or the statuses would not end on one line.
+const STATUS_AND_INFO = "ms-auto flex min-w-0 flex-none items-center gap-2 @min-[36rem]:contents";
+const INFO = "flex w-[15px] flex-none";
 const IP_COLUMN = "min-w-[7.5rem] flex-none text-end text-xs tabular-nums text-stone-textMuted";
 
 /** The columns of the list, which its sub-lists and their rows pass on. */
 export const LIST_COLUMNS =
-  "@min-[36rem]:grid @min-[36rem]:grid-cols-[auto_minmax(0,1fr)_auto_minmax(9.5rem,max-content)_auto]";
+  "@min-[36rem]:grid @min-[36rem]:grid-cols-[auto_minmax(0,1fr)_auto_auto_minmax(9.5rem,max-content)_auto]";
 
 // A click on something inside the row that acts by itself must not open the row.
 function keepInRow(e: MouseEvent) {
@@ -89,7 +92,7 @@ interface RowFacts {
 }
 
 /** Everything a row knows besides its status, as sentences for the bubble
- *  beside its name. */
+ *  at its end. */
 function rowFacts({
   item,
   running,
@@ -175,9 +178,9 @@ function Status({ children, tone }: { children: ReactNode; tone: "fail" | "warn"
 }
 
 /**
- * BackupRow is one entry of the Backups list: the glyph of its kind, its name
- * with what else there is to say about it in a bubble, its last runs and the
- * one state that matters most. A plain click opens the entry. The page says
+ * BackupRow is one entry of the Backups list: the glyph of its kind, its name,
+ * its last runs, the one state that matters most and a bubble with what else
+ * there is to say about it. A plain click opens the entry. The page says
  * through onClick when a click picks the row instead.
  */
 export function BackupRow({
@@ -371,33 +374,31 @@ export function BackupRow({
             {name}
           </Link>
           {facts.sentences.length > 0 && (
-            <>
-              <span className={`flex ${BUBBLE_TONE[facts.tone]}`} onClick={keepInRow}>
-                <InfoBubble tip={facts.sentences.join(" ")} onAccent={facts.tone !== "plain"} />
-              </span>
-              {/* The bubble's text in the row under a mouse, which has room to
-                  spare there. The bubble already names it to a screen reader. */}
-              <span
-                aria-hidden="true"
-                data-testid="backup-row-facts"
-                className={`hidden min-w-0 flex-1 truncate text-xs pointer-fine:group-hover:block @max-[36rem]:w-0 ${
-                  facts.tone === "plain" ? "text-stone-textMuted" : BUBBLE_TONE[facts.tone]
-                }`}
-              >
-                {facts.sentences.join(" ")}
-              </span>
-            </>
+            // The bubble's text in the row under a mouse, which has room to
+            // spare there. The bubble already names it to a screen reader.
+            <span
+              aria-hidden="true"
+              data-testid="backup-row-facts"
+              className={`hidden min-w-0 flex-1 truncate text-xs pointer-fine:group-hover:block @max-[36rem]:w-0 ${
+                facts.tone === "plain" ? "text-stone-textMuted" : BUBBLE_TONE[facts.tone]
+              }`}
+            >
+              {facts.sentences.join(" ")}
+            </span>
           )}
         </span>
         <span className={BEFORE_STATUS}>
           {showIp && <span className={IP_COLUMN}>{item.ip}</span>}
         </span>
-        <span className="flex min-w-0 flex-none justify-end">{cell}</span>
-        {tones.length > 0 && (
-          <span className={AFTER_STATUS}>
-            <RunStrip tones={tones} />
+        <span className={BEFORE_STATUS}>{tones.length > 0 && <RunStrip tones={tones} />}</span>
+        <span className={STATUS_AND_INFO}>
+          <span className="flex min-w-0 flex-none justify-end">{cell}</span>
+          <span className={`${INFO} ${BUBBLE_TONE[facts.tone]}`} onClick={facts.sentences.length > 0 ? keepInRow : undefined}>
+            {facts.sentences.length > 0 && (
+              <InfoBubble tip={facts.sentences.join(" ")} onAccent={facts.tone !== "plain"} />
+            )}
           </span>
-        )}
+        </span>
       </span>
     </li>
   );
@@ -424,10 +425,15 @@ export function SelfRow({
       <span className={TEXT}>
         <span className={`flex-1 ${NAME} ${NAME_ROOM}`}>{item.name}</span>
         <span className={BEFORE_STATUS}>{showIp && <span className={IP_COLUMN}>{item.ip}</span>}</span>
-        <Badge tone="neutral" size="large" className="whitespace-nowrap @min-[36rem]:w-full">
-          {t("backups.status.self")}
-          <InfoBubble tip={t("backups.selfNote")} />
-        </Badge>
+        <span className={BEFORE_STATUS} />
+        <span className={STATUS_AND_INFO}>
+          <Badge tone="neutral" size="large" className="whitespace-nowrap @min-[36rem]:w-full">
+            {t("backups.status.self")}
+          </Badge>
+          <span className={INFO}>
+            <InfoBubble tip={t("backups.selfNote")} />
+          </span>
+        </span>
       </span>
     </li>
   );

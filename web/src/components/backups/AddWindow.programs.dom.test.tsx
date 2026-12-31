@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The desktop app's way from "one program" to a folder set: the choice, the
 // tiles of what was found, and the form filled in for the one picked.
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProgramFolder } from "../../lib/api";
@@ -97,6 +97,29 @@ const press = (el: HTMLElement) => act(async () => void fireEvent.click(el));
 
 const said = (key: keyof typeof en, name: string) => screen.queryByText(en[key].replaceAll("{name}", name));
 
+/** Gives jsdom a canvas on which every icon is one colour. An icon whose ID
+ *  says so cannot be read. */
+function drawIcons(colour: number[]) {
+  const read = vi.fn(async (url: string) =>
+    url.includes("broken") ? new Response(null, { status: 404 }) : new Response(new Blob(["png"], { type: "image/png" })),
+  );
+  vi.stubGlobal("fetch", read);
+  vi.stubGlobal("ImageData", class {});
+  Object.defineProperty(HTMLImageElement.prototype, "decode", { configurable: true, value: async () => undefined });
+  for (const side of ["naturalWidth", "naturalHeight"] as const) {
+    vi.spyOn(HTMLImageElement.prototype, side, "get").mockReturnValue(2);
+  }
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+    drawImage: () => undefined,
+    putImageData: () => undefined,
+    getImageData: (_x: number, _y: number, w: number, h: number) => ({
+      data: new Uint8ClampedArray(Array.from({ length: w * h }, () => colour).flat()),
+    }),
+  } as unknown as null);
+  vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/png;base64,lit");
+  return read;
+}
+
 async function create() {
   await press(screen.getByRole("button", { name: en["dest.folder.create"] }));
   return calls.created.mock.calls.at(-1)?.[0 as never] as unknown;
@@ -107,7 +130,11 @@ beforeEach(() => {
   localStorage.setItem("bv-lang", "en");
   calls.listFileSets.mockResolvedValue({ ok: true, fileSets: [] });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("one program", () => {
   it("is a choice of its own", async () => {
@@ -232,6 +259,25 @@ describe("one program", () => {
     await act(async () => void fireEvent.error(icon));
     expect(tile("VLC Snap").querySelector("img")).toBeNull();
     expect(tile("VLC Snap").querySelector("svg")).toBeTruthy();
+  });
+
+  it("lights a program's tile in its icon's colour, with the logo in one ink", async () => {
+    const joplin = { ...vlc, id: "app:joplin", name: "Joplin" };
+    const read = drawIcons([29, 99, 237, 255]);
+    await open([joplin, { ...vlc, id: "app:broken", name: "Broken" }]);
+    await press(choice());
+    await waitFor(() => expect(tile("Joplin").closest("li")!.style.getPropertyValue("--provider-tile")).toBe("#1D63ED"));
+    expect(tile("Joplin").querySelector(".glim-mark-rest img")!.getAttribute("src")).toContain("icon?id=app%3Ajoplin");
+    expect(tile("Joplin").querySelector(".glim-mark-hover img")!.getAttribute("src")).toBe("data:image/png;base64,lit");
+    expect(tile("Broken").closest("li")!.style.getPropertyValue("--provider-tile")).toBe("");
+    expect(tile("Broken").querySelector("img")!.getAttribute("src")).toContain("icon?id=app%3Abroken");
+
+    cleanup();
+    read.mockClear();
+    await open([joplin]);
+    await press(choice());
+    expect(tile("Joplin").querySelector(".glim-mark-hover")).not.toBeNull();
+    expect(read).not.toHaveBeenCalled();
   });
 
   it("finds a program by its name among many", async () => {

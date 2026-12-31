@@ -6522,7 +6522,6 @@ const id: Partial<Translations> = {
   "restoreRequest.settled": "Permintaan ini sudah dijawab atau sudah kedaluwarsa.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomali atau menunggu",
-  "runsBand.legendOrder": "Sepuluh proses terakhir, yang terbaru di kanan",
   "runsBand.dayToday": "Hari ini",
   "runsBand.dayYesterday": "Kemarin",
   "runsBand.dayRuns": "Proses: {n}",

@@ -6523,7 +6523,6 @@ const gl: Partial<Translations> = {
   "restoreRequest.settled": "Esta solicitude xa foi respondida ou caducou.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomalía ou en espera",
-  "runsBand.legendOrder": "As últimas dez execucións, a máis recente á dereita",
   "runsBand.dayToday": "Hoxe",
   "runsBand.dayYesterday": "Onte",
   "runsBand.dayRuns": "Execucións: {n}",

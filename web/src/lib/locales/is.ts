@@ -6522,7 +6522,6 @@ const is: Partial<Translations> = {
   "restoreRequest.settled": "Þessari beiðni hefur þegar verið svarað eða hún er útrunnin.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Frávik eða bíður",
-  "runsBand.legendOrder": "Síðustu tíu keyrslur, nýjasta til hægri",
   "runsBand.dayToday": "Í dag",
   "runsBand.dayYesterday": "Í gær",
   "runsBand.dayRuns": "Keyrslur: {n}",

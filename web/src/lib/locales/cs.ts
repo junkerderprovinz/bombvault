@@ -6512,7 +6512,6 @@ const cs: Partial<Translations> = {
   "restoreRequest.settled": "Na tuto žádost už bylo odpovězeno, nebo vypršela.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomálie nebo čekání",
-  "runsBand.legendOrder": "Posledních deset běhů, nejnovější vpravo",
   "runsBand.dayToday": "Dnes",
   "runsBand.dayYesterday": "Včera",
   "runsBand.dayRuns": "Běhy: {n}",

@@ -6512,7 +6512,6 @@ const th: Partial<Translations> = {
   "restoreRequest.settled": "คำขอนี้ตอบไปแล้วหรือหมดอายุแล้ว",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "ความผิดปกติหรือกำลังรอ",
-  "runsBand.legendOrder": "การรันสิบครั้งล่าสุด ล่าสุดอยู่ทางขวา",
   "runsBand.dayToday": "วันนี้",
   "runsBand.dayYesterday": "เมื่อวาน",
   "runsBand.dayRuns": "การรัน: {n}",

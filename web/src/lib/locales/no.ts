@@ -6514,7 +6514,6 @@ const no: Partial<Translations> = {
   "restoreRequest.settled": "Denne forespørselen er allerede besvart eller utløpt.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Avvik eller venter",
-  "runsBand.legendOrder": "De ti siste kjøringene, den nyeste til høyre",
   "runsBand.dayToday": "I dag",
   "runsBand.dayYesterday": "I går",
   "runsBand.dayRuns": "Kjøringer: {n}",

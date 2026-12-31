@@ -6513,7 +6513,6 @@ const ar: Partial<Translations> = {
   "restoreRequest.settled": "سبق الرد على هذا الطلب أو انتهت صلاحيته.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "حالة شاذة أو في الانتظار",
-  "runsBand.legendOrder": "آخر عشر عمليات تشغيل، الأحدث على اليمين",
   "runsBand.dayToday": "اليوم",
   "runsBand.dayYesterday": "أمس",
   "runsBand.dayRuns": "عمليات التشغيل: {n}",

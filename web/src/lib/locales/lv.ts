@@ -6522,7 +6522,6 @@ const lv: Partial<Translations> = {
   "restoreRequest.settled": "Uz šo pieprasījumu jau atbildēts, vai tas ir beidzies.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomālija vai gaida",
-  "runsBand.legendOrder": "Pēdējās desmit palaišanas, jaunākā labajā pusē",
   "runsBand.dayToday": "Šodien",
   "runsBand.dayYesterday": "Vakar",
   "runsBand.dayRuns": "Palaišanas: {n}",

@@ -6513,7 +6513,6 @@ const sv: Partial<Translations> = {
   "restoreRequest.settled": "Den här förfrågan har redan besvarats eller gått ut.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Avvikelse eller väntar",
-  "runsBand.legendOrder": "De tio senaste körningarna, den nyaste till höger",
   "runsBand.dayToday": "Idag",
   "runsBand.dayYesterday": "Igår",
   "runsBand.dayRuns": "Körningar: {n}",

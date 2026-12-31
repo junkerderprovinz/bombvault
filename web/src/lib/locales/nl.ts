@@ -6515,7 +6515,6 @@ const nl: Partial<Translations> = {
   "restoreRequest.settled": "Dit verzoek is al beantwoord of is verlopen.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Afwijking of wacht",
-  "runsBand.legendOrder": "De laatste tien runs, de nieuwste rechts",
   "runsBand.dayToday": "Vandaag",
   "runsBand.dayYesterday": "Gisteren",
   "runsBand.dayRuns": "Runs: {n}",

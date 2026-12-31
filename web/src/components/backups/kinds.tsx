@@ -43,14 +43,17 @@ export function KindGlyph({ kind }: { kind: EntryKind }) {
   return <Glyph />;
 }
 
+export function programIconUrl(id: string): string {
+  return withinBase(`/api/files/programs/icon?id=${encodeURIComponent(id)}`);
+}
+
 /** ProgramIcon is the icon a program brings along, or a plain one where that
  *  cannot be read. It stays an image, in which no foreign drawing can do
  *  anything. */
 export function ProgramIcon({ id }: { id: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <IconTabApps />;
-  const src = withinBase(`/api/files/programs/icon?id=${encodeURIComponent(id)}`);
-  return <img src={src} alt="" loading="lazy" className="size-full object-contain" onError={() => setFailed(true)} />;
+  return <img src={programIconUrl(id)} alt="" loading="lazy" className="size-full object-contain" onError={() => setFailed(true)} />;
 }
 
 /** EntryGlyph draws an entry by its kind, or a program by its logo. */

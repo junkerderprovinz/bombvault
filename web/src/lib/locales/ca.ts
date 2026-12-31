@@ -6523,7 +6523,6 @@ const ca: Partial<Translations> = {
   "restoreRequest.settled": "Aquesta sol·licitud ja s'ha respost o ha caducat.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomalia o en espera",
-  "runsBand.legendOrder": "Les últimes deu execucions, la més recent a la dreta",
   "runsBand.dayToday": "Avui",
   "runsBand.dayYesterday": "Ahir",
   "runsBand.dayRuns": "Execucions: {n}",

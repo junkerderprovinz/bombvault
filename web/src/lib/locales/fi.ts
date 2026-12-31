@@ -6514,7 +6514,6 @@ const fi: Partial<Translations> = {
   "restoreRequest.settled": "Tähän pyyntöön on jo vastattu tai se on vanhentunut.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Poikkeama tai odottaa",
-  "runsBand.legendOrder": "Kymmenen viimeisintä ajoa, uusin oikealla",
   "runsBand.dayToday": "Tänään",
   "runsBand.dayYesterday": "Eilen",
   "runsBand.dayRuns": "Ajoja: {n}",

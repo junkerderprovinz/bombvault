@@ -6523,7 +6523,6 @@ const eu: Partial<Translations> = {
   "restoreRequest.settled": "Eskaera honi dagoeneko erantzun zaio edo iraungi da.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomalia edo zain",
-  "runsBand.legendOrder": "Azken hamar exekuzioak, berriena eskuinean",
   "runsBand.dayToday": "Gaur",
   "runsBand.dayYesterday": "Atzo",
   "runsBand.dayRuns": "Exekuzioak: {n}",

@@ -6514,7 +6514,6 @@ const he: Partial<Translations> = {
   "restoreRequest.settled": "על הבקשה הזו כבר ענו או שהיא פגה.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "חריגה או בהמתנה",
-  "runsBand.legendOrder": "עשר ההרצות האחרונות, החדשה ביותר מימין",
   "runsBand.dayToday": "היום",
   "runsBand.dayYesterday": "אתמול",
   "runsBand.dayRuns": "הרצות: {n}",

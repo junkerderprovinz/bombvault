@@ -6523,7 +6523,6 @@ const hi: Partial<Translations> = {
   "restoreRequest.settled": "इस अनुरोध का जवाब दिया जा चुका है या यह समाप्त हो गया है।",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "विसंगति या प्रतीक्षा में",
-  "runsBand.legendOrder": "पिछले दस रन, सबसे नया दाईं ओर",
   "runsBand.dayToday": "आज",
   "runsBand.dayYesterday": "कल",
   "runsBand.dayRuns": "रन: {n}",

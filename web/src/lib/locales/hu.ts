@@ -6512,7 +6512,6 @@ const hu: Partial<Translations> = {
   "restoreRequest.settled": "Erre a kérésre már válaszoltak, vagy lejárt.",
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomália vagy várakozik",
-  "runsBand.legendOrder": "Az utolsó tíz futás, a legújabb jobbra",
   "runsBand.dayToday": "Ma",
   "runsBand.dayYesterday": "Tegnap",
   "runsBand.dayRuns": "Futások: {n}",

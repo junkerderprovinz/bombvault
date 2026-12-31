@@ -6786,7 +6786,6 @@ export const en = {
 
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomaly or waiting",
-  "runsBand.legendOrder": "The last ten runs, newest on the right",
   "runsBand.dayToday": "Today",
   "runsBand.dayYesterday": "Yesterday",
   "runsBand.dayRuns": "Runs: {n}",
@@ -13533,7 +13532,6 @@ export const de: Translations = {
 
   // Runs: strip, status head and history by day
   "runsBand.legendWarn": "Anomalie oder wartet",
-  "runsBand.legendOrder": "Die letzten zehn Läufe, rechts der neueste",
   "runsBand.dayToday": "Heute",
   "runsBand.dayYesterday": "Gestern",
   "runsBand.dayRuns": "Läufe: {n}",
