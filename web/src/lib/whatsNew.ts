@@ -129,7 +129,7 @@ export const RELEASES: Release[] = [
       {
         id: "weekly-check",
         page: "/settings/integrity",
-        where: ["nav.settings", "settings.tab.integrity"],
+        where: ["nav.settings", "activityLog.typeVerify"],
         way: ["/settings", "/settings/integrity"],
         text: "whatsNew.weeklyCheck",
       },

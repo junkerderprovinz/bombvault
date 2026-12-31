@@ -40,12 +40,20 @@ const LINKED = found(/\bto[=:]\s*\{?[`"](\/[^`"$]*)[`"]/g);
 // A window's strip of tabs names them where it lists them.
 const WINDOW_TABS = found(/\{ id: "(\w+)", label: t\("[\w.]+"\), icon:/g);
 const SETTINGS_PAGES = found(/\{ id: "(\w+)", label: "[\w.]+", icon:/g);
+const TILE_NAMES = new Map(CODE.flatMap((source) => [...source.matchAll(/\{ id: "(\w+)", label: "([\w.]+)", icon:/g)].map((m) => [m[1], m[2]])));
 
 describe("what is new", () => {
   it("names each release once, newest first", () => {
     const versions = RELEASES.map((release) => release.version);
     for (const version of versions) expect(version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(versions.every((version, i) => i === 0 || newer(versions[i - 1], version))).toBe(true);
+  });
+
+  it("names a settings page like its tile", () => {
+    for (const change of PLACED) {
+      const tile = TILE_NAMES.get(/^\/settings\/(\w+)/.exec(change.page)?.[1] ?? "");
+      if (tile) expect(change.where, change.id).toContain(tile);
+    }
   });
 
   // Every release from 10.1.0 on gets a dot for each new feature its notes
