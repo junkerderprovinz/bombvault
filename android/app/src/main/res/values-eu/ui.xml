@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Ezin izan dut egiaztapena hasi.</string>
     <string name="ui_check_auto">Egiaztatu hilean behin</string>
     <string name="ui_check_auto_tip">Babeskopia baten ondoren telefonoak bere kabuz egiaztatzen du, kargatzen eta datu-mugarik gabeko Wi-Fi batean dagoen bitartean. Zerbait hondatuta badago bakarrik jakingo duzu.</string>
+    <string name="ui_check_percent">Datu-lagina</string>
+    <string name="ui_check_percent_tip" formatted="false">Egiaztapen bakoitzak zure babeskopien zer zati irakurtzen duen. % 1, 2, 4, 5, 10, 20, 25 edo 50ekin, egiaztapen bakoitzak hurrengo zatia hartzen du, beraz, % 5ekin eta hilean egiaztapen batekin dena behin irakurrita dago 20 hilabeteren ondoren. % 100etik beherako beste edozein baliorekin, ausaz aukeratzen du eta zerbait luzaroan irakurri gabe utz dezake. % 100ekin dena irakurtzen du aldi bakoitzean. Balio handiago batek lehenago aurkitzen ditu kalteak, baina denbora gehiago behar du. Zure babeskopiak hodei batean badaude, telefonoak irakurtzen duena deskargatzen du, eta hornitzaile batzuek kobratu egiten dute hori.</string>
     <string name="ui_yes">Bai</string>
     <string name="ui_no">Ez</string>
     <string name="ui_add">Gehitu</string>

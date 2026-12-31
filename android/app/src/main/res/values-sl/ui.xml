@@ -754,6 +754,8 @@
     <string name="ui_check_start_fail">Preverjanja ni bilo mogoče začeti.</string>
     <string name="ui_check_auto">Preveri enkrat na mesec</string>
     <string name="ui_check_auto_tip">Po varnostni kopiji telefon preverja sam, dokler se polni in je v omrežju Wi-Fi brez omejitve podatkov. O tem izveš samo, če je kaj poškodovano.</string>
+    <string name="ui_check_percent">Vzorec podatkov</string>
+    <string name="ui_check_percent_tip" formatted="false">Kolikšen del tvojih varnostnih kopij prebere vsako preverjanje. Pri 1, 2, 4, 5, 10, 20, 25 ali 50 % vsako preverjanje vzame naslednji del, zato je pri 5 % in enem preverjanju na mesec po 20 mesecih vse enkrat prebrano. Pri kateri koli drugi vrednosti pod 100 % izbira naključno in lahko kaj dolgo izpušča. Pri 100 % vsakič prebere vse. Višja vrednost poškodbe najde prej, vendar traja dlje. Če so tvoje kopije v oblaku, telefon prenese to, kar prebere, nekateri ponudniki pa to zaračunajo.</string>
     <string name="ui_yes">Da</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Dodaj</string>

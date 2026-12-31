@@ -54,6 +54,7 @@ class Example(private val now: Long) : Transport {
                 "check" to json("running" to false),
                 "last" to json("at" to night(5) + TOOK + 900, "damaged" to false, "automatic" to true),
                 "auto" to true,
+                "percent" to 5,
             )
             "/api/android/move" -> json("move" to json("running" to false))
             "/api/versions" -> json("versions" to json("restic" to "0.20.0", "rclone" to "1.77.0", "libraries" to JSONArray().put(json("name" to "Adiantum", "version" to "v1.1.1"))))

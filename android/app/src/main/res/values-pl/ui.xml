@@ -754,6 +754,8 @@
     <string name="ui_check_start_fail">Nie udało mi się rozpocząć sprawdzania.</string>
     <string name="ui_check_auto">Sprawdzaj raz w miesiącu</string>
     <string name="ui_check_auto_tip">Po kopii telefon sprawdza sam, dopóki się ładuje i jest w sieci Wi-Fi bez limitu danych. Dowiesz się o tym tylko wtedy, gdy coś jest uszkodzone.</string>
+    <string name="ui_check_percent">Próbka danych</string>
+    <string name="ui_check_percent_tip" formatted="false">Jaką część twoich kopii zapasowych odczytuje każda kontrola. Przy 1, 2, 4, 5, 10, 20, 25 lub 50% każda kontrola bierze kolejną część, więc przy 5% i jednej kontroli w miesiącu po 20 miesiącach wszystko jest odczytane jeden raz. Przy każdej innej wartości poniżej 100% wybiera losowo i może coś długo pomijać. Przy 100% za każdym razem odczytuje wszystko. Wyższa wartość szybciej wykrywa uszkodzenia, ale trwa dłużej. Jeśli twoje kopie są w chmurze, telefon pobiera to, co odczytuje, a niektórzy dostawcy naliczają za to opłaty.</string>
     <string name="ui_yes">Tak</string>
     <string name="ui_no">Nie</string>
     <string name="ui_add">Dodaj</string>

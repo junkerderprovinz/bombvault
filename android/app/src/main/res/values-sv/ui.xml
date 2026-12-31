@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Jag kunde inte starta kontrollen.</string>
     <string name="ui_check_auto">Kontrollera en gång i månaden</string>
     <string name="ui_check_auto_tip">Efter en säkerhetskopia kontrollerar telefonen själv, så länge den laddar och är på Wi-Fi utan datagräns. Du hör bara av det om något är skadat.</string>
+    <string name="ui_check_percent">Dataurval</string>
+    <string name="ui_check_percent_tip" formatted="false">Hur stor del av dina säkerhetskopior varje kontroll läser. Med 1, 2, 4, 5, 10, 20, 25 eller 50 % tar varje kontroll nästa del, så med 5 % och en kontroll i månaden har allt lästs en gång efter 20 månader. Med andra värden under 100 % väljer den slumpmässigt och kan missa saker under lång tid. Med 100 % läser den allt varje gång. Ett högre värde hittar skador tidigare men tar längre tid. Om dina säkerhetskopior ligger i ett moln laddar telefonen ner det den läser, och vissa leverantörer tar betalt för det.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nej</string>
     <string name="ui_add">Lägg till</string>

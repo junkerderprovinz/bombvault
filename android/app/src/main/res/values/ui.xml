@@ -758,4 +758,6 @@
     <string name="ui_check_start_fail">I couldn\'t start the check.</string>
     <string name="ui_check_auto">Check once a month</string>
     <string name="ui_check_auto_tip">After a backup the phone checks by itself, as long as it charges and is on Wi-Fi without a data limit. You only hear about it when something is damaged.</string>
+    <string name="ui_check_percent">Data sample</string>
+    <string name="ui_check_percent_tip" formatted="false">How much of your backups each check reads. With 1, 2, 4, 5, 10, 20, 25 or 50%, each check takes the next part, so at 5% and one check a month, everything has been read once after 20 months. With any other value below 100%, it picks at random and can miss things for a long time. At 100%, it reads everything every time. A higher value finds damage sooner but takes longer. If your backups are in a cloud, the phone downloads what it reads, and some providers charge for that.</string>
 </resources>

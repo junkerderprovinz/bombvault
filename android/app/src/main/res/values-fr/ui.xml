@@ -742,6 +742,8 @@
     <string name="ui_check_start_fail">Je n\'ai pas pu lancer la vérification.</string>
     <string name="ui_check_auto">Vérifier une fois par mois</string>
     <string name="ui_check_auto_tip">Après une sauvegarde, le téléphone vérifie tout seul tant qu\'il charge et qu\'il est sur un Wi-Fi sans limite de données. Tu n\'en entends parler que si quelque chose est abîmé.</string>
+    <string name="ui_check_percent">Échantillon de données</string>
+    <string name="ui_check_percent_tip" formatted="false">La part de tes sauvegardes que lit chaque vérification. Avec 1, 2, 4, 5, 10, 20, 25 ou 50 %, chaque vérification prend la partie suivante : à 5 % et une vérification par mois, tout a donc été lu une fois après 20 mois. Avec toute autre valeur inférieure à 100 %, elle choisit au hasard et peut laisser des données de côté pendant longtemps. À 100 %, elle lit tout à chaque fois. Une valeur plus élevée trouve les dommages plus tôt, mais prend plus de temps. Si tes sauvegardes sont dans un cloud, le téléphone télécharge ce qu\'il lit, et certains fournisseurs le facturent.</string>
     <string name="ui_yes">Oui</string>
     <string name="ui_no">Non</string>
     <string name="ui_add">Ajouter</string>

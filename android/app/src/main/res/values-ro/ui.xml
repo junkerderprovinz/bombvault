@@ -741,6 +741,8 @@
     <string name="ui_check_start_fail">Nu am putut porni verificarea.</string>
     <string name="ui_check_auto">Verifică o dată pe lună</string>
     <string name="ui_check_auto_tip">După o copie, telefonul verifică singur cât timp se încarcă și este pe un Wi-Fi fără limită de date. Afli de asta doar dacă ceva este deteriorat.</string>
+    <string name="ui_check_percent">Eșantion de date</string>
+    <string name="ui_check_percent_tip" formatted="false">Cât din copiile tale de rezervă citește fiecare verificare. La 1, 2, 4, 5, 10, 20, 25 sau 50%, fiecare verificare ia partea următoare, așa că la 5% și o verificare pe lună totul a fost citit o dată după 20 de luni. La orice altă valoare sub 100%, alege la întâmplare și poate omite ceva mult timp. La 100% citește totul de fiecare dată. O valoare mai mare găsește deteriorările mai devreme, dar durează mai mult. Dacă ai copiile într-un cloud, telefonul descarcă ce citește, iar unii furnizori taxează asta.</string>
     <string name="ui_yes">Da</string>
     <string name="ui_no">Nu</string>
     <string name="ui_add">Adaugă</string>

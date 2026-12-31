@@ -45,6 +45,7 @@ import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimProgressBar
 import io.github.junkerderprovinz.glimstone.GlimStorageMarks
 import io.github.junkerderprovinz.glimstone.GlimText
+import io.github.junkerderprovinz.glimstone.GlimUnitField
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -113,6 +114,10 @@ private fun CheckRows(c: AppController) {
     }
     if (job.running) GlimProgressBar(null, state)
     SwitchRow(stringResource(R.string.ui_check_auto), check.auto, { c.setAutoCheck(it) }, stringResource(R.string.ui_check_auto_tip))
+    val percent = stringResource(R.string.ui_check_percent)
+    FormRow(percent, stringResource(R.string.ui_check_percent_tip)) {
+        GlimUnitField(check.percent, { c.setCheckPercent(it) }, "%", label = percent, min = 1, max = 100)
+    }
 }
 
 /** Signs into the place of the backups again, with the page its kind is connected on. */

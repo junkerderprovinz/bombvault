@@ -741,6 +741,8 @@
     <string name="ui_check_start_fail">Neizdevās sākt pārbaudi.</string>
     <string name="ui_check_auto">Pārbaudīt reizi mēnesī</string>
     <string name="ui_check_auto_tip">Pēc dublēšanas tālrunis pārbauda pats, kamēr tas lādējas un ir Wi-Fi tīklā bez datu ierobežojuma. Tu par to uzzināsi tikai tad, ja kaut kas ir bojāts.</string>
+    <string name="ui_check_percent">Datu paraugs</string>
+    <string name="ui_check_percent_tip" formatted="false">Cik daudz no tavām rezerves kopijām nolasa katra pārbaude. Ar 1, 2, 4, 5, 10, 20, 25 vai 50% katra pārbaude ņem nākamo daļu, tāpēc ar 5% un vienu pārbaudi mēnesī pēc 20 mēnešiem viss ir nolasīts vienu reizi. Ar jebkuru citu vērtību zem 100% tā izvēlas nejauši un var kaut ko ilgi izlaist. Ar 100% tā katru reizi nolasa visu. Lielāka vērtība bojājumus atrod agrāk, bet aizņem vairāk laika. Ja tavas kopijas ir mākonī, tālrunis lejupielādē to, ko nolasa, un daži pakalpojumu sniedzēji par to ņem maksu.</string>
     <string name="ui_yes">Jā</string>
     <string name="ui_no">Nē</string>
     <string name="ui_add">Pievienot</string>

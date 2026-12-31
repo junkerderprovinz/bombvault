@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Ich konnte die Prüfung nicht starten.</string>
     <string name="ui_check_auto">Einmal im Monat prüfen</string>
     <string name="ui_check_auto_tip">Nach einer Sicherung prüft das Handy von selbst, solange es lädt und in einem WLAN ohne Datenlimit ist. Du hörst nur davon, wenn etwas beschädigt ist.</string>
+    <string name="ui_check_percent">Datenstichprobe</string>
+    <string name="ui_check_percent_tip" formatted="false">Wie viel von deinen Sicherungen jede Prüfung liest. Bei 1, 2, 4, 5, 10, 20, 25 oder 50 % nimmt jede Prüfung den nächsten Teil, bei 5 % und einer Prüfung im Monat ist also nach 20 Monaten alles einmal gelesen. Bei anderen Werten unter 100 % wählt sie zufällig und kann manches lange auslassen. Bei 100 % liest sie jedes Mal alles. Ein höherer Wert findet Schäden früher, dauert aber länger. Liegen deine Sicherungen in einer Cloud, lädt das Handy herunter, was es liest, und manche Anbieter verlangen Geld dafür.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nein</string>
     <string name="ui_add">Hinzufügen</string>

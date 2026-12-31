@@ -741,6 +741,8 @@
     <string name="ui_check_start_fail">No he pogut iniciar la comprovació.</string>
     <string name="ui_check_auto">Comprova un cop al mes</string>
     <string name="ui_check_auto_tip">Després d\'una còpia, el telèfon comprova tot sol mentre es carrega i és en una Wi-Fi sense límit de dades. Només en sentiràs a parlar si hi ha res malmès.</string>
+    <string name="ui_check_percent">Mostra de dades</string>
+    <string name="ui_check_percent_tip" formatted="false">Quina part de les teves còpies llegeix cada comprovació. Amb 1, 2, 4, 5, 10, 20, 25 o 50 %, cada comprovació agafa la part següent, de manera que amb un 5 % i una comprovació al mes tot s\'ha llegit una vegada després de 20 mesos. Amb qualsevol altre valor per sota del 100 %, tria a l\'atzar i pot deixar dades sense llegir durant molt de temps. Amb el 100 % ho llegeix tot cada vegada. Un valor més alt troba els danys abans, però triga més. Si les teves còpies són en un núvol, el telèfon baixa el que llegeix, i alguns proveïdors ho cobren.</string>
     <string name="ui_yes">Sí</string>
     <string name="ui_no">No</string>
     <string name="ui_add">Afegeix</string>

@@ -715,6 +715,8 @@
     <string name="ui_check_start_fail">Mình không bắt đầu kiểm tra được.</string>
     <string name="ui_check_auto">Kiểm tra mỗi tháng một lần</string>
     <string name="ui_check_auto_tip">Sau khi sao lưu, điện thoại tự kiểm tra trong lúc sạc và dùng Wi-Fi không giới hạn dữ liệu. Bạn chỉ nhận được tin khi có gì đó bị hỏng.</string>
+    <string name="ui_check_percent">Mẫu dữ liệu</string>
+    <string name="ui_check_percent_tip" formatted="false">Mỗi lần kiểm tra đọc bao nhiêu phần bản sao lưu của bạn. Với 1, 2, 4, 5, 10, 20, 25 hoặc 50%, mỗi lần kiểm tra lấy phần tiếp theo, nên với 5% và mỗi tháng kiểm tra một lần thì sau 20 tháng mọi thứ đều đã được đọc một lần. Với giá trị khác dưới 100%, phần được đọc là ngẫu nhiên và có thể bỏ sót dữ liệu trong thời gian dài. Với 100%, lần nào cũng đọc hết mọi thứ. Giá trị cao hơn tìm ra hư hỏng sớm hơn nhưng mất nhiều thời gian hơn. Nếu bản sao lưu của bạn nằm trên đám mây, điện thoại sẽ tải xuống phần nó đọc, và một số nhà cung cấp tính phí cho việc đó.</string>
     <string name="ui_yes">Có</string>
     <string name="ui_no">Không</string>
     <string name="ui_add">Thêm</string>

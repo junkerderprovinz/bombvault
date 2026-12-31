@@ -741,6 +741,8 @@
     <string name="ui_check_start_fail">Provjera se nije mogla pokrenuti.</string>
     <string name="ui_check_auto">Provjeri jednom mjesečno</string>
     <string name="ui_check_auto_tip">Nakon sigurnosne kopije telefon provjerava sam, dok se puni i dok je na Wi-Fi mreži bez ograničenja podataka. Javit će ti se samo ako je nešto oštećeno.</string>
+    <string name="ui_check_percent">Uzorak podataka</string>
+    <string name="ui_check_percent_tip" formatted="false">Koliko tvojih sigurnosnih kopija čita svaka provjera. Uz 1, 2, 4, 5, 10, 20, 25 ili 50 % svaka provjera uzima sljedeći dio, pa je uz 5 % i jednu provjeru mjesečno nakon 20 mjeseci sve jednom pročitano. Uz bilo koju drugu vrijednost ispod 100 % bira nasumično i nešto može dugo propuštati. Uz 100 % svaki put čita sve. Viša vrijednost prije pronalazi oštećenja, ali traje dulje. Ako su tvoje kopije u oblaku, telefon preuzima ono što čita, a neki pružatelji to naplaćuju.</string>
     <string name="ui_yes">Da</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Dodaj</string>

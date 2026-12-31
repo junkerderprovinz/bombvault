@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Ég gat ekki byrjað athugunina.</string>
     <string name="ui_check_auto">Athuga einu sinni í mánuði</string>
     <string name="ui_check_auto_tip">Eftir afritun athugar síminn sjálfur, svo lengi sem hann er í hleðslu og á Wi-Fi án gagnatakmarkana. Þú heyrir bara af því ef eitthvað er skemmt.</string>
+    <string name="ui_check_percent">Gagnaúrtak</string>
+    <string name="ui_check_percent_tip" formatted="false">Hversu mikið af afritunum þínum hver athugun les. Við 1, 2, 4, 5, 10, 20, 25 eða 50% tekur hver athugun næsta hluta, svo við 5% og eina athugun á mánuði hefur allt verið lesið einu sinni eftir 20 mánuði. Við önnur gildi undir 100% velur hún af handahófi og getur sleppt einhverju lengi. Við 100% les hún allt í hvert sinn. Hærra gildi finnur skemmdir fyrr en tekur lengri tíma. Ef afritin þín eru í skýi sækir síminn það sem hann les, og sumir þjónustuaðilar rukka fyrir það.</string>
     <string name="ui_yes">Já</string>
     <string name="ui_no">Nei</string>
     <string name="ui_add">Bæta við</string>

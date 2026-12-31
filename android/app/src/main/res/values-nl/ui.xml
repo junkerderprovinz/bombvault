@@ -728,6 +728,8 @@
     <string name="ui_check_start_fail">Ik kon de controle niet starten.</string>
     <string name="ui_check_auto">Eén keer per maand controleren</string>
     <string name="ui_check_auto_tip">Na een back-up controleert de telefoon vanzelf, zolang hij oplaadt en op wifi zonder datalimiet zit. Je hoort er alleen iets van als er iets beschadigd is.</string>
+    <string name="ui_check_percent">Datasteekproef</string>
+    <string name="ui_check_percent_tip" formatted="false">Hoeveel van je back-ups elke controle leest. Bij 1, 2, 4, 5, 10, 20, 25 of 50% neemt elke controle het volgende deel, dus bij 5% en één controle per maand is na 20 maanden alles één keer gelezen. Bij elke andere waarde onder 100% kiest de controle willekeurig en kan ze dingen lang overslaan. Bij 100% leest ze elke keer alles. Een hogere waarde vindt schade eerder, maar duurt langer. Staan je back-ups in een cloud, dan downloadt de telefoon wat hij leest, en sommige aanbieders brengen dat in rekening.</string>
     <string name="ui_yes">Ja</string>
     <string name="ui_no">Nee</string>
     <string name="ui_add">Toevoegen</string>

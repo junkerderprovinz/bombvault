@@ -698,6 +698,7 @@ class AppController(
 
     fun checkBackups() = attempt(R.string.ui_check_start_fail) { check.start() }
     fun setAutoCheck(on: Boolean) = attempt(R.string.ui_sched_fail) { check.setAuto(on) }
+    fun setCheckPercent(percent: Int) = attempt(R.string.ui_sched_fail) { check.setPercent(percent) }
 
     /** The person's own plans beside the main one. */
     var plans by mutableStateOf<List<Plan>>(emptyList())

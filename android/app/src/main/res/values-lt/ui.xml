@@ -754,6 +754,8 @@
     <string name="ui_check_start_fail">Nepavyko pradėti tikrinimo.</string>
     <string name="ui_check_auto">Tikrinti kartą per mėnesį</string>
     <string name="ui_check_auto_tip">Po kopijos telefonas patikrina pats, kol kraunasi ir yra Wi-Fi tinkle be duomenų limito. Išgirsi apie tai tik tada, jei kas nors sugadinta.</string>
+    <string name="ui_check_percent">Duomenų imtis</string>
+    <string name="ui_check_percent_tip" formatted="false">Kokią tavo atsarginių kopijų dalį perskaito kiekviena patikra. Esant 1, 2, 4, 5, 10, 20, 25 arba 50 %, kiekviena patikra ima kitą dalį, todėl esant 5 % ir vienai patikrai per mėnesį po 20 mėnesių viskas būna perskaityta vieną kartą. Esant bet kuriai kitai vertei, mažesnei nei 100 %, ji renkasi atsitiktinai ir gali ką nors ilgai praleisti. Esant 100 %, ji kaskart perskaito viską. Didesnė vertė pažeidimus randa anksčiau, bet trunka ilgiau. Jei tavo kopijos yra debesyje, telefonas atsisiunčia tai, ką skaito, o kai kurie paslaugų teikėjai už tai ima mokestį.</string>
     <string name="ui_yes">Taip</string>
     <string name="ui_no">Ne</string>
     <string name="ui_add">Pridėti</string>

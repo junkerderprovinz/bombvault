@@ -715,6 +715,8 @@
     <string name="ui_check_start_fail">Aku tidak bisa memulai pemeriksaan.</string>
     <string name="ui_check_auto">Periksa sebulan sekali</string>
     <string name="ui_check_auto_tip">Setelah pencadangan, ponsel memeriksa sendiri selama sedang mengisi daya dan memakai Wi-Fi tanpa batas data. Kamu hanya diberi tahu kalau ada yang rusak.</string>
+    <string name="ui_check_percent">Sampel data</string>
+    <string name="ui_check_percent_tip" formatted="false">Seberapa banyak cadanganmu yang dibaca setiap pemeriksaan. Dengan 1, 2, 4, 5, 10, 20, 25, atau 50%, setiap pemeriksaan mengambil bagian berikutnya, jadi pada 5% dengan satu pemeriksaan sebulan semuanya sudah dibaca sekali setelah 20 bulan. Dengan nilai lain di bawah 100%, pemeriksaan memilih secara acak dan bisa melewatkan sesuatu untuk waktu lama. Pada 100%, semuanya dibaca setiap kali. Nilai yang lebih tinggi menemukan kerusakan lebih cepat, tetapi memakan waktu lebih lama. Kalau cadanganmu ada di cloud, ponsel mengunduh apa yang dibacanya, dan beberapa penyedia mengenakan biaya untuk itu.</string>
     <string name="ui_yes">Ya</string>
     <string name="ui_no">Tidak</string>
     <string name="ui_add">Tambah</string>

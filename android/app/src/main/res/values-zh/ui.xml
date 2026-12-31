@@ -715,6 +715,8 @@
     <string name="ui_check_start_fail">我没能开始检查。</string>
     <string name="ui_check_auto">每月检查一次</string>
     <string name="ui_check_auto_tip">备份后，只要手机正在充电并连着不限流量的 Wi-Fi，就会自动检查。只有发现损坏时才会告诉你。</string>
+    <string name="ui_check_percent">数据抽样</string>
+    <string name="ui_check_percent_tip" formatted="false">每次检查读取多少备份数据。设为 1、2、4、5、10、20、25 或 50% 时，每次检查读取下一部分，因此设为 5% 并每月检查一次时，20 个月后全部数据都读过一次。设为 100% 以下的其他值时，检查会随机选取，可能长时间漏掉某些数据。设为 100% 时，每次都读取全部数据。值越高，越早发现损坏，但耗时也越长。如果备份在云端，手机会下载它要读取的数据，有些服务商会对此收费。</string>
     <string name="ui_yes">是</string>
     <string name="ui_no">否</string>
     <string name="ui_add">添加</string>
