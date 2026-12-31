@@ -5048,6 +5048,7 @@ const ca: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault detecta quan el fitxer SQLite d'una aplicació està malmès i conserva les còpies més antigues fins que s'hagi resolt.",
   "whatsNew.nearlyAllPrograms": "L'aplicació d'escriptori troba gairebé tots els programes instal·lats al teu ordinador. A «Un programa» tries quin se'n copia.",
   "whatsNew.phonePlanFromServer": "Amb «Horari i selecció» a la targeta d'un telèfon defineixes quan fa la còpia i què hi entra. Al telèfon ho has de permetre un cop a l'aplicació.",
+  "whatsNew.phoneCheckAmount": "Al telèfon pots definir quina part de les seves còpies llegeix cada comprovació.",
   "whatsNew.desktopApprovesServer": "La pàgina Aparellament de l'aplicació d'escriptori mostra un servidor que espera l'aprovació d'aquest ordinador, amb un botó Aprova.",
   "whatsNew.androidSettingsExport": "L'aplicació per a Android desa la teva configuració en un fitxer i la recupera d'allà.",
   "whatsNew.backupPassword": "Una contrasenya de les còpies guardada al servidor segella cada exportació de la configuració, contrasenyes i credencials incloses.",

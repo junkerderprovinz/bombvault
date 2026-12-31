@@ -5030,6 +5030,7 @@ const ko: Partial<Translations> = {
   "whatsNew.damagedSqlite": "앱의 SQLite 파일이 손상되면 BombVault가 알아차리고, 해결될 때까지 이전 백업을 보관합니다.",
   "whatsNew.nearlyAllPrograms": "데스크톱 앱이 컴퓨터에 설치된 거의 모든 프로그램을 찾습니다. “프로그램 하나”에서 백업할 프로그램을 선택합니다.",
   "whatsNew.phonePlanFromServer": "휴대폰 카드의 “일정과 선택”에서 언제 무엇을 백업할지 정합니다. 휴대폰의 앱에서 한 번 허용해야 합니다.",
+  "whatsNew.phoneCheckAmount": "휴대폰에서 검사할 때마다 휴대폰 백업을 얼마나 읽을지 정할 수 있습니다.",
   "whatsNew.desktopApprovesServer": "데스크톱 앱의 페어링 페이지에 이 컴퓨터의 승인을 기다리는 서버가 승인 버튼과 함께 표시됩니다.",
   "whatsNew.androidSettingsExport": "Android 앱은 설정을 파일로 저장하고 다시 불러옵니다.",
   "whatsNew.backupPassword": "서버에 보관된 백업 비밀번호가 비밀번호와 자격 증명을 포함한 모든 설정 내보내기를 봉인합니다.",

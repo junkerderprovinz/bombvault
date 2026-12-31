@@ -5048,6 +5048,7 @@ const id: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault mengetahui saat file SQLite sebuah aplikasi rusak dan menyimpan cadangan yang lebih lama sampai masalahnya beres.",
   "whatsNew.nearlyAllPrograms": "Aplikasi desktop menemukan hampir semua program yang terpasang di komputer Anda. Di “Satu program” Anda memilih mana yang dicadangkan.",
   "whatsNew.phonePlanFromServer": "Dengan “Jadwal dan pilihan” di kartu ponsel, Anda mengatur kapan ponsel mencadangkan dan apa saja isinya. Di ponsel, hal ini perlu diizinkan sekali di aplikasinya.",
+  "whatsNew.phoneCheckAmount": "Di ponsel, Anda bisa mengatur seberapa banyak cadangannya yang dibaca setiap pemeriksaan.",
   "whatsNew.desktopApprovesServer": "Halaman Pemasangan di aplikasi desktop menampilkan server yang menunggu persetujuan komputer ini, dengan tombol Setujui.",
   "whatsNew.androidSettingsExport": "Aplikasi Android menyimpan pengaturanmu ke sebuah berkas dan mengembalikannya lagi.",
   "whatsNew.backupPassword": "Kata sandi cadangan yang disimpan di server mengamankan setiap ekspor pengaturan, termasuk kata sandi dan kredensial.",

@@ -5039,6 +5039,7 @@ const tr: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault bir uygulamanın SQLite dosyası bozulduğunda bunu fark eder ve sorun çözülene kadar eski yedekleri saklar.",
   "whatsNew.nearlyAllPrograms": "Masaüstü uygulaması bilgisayarında yüklü olan neredeyse her programı bulur. “Tek program” altında hangisinin yedekleneceğini seçersin.",
   "whatsNew.phonePlanFromServer": "Bir telefonun kartındaki “Zamanlama ve seçim” ile ne zaman yedekleneceğini ve nelerin dahil olacağını ayarlarsın. Telefonda buna uygulamadan bir kez izin vermen gerekir.",
+  "whatsNew.phoneCheckAmount": "Telefonda her denetimin telefonun yedeklerinin ne kadarını okuyacağını ayarlayabilirsin.",
   "whatsNew.desktopApprovesServer": "Masaüstü uygulamasının Eşleştirme sayfası, bu bilgisayarın onayını bekleyen sunucuyu Onayla düğmesiyle gösterir.",
   "whatsNew.androidSettingsExport": "Android uygulaması ayarlarını bir dosyaya kaydeder ve oradan geri getirir.",
   "whatsNew.backupPassword": "Sunucuda tutulan yedek parolası, parolalar ve kimlik bilgileri dahil her ayar dışa aktarımını mühürler.",

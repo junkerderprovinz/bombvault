@@ -5048,6 +5048,7 @@ const ms: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault menyedari apabila fail SQLite sesebuah aplikasi rosak dan menyimpan sandaran yang lebih lama sehingga perkara itu selesai.",
   "whatsNew.nearlyAllPrograms": "Aplikasi desktop menemui hampir setiap program yang dipasang pada komputer anda. Di bawah “Satu program” anda memilih yang mana untuk disandarkan.",
   "whatsNew.phonePlanFromServer": "Dengan “Jadual dan pilihan” pada kad telefon, anda menetapkan bila telefon membuat sandaran dan apa yang disertakan. Pada telefon, anda perlu membenarkannya sekali dalam aplikasi.",
+  "whatsNew.phoneCheckAmount": "Pada telefon, anda boleh menetapkan berapa banyak sandarannya yang dibaca oleh setiap semakan.",
   "whatsNew.desktopApprovesServer": "Halaman Gandingan aplikasi desktop memaparkan pelayan yang menunggu kelulusan komputer ini, dengan butang Luluskan.",
   "whatsNew.androidSettingsExport": "Aplikasi Android menyimpan tetapan anda ke dalam fail dan memulihkannya semula.",
   "whatsNew.backupPassword": "Kata laluan sandaran yang disimpan di pelayan mengunci setiap eksport tetapan, termasuk kata laluan dan bukti kelayakan.",

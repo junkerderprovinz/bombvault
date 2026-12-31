@@ -5039,6 +5039,7 @@ const da: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault opdager, når en apps SQLite-fil er beskadiget, og beholder de ældre sikkerhedskopier, til det er løst.",
   "whatsNew.nearlyAllPrograms": "Computerappen finder næsten alle programmer, der er installeret på din computer. Under »Ét program« vælger du, hvilket der skal sikkerhedskopieres.",
   "whatsNew.phonePlanFromServer": "Med »Tidsplan og udvalg« på en telefons kort bestemmer du, hvornår den sikkerhedskopierer, og hvad der kommer med. På telefonen skal du tillade det én gang i appen.",
+  "whatsNew.phoneCheckAmount": "På telefonen kan du indstille, hvor meget af dens sikkerhedskopier hvert tjek læser.",
   "whatsNew.desktopApprovesServer": "Siden Parring i skrivebordsappen viser en server, der venter på denne computers godkendelse, med en knap Godkend.",
   "whatsNew.androidSettingsExport": "Android-appen gemmer dine indstillinger i en fil og henter dem frem igen.",
   "whatsNew.backupPassword": "En adgangskode til sikkerhedskopierne, der ligger på serveren, forsegler hver eksport af indstillinger, også adgangskoder og loginoplysninger.",

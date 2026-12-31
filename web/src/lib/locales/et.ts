@@ -5048,6 +5048,7 @@ const et: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault märkab, kui mõne rakenduse SQLite-fail on rikutud, ja hoiab vanemad varundused alles, kuni asi on lahendatud.",
   "whatsNew.nearlyAllPrograms": "Arvutirakendus leiab peaaegu iga programmi, mis on sinu arvutisse paigaldatud. Jaotises „Üks programm“ valid, milline varundatakse.",
   "whatsNew.phonePlanFromServer": "Nupuga „Ajakava ja valik“ telefoni kaardil määrad, millal see varundab ja mis kaasa tuleb. Telefonis pead seda rakenduses üks kord lubama.",
+  "whatsNew.phoneCheckAmount": "Telefonis saad määrata, kui suure osa selle varundustest iga kontroll loeb.",
   "whatsNew.desktopApprovesServer": "Töölauarakenduse leht Sidumine näitab serverit, mis ootab selle arvuti kinnitust, koos nupuga Kinnita.",
   "whatsNew.androidSettingsExport": "Androidi rakendus salvestab sinu seaded faili ja toob need sealt tagasi.",
   "whatsNew.backupPassword": "Serveris hoitav varukoopiate parool pitseerib iga seadete ekspordi, paroolid ja volitused kaasa arvatud.",

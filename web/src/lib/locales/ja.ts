@@ -5030,6 +5030,7 @@ const ja: Partial<Translations> = {
   "whatsNew.damagedSqlite": "アプリの SQLite ファイルが破損していると BombVault が気づき、解決するまで古いバックアップを残します。",
   "whatsNew.nearlyAllPrograms": "デスクトップアプリが、パソコンに入っているほぼすべてのプログラムを見つけます。「1つのプログラム」で、バックアップするものを選べます。",
   "whatsNew.phonePlanFromServer": "スマホのカードの「スケジュールと選択」で、いつ何をバックアップするかを設定できます。スマホのアプリで一度だけ許可が必要です。",
+  "whatsNew.phoneCheckAmount": "スマートフォンで、チェックのたびにそのバックアップをどれだけ読み取るかを設定できます。",
   "whatsNew.desktopApprovesServer": "デスクトップアプリのペアリングページに、このコンピューターの承認を待っているサーバーが、承認ボタンとともに表示されます。",
   "whatsNew.androidSettingsExport": "Android アプリは設定をファイルに保存し、そこから元に戻せます。",
   "whatsNew.backupPassword": "サーバーに保管されたバックアップパスワードが、パスワードや認証情報を含む設定のエクスポートをすべて保護します。",

@@ -5048,6 +5048,7 @@ const is: Partial<Translations> = {
   "whatsNew.damagedSqlite": "BombVault tekur eftir því þegar SQLite-skrá forrits er skemmd og geymir eldri afritin þar til það er leyst.",
   "whatsNew.nearlyAllPrograms": "Tölvuforritið finnur næstum öll forrit sem eru uppsett á tölvunni þinni. Undir „Eitt forrit“ velurðu hvert þeirra er afritað.",
   "whatsNew.phonePlanFromServer": "Með „Tímaáætlun og val“ á spjaldi síma stillirðu hvenær hann afritar og hvað fer með. Í símanum þarftu að leyfa það einu sinni í forritinu.",
+  "whatsNew.phoneCheckAmount": "Í símanum geturðu stillt hversu mikið af afritunum hans hver athugun les.",
   "whatsNew.desktopApprovesServer": "Síðan Pörun í skjáborðsforritinu sýnir netþjón sem bíður samþykkis þessarar tölvu, með hnappnum Samþykkja.",
   "whatsNew.androidSettingsExport": "Android-forritið vistar stillingarnar þínar í skrá og sækir þær aftur.",
   "whatsNew.backupPassword": "Lykilorð afrita sem geymt er á þjóninum innsiglar hvern útflutning stillinga, lykilorð og auðkenni meðtalin.",
