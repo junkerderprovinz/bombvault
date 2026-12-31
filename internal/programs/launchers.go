@@ -22,6 +22,12 @@ type launcher struct {
 	id, name, icon string
 	// flatpak and snap name the program inside its sandbox.
 	flatpak, snap string
+	// exec is the command it starts.
+	exec       string
+	categories []string
+	// terminal is set for what runs in a terminal, and oneDesktop for what is
+	// only shown on some desktops.
+	terminal, oneDesktop bool
 }
 
 // called reports whether the launcher starts the program of that name. The
@@ -35,10 +41,9 @@ func (l launcher) called(name string) bool {
 // launcherFolders are the folders with applications and icons below them.
 // Those of Flatpak and Snap are only in XDG_DATA_DIRS when the session was
 // started after they were set up.
-func launcherFolders(home string) []string {
-	local := xdgHome("DATA", filepath.Join(home, ".local", "share"))
+func launcherFolders(share string) []string {
 	dirs := []string{
-		local, filepath.Join(local, "flatpak", "exports", "share"),
+		share, filepath.Join(share, "flatpak", "exports", "share"),
 		"/var/lib/flatpak/exports/share", "/var/lib/snapd/desktop",
 	}
 	for _, dir := range filepath.SplitList(cmp.Or(os.Getenv("XDG_DATA_DIRS"), "/usr/local/share:/usr/share")) {
@@ -102,6 +107,14 @@ func readLauncher(file string) (launcher, bool) {
 			l.name = shown(value)
 		case "Icon":
 			l.icon = value
+		case "Exec":
+			l.exec = value
+		case "Categories":
+			l.categories = strings.Split(value, ";")
+		case "Terminal":
+			l.terminal = value == "true"
+		case "OnlyShowIn":
+			l.oneDesktop = value != ""
 		case "X-Flatpak":
 			l.flatpak = value
 		case "X-SnapInstanceName":
@@ -151,7 +164,7 @@ func (s system) sandboxes(rel, kind, suffix string, launchers []launcher, inside
 	seen := map[string]bool{}
 	for _, l := range launchers {
 		id := inside(l)
-		if id == "" || seen[id] || id == ownFlatpak || !oneName(id) {
+		if id == "" || seen[id] || id == ownFlatpak || !oneName(id) || l.tool() {
 			continue
 		}
 		if dir, ok := s.ownFolder(s.home, filepath.Join(rel, id)); ok {

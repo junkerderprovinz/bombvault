@@ -4292,7 +4292,7 @@ const ko: Partial<Translations> = {
   "backups.add.programUntried": "BombVault가 이름이나 알려진 프로그램 목록을 보고 이 폴더를 알아냈습니다. 여기서 {name}을(를) 복원할 수 있는지 시험해 본 사람은 아직 없습니다.",
   "backups.add.programUntriedHint": "이 폴더가 {name}의 폴더인지 확인하세요. 백업할 때마다 먼저 {name}을(를) 닫으세요. BombVault는 열려 있는지 알 수 없으며, 사용 중인 파일은 빠지거나 불완전할 수 있습니다.",
   "backups.add.programNoFolder": "BombVault가 {name}의 폴더를 찾지 못했습니다. 아래에서 “{browse}” 버튼으로 선택하세요. 이 프로그램을 복원해 본 사람은 아직 없습니다.",
-  "backups.add.programNoFolderHint": "Windows에서는 대부분의 프로그램이 사용자 폴더의 AppData\\Roaming 또는 AppData\\Local에 설정을 보관합니다. 그곳에서 {name} 또는 제작사의 이름이 붙은 폴더를 찾아보세요.",
+  "backups.add.programNoFolderHint": "대부분의 프로그램이 사용자 폴더의 {first} 또는 {second}에 설정을 보관합니다. 그곳에서 {name} 또는 제작사의 이름이 붙은 폴더를 찾아보세요.",
   "backups.add.programAlso": "{name}은(는) 여기에도 데이터를 보관합니다: {folders}. 이것도 백업하려면 나중에 “{folder}”로 별도 항목으로 추가하세요.",
   "backups.add.programSearch": "프로그램 검색",
   "backups.add.programNoMatch": "{query}와(과) 일치하는 프로그램이 없습니다.",

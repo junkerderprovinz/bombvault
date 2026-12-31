@@ -4310,7 +4310,7 @@ const hi: Partial<Translations> = {
   "backups.add.programUntried": "BombVault ने इस फ़ोल्डर को इसके नाम से या जाने-माने प्रोग्रामों की सूची से पहचाना। {name} को इससे पुनर्स्थापित किया जा सकता है या नहीं, यह अभी किसी ने आज़माया नहीं है।",
   "backups.add.programUntriedHint": "देख लें कि यह फ़ोल्डर {name} का ही है। हर बैकअप से पहले {name} को बंद करें। BombVault को पता नहीं चलता कि वह खुला है या नहीं, और इस्तेमाल हो रही फ़ाइलें छूट सकती हैं या अधूरी रह सकती हैं।",
   "backups.add.programNoFolder": "BombVault को {name} का फ़ोल्डर नहीं मिला। उसे नीचे “{browse}” से चुनें। इस प्रोग्राम को पुनर्स्थापित करके अभी किसी ने नहीं देखा है।",
-  "backups.add.programNoFolderHint": "Windows पर ज़्यादातर प्रोग्राम अपनी सेटिंग्स आपके यूज़र फ़ोल्डर में AppData\\Roaming या AppData\\Local में रखते हैं। वहाँ {name} या उसके निर्माता के नाम वाला फ़ोल्डर खोजें।",
+  "backups.add.programNoFolderHint": "ज़्यादातर प्रोग्राम अपनी सेटिंग्स आपके यूज़र फ़ोल्डर में {first} या {second} में रखते हैं। वहाँ {name} या उसके निर्माता के नाम वाला फ़ोल्डर खोजें।",
   "backups.add.programAlso": "{name} यहाँ और भी कुछ रखता है: {folders}। उसका भी बैकअप चाहिए तो बाद में उसे “{folder}” से एक अलग प्रविष्टि के रूप में जोड़ें।",
   "backups.add.programSearch": "प्रोग्राम खोजें",
   "backups.add.programNoMatch": "{query} से कोई प्रोग्राम मेल नहीं खाता।",

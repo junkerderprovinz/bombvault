@@ -4310,7 +4310,7 @@ const fa: Partial<Translations> = {
   "backups.add.programUntried": "BombVault این پوشه را از روی نامش یا از فهرستی از برنامه‌های شناخته‌شده تشخیص داده است. هنوز کسی امتحان نکرده که {name} را می‌شود از آن بازیابی کرد یا نه.",
   "backups.add.programUntriedHint": "ببین پوشه مال {name} باشد. پیش از هر پشتیبان‌گیری {name} را ببند. BombVault نمی‌تواند بفهمد باز است یا نه، و فایل‌های در حال استفاده ممکن است جا بمانند یا ناقص باشند.",
   "backups.add.programNoFolder": "BombVault برای {name} پوشه‌ای پیدا نکرد. آن را در پایین با «{browse}» انتخاب کن. هنوز کسی بازیابی این برنامه را امتحان نکرده است.",
-  "backups.add.programNoFolderHint": "در ویندوز بیشتر برنامه‌ها تنظیماتشان را در پوشهٔ کاربری‌ات، زیر AppData\\Roaming یا AppData\\Local نگه می‌دارند. آنجا دنبال پوشه‌ای به نام {name} یا سازنده‌اش بگرد.",
+  "backups.add.programNoFolderHint": "بیشتر برنامه‌ها تنظیماتشان را در پوشهٔ کاربری‌ات، زیر {first} یا {second} نگه می‌دارند. آنجا دنبال پوشه‌ای به نام {name} یا سازنده‌اش بگرد.",
   "backups.add.programAlso": "{name} چیزهای بیشتری اینجا نگه می‌دارد: {folders}. اگر می‌خواهی از آن هم پشتیبان بگیری، بعد آن را با «{folder}» به‌عنوان یک مورد جدا اضافه کن.",
   "backups.add.programSearch": "جست‌وجوی برنامه‌ها",
   "backups.add.programNoMatch": "هیچ برنامه‌ای با {query} جور نیست.",

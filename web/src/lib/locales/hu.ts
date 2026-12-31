@@ -4300,7 +4300,7 @@ const hu: Partial<Translations> = {
   "backups.add.programUntried": "A BombVault a neve vagy az ismert programok listája alapján ismerte fel ezt a mappát. Azt még senki sem próbálta ki, hogy a(z) {name} visszaállítható-e belőle.",
   "backups.add.programUntriedHint": "Nézd meg, hogy a mappa valóban ehhez tartozik-e: {name}. Minden mentés előtt zárd be a programot. A BombVault nem tudja megállapítani, hogy nyitva van-e, és a használatban lévő fájlok hiányozhatnak vagy hiányosak lehetnek.",
   "backups.add.programNoFolder": "A BombVault nem talált mappát ehhez: {name}. Válaszd ki lent a(z) „{browse}“ gombbal. Ennek a programnak a visszaállítását még senki sem próbálta ki.",
-  "backups.add.programNoFolderHint": "Windows alatt a legtöbb program a felhasználói mappádban, az AppData\\Roaming vagy az AppData\\Local alatt tartja a beállításait. Keress ott egy mappát, amelynek a neve {name} vagy a gyártó neve.",
+  "backups.add.programNoFolderHint": "A legtöbb program a felhasználói mappádban, itt tartja a beállításait: {first} vagy {second}. Keress ott egy mappát, amelynek a neve {name} vagy a gyártó neve.",
   "backups.add.programAlso": "A(z) {name} itt is tárol adatokat: {folders}. Ha ezeket is menteni szeretnéd, add hozzá őket utána külön elemként ezzel: „{folder}“.",
   "backups.add.programSearch": "Programok keresése",
   "backups.add.programNoMatch": "Egyik program sem felel meg ennek: {query}.",

@@ -4310,7 +4310,7 @@ const lt: Partial<Translations> = {
   "backups.add.programUntried": "„BombVault“ atpažino šį aplanką pagal pavadinimą arba žinomų programų sąrašą. Dar niekas nebandė, ar iš jo galima atkurti {name}.",
   "backups.add.programUntriedHint": "Patikrink, ar aplankas priklauso {name}. Prieš kiekvieną atsarginę kopiją uždaryk {name}. „BombVault“ nežino, ar programa atverta, o naudojamų failų gali trūkti arba jie gali būti nepilni.",
   "backups.add.programNoFolder": "„BombVault“ nerado {name} aplanko. Pasirink jį žemiau per „{browse}“. Dar niekas nebandė atkurti šios programos.",
-  "backups.add.programNoFolderHint": "Sistemoje „Windows“ dauguma programų nustatymus laiko tavo naudotojo aplanke, AppData\\Roaming arba AppData\\Local. Ieškok ten aplanko, pavadinto {name} arba gamintojo vardu.",
+  "backups.add.programNoFolderHint": "Dauguma programų nustatymus laiko tavo naudotojo aplanke, {first} arba {second}. Ieškok ten aplanko, pavadinto {name} arba gamintojo vardu.",
   "backups.add.programAlso": "{name} dar kai ką laiko čia: {folders}. Jei nori ir to atsarginės kopijos, vėliau pridėk tai kaip atskirą įrašą per „{folder}“.",
   "backups.add.programSearch": "Ieškoti programų",
   "backups.add.programNoMatch": "Jokia programa neatitinka {query}.",

@@ -4302,7 +4302,7 @@ const nl: Partial<Translations> = {
   "backups.add.programUntried": "BombVault herkende deze map aan de naam of via een lijst met bekende programma's. Nog niemand heeft geprobeerd of {name} hieruit te herstellen is.",
   "backups.add.programUntriedHint": "Kijk of de map bij {name} hoort. Sluit {name} voor elke back-up. BombVault kan niet zien of het open is, en bestanden die in gebruik zijn kunnen ontbreken of onvolledig zijn.",
   "backups.add.programNoFolder": "BombVault heeft geen map voor {name} gevonden. Kies die hieronder met “{browse}”. Nog niemand heeft geprobeerd dit programma te herstellen.",
-  "backups.add.programNoFolderHint": "Op Windows bewaren de meeste programma's hun instellingen in je gebruikersmap, onder AppData\\Roaming of AppData\\Local. Zoek daar naar een map met de naam van {name} of van de maker.",
+  "backups.add.programNoFolderHint": "De meeste programma's bewaren hun instellingen in je gebruikersmap, onder {first} of {second}. Zoek daar naar een map met de naam van {name} of van de maker.",
   "backups.add.programAlso": "{name} bewaart hier nog meer: {folders}. Wil je dat ook in de back-up, voeg het dan daarna als eigen item toe met “{folder}”.",
   "backups.add.programSearch": "Programma's zoeken",
   "backups.add.programNoMatch": "Geen programma past bij {query}.",

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { FileSetPresetResponse, ProgramFolder } from "../../lib/api";
 import { folderSetError } from "../../lib/folderSetError";
-import { folderExample } from "../../lib/hostPath";
+import { folderExample, programFolders } from "../../lib/hostPath";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { isolateLtr } from "../../lib/ltrFragments";
 import { placementErrorText } from "../../lib/placementCodes";
@@ -172,6 +172,8 @@ export function FolderAddForm({
       .replace("{browse}", t("folder.browseTitle"))
       .replace("{folder}", t("backups.add.folder"));
 
+  const [firstFolder, secondFolder] = programFolders(hostOs).map(isolateLtr);
+
   const body = (
     <>
       {program && (
@@ -183,7 +185,7 @@ export function FolderAddForm({
           ) : program.path ? (
             <Note hint={named("backups.add.programUntriedHint")}>{named("backups.add.programUntried")}</Note>
           ) : (
-            <Note hint={named("backups.add.programNoFolderHint")}>{named("backups.add.programNoFolder")}</Note>
+            <Note hint={named("backups.add.programNoFolderHint").replace("{first}", firstFolder).replace("{second}", secondFolder)}>{named("backups.add.programNoFolder")}</Note>
           )}
           {program.closeFirst && <Note tone="warn">{named("backups.add.programCloseFirst")}</Note>}
           {program.bound && <Note tone="warn">{named(program.group === "mail" ? "backups.add.programBoundMail" : "backups.add.programBound")}</Note>}

@@ -19,9 +19,11 @@ func (s system) untried() []Program {
 		found = slices.Concat(s.installed(), s.storeApps())
 	case "darwin":
 		found = s.listed(nil)
+		found = append(found, s.beside(found, s.apps())...)
 	default:
 		launchers := s.launchers()
-		found = slices.Concat(s.listed(launchers), s.flatpaks(launchers), s.snaps(launchers))
+		found = s.listed(launchers)
+		found = slices.Concat(found, s.beside(found, s.launched(launchers)), s.flatpaks(launchers), s.snaps(launchers))
 	}
 	names := map[string]int{}
 	for i := range found {

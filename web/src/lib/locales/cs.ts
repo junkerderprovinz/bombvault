@@ -4299,7 +4299,7 @@ const cs: Partial<Translations> = {
   "backups.add.programUntried": "BombVault poznal tuto složku podle názvu nebo podle seznamu známých programů. Jestli z ní jde {name} obnovit, zatím nikdo nevyzkoušel.",
   "backups.add.programUntriedHint": "Zkontroluj, jestli složka patří k {name}. Před každou zálohou {name} zavři. BombVault nepozná, jestli je otevřený, a používané soubory mohou chybět nebo být neúplné.",
   "backups.add.programNoFolder": "BombVault nenašel složku pro {name}. Vyber ji níže přes „{browse}“. Obnovení tohoto programu zatím nikdo nevyzkoušel.",
-  "backups.add.programNoFolderHint": "Ve Windows má většina programů nastavení v tvé uživatelské složce, v AppData\\Roaming nebo AppData\\Local. Hledej tam složku pojmenovanou jako {name} nebo jeho výrobce.",
+  "backups.add.programNoFolderHint": "Většina programů má nastavení v tvé uživatelské složce, v {first} nebo {second}. Hledej tam složku pojmenovanou jako {name} nebo jeho výrobce.",
   "backups.add.programAlso": "{name} má další data tady: {folders}. Pokud je chceš taky zálohovat, přidej je potom jako samostatnou položku přes „{folder}“.",
   "backups.add.programSearch": "Hledat programy",
   "backups.add.programNoMatch": "Dotazu {query} neodpovídá žádný program.",

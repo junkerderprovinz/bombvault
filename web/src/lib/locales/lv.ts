@@ -4310,7 +4310,7 @@ const lv: Partial<Translations> = {
   "backups.add.programUntried": "BombVault atpazina šo mapi pēc nosaukuma vai zināmu programmu saraksta. Neviens vēl nav mēģinājis, vai {name} var no tās atjaunot.",
   "backups.add.programUntriedHint": "Pārbaudiet, vai mape pieder {name}. Pirms katras dublēšanas aizveriet {name}. BombVault nevar zināt, vai tas ir atvērts, un lietoti faili var trūkt vai būt nepilnīgi.",
   "backups.add.programNoFolder": "BombVault neatrada {name} mapi. Izvēlieties to zemāk ar “{browse}”. Neviens vēl nav mēģinājis atjaunot šo programmu.",
-  "backups.add.programNoFolderHint": "Sistēmā Windows lielākā daļa programmu glabā iestatījumus jūsu lietotāja mapē, sadaļā AppData\\Roaming vai AppData\\Local. Meklējiet tur mapi ar nosaukumu {name} vai ražotāja vārdu.",
+  "backups.add.programNoFolderHint": "Lielākā daļa programmu glabā iestatījumus jūsu lietotāja mapē, sadaļā {first} vai {second}. Meklējiet tur mapi ar nosaukumu {name} vai ražotāja vārdu.",
   "backups.add.programAlso": "{name} glabā vēl kaut ko šeit: {folders}. Lai dublētu arī to, pēc tam pievienojiet to kā atsevišķu ierakstu ar “{folder}”.",
   "backups.add.programSearch": "Meklēt programmas",
   "backups.add.programNoMatch": "Neviena programma neatbilst vaicājumam {query}.",

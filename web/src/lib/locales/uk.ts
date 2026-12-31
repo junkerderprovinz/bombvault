@@ -4300,7 +4300,7 @@ const uk: Partial<Translations> = {
   "backups.add.programUntried": "BombVault упізнав цю папку за назвою або за списком відомих програм. Чи можна відновити з неї {name}, ще ніхто не пробував.",
   "backups.add.programUntriedHint": "Перевірте, чи належить папка до {name}. Закривайте {name} перед кожним резервним копіюванням. BombVault не бачить, чи відкрита програма, а файли, які використовуються, можуть бути відсутні або неповні.",
   "backups.add.programNoFolder": "BombVault не знайшов папку для {name}. Виберіть її нижче через «{browse}». Відновити цю програму ще ніхто не пробував.",
-  "backups.add.programNoFolderHint": "У Windows більшість програм зберігає налаштування у вашій папці користувача, в AppData\\Roaming або AppData\\Local. Пошукайте там папку з назвою {name} або іменем розробника.",
+  "backups.add.programNoFolderHint": "Більшість програм зберігає налаштування у вашій папці користувача, в {first} або {second}. Пошукайте там папку з назвою {name} або іменем розробника.",
   "backups.add.programAlso": "{name} зберігає ще дані тут: {folders}. Щоб копіювати і їх, додайте їх потім окремим записом через «{folder}».",
   "backups.add.programSearch": "Пошук програм",
   "backups.add.programNoMatch": "Жодна програма не відповідає {query}.",

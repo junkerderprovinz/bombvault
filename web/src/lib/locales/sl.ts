@@ -4297,7 +4297,7 @@ const sl: Partial<Translations> = {
   "backups.add.programUntried": "BombVault je to mapo prepoznal po imenu ali s seznama znanih programov. Ali je {name} mogoče obnoviti iz nje, še nihče ni preizkusil.",
   "backups.add.programUntriedHint": "Preveri, ali mapa pripada programu {name}. Pred vsakim varnostnim kopiranjem zapri {name}. BombVault ne more vedeti, ali je odprt, datoteke v uporabi pa lahko manjkajo ali so nepopolne.",
   "backups.add.programNoFolder": "BombVault ni našel mape za {name}. Izberi jo spodaj z gumbom „{browse}“. Obnovitve tega programa še nihče ni preizkusil.",
-  "backups.add.programNoFolderHint": "V sistemu Windows večina programov hrani nastavitve v tvoji uporabniški mapi, v AppData\\Roaming ali AppData\\Local. Tam poišči mapo z imenom {name} ali imenom izdelovalca.",
+  "backups.add.programNoFolderHint": "Večina programov hrani nastavitve v tvoji uporabniški mapi, v {first} ali {second}. Tam poišči mapo z imenom {name} ali imenom izdelovalca.",
   "backups.add.programAlso": "{name} hrani še več tukaj: {folders}. Če želiš varnostno kopirati tudi to, potem dodaj kot samostojen vnos z izbiro „{folder}“.",
   "backups.add.programSearch": "Išči programe",
   "backups.add.programNoMatch": "Noben program ne ustreza iskanju {query}.",

@@ -4292,7 +4292,7 @@ const vi: Partial<Translations> = {
   "backups.add.programUntried": "BombVault nhận ra thư mục này qua tên hoặc từ danh sách các chương trình đã biết. Chưa ai thử xem có thể khôi phục {name} từ đó hay không.",
   "backups.add.programUntriedHint": "Hãy kiểm tra xem thư mục có thuộc về {name} không. Đóng {name} trước mỗi lần sao lưu. BombVault không biết chương trình có đang mở hay không, và các tệp đang được dùng có thể bị thiếu hoặc không đầy đủ.",
   "backups.add.programNoFolder": "BombVault không tìm thấy thư mục của {name}. Hãy chọn ở bên dưới bằng “{browse}”. Chưa ai thử khôi phục chương trình này.",
-  "backups.add.programNoFolderHint": "Trên Windows, hầu hết chương trình lưu cài đặt trong thư mục người dùng của bạn, ở AppData\\Roaming hoặc AppData\\Local. Hãy tìm ở đó một thư mục mang tên {name} hoặc tên nhà phát triển.",
+  "backups.add.programNoFolderHint": "Hầu hết chương trình lưu cài đặt trong thư mục người dùng của bạn, ở {first} hoặc {second}. Hãy tìm ở đó một thư mục mang tên {name} hoặc tên nhà phát triển.",
   "backups.add.programAlso": "{name} còn lưu dữ liệu ở đây: {folders}. Để sao lưu cả phần đó, sau này hãy thêm nó thành một mục riêng bằng “{folder}”.",
   "backups.add.programSearch": "Tìm chương trình",
   "backups.add.programNoMatch": "Không có chương trình nào khớp với {query}.",

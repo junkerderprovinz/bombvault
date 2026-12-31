@@ -4301,7 +4301,7 @@ const no: Partial<Translations> = {
   "backups.add.programUntried": "BombVault kjente igjen denne mappen på navnet eller fra en liste over kjente programmer. Ingen har prøvd ennå om {name} kan gjenopprettes fra den.",
   "backups.add.programUntriedHint": "Sjekk at mappen hører til {name}. Lukk {name} før hver sikkerhetskopiering. BombVault kan ikke se om det er åpent, og filer i bruk kan mangle eller være ufullstendige.",
   "backups.add.programNoFolder": "BombVault fant ingen mappe for {name}. Velg den nedenfor med «{browse}». Ingen har prøvd å gjenopprette dette programmet ennå.",
-  "backups.add.programNoFolderHint": "I Windows lagrer de fleste programmer innstillingene i brukermappen din, under AppData\\Roaming eller AppData\\Local. Let der etter en mappe med navnet til {name} eller produsenten.",
+  "backups.add.programNoFolderHint": "De fleste programmer lagrer innstillingene i brukermappen din, under {first} eller {second}. Let der etter en mappe med navnet til {name} eller produsenten.",
   "backups.add.programAlso": "{name} lagrer mer her: {folders}. Vil du sikkerhetskopiere det også, legg det til etterpå som et eget element med «{folder}».",
   "backups.add.programSearch": "Søk etter programmer",
   "backups.add.programNoMatch": "Ingen programmer passer til {query}.",

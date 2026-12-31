@@ -17,3 +17,11 @@ export function folderExample(os: string): string {
   if (/^(darwin|mac)/i.test(os)) return "Users/name/Documents";
   return "home/name/Documents";
 }
+
+/** programFolders are the two folders of a user's own where programs on the
+ *  system keep their settings. */
+export function programFolders(os: string): [string, string] {
+  if (/^windows/i.test(os)) return ["AppData\\Roaming", "AppData\\Local"];
+  if (/^(darwin|mac)/i.test(os)) return ["Library/Application Support", "Library/Preferences"];
+  return [".config", ".local/share"];
+}

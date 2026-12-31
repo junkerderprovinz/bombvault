@@ -11,12 +11,14 @@ const calls = vi.hoisted(() => ({
   created: vi.fn(async () => ({ ok: true, id: "s1" })),
   listFileSets: vi.fn(),
   getFileSetPreset: vi.fn(),
+  hostOs: "linux",
 }));
 
 vi.mock("../files/createPlacedFileSet", () => ({ createPlacedFileSet: calls.created }));
 vi.mock("../../lib/usePlatform", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../lib/usePlatform")>()),
   useDesktopApp: () => true,
+  useHostOs: () => calls.hostOs,
 }));
 vi.mock("../../lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../lib/api")>()),
@@ -189,6 +191,21 @@ describe("one program", () => {
     expect(screen.getByText(en["backups.add.programNoFolder"].replace("{name}", "Git").replace("{browse}", en["folder.browseTitle"]))).toBeTruthy();
     expect(said("backups.add.programUntried", "Git")).toBeNull();
     expect(screen.getByRole<HTMLButtonElement>("button", { name: en["dest.folder.create"] }).disabled).toBe(true);
+  });
+
+  it.each([
+    ["windows", "AppData\\Roaming", "AppData\\Local"],
+    ["darwin", "Library/Application Support", "Library/Preferences"],
+    ["linux", ".config", ".local/share"],
+  ])("says where programs keep their folder on %s", async (os, first, second) => {
+    calls.hostOs = os;
+    await open([git]);
+    await press(choice());
+    await press(tile("Git"));
+    const [before] = en["backups.add.programNoFolderHint"].split("{first}");
+    const hint = screen.getByRole("img", { name: (label) => label.startsWith(before) }).getAttribute("aria-label");
+    expect(hint).toContain(first);
+    expect(hint).toContain(second);
   });
 
   it("holds back a program without a folder once a set is made for it", async () => {

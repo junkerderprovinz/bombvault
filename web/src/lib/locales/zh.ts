@@ -4292,7 +4292,7 @@ const zh: Partial<Translations> = {
   "backups.add.programUntried": "BombVault 是通过名称或已知程序列表认出这个文件夹的。还没有人试过能否从中恢复 {name}。",
   "backups.add.programUntriedHint": "请确认这个文件夹属于 {name}。每次备份前请先关闭 {name}。BombVault 无法判断它是否正在运行，而正在使用的文件可能会缺失或不完整。",
   "backups.add.programNoFolder": "BombVault 没有找到 {name} 的文件夹。请在下面通过“{browse}”选择。还没有人试过恢复这个程序。",
-  "backups.add.programNoFolderHint": "在 Windows 上，大多数程序把设置保存在你的用户文件夹里，位于 AppData\\Roaming 或 AppData\\Local。请在那里找以 {name} 或其开发者命名的文件夹。",
+  "backups.add.programNoFolderHint": "大多数程序把设置保存在你的用户文件夹里，位于 {first} 或 {second}。请在那里找以 {name} 或其开发者命名的文件夹。",
   "backups.add.programAlso": "{name} 在这里还保存了更多内容：{folders}。如果也想备份它，请之后通过“{folder}”把它添加为单独的条目。",
   "backups.add.programSearch": "搜索程序",
   "backups.add.programNoMatch": "没有与 {query} 匹配的程序。",
