@@ -148,7 +148,7 @@ func TestACleanUpDeletesTheChosenBackupsAndFreesTheirSpace(t *testing.T) {
 		t.Errorf("versions after the clean-up: %+v", versions)
 	}
 	repo, mode := f.repoOf("files")
-	if err := f.svc.engine.CheckData(context.Background(), repo, 100, mode); err != nil {
+	if err := f.svc.engine.CheckData(context.Background(), repo, restic.Sample{Percent: 100}, mode); err != nil {
 		t.Errorf("the repository after the clean-up: %v", err)
 	}
 }

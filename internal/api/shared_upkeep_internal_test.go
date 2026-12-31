@@ -28,7 +28,7 @@ type upkeepEngine struct {
 	forgets   [][]string
 	previews  []string
 	prunes    []restic.Mode
-	checks    []int
+	checks    []restic.Sample
 	whole     int64
 	byHost    map[string]int64
 	onPrune   func()
@@ -95,12 +95,16 @@ func (e *upkeepEngine) Prune(_ context.Context, _ string, m restic.Mode) error {
 	return e.pruneErr
 }
 
-func (e *upkeepEngine) CheckData(_ context.Context, _ string, subset int, _ restic.Mode) error {
+func (e *upkeepEngine) CheckData(_ context.Context, _ string, sample restic.Sample, _ restic.Mode) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	e.checks = append(e.checks, subset)
+	e.checks = append(e.checks, sample)
 	e.callOrder = append(e.callOrder, "check")
 	return nil
+}
+
+func (e *upkeepEngine) NextSample(_ context.Context, _ string, last restic.Sample, _ restic.Mode) (restic.Sample, error) {
+	return restic.Sample{Percent: last.Percent, Part: last.Part%last.Parts() + 1}, nil
 }
 
 func (e *upkeepEngine) Stats(_ context.Context, _, _ string, m restic.Mode) (restic.StatsResult, error) {
@@ -409,6 +413,20 @@ func TestAMemberThatDoesNotAnswerHoldsUpNoPrune(t *testing.T) {
 	}
 }
 
+func TestTheOwnerChecksTheNextPartAfterEachPrune(t *testing.T) {
+	eng := &upkeepEngine{}
+	s := upkeepService(t, eng)
+	sr := holdSharedRepo(t, s, tower)
+	if err := s.store.PutSharedUpkeepRules(store.SharedUpkeep{RepoID: sr.ID, PruneCadence: "weekly sun 03:00", PruneHours: 6, MaxUnused: 10, CheckSubset: 10}); err != nil {
+		t.Fatal(err)
+	}
+	prunePass(t, s, sr, &fakeMembers{})
+	prunePass(t, s, sr, &fakeMembers{})
+	if want := []restic.Sample{{Percent: 10, Part: 1}, {Percent: 10, Part: 2}}; !slices.Equal(eng.checks, want) {
+		t.Fatalf("checked %v, want %v", eng.checks, want)
+	}
+}
+
 func TestTheOwnerChecksWhatItPrunedAsTheRulesSay(t *testing.T) {
 	eng := &upkeepEngine{}
 	s := upkeepService(t, eng)
@@ -418,7 +436,7 @@ func TestTheOwnerChecksWhatItPrunedAsTheRulesSay(t *testing.T) {
 	}
 
 	r := prunePass(t, s, sr, &fakeMembers{})
-	if !slices.Equal(eng.callOrder, []string{"prune", "check"}) || eng.prunes[0].MaxUnused != 10 || !slices.Equal(eng.checks, []int{7}) {
+	if !slices.Equal(eng.callOrder, []string{"prune", "check"}) || eng.prunes[0].MaxUnused != 10 || !slices.Equal(eng.checks, []restic.Sample{{Percent: 7}}) {
 		t.Fatalf("calls %v, prune %+v, checks %v; want a prune leaving 10%% and a check of 7%%", eng.callOrder, eng.prunes, eng.checks)
 	}
 	if !r.Checked || r.CheckError != "" || eng.prunes[0].Sharing != restic.SharingOwner {

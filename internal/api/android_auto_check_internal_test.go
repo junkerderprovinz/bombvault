@@ -22,12 +22,12 @@ type watchedCheck struct {
 	end func(ctx context.Context) error
 }
 
-func (e watchedCheck) CheckData(ctx context.Context, repo string, percent int, mode restic.Mode) error {
+func (e watchedCheck) CheckData(ctx context.Context, repo string, sample restic.Sample, mode restic.Mode) error {
 	e.n.Add(1)
 	if e.end != nil {
 		return e.end(ctx)
 	}
-	return e.ResticEngine.CheckData(ctx, repo, percent, mode)
+	return e.ResticEngine.CheckData(ctx, repo, sample, mode)
 }
 
 // checkedPhone is a phone with a backup that charges on a free Wi-Fi.

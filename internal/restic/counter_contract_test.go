@@ -36,7 +36,7 @@ func TestCheckDataReportsPackCountsToTheSink(t *testing.T) {
 
 	var got []progress.CountProgress
 	cctx := progress.WithCountSink(ctx, func(c progress.CountProgress) { got = append(got, c) })
-	if err := r.CheckData(cctx, repo, 100, m); err != nil {
+	if err := r.CheckData(cctx, repo, restic.Sample{Percent: 100}, m); err != nil {
 		t.Fatal(err)
 	}
 	last := progress.CountProgress{}
