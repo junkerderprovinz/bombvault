@@ -106,6 +106,16 @@ func TestIsolatedConfigTakesAwayEveryWayOut(t *testing.T) {
 	}
 }
 
+func TestIsolatedConfigWithoutATestNetworkHasNoNetworkAtAll(t *testing.T) {
+	_, hc := isolatedConfigOf(t, IsolatedSpec{
+		Name: StartTestPrefix + "pg-1",
+		From: model.Inspect{Config: model.Config{Image: "postgres:17"}, HostConfig: model.HostConfig{NetworkMode: "bridge"}},
+	})
+	if hc.NetworkMode != "none" {
+		t.Errorf("network = %q, want none", hc.NetworkMode)
+	}
+}
+
 func TestStartTestLeftoversAreThisInstancesAndSafeOldOnes(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
 	mine := map[string]string{StartTestLabel: "1", StartTestInstanceLabel: "aaaa"}

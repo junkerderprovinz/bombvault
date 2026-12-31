@@ -168,9 +168,17 @@ func TestDataMountMatchesAncestor(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got, ok := dbdump.DataMount(tc.engine, tc.env, tc.mounts)
-			if got != tc.want || ok != tc.wantOK {
-				t.Errorf("DataMount() = %q, %v, want %q, %v", got, ok, tc.want, tc.wantOK)
+			if got.Source != tc.want || ok != tc.wantOK {
+				t.Errorf("DataMount() = %q, %v, want %q, %v", got.Source, ok, tc.want, tc.wantOK)
 			}
 		})
+	}
+}
+
+func TestDataMountNamesTheFolderInTheContainer(t *testing.T) {
+	got, _ := dbdump.DataMount(dbdump.EnginePostgres, []string{"PGDATA=/var/lib/postgresql/18/docker"},
+		[]dbdump.Mount{{Source: "/mnt/user/appdata/pg", Destination: "/var/lib/postgresql"}})
+	if want := (dbdump.Mount{Source: "/mnt/user/appdata/pg/18/docker", Destination: "/var/lib/postgresql/18/docker"}); got != want {
+		t.Errorf("DataMount() = %+v, want %+v", got, want)
 	}
 }

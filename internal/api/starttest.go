@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/compose"
+	"github.com/junkerderprovinz/bombvault/internal/dbdump"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
@@ -348,7 +349,7 @@ func (s *Service) startTest(ctx context.Context, tg store.Target, trigger string
 	key := "starttest:" + tg.ContainerName
 	_, progStarted := s.progBegin(ctx, key, "maintenance")
 	started := time.Now()
-	method, testErr := s.runStartTestCopies(ctx, host, settings, app, companions, trigger)
+	method, dumpID, testErr := s.runStartTestCopies(ctx, host, settings, app, companions, trigger)
 	s.progEnd(key, "maintenance", testErr == nil, progStarted)
 	if errors.Is(testErr, errDomainBusy) {
 		return store.StartTest{}, testErr
@@ -365,6 +366,7 @@ func (s *Service) startTest(ctx context.Context, tg store.Target, trigger string
 	rec := store.StartTest{
 		TargetID: tg.ID, Container: tg.ContainerName, At: time.Now().Unix(),
 		OK: testErr == nil, Method: method, DurationMS: time.Since(started).Milliseconds(), Trigger: trigger,
+		DumpID: dumpID,
 	}
 	if testErr != nil {
 		rec.Detail = truncateDetail(scrubError(testErr))
@@ -382,42 +384,88 @@ type startTestSetupError struct{ err error }
 
 func (e startTestSetupError) Error() string { return e.err.Error() }
 
-// runStartTestCopies runs one start test and returns how the app was judged.
-// Companions start first, each running before the next. Everything it creates
-// is removed before it returns, on a context of its own so a cancelled test
-// still cleans up.
-func (s *Service) runStartTestCopies(ctx context.Context, host dockercli.StartTestHost, settings store.Settings, app startTestCopy, companions []startTestCopy, trigger string) (string, error) {
+// runStartTestCopies runs one start test and returns how the app was judged and
+// which database dump was loaded after it. Everything it creates is removed
+// before it returns.
+func (s *Service) runStartTestCopies(ctx context.Context, host dockercli.StartTestHost, settings store.Settings, app startTestCopy, companions []startTestCopy, trigger string) (method, dumpID string, err error) {
 	copies := append([]startTestCopy{app}, companions...)
 	sandboxes := make([]string, len(copies))
 	for i, c := range copies {
 		sandbox, cleanupSandbox, err := s.newDrillSandbox(settings, startTestSandboxPrefix+"-"+sanitizeName(c.target.ContainerName))
 		if err != nil {
-			return "", startTestSetupError{err}
+			return "", "", startTestSetupError{err}
 		}
 		defer cleanupSandbox()
 		sandboxes[i] = sandbox
 	}
-	if err := s.restoreForStartTest(ctx, settings, copies, sandboxes, trigger); err != nil {
-		return "", err
+	var dump *startTestDump
+	stageDump := func() error { return nil }
+	if engine := s.dumpEngineOf(app.target.ID); engine != dbdump.EngineNone {
+		sandbox, cleanupSandbox, err := s.newDrillSandbox(settings, startTestSandboxPrefix+"-dump-"+sanitizeName(app.target.ContainerName))
+		if err != nil {
+			return "", "", startTestSetupError{err}
+		}
+		defer cleanupSandbox()
+		stageDump = func() (err error) {
+			dump, err = s.stageStartTestDump(ctx, settings, app, engine, sandbox)
+			return err
+		}
+	}
+	if err := s.restoreForStartTest(ctx, settings, copies, sandboxes, trigger, stageDump); err != nil {
+		return "", "", err
 	}
 
 	instance := s.instanceID()
 	if instance == "" {
-		return "", startTestSetupError{errors.New("this instance has no id to mark its test copy with")}
+		return "", "", startTestSetupError{errors.New("this instance has no id to mark its test copy with")}
 	}
 	suffix := randomSuffix()
 	prefix := startTestNamePrefix(instance)
-	netName := prefix + "net-" + suffix
-	names := make([]string, len(copies))
+	specs := make([]dockercli.IsolatedSpec, len(copies))
 	for i, c := range copies {
-		names[i] = prefix + truncateName(sanitizeName(c.target.ContainerName), 40) + "-" + suffix
+		specs[i] = dockercli.IsolatedSpec{
+			Name:        prefix + truncateName(sanitizeName(c.target.ContainerName), 40) + "-" + suffix,
+			Network:     prefix + "net-" + suffix,
+			From:        c.def.Inspect,
+			Binds:       s.startTestBinds(c.def, sandboxes[i]),
+			NanoCPUs:    startTestCPUs,
+			MemoryBytes: startTestMemory,
+			PidsLimit:   startTestPids,
+			Labels:      map[string]string{dockercli.StartTestLabel + ".of": app.target.ContainerName},
+			Aliases:     c.aliases,
+			Instance:    instance,
+		}
 	}
+	method, err = s.judgeStartTestCopies(ctx, host, specs, copies, prefix+"probe-"+suffix, func(container string) {
+		if dump != nil && dump.readErr == nil && !s.askRunningCopy(ctx, container, dump) {
+			log.Printf("api: start test %q: the database in the copy did not say how to load a dump, so none was loaded", app.target.ContainerName) //nolint:gosec // G706: %q-quoted
+			dump = nil
+		}
+	})
+	if err != nil || dump == nil {
+		return method, "", err
+	}
+	spec := specs[0]
+	spec.Name = prefix + "dump-" + suffix
+	if err := s.loadStartTestDump(ctx, host, spec, app.def, sandboxes[0], dump); err != nil {
+		return method, dump.snap.view.ID, fmt.Errorf("its newest database dump did not load: %w", err)
+	}
+	return method, dump.snap.view.ID, nil
+}
+
+// judgeStartTestCopies starts the companions, each running before the next,
+// and then the app in specs[0], and returns how the app was judged. whileUp
+// runs once the app passed, before the copies are removed. The removal has a
+// context of its own so a cancelled test still cleans up.
+func (s *Service) judgeStartTestCopies(ctx context.Context, host dockercli.StartTestHost, specs []dockercli.IsolatedSpec, copies []startTestCopy, proberName string, whileUp func(container string)) (string, error) {
+	app := copies[0]
+	netName, instance := specs[0].Network, specs[0].Instance
 	defer func() {
 		cctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), startTestCleanup)
 		defer cancel()
-		for _, name := range names {
-			if err := host.RemoveTestContainer(cctx, name); err != nil {
-				log.Printf("api: start test %q: remove copy %s: %v", app.target.ContainerName, name, err) //nolint:gosec // G706: %q-quoted
+		for _, spec := range specs {
+			if err := host.RemoveTestContainer(cctx, spec.Name); err != nil {
+				log.Printf("api: start test %q: remove copy %s: %v", app.target.ContainerName, spec.Name, err) //nolint:gosec // G706: %q-quoted
 			}
 		}
 		if err := host.RemoveTestNetwork(cctx, netName); err != nil {
@@ -428,35 +476,25 @@ func (s *Service) runStartTestCopies(ctx context.Context, host dockercli.StartTe
 	if err := host.CreateTestNetwork(ctx, netName, instance); err != nil {
 		return "", startTestSetupError{err}
 	}
-	spec := func(i int) dockercli.IsolatedSpec {
-		return dockercli.IsolatedSpec{
-			Name:        names[i],
-			Network:     netName,
-			From:        copies[i].def.Inspect,
-			Binds:       s.startTestBinds(copies[i].def, sandboxes[i]),
-			NanoCPUs:    startTestCPUs,
-			MemoryBytes: startTestMemory,
-			PidsLimit:   startTestPids,
-			Labels:      map[string]string{dockercli.StartTestLabel + ".of": app.target.ContainerName},
-			Aliases:     copies[i].aliases,
-			Instance:    instance,
-		}
-	}
 	for i := 1; i < len(copies); i++ {
 		c := copies[i]
-		err := host.StartIsolated(ctx, spec(i))
+		err := host.StartIsolated(ctx, specs[i])
 		if err == nil {
-			err = awaitCompanion(ctx, host, names[i])
+			err = awaitCompanion(ctx, host, specs[i].Name)
 		}
 		if err != nil {
 			return "", withoutPrivileges(fmt.Errorf("its companion %s did not come up: %w", c.target.ContainerName, err), c.def.Inspect)
 		}
 	}
-	if err := host.StartIsolated(ctx, spec(0)); err != nil {
+	if err := host.StartIsolated(ctx, specs[0]); err != nil {
 		return "", withoutPrivileges(fmt.Errorf("the copy did not start: %w", err), app.def.Inspect)
 	}
-	method, err := s.judgeStartTest(ctx, host, names[0], netName, prefix+"probe-"+suffix, instance)
-	return method, withoutPrivileges(err, app.def.Inspect)
+	method, err := s.judgeStartTest(ctx, host, specs[0].Name, netName, proberName, instance)
+	if err != nil {
+		return method, withoutPrivileges(err, app.def.Inspect)
+	}
+	whileUp(specs[0].Name)
+	return method, nil
 }
 
 // awaitCompanion waits until a companion runs, and is healthy when it has a
@@ -495,9 +533,10 @@ func withoutPrivileges(err error, in model.Inspect) error {
 	return fmt.Errorf("%w; the copy ran without what the original is granted: %s", err, strings.Join(granted, "; "))
 }
 
-// restoreForStartTest restores each copy's backup into its sandbox under the
-// domain lock, which is released again before the copies start.
-func (s *Service) restoreForStartTest(ctx context.Context, settings store.Settings, copies []startTestCopy, sandboxes []string, trigger string) error {
+// restoreForStartTest restores each copy's backup into its sandbox and stages
+// the database dump under the domain lock, which is released again before the
+// copies start.
+func (s *Service) restoreForStartTest(ctx context.Context, settings store.Settings, copies []startTestCopy, sandboxes []string, trigger string, stageDump func() error) error {
 	var unlock func()
 	if trigger == "schedule" {
 		u, ok := s.waitLockDomainFor("containers", "verify")
@@ -531,7 +570,7 @@ func (s *Service) restoreForStartTest(ctx context.Context, settings store.Settin
 			return err
 		}
 	}
-	return nil
+	return stageDump()
 }
 
 func (s *Service) restoreStartTestCopy(ctx context.Context, settings store.Settings, c startTestCopy, sandbox string) error {
@@ -562,12 +601,15 @@ func (s *Service) restoreStartTestCopy(ctx context.Context, settings store.Setti
 // so the copy never sees the original's files. The mounts the container ran
 // with are read next to the recipe's binds: a recipe captured by an older
 // build holds a --mount bind only there, and a named volume has its host
-// folder only there.
-func (s *Service) startTestBinds(def containerDefinition, sandbox string) []string {
+// folder only there. Mounts at the without paths are left out.
+func (s *Service) startTestBinds(def containerDefinition, sandbox string, without ...string) []string {
 	var out []string
 	mounted := map[string]bool{}
 	add := func(src, dst, rest string) {
 		mounted[path.Clean(dst)] = true
+		if slices.Contains(without, path.Clean(dst)) {
+			return
+		}
 		cp, reachable := s.toContainerPath(src)
 		if !reachable || !slices.ContainsFunc(def.AppdataPaths, func(p string) bool { return cp == p || strings.HasPrefix(cp, p+"/") }) {
 			return
@@ -881,8 +923,14 @@ func (s *Service) notifyStartTestFailure(ctx context.Context, rec store.StartTes
 	if err != nil || !c.Active() {
 		return
 	}
-	msg := fmt.Sprintf("The start test of %s failed: a copy restored from its backup did not come up (%s).", rec.Container, rec.Detail)
-	notify.Send(ctx, c, "containers", notify.Event{Title: "BombVault: start test failed", Message: msg})
+	notify.Send(ctx, c, "containers", notify.Event{Title: "BombVault: start test failed", Message: startTestFailureText(rec)})
+}
+
+func startTestFailureText(rec store.StartTest) string {
+	if rec.DumpID != "" {
+		return fmt.Sprintf("The start test of %s failed: %s.", rec.Container, rec.Detail)
+	}
+	return fmt.Sprintf("The start test of %s failed: a copy restored from its backup did not come up (%s).", rec.Container, rec.Detail)
 }
 
 // SweepDrillSandboxes removes the restored copies a restore check left behind

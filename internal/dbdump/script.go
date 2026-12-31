@@ -145,10 +145,26 @@ echo "bombvault-dbdump-pid $$" >&2
 exec "$@"
 `
 
+// The probes report how many tables the server holds, so a loaded dump can be
+// told from an empty server. A PostgreSQL connection sees one database only,
+// and the tables an extension brings are left out because the image can create
+// those by itself.
 const postgresProbeTail = `echo "bombvault-dbdump-version $(pg_dumpall --version 2>/dev/null)"
 psql -XAtq --no-password -d postgres \
-  -c "select datname from pg_database where datallowconn and not datistemplate order by 1" 2>/dev/null |
-  while IFS= read -r n; do echo "bombvault-dbdump-db $n"; done
+  -c "select datname from pg_database where datallowconn and not datistemplate order by 1" 2>/dev/null | {
+  tables=none
+  while IFS= read -r n; do
+    echo "bombvault-dbdump-db $n"
+    [ "$tables" != none ] || tables=0
+    count=$(PGDATABASE="$n" psql -XAtq --no-password </dev/null 2>/dev/null -c "select count(*)
+      from pg_class c join pg_namespace s on s.oid = c.relnamespace
+      where c.relkind in ('r', 'p') and s.nspname !~ '^pg_' and s.nspname <> 'information_schema'
+      and not exists (select 1 from pg_depend d
+        where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e')") || count=""
+    case "$tables:$count" in *[!0-9:]*|*:) tables=failed ;; *) tables=$((tables + count)) ;; esac
+  done
+  echo "bombvault-dbdump-items $tables"
+}
 exit 0
 `
 
@@ -156,6 +172,16 @@ const mysqlProbeTail = `echo "bombvault-dbdump-version $("$tool" --version 2>/de
 if [ "$scope" = database ]; then echo "bombvault-dbdump-db $db"
 elif [ -n "$client" ]; then "$client" $conn -N -B --user=root -e 'SHOW DATABASES' 2>/dev/null |
   while IFS= read -r n; do echo "bombvault-dbdump-db $n"; done
+fi
+tables() { "$client" $conn -N -B "$@" 2>/dev/null; }
+if [ -n "$client" ]; then
+  count="select count(*) from information_schema.tables where table_type = 'BASE TABLE'"
+  if [ "$scope" = all ]; then
+    n=$(tables --user=root -e "$count and table_schema not in ('mysql', 'sys', 'information_schema', 'performance_schema')")
+  else
+    n=$(tables --user="$user" -e "$count and table_schema = database()" "$db")
+  fi
+  echo "bombvault-dbdump-items $n"
 fi
 exit 0
 `

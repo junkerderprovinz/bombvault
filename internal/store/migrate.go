@@ -4519,6 +4519,12 @@ INSERT OR IGNORE INTO android_settings (id) VALUES (1);`,
 ALTER TABLE android_runs ADD COLUMN error_item TEXT NOT NULL DEFAULT '';
 ALTER TABLE android_runs ADD COLUMN error_count INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		version:          startTestDumpMigration,
+		name:             "start_tests_dump",
+		alreadySatisfied: columnPresent("start_tests", "dump_id"),
+		sql:              `ALTER TABLE start_tests ADD COLUMN dump_id TEXT NOT NULL DEFAULT '';`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -5560,3 +5566,6 @@ const checksDecidedMigration = passwordKeysMigration + 2
 
 // androidChecksMigration remembers how the last check of each place ended.
 const androidChecksMigration = passwordKeysMigration + 3
+
+// startTestDumpMigration records which database dump a start test loaded.
+const startTestDumpMigration = androidChecksMigration + 2

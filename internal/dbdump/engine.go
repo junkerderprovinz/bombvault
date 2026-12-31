@@ -88,10 +88,10 @@ func (e Engine) DataDirs(env []string) []string {
 // Mount is one entry of a container's mount table.
 type Mount struct{ Source, Destination string }
 
-// DataMount returns the host path of the engine's data directory. Of the
-// mounts that hold the directory the deepest one decides, and the part of the
-// directory below that mount is appended to its source.
-func DataMount(e Engine, env []string, mounts []Mount) (string, bool) {
+// DataMount returns the engine's data directory on the host and in the
+// container. Of the mounts that hold the directory the deepest one decides, and
+// the part of the directory below that mount is appended to its source.
+func DataMount(e Engine, env []string, mounts []Mount) (Mount, bool) {
 	for _, dir := range e.DataDirs(env) {
 		var best Mount
 		for _, m := range mounts {
@@ -104,10 +104,10 @@ func DataMount(e Engine, env []string, mounts []Mount) (string, bool) {
 			}
 		}
 		if best.Source != "" {
-			return path.Join(best.Source, strings.TrimPrefix(dir, best.Destination)), true
+			return Mount{Source: path.Join(best.Source, strings.TrimPrefix(dir, best.Destination)), Destination: dir}, true
 		}
 	}
-	return "", false
+	return Mount{}, false
 }
 
 // holds reports whether dest is dir or an ancestor of it.

@@ -19,6 +19,9 @@ type StartTest struct {
 	DurationMS int64  `json:"durationMs"`
 	// Trigger is "schedule" or "manual".
 	Trigger string `json:"trigger"`
+	// DumpID is the database dump the test loaded into an empty copy, empty
+	// when it loaded none.
+	DumpID string `json:"dumpId"`
 }
 
 // AddStartTest records a start test result.
@@ -27,9 +30,9 @@ func (r *Repo) AddStartTest(t StartTest) error {
 		t.Trigger = "manual"
 	}
 	_, err := r.db.Exec(`
-		INSERT INTO start_tests (target_id, container, at, ok, detail, method, duration_ms, trigger)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		t.TargetID, t.Container, t.At, boolInt(t.OK), t.Detail, t.Method, t.DurationMS, t.Trigger,
+		INSERT INTO start_tests (target_id, container, at, ok, detail, method, duration_ms, trigger, dump_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		t.TargetID, t.Container, t.At, boolInt(t.OK), t.Detail, t.Method, t.DurationMS, t.Trigger, t.DumpID,
 	)
 	if err != nil {
 		return fmt.Errorf("AddStartTest: %w", err)
@@ -41,7 +44,7 @@ func (r *Repo) AddStartTest(t StartTest) error {
 // one, keyed by target id.
 func (r *Repo) LatestStartTests() (map[string]StartTest, error) {
 	rows, err := r.db.Query(`
-		SELECT target_id, container, at, ok, detail, method, duration_ms, trigger
+		SELECT target_id, container, at, ok, detail, method, duration_ms, trigger, dump_id
 		FROM start_tests
 		ORDER BY at, id`)
 	if err != nil {
@@ -53,7 +56,7 @@ func (r *Repo) LatestStartTests() (map[string]StartTest, error) {
 	for rows.Next() {
 		var t StartTest
 		var ok int
-		if err := rows.Scan(&t.TargetID, &t.Container, &t.At, &ok, &t.Detail, &t.Method, &t.DurationMS, &t.Trigger); err != nil {
+		if err := rows.Scan(&t.TargetID, &t.Container, &t.At, &ok, &t.Detail, &t.Method, &t.DurationMS, &t.Trigger, &t.DumpID); err != nil {
 			return nil, fmt.Errorf("LatestStartTests: %w", err)
 		}
 		t.OK = ok != 0

@@ -746,6 +746,64 @@ func TestProbeScriptPrintsVersionAndDatabases(t *testing.T) {
 	})
 }
 
+func TestProbeScriptCountsTheTables(t *testing.T) {
+	probe := func(t *testing.T, c *shellCase, engine dbdump.Engine, env []string) *int64 {
+		t.Helper()
+		argv, err := dbdump.ProbeArgv(engine)
+		if err != nil {
+			t.Fatalf("ProbeArgv: %v", err)
+		}
+		return dbdump.ParseProbe(c.run(argv, env, "").stdout).Items
+	}
+	// The stub names three databases and counts the letters of the one it is
+	// asked in, so a connection to the wrong database shows in the sum.
+	const databases = `case "$*" in
+  *datallowconn*) printf 'postgres\nmy shop\nwiki\n' ;;
+  *relkind*) [ "$PGDATABASE" != "$REFUSED" ] || exit 2; echo ${#PGDATABASE} ;;
+esac`
+
+	t.Run("postgres in every database", func(t *testing.T) {
+		c := newShellCase(t)
+		c.stub("pg_dumpall", "exit 0")
+		c.stub("psql", databases)
+		if got := probe(t, c, dbdump.EnginePostgres, nil); got == nil || *got != 19 {
+			t.Errorf("tables = %v, want the 19 of all three databases", got)
+		}
+	})
+
+	t.Run("postgres with a database that refuses", func(t *testing.T) {
+		c := newShellCase(t)
+		c.stub("pg_dumpall", "exit 0")
+		c.stub("psql", databases)
+		if got := probe(t, c, dbdump.EnginePostgres, []string{"REFUSED=my shop"}); got != nil {
+			t.Errorf("tables = %d, want no count when one database is missing from it", *got)
+		}
+	})
+
+	t.Run("postgres that does not answer", func(t *testing.T) {
+		c := newShellCase(t)
+		c.stub("pg_dumpall", "exit 0")
+		c.stub("psql", "exit 2")
+		if got := probe(t, c, dbdump.EnginePostgres, nil); got != nil {
+			t.Errorf("tables = %d, want no count", *got)
+		}
+	})
+
+	for name, env := range map[string][]string{
+		"mariadb as root":      {"MARIADB_ROOT_PASSWORD=r"},
+		"mariadb one database": {"MARIADB_USER=app", "MARIADB_PASSWORD=p", "MARIADB_DATABASE=appdb"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := newShellCase(t)
+			c.stub("mariadb-dump", "exit 0")
+			c.stub("mariadb", `case "$*" in *information_schema.tables*) echo 12 ;; esac`)
+			if got := probe(t, c, dbdump.EngineMariaDB, env); got == nil || *got != 12 {
+				t.Errorf("tables = %v, want 12", got)
+			}
+		})
+	}
+}
+
 func TestReadyScriptWaitsForTheRealServer(t *testing.T) {
 	ready := func(t *testing.T, c *shellCase, engine dbdump.Engine, env []string) shellResult {
 		t.Helper()

@@ -179,11 +179,11 @@ func dumpMounts(in model.Inspect) []dbdump.Mount {
 // into this process's view; stackDir, effective and folderSetPaths are already
 // in it.
 func dbDataCoverage(in model.Inspect, e dbdump.Engine, toContainer func(string) (string, bool), stackDir string, effective, folderSetPaths []string) string {
-	host, found := dbdump.DataMount(e, in.Config.Env, dumpMounts(in))
+	data, found := dbdump.DataMount(e, in.Config.Env, dumpMounts(in))
 	if !found {
 		return dbCoverageUnknown
 	}
-	dir, reachable := toContainer(host)
+	dir, reachable := toContainer(data.Source)
 	if !reachable {
 		return dbCoverageNone
 	}

@@ -306,11 +306,11 @@ func (s *Service) importEngineFor(name string, in model.Inspect) (dbdump.Engine,
 
 // databaseDataDir locates the engine's data directory in this process's view.
 func (s *Service) databaseDataDir(in model.Inspect, e dbdump.Engine) (string, bool) {
-	host, found := dbdump.DataMount(e, in.Config.Env, dumpMounts(in))
+	data, found := dbdump.DataMount(e, in.Config.Env, dumpMounts(in))
 	if !found {
 		return "", false
 	}
-	return s.toContainerPath(host)
+	return s.toContainerPath(data.Source)
 }
 
 // serverEnvOf reads how the container starts its database server.
@@ -575,7 +575,7 @@ func (s *Service) freshDataDirFor(ctx context.Context, plan dbImportPlan, publis
 	if err := s.docker.Start(ctx, plan.id); err != nil {
 		return "", s.rollbackImport(ctx, plan, kept, fmt.Errorf("start the container: %w", err))
 	}
-	if err := s.waitDatabaseReady(ctx, plan.engine, plan.id, plan.env); err != nil {
+	if err := s.waitDatabaseReady(ctx, plan.engine, plan.id, plan.env, nil); err != nil {
 		return "", s.rollbackImport(ctx, plan, kept, err)
 	}
 	if plan.engine.LoadsAtStart() {
@@ -705,8 +705,9 @@ func (s *Service) rollbackImport(ctx context.Context, plan dbImportPlan, kept st
 
 // waitDatabaseReady polls the engine's own readiness check in the container
 // until the freshly initialised server answers. While it says that it is still
-// loading, the wait does not run out.
-func (s *Service) waitDatabaseReady(ctx context.Context, e dbdump.Engine, container string, env []string) error {
+// loading, the wait does not run out. stopped, when given, ends the wait early
+// with the reason the container is gone.
+func (s *Service) waitDatabaseReady(ctx context.Context, e dbdump.Engine, container string, env []string, stopped func(context.Context) error) error {
 	argv, err := dbdump.ReadyArgv(e)
 	if err != nil {
 		return err
@@ -719,6 +720,11 @@ func (s *Service) waitDatabaseReady(ctx context.Context, e dbdump.Engine, contai
 			return nil
 		case dbdump.ExitLoading:
 			deadline = time.Now().Add(dbImportReadyFor)
+		}
+		if stopped != nil {
+			if err := stopped(ctx); err != nil {
+				return err
+			}
 		}
 		if time.Now().After(deadline) {
 			return fmt.Errorf("the database was not ready within %v", dbImportReadyFor)
@@ -743,40 +749,57 @@ func (s *Service) databaseAnswers(ctx context.Context, name string, argv []strin
 	return exit
 }
 
-// feedDBImport streams the dump into the engine's client and reads the outcome
-// off its stderr.
-func (s *Service) feedDBImport(ctx context.Context, plan dbImportPlan, keptHere string, publish func(int64)) (string, error) {
-	// The user looks for the kept folder on the host, not in this process.
-	kept := s.toHostPath(keptHere)
-	argv, err := dbdump.ImportArgv(plan.engine)
+// dbImportResult is how the engine's client took a dump: the end of its stderr,
+// its exit code, and what kept it from running or from getting the whole dump.
+type dbImportResult struct {
+	tail    string
+	exit    int
+	execErr error
+	readErr error
+}
+
+// runDBImport streams what read writes into the engine's client in container.
+func (s *Service) runDBImport(ctx context.Context, container string, e dbdump.Engine, env []string, read func(io.Writer) error) dbImportResult {
+	argv, err := dbdump.ImportArgv(e)
 	if err != nil {
-		return "", importToolFailure(kept, err.Error())
+		return dbImportResult{execErr: err}
 	}
 	pr, pw := io.Pipe()
-	counted := &countingWriter{w: pw, publish: publish}
-	read := make(chan error, 1)
+	done := make(chan error, 1)
 	go func() {
-		err := s.engine.DumpRaw(ctx, plan.src.repo, plan.dump.view.ID, plan.dump.path(plan.name), counted, plan.src.mode)
+		err := read(pw)
 		_ = pw.CloseWithError(err)
-		read <- err
+		done <- err
 	}()
-
-	tail, exit, err := s.docker.ExecStdin(dockercli.WithExecEnv(ctx, plan.env), plan.id, argv, pr, dbImportStderrTail)
+	var res dbImportResult
+	res.tail, res.exit, res.execErr = s.docker.ExecStdin(dockercli.WithExecEnv(ctx, env), container, argv, pr, dbImportStderrTail)
 	// Closing the read side releases the dump stream when the client gives up
 	// before the last byte.
 	_ = pr.Close()
 	// A client handed a script that just stops can exit 0 on it, so a dump
 	// that could not be read fails the import whatever the client said.
-	readErr := <-read
+	res.readErr = <-done
+	return res
+}
+
+// feedDBImport streams the dump into the engine's client and reads the outcome
+// off its stderr.
+func (s *Service) feedDBImport(ctx context.Context, plan dbImportPlan, keptHere string, publish func(int64)) (string, error) {
+	// The user looks for the kept folder on the host, not in this process.
+	kept := s.toHostPath(keptHere)
+	res := s.runDBImport(ctx, plan.id, plan.engine, plan.env, func(w io.Writer) error {
+		counted := &countingWriter{w: w, publish: publish}
+		return s.engine.DumpRaw(ctx, plan.src.repo, plan.dump.view.ID, plan.dump.path(plan.name), counted, plan.src.mode)
+	})
 	switch {
-	case err != nil:
-		return "", importToolFailure(kept, importDetail(err.Error()))
-	case exit != 0:
-		return "", importToolFailure(kept, fmt.Sprintf("exit %d: %s", exit, importToolTail(tail)))
-	case readErr != nil:
-		return "", importToolFailure(kept, importDetail("read the dump: "+readErr.Error()))
+	case res.execErr != nil:
+		return "", importToolFailure(kept, importDetail(res.execErr.Error()))
+	case res.exit != 0:
+		return "", importToolFailure(kept, fmt.Sprintf("exit %d: %s", res.exit, importToolTail(res.tail)))
+	case res.readErr != nil:
+		return "", importToolFailure(kept, importDetail("read the dump: "+res.readErr.Error()))
 	}
-	if n := dbdump.CountImportErrors(plan.engine, tail, plan.pgUser, plan.pgDB); n > 0 {
+	if n := dbdump.CountImportErrors(plan.engine, res.tail, plan.pgUser, plan.pgDB); n > 0 {
 		return fmt.Sprintf("%s: %d, the previous data folder is kept at %s", store.NoteDBImportErrors, n, kept), nil
 	}
 	return store.NoteDBImportKeptOld + ": " + kept, nil
