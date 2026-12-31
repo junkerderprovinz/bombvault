@@ -4558,6 +4558,19 @@ CREATE TABLE IF NOT EXISTS database_listings (
 		alreadySatisfied: columnPresent("file_sets", "program"),
 		sql:              `ALTER TABLE file_sets ADD COLUMN program TEXT NOT NULL DEFAULT '';`,
 	},
+	{
+		// Each number of parts has its own turn, because a repository can be
+		// checked with more than one percentage at a time.
+		version:          androidChecksMigration + 6,
+		name:             "checked_parts",
+		alreadySatisfied: tablePresent("checked_parts"),
+		sql: `CREATE TABLE IF NOT EXISTS checked_parts (
+  repo  TEXT    NOT NULL,
+  parts INTEGER NOT NULL,
+  part  INTEGER NOT NULL,
+  PRIMARY KEY (repo, parts)
+);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
