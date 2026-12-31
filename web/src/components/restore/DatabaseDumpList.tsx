@@ -1,5 +1,5 @@
 // The database dumps of one container, under its snapshot list. A dump is a
-// full SQL export taken from the running server, so it is the copy to reach for
+// full export taken from the running server, so it is the copy to reach for
 // when the container's files cannot be used; the row says which server and
 // which version it came from, and offers the four things that can be done with
 // it.
@@ -20,7 +20,7 @@ import {
   type DBDumpView,
 } from "../../lib/api";
 import { useBackupWatch } from "../../lib/backupWatch";
-import { ENGINE_NAMES, importRefusedKey, keptStampOf } from "../../lib/dbdump";
+import { dumpExt, ENGINE_NAMES, importRefusedKey, keptStampOf } from "../../lib/dbdump";
 import { humanBytes } from "../../lib/forecast";
 import { useT } from "../../lib/i18n";
 import { useProgress } from "../../lib/progress";
@@ -48,8 +48,8 @@ import { EmptyArt } from "../emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
-/** Plain SQL or gzipped, kept per viewer so the choice survives the panel. */
-type DumpFormat = "sql" | "gz";
+/** Plain or gzipped, kept per viewer so the choice survives the panel. */
+type DumpFormat = "plain" | "gz";
 const FORMAT_STORAGE_KEY = "bombvault.dbdump.format";
 
 // The browser owns the download once the anchor is clicked, so the button only
@@ -58,9 +58,9 @@ const DOWNLOAD_PREPARING_MS = 20_000;
 
 function storedFormat(): DumpFormat {
   try {
-    return localStorage.getItem(FORMAT_STORAGE_KEY) === "gz" ? "gz" : "sql";
+    return localStorage.getItem(FORMAT_STORAGE_KEY) === "gz" ? "gz" : "plain";
   } catch {
-    return "sql";
+    return "plain";
   }
 }
 
@@ -78,10 +78,12 @@ function DatabaseNames({ names, lang }: { names: string[]; lang: string }) {
 }
 
 function FormatPicker({
+  ext,
   format,
   onChange,
   t,
 }: {
+  ext: string;
   format: DumpFormat;
   onChange: (next: DumpFormat) => void;
   t: T;
@@ -92,8 +94,8 @@ function FormatPicker({
       onChange={onChange}
       label={t("dbdump.format")}
       options={[
-        { value: "sql", label: t("dbdump.formatSql") },
-        { value: "gz", label: t("dbdump.formatGz") },
+        { value: "plain", label: ext },
+        { value: "gz", label: t("dbdump.formatGz").replace("{ext}", ext) },
       ]}
       className="rounded-control bg-stone-surface3 text-stone-text text-xs px-2 py-1 glim-field-focus-well"
     />
@@ -215,7 +217,7 @@ function DumpRow({
     setTimeout(() => setPreparing(false), DOWNLOAD_PREPARING_MS);
     const a = document.createElement("a");
     a.href = dbDumpDownloadURL(containerName, dump.id, source, format === "gz");
-    a.download = `${containerName}-${dump.id.slice(0, 8)}.sql`;
+    a.download = `${containerName}-${dump.id.slice(0, 8)}${dumpExt(dump.engine)}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -311,7 +313,7 @@ function DumpRow({
         <span ref={watchButtonRowFit} className="glim-button-row ms-auto min-w-0 gap-2">
           {!dump.damaged && (
             <>
-              <FormatPicker format={format} onChange={onFormat} t={t} />
+              <FormatPicker ext={dumpExt(dump.engine)} format={format} onChange={onFormat} t={t} />
               {downloadable && (
                 <Button
                   label={t("dbdump.download")}
@@ -379,7 +381,7 @@ function DumpRow({
 
       {saveOpen && !dump.damaged && (
         <div className="mt-1 rounded-card bg-stone-ground p-2 flex flex-col gap-1.5">
-          <FormatPicker format={format} onChange={onFormat} t={t} />
+          <FormatPicker ext={dumpExt(dump.engine)} format={format} onChange={onFormat} t={t} />
           {onPhone ? (
             <p className="text-xs text-stone-textSub wrap-anywhere">
               {t("restore.phoneNewFolder").split("{path}")[0]}

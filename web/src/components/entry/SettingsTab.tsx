@@ -18,7 +18,7 @@ import {
 } from "../../lib/api";
 import { ENTRY_KIND } from "../../lib/backupEntry";
 import { isGone } from "../../lib/backupList";
-import { dumpRuns, updateWarnKey } from "../../lib/dbdump";
+import { dumpExt, dumpRuns, updateWarnKey } from "../../lib/dbdump";
 import type { Entry } from "../../lib/entry";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
@@ -289,7 +289,11 @@ function ContainerCards({
             <div className={SPAN_ROWS}>
               <DatabaseDumpRow container={container} t={t} onSaved={onChanged} />
             </div>
-            <DumpScene on={dumpRuns(container)} stops={container.dbDataCoverage === "stopped"} />
+            <DumpScene
+              on={dumpRuns(container)}
+              stops={container.dbDataCoverage === "stopped"}
+              file={`database${dumpExt(container.dbEngine || container.dbSuggestedEngine)}`}
+            />
           </div>
         </Card>
       )}

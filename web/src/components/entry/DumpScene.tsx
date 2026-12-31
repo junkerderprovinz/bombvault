@@ -55,7 +55,17 @@ function SlotLabel({ y, mono = false, children }: { y: number; mono?: boolean; c
  * frame, and the stylesheet plays the way there as a loop. Without the dump
  * the picture stands still and shows the one restore point that is left.
  */
-export function DumpScene({ on, stops }: { on: boolean; /** The container is stopped while its files are read. */ stops: boolean }) {
+export function DumpScene({
+  on,
+  stops,
+  file,
+}: {
+  on: boolean;
+  /** The container is stopped while its files are read. */
+  stops: boolean;
+  /** The dump's file name on the picture. */
+  file: string;
+}) {
   const { t } = useT();
   const play = (name: string) => (on ? name : "");
 
@@ -117,7 +127,7 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
           <Slot y={58} lit={on} className="glim-dump-settle">
             <Kit name="sheet" x={206} y={58} width={13} />
             <SlotLabel y={58} mono>
-              database.sql
+              {file}
             </SlotLabel>
           </Slot>
           {!on && (
@@ -165,7 +175,7 @@ export function DumpScene({ on, stops }: { on: boolean; /** The container is sto
               fontSize="9.5"
               className="glim-dump-name fill-stone-text font-mono opacity-0"
             >
-              database.sql
+              {file}
             </text>
             <Caption className="glim-dump-say-dump opacity-0">{t("entry.dump.fromRunning")}</Caption>
             <Caption className="glim-dump-say-files opacity-0">{t("entry.dump.thenFiles")}</Caption>

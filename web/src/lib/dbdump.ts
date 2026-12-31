@@ -10,7 +10,21 @@ export const ENGINE_NAMES = {
   postgres: "PostgreSQL",
   mysql: "MySQL",
   mariadb: "MariaDB",
+  mongodb: "MongoDB",
+  redis: "Redis",
+  valkey: "Valkey",
 } as const;
+
+/** The extension of an engine's dumps, by the tool that reads them. */
+export function dumpExt(engine: DbEngine): string {
+  if (engine === "mongodb") return ".archive";
+  return engine === "redis" || engine === "valkey" ? ".rdb" : ".sql";
+}
+
+/** MySQL and MariaDB read a dump only on the major version it came from. */
+function needsSameMajor(engine: DbEngine): boolean {
+  return engine === "mysql" || engine === "mariadb";
+}
 
 const DB_DUMP_PREFIX = "dbdump:";
 
@@ -83,30 +97,31 @@ const IMPORT_REFUSED: Record<string, TranslationKey> = {
   version: "dbdump.importRefused.version",
   damaged: "dbdump.importRefused.damaged",
   notADump: "dbdump.importRefused.notADump",
+  noAnswer: "dbdump.importRefused.noAnswer",
+  replicaSet: "dbdump.importRefused.replicaSet",
 };
 
 /**
  * The sentence for a refused import, or null for a failure of another kind.
- * PostgreSQL reads a dump on the same or a newer major version, MySQL and
- * MariaDB only on the same one, so a version refusal says which applies.
+ * A version refusal says which versions of the engine read the dump.
  */
 export function importRefusedKey(code: string | undefined, engine: DbEngine): TranslationKey | null {
-  if (code === "version" && engine !== "postgres") return "dbdump.importRefused.versionSameMajor";
+  if (code === "version" && needsSameMajor(engine)) return "dbdump.importRefused.versionSameMajor";
   return IMPORT_REFUSED[code ?? ""] ?? null;
 }
 
 /**
  * The warning an image update carries for a database, or null for any other
- * container. A dump taken before the update helps on the new version only
- * where the engine reads an older dump, and MySQL and MariaDB do not across a
- * major version.
+ * container. Redis and Valkey carry none, because they read the files of any
+ * older version.
  */
 export function updateWarnKey(
   c: Pick<Container, "dbTier" | "dbEngine" | "dbDumpEngine" | "dbSuggestedEngine">
 ): TranslationKey | null {
   if (c.dbTier === "") return null;
   const engine = c.dbEngine || c.dbDumpEngine || c.dbSuggestedEngine;
-  return engine === "postgres" ? "dbdump.updateWarn" : "dbdump.updateWarnSameMajor";
+  if (engine === "redis" || engine === "valkey") return null;
+  return needsSameMajor(engine) ? "dbdump.updateWarnSameMajor" : "dbdump.updateWarn";
 }
 
 /**

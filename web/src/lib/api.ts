@@ -134,7 +134,7 @@ export interface ContainerChange {
 }
 
 /** The engines BombVault can dump; "" for a container that is not a database. */
-export type DbEngine = "" | "postgres" | "mysql" | "mariadb";
+export type DbEngine = "" | "postgres" | "mysql" | "mariadb" | "mongodb" | "redis" | "valkey";
 
 /** What the files backup of a database container is worth: taken while it was
  *  stopped, copied while the server ran, not taken at all, or undetermined. */
@@ -2063,7 +2063,7 @@ export function listDbDumps(
  * GET /api/containers/{name}/dbdumps/{id}/download streams one dump to the
  * browser. Used as a plain <a> link, like the flash download: the GET carries
  * the session cookie, and the server's Content-Disposition names the file, so a
- * sealed dump arrives as .sql.age.
+ * sealed dump arrives with .age behind its name.
  */
 export function dbDumpDownloadURL(name: string, id: string, source?: string, gz?: boolean): string {
   const path = `/api/containers/${encodeURIComponent(name)}/dbdumps/${encodeURIComponent(id)}/download`;
