@@ -166,7 +166,11 @@ export function FolderAddForm({
     }
   }
 
-  const named = (key: TranslationKey) => t(key).replaceAll("{name}", program?.name ?? "");
+  const named = (key: TranslationKey) =>
+    t(key)
+      .replaceAll("{name}", program?.name ?? "")
+      .replace("{browse}", t("folder.browseTitle"))
+      .replace("{folder}", t("backups.add.folder"));
 
   const body = (
     <>

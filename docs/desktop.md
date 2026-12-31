@@ -79,13 +79,13 @@ A program keeps each user's data in a profile. If one of its profiles is in anot
 
 ### All other programs {#programs-other}
 
-BombVault finds the other programs by the name of their folder or in the list of [Mackup](https://github.com/lra/mackup). Nobody has tried a restore with them yet, and the form says so. Check that the folder is the right one before you click **Create**.
+BombVault finds the other programs by the name of their folder or in the list of [Mackup](https://github.com/lra/mackup). Nobody has tried a restore with them yet, and the form says so. Check that the folder belongs to the program before you click **Create**.
 
-- **Windows:** everything in the list of installed apps that has a folder or an entry in the Start menu, and apps from the Microsoft Store. If BombVault finds no folder, choose it yourself. Most are in your user folder under `AppData\Roaming` or `AppData\Local`, named after the program or its maker.
+- **Windows:** everything in the list of installed apps that has a folder or an entry in the Start menu, and apps from the Microsoft Store. If BombVault finds no folder, choose it with **Browse folders**. Most are in your user folder under `AppData\Roaming` or `AppData\Local`, named after the program or its maker.
 - **macOS:** the programs in Mackup's list. Apps that keep their data in `Library/Containers` are not offered.
 - **Linux:** the programs in Mackup's list, Flatpaks and Snaps. A Snap keeps part of its data in a folder numbered by version. After an update of the Snap, restored settings may be in the folder of the older version.
 
-For these programs BombVault only leaves out caches and lock files. It cannot tell if one is open, so close it before each backup and before a restore. If BombVault knows other places the program keeps something in, the form names them. Saved passwords and sign-ins may not work on another computer.
+For these programs BombVault only leaves out caches and lock files. It cannot tell if one is open, so close it before each backup, or files in use may be missing or incomplete. Close it before a restore too, also if it only runs in the background. Otherwise it may overwrite the restored files. If the program keeps more in other places BombVault knows, the form names them. Add those afterwards with **One folder**. Saved passwords and sign-ins may not work on another computer.
 
 A folder that several programs use, such as `.ssh` in your home folder, is not offered here. Add it with **One folder**.
 

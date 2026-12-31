@@ -79,13 +79,13 @@ Ein Programm legt die Daten jedes Benutzers in einem Profil ab. Liegt eins der P
 
 ### Alle anderen Programme {#programs-other}
 
-Die anderen Programme findet BombVault am Namen ihres Ordners oder in der Liste von [Mackup](https://github.com/lra/mackup). Das Wiederherstellen hat bei ihnen noch niemand ausprobiert, und das steht auch im Formular. Schau nach, ob der Ordner stimmt, bevor du auf **Anlegen** klickst.
+Die anderen Programme findet BombVault am Namen ihres Ordners oder in der Liste von [Mackup](https://github.com/lra/mackup). Das Wiederherstellen hat bei ihnen noch niemand ausprobiert, und das steht auch im Formular. Schau nach, ob der Ordner zum Programm gehört, bevor du auf **Anlegen** klickst.
 
-- **Windows:** alles aus der Liste der installierten Apps, was einen Ordner oder einen Eintrag im Startmenü hat, und Apps aus dem Microsoft Store. Findet BombVault keinen Ordner, wählst du ihn selbst. Die meisten liegen in deinem Benutzerordner unter `AppData\Roaming` oder `AppData\Local` und heißen wie das Programm oder der Hersteller.
+- **Windows:** alles aus der Liste der installierten Apps, was einen Ordner oder einen Eintrag im Startmenü hat, und Apps aus dem Microsoft Store. Findet BombVault keinen Ordner, wählst du ihn mit **Ordner durchsuchen** aus. Die meisten liegen in deinem Benutzerordner unter `AppData\Roaming` oder `AppData\Local` und heißen wie das Programm oder der Hersteller.
 - **macOS:** die Programme aus der Liste von Mackup. Apps, die ihre Daten in `Library/Containers` speichern, sind nicht dabei.
 - **Linux:** die Programme aus der Liste von Mackup, Flatpaks und Snaps. Ein Snap speichert einen Teil seiner Daten in einem Ordner mit der Nummer der Version. Nach einem Update des Snaps liegen wiederhergestellte Einstellungen vielleicht noch im Ordner der älteren Version.
 
-Bei diesen Programmen lässt BombVault nur Zwischenspeicher und Sperrdateien weg. Ob eins offen ist, merkt es nicht. Schließ das Programm deshalb vor jeder Sicherung und vor dem Wiederherstellen. Kennt BombVault weitere Orte, an denen das Programm etwas speichert, stehen sie im Formular. Gespeicherte Passwörter und Anmeldungen funktionieren auf einem anderen Computer vielleicht nicht.
+Bei diesen Programmen lässt BombVault nur Zwischenspeicher und Sperrdateien weg. Ob eins offen ist, merkt es nicht. Schließ das Programm deshalb vor jeder Sicherung, denn offene Dateien können fehlen oder unvollständig sein. Schließ es auch vor dem Wiederherstellen, selbst wenn es nur im Hintergrund läuft. Sonst überschreibt es vielleicht die wiederhergestellten Dateien. Kennt BombVault weitere Orte, an denen das Programm etwas speichert, stehen sie im Formular. Füg sie danach über **Einen Ordner** hinzu. Gespeicherte Passwörter und Anmeldungen funktionieren auf einem anderen Computer vielleicht nicht.
 
 Ein Ordner, den mehrere Programme nutzen, fehlt in der Auswahl, zum Beispiel `.ssh` in deinem persönlichen Ordner. Füg ihn über **Einen Ordner** hinzu.
 

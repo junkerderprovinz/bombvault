@@ -170,8 +170,10 @@ describe("one program", () => {
     await press(tile("VLC Snap"));
     expect(said("backups.add.programUntried", "VLC Snap")).toBeTruthy();
     expect(said("backups.add.programSet", "VLC Snap")).toBeNull();
-    const [before] = en["backups.add.programAlso"].replaceAll("{name}", "VLC Snap").split("{folders}");
-    expect(screen.getByText((text) => text.startsWith(before)).textContent).toContain("/home/ada/.vlcrc");
+    const [before, after] = en["backups.add.programAlso"].replaceAll("{name}", "VLC Snap").replace("{folder}", en["backups.add.folder"]).split("{folders}");
+    const also = screen.getByText((text) => text.startsWith(before)).textContent;
+    expect(also).toContain("/home/ada/.vlcrc");
+    expect(also).toContain(after);
     expect(await create()).toMatchObject({ path: vlc.path, excludes: vlc.excludes, program: "snap:vlc" });
 
     await press(screen.getByRole("button", { name: en["common.back"] }));
@@ -184,7 +186,7 @@ describe("one program", () => {
     await open([git, { ...git, id: "app:zip", name: "7-Zip" }]);
     await press(choice());
     await press(tile("Git"));
-    expect(said("backups.add.programNoFolder", "Git")).toBeTruthy();
+    expect(screen.getByText(en["backups.add.programNoFolder"].replace("{name}", "Git").replace("{browse}", en["folder.browseTitle"]))).toBeTruthy();
     expect(said("backups.add.programUntried", "Git")).toBeNull();
     expect(screen.getByRole<HTMLButtonElement>("button", { name: en["dest.folder.create"] }).disabled).toBe(true);
   });
