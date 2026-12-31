@@ -76,7 +76,7 @@ If the project folder cannot be restored, the containers come back but stay stop
 
 ## Where files land {#folders}
 
-**Settings > Restore > Restore folders** sets the **Default restore folder**, with an exception per section if you like. BombVault refuses a folder that is not on mounted storage, because on Unraid it would be gone after a reboot.
+**Settings > Restore > Restore folders** sets the **Default restore folder**, with an exception per section if you like. Until you choose one, files usually land beside your backups, in a folder named `restore`. BombVault refuses a folder that is not on mounted storage, because on Unraid it would be gone after a reboot.
 
 ## More ways to restore {#page}
 

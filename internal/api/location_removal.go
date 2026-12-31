@@ -347,6 +347,7 @@ func (h *Handler) moveFolders(move folderMove) (store.Settings, error) {
 			}
 			*field = m[1]
 		}
+		restoreBesideBackups(cur, h.cfg.HostMountRoot)
 		return nil
 	})
 }

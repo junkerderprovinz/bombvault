@@ -4577,6 +4577,12 @@ CREATE TABLE IF NOT EXISTS database_listings (
 		alreadySatisfied: columnPresent("android_settings", "check_percent"),
 		sql:              `ALTER TABLE android_settings ADD COLUMN check_percent INTEGER NOT NULL DEFAULT 5;`,
 	},
+	{
+		version:          androidChecksMigration + 8,
+		name:             "settings_restore_folder_chosen",
+		alreadySatisfied: columnPresent("settings", "restore_folder_chosen"),
+		sql:              `ALTER TABLE settings ADD COLUMN restore_folder_chosen INTEGER NOT NULL DEFAULT 0;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

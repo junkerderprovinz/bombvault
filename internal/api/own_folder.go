@@ -501,6 +501,7 @@ func (s *Service) switchOwnFolder(ctx context.Context, step ownFolderStep) (stor
 			return errOwnFolderChanged
 		}
 		setDomainPath(st, step.Domain, step.path)
+		restoreBesideBackups(st, s.cfg.HostMountRoot)
 		// An off-site field there would copy the section onto its own folder,
 		// whichever copy row it describes.
 		if s.samePlace(offsiteRepoFromSettings(step.Domain, *st), step.path) {

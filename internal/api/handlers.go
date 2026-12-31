@@ -3524,7 +3524,10 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		cur.FilesPath = v.FilesPath
 		cur.ZFSPath = v.ZFSPath
 		cur.FillSectionPaths(h.svc.sectionRoot())
-		cur.RestoreFolder = v.RestoreFolder
+		if v.RestoreFolder != cur.RestoreFolder {
+			cur.RestoreFolder, cur.RestoreFolderChosen = v.RestoreFolder, true
+		}
+		restoreBesideBackups(cur, h.cfg.HostMountRoot)
 		applyRestoreFolders(cur, v)
 		applyOffsiteSettings(cur, v)
 		pinLinkedPrimaries(cur, linked)

@@ -32,6 +32,9 @@ type Settings struct {
 	// RestoreFolder pre-fills the restore-to-folder picker. Like the backup
 	// paths it is relative to the host mount.
 	RestoreFolder string
+	// RestoreFolderChosen records that somebody picked RestoreFolder. Until then
+	// it moves beside the backups when they leave ServerSectionRoot.
+	RestoreFolderChosen bool
 	// RestoreFolderPerSection gives every section a subfolder of RestoreFolder
 	// named after it.
 	RestoreFolderPerSection bool
@@ -375,7 +378,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		       restore_folder_per_section, restore_folder_overrides,
 		       no_offsite_by_choice, export_credentials,
 		       copies_on, copies_every_days, copies_at, copies_keep, copies_folder,
-		       stacks_together, include_new_containers
+		       stacks_together, include_new_containers, restore_folder_chosen
 		FROM settings WHERE id = 1`)
 
 	var s Settings
@@ -424,7 +427,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		&restorePerSection, &s.RestoreFolderOverrides,
 		&noOffsiteByChoice, &exportCredentials,
 		&s.Copies.On, &s.Copies.EveryDays, &s.Copies.At, &s.Copies.Keep, &s.Copies.Folder,
-		&s.StacksTogether, &s.IncludeNewContainers,
+		&s.StacksTogether, &s.IncludeNewContainers, &s.RestoreFolderChosen,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Settings{}, fmt.Errorf("settings row missing: run Migrate first")
@@ -653,7 +656,8 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		  copies_keep                  = ?,
 		  copies_folder                = ?,
 		  stacks_together              = ?,
-		  include_new_containers       = ?
+		  include_new_containers       = ?,
+		  restore_folder_chosen        = ?
 		WHERE id = 1`,
 		boolInt(s.EncryptionEnabled),
 		boolInt(s.ContainersEnabled),
@@ -715,7 +719,7 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		boolInt(s.NoOffsiteByChoice),
 		boolInt(s.ExportCredentials),
 		boolInt(s.Copies.On), s.Copies.EveryDays, s.Copies.At, s.Copies.Keep, s.Copies.Folder,
-		boolInt(s.StacksTogether), boolInt(s.IncludeNewContainers),
+		boolInt(s.StacksTogether), boolInt(s.IncludeNewContainers), boolInt(s.RestoreFolderChosen),
 	)
 	if err != nil {
 		return fmt.Errorf("UpdateSettings: %w", err)

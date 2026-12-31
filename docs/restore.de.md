@@ -76,7 +76,7 @@ Lässt sich der Projektordner nicht wiederherstellen, kommen die Container zurü
 
 ## Wo die Dateien landen {#folders}
 
-Unter **Einstellungen > Wiederherstellung > Ordner für Wiederherstellungen** legst du den **Standardordner für Wiederherstellungen** fest, auf Wunsch mit einer Ausnahme je Bereich. BombVault lehnt Ordner ab, die nicht auf eingehängtem Speicher liegen, denn auf Unraid wären sie nach einem Neustart weg.
+Unter **Einstellungen > Wiederherstellung > Ordner für Wiederherstellungen** legst du den **Standardordner für Wiederherstellungen** fest, auf Wunsch mit einer Ausnahme je Bereich. Solange du keinen wählst, landen die Dateien meist neben deinen Sicherungen, im Ordner `restore`. BombVault lehnt Ordner ab, die nicht auf eingehängtem Speicher liegen, denn auf Unraid wären sie nach einem Neustart weg.
 
 ## Weitere Wege {#page}
 

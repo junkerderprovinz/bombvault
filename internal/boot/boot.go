@@ -69,6 +69,9 @@ func OpenStore(cfg config.Config) (*store.Repo, error) {
 	} else if len(filled) > 0 {
 		log.Printf("main: %s had no storage location and now write to their default folder", strings.Join(filled, ", "))
 	}
+	if err := api.SettleRestoreFolder(st, cfg.HostMountRoot); err != nil {
+		log.Printf("main: putting the restore folder beside the backups: %v", err)
+	}
 
 	if err := api.ResetSignInsAfterConfigRestore(st, cfg.DataDir, time.Now()); err != nil {
 		_ = db.Close()
