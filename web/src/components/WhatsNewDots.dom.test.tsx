@@ -180,8 +180,20 @@ describe("a change on the page", () => {
     expect(dotOf("browser-mail")).not.toBeNull();
   });
 
+  it("has no dot in the desktop app on the way to a settings page that app leaves out", async () => {
+    const left = (change: { page?: string }) => /^\/settings\/(general|schedules|snapshots|integrations|apps|instances)$/.test(change.page ?? "");
+    await act(async () => markSeen(CHANGES.filter((c) => !left(c)).map((c) => c.id)));
+    await renderAt("/backups", <div />);
+    expect(wayDots()).toHaveLength(1);
+
+    cleanup();
+    localStorage.setItem("bv-platform", "desktop");
+    await renderAt("/backups", <div />);
+    expect(dots()).toEqual([]);
+  });
+
   it("has no dot in the desktop app for an element only a server shows, nor on the way to it", async () => {
-    await act(async () => markSeen(CHANGES.map((c) => c.id).filter((id) => id !== "more-dumps")));
+    await act(async () => markSeen(CHANGES.map((c) => c.id).filter((id) => id !== "start-test-dump")));
     await renderAt("/backups", <div />);
     expect(wayDots()).toHaveLength(1);
 

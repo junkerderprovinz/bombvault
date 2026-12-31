@@ -84,7 +84,6 @@ export const RELEASES: Release[] = [
         page: "/settings/general",
         where: ["nav.settings", "settings.tab.general"],
         way: ["/settings", "/settings/general"],
-        server: true,
         text: "whatsNew.moreDumps",
       },
       // Start test shows under Trial restore once that is on.

@@ -16,6 +16,7 @@ import { isDesktopApp } from "../lib/usePlatform";
 import { useTipBubble } from "../lib/useTipBubble";
 import { placed, type PlacedChange, type WayStep } from "../lib/whatsNew";
 import { markAbsent, markSeen, useWhatsNew } from "../lib/whatsNewStore";
+import { hasPage } from "../pages/settings/settingsPages";
 
 /** How long a page may take to draw a change or the way to it before the
  *  change counts as absent. A page that draws it later brings it back. */
@@ -211,7 +212,8 @@ export function WhatsNewDots() {
     () =>
       unseen
         .filter(placed)
-        .filter((change) => (isDesktop || !change.wide) && (!change.app || inApp()) && (isDesktopApp() ? !change.server : !change.desktop)),
+        .filter((change) => (isDesktop || !change.wide) && (!change.app || inApp()) && (isDesktopApp() ? !change.server : !change.desktop))
+        .filter((change) => hasPage(change.page, isDesktopApp())),
     [isDesktop, unseen]
   );
   const [spots, setSpots] = useState<Spot[]>([]);
