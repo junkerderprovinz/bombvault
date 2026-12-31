@@ -196,21 +196,23 @@ function PlanStatus({ plan, disabled, onWithdraw }: { plan: PhonePlan; disabled:
   const ago = (at: number) => relativeTime(t, at);
   return (
     <div className="empty:hidden" role="status">
-      <Rows>
-        {wanted ? (
-          <SettingRow label={t("phonePlan.waiting")} hint={t("phonePlan.waitingHint")} note={ago(wanted.at)}>
-            <Button label={t("phonePlan.withdraw")} labelKey="phonePlan.withdraw" tone="neutral" disabled={disabled} onClick={onWithdraw} />
-          </SettingRow>
-        ) : (
-          outcome && (
-            <SettingRow
-              label={t(outcome.result === "taken" ? "phonePlan.taken" : (REFUSED_KEY[outcome.reason ?? ""] ?? "phonePlan.refused"))}
-              note={ago(outcome.at)}
-            />
-          )
-        )}
-        {needs.length > 0 && <SettingRow label={t("phonePlan.needs").replace("{list}", () => new Intl.ListFormat(lang, { type: "conjunction" }).format(needs))} />}
-      </Rows>
+      {(wanted || outcome || needs.length > 0) && (
+        <Rows>
+          {wanted ? (
+            <SettingRow label={t("phonePlan.waiting")} hint={t("phonePlan.waitingHint")} note={ago(wanted.at)}>
+              <Button label={t("phonePlan.withdraw")} labelKey="phonePlan.withdraw" tone="neutral" disabled={disabled} onClick={onWithdraw} />
+            </SettingRow>
+          ) : (
+            outcome && (
+              <SettingRow
+                label={t(outcome.result === "taken" ? "phonePlan.taken" : (REFUSED_KEY[outcome.reason ?? ""] ?? "phonePlan.refused"))}
+                note={ago(outcome.at)}
+              />
+            )
+          )}
+          {needs.length > 0 && <SettingRow label={t("phonePlan.needs").replace("{list}", () => new Intl.ListFormat(lang, { type: "conjunction" }).format(needs))} />}
+        </Rows>
+      )}
     </div>
   );
 }

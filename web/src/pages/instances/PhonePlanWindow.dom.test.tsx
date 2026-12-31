@@ -111,6 +111,11 @@ it("shows the plans of the phone and when it last got in touch", async () => {
   expect(button(en["settings.save"]).disabled).toBe(true);
 });
 
+it("keeps the status line empty while the phone has nothing to report", async () => {
+  await open();
+  expect(within(screen.getByRole("dialog")).getByRole("status").childElementCount).toBe(0);
+});
+
 it("changes how many hours lie between two runs", async () => {
   await open();
   await press(screen.getByRole("button", { name: /Photos/ }));
