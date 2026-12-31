@@ -96,7 +96,7 @@ const RULES: Rule[] = [
   // Backups and restores, the app's own verbs, before anything generic.
   [/backupNow|backupAll|backupSelected|runNow/i, () => <IconBackupNow />],
   // Undo takes back the step just made, which is not a restore of a backup.
-  [/undo/i, () => <IconUndo />],
+  [/undo|\.withdraw$/i, () => <IconUndo />],
   // Checking again is a retry. Above the restore rule, which every
   // restoreCheck key would otherwise match, and the pairing rule.
   [/\.recheck$|checkAgain/i, () => <IconRetry />],
