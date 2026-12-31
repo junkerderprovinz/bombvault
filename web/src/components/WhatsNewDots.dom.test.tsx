@@ -179,6 +179,51 @@ describe("a change on the page", () => {
     await renderAt("/backups", programs);
     expect(dotOf("browser-mail")).not.toBeNull();
   });
+
+  it("has no dot in the desktop app on the way to a settings page that app leaves out", async () => {
+    const left = (change: { page?: string }) => /^\/settings\/(general|schedules|snapshots|integrations|apps|instances)$/.test(change.page ?? "");
+    await act(async () => markSeen(CHANGES.filter((c) => !left(c)).map((c) => c.id)));
+    await renderAt("/backups", <div />);
+    expect(wayDots()).toHaveLength(1);
+
+    cleanup();
+    localStorage.setItem("bv-platform", "desktop");
+    await renderAt("/backups", <div />);
+    expect(dots()).toEqual([]);
+  });
+
+  it("has no dot in the desktop app for an element only a server shows, nor on the way to it", async () => {
+    await act(async () => markSeen(CHANGES.map((c) => c.id).filter((id) => id !== "start-test-dump")));
+    await renderAt("/backups", <div />);
+    expect(wayDots()).toHaveLength(1);
+
+    cleanup();
+    localStorage.setItem("bv-platform", "desktop");
+    await renderAt("/backups", <div />);
+    expect(dots()).toEqual([]);
+  });
+});
+
+describe("the plan of a phone, changed from the server", () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] }));
+  afterEach(() => void vi.useRealTimers());
+
+  it("has a dot on the way until the Instances page has shown no phone", async () => {
+    await act(async () => markSeen(CHANGES.map((c) => c.id).filter((id) => id !== "phone-plan-from-server")));
+    await renderAt("/backups", <div />);
+    expect(wayDots()).toHaveLength(1);
+
+    cleanup();
+    await renderAt("/instances", <div />);
+    await act(async () => void vi.advanceTimersByTime(5000));
+    cleanup();
+    await renderAt("/backups", <div />);
+    expect(dots()).toEqual([]);
+
+    cleanup();
+    await renderAt("/instances", <span data-new="phone-plan-from-server">Schedule and selection</span>);
+    expect(dotOf("phone-plan-from-server")).not.toBeNull();
+  });
 });
 
 describe("a change elsewhere", () => {

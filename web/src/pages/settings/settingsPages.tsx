@@ -75,6 +75,12 @@ export const SETTINGS_PAGES: SettingsPageDef[] = [
 // settings of a server's instances.
 const NOT_ON_DESKTOP = new Set<SettingsPageId>(["general", "schedules", "snapshots", "integrations", "apps", "instances"]);
 
+/** hasPage tells whether the settings page at path is there, which every other
+ *  path is too. */
+export function hasPage(path: string, desktop: boolean): boolean {
+  return !desktop || ![...NOT_ON_DESKTOP].some((id) => path === `/settings/${id}`);
+}
+
 /** shownPages are the pages Settings offers, all of them on a server. In the
  *  desktop app a page that holds something else there carries its own name. */
 export function shownPages<P extends SettingsPageDef>(pages: readonly P[], desktop: boolean): P[] {

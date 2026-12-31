@@ -15,7 +15,7 @@ const { CHANGES, RELEASES } = await import("../../lib/whatsNew");
 const { beginWhatsNew, openWhatsNew, useWhatsNew } = await import("../../lib/whatsNewStore");
 const { WhatsNewHost } = await import("./WhatsNew");
 
-const CLOSED = ["instance-address", "node-copy-onward"];
+const CLOSED = ["instance-address", "node-copy-onward", "phone-plan-from-server"];
 
 function Count() {
   return <output data-testid="count">{useWhatsNew().unseen.length}</output>;

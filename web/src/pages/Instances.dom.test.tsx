@@ -1103,6 +1103,19 @@ describe("a paired phone", () => {
     expect(within(card("m1")).queryByRole("button", { name: en["phonePlan.open"] })).toBeNull();
   });
 
+  it("marks the button for its schedule and selection, and a page without a phone marks nothing for it", async () => {
+    await renderPage();
+    const marked = () => document.querySelectorAll('[data-new="phone-plan-from-server"]');
+    expect(marked()).toHaveLength(1);
+    expect(marked()[0].contains(within(card("m3")).getByRole("button", { name: en["phonePlan.open"] }))).toBe(true);
+
+    cleanup();
+    members = [M1];
+    peers = [peer({})];
+    await renderPage();
+    expect(marked()).toHaveLength(0);
+  });
+
   it("forgets the key pinned for it on the second click, so the phone pins its own on its next call", async () => {
     await renderPage();
     const phone = card("m3");

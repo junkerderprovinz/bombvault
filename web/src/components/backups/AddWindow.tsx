@@ -101,7 +101,12 @@ export function AddWindow({
     choices.push({
       id: "program",
       label: t("backups.add.program"),
-      glyph: <IconTabApps />,
+      // The entry itself carries another change, so this dot stands on the icon.
+      glyph: (
+        <span data-new="nearly-all-programs" className="flex">
+          <IconTabApps />
+        </span>
+      ),
       reason: programs.length > 0 ? undefined : t(preset ? "backups.add.programNone" : "folder.loading"),
       newId: "browser-mail",
       onSelect: () => setKind("program"),

@@ -52,6 +52,7 @@ export function GeneralPage() {
           shakeNonce={domainToggleShake.dbDumpsEnabled}
           pulseNonce={fieldPulse.dbDumpsEnabled}
           hueIndex={1}
+          newId="more-dumps"
         />
       )}
       {server && (
