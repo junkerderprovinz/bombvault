@@ -167,7 +167,7 @@ func TestAMemberChecksASharedRepositoryWithoutALock(t *testing.T) {
 		m := restic.Mode{Host: ownHost, Sharing: c.sharing}
 		for name, args := range map[string][]string{
 			"check": restic.CheckArgs("/repo", m),
-			"data":  restic.CheckDataArgs("/repo", 5, m),
+			"data":  restic.CheckDataArgs("/repo", restic.Sample{Percent: 5}, m),
 		} {
 			if got := slices.Contains(args, "--no-lock"); got != c.noLock {
 				t.Errorf("sharing %v, %s: %v, want --no-lock %v", c.sharing, name, args, c.noLock)

@@ -184,7 +184,7 @@ func (s *Service) placesOf(run androidRun) []string {
 
 func (s *Service) readAndroidBackups(ctx context.Context, repo string, percent int, mode restic.Mode) (err error) {
 	defer s.recoverOperation("check", &err, nil)
-	return s.retryAfterUnlock(ctx, repo, mode, func() error { return s.engine.CheckData(ctx, repo, percent, mode) })
+	return s.retryAfterUnlock(ctx, repo, mode, func() error { return s.checkNextPart(ctx, repo, percent, mode) })
 }
 
 // androidCheckView is the last check of a place that came to a result.

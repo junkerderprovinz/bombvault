@@ -329,7 +329,7 @@ func (s *Service) pruneShared(ctx context.Context, sr store.SharedRepo, u store.
 		return report
 	}
 	report.Checked = true
-	if err := s.retryAfterUnlock(ctx, dest, mode, func() error { return s.engine.CheckData(ctx, dest, max(u.CheckSubset, 1), mode) }); err != nil {
+	if err := s.retryAfterUnlock(ctx, dest, mode, func() error { return s.checkNextPart(ctx, dest, u.CheckSubset, mode) }); err != nil {
 		report.CheckError = scrubError(err)
 	}
 	return report

@@ -5421,7 +5421,7 @@ const ms: Partial<Translations> = {
   "verify.autoChecks": "Semakan automatik",
   "verify.trialRestore": "Pemulihan percubaan",
   "verify.trialRestoreHint": "Membaca sampel sandaran tempatan anda secara berkala dan menyemak sama ada terdapat kerosakan. “Mati” mematikannya.",
-  "verify.subsetPctHint": "Berapa banyak pek data yang dibaca dan diperiksa oleh setiap pemulihan percubaan. Lebih banyak bermakna lebih teliti dan lebih lama.",
+  "verify.subsetPctHint": "Berapa banyak pek data yang dibaca dan diperiksa oleh setiap pemulihan percubaan. Setiap larian mengambil bahagian seterusnya, jadi pada 5% setiap bahagian telah dibaca sekali selepas 20 larian. Dengan kadar yang tidak membahagi 100 dengan tepat, seperti 30%, setiap larian memilih pek secara rawak. Lebih banyak bermakna lebih teliti dan lebih lama.",
   "verify.steps.title": "Apa yang dilakukan oleh satu pemulihan percubaan",
   "verify.steps.read": "Membaca {n}% data yang disandarkan",
   "verify.steps.damage": "Memeriksa sama ada data itu rosak",

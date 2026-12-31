@@ -128,7 +128,7 @@ type repoLock struct {
 // readLocks reads the finished locks of repo without taking one. A lock that
 // is released before it is read, or does not parse, is left out.
 func (r Restic) readLocks(ctx context.Context, repo string, m Mode) ([]repoLock, error) {
-	out, err := r.run(ctx, lockArgs(repo, m, "list", "locks"), m)
+	out, err := r.run(ctx, noLockArgs(repo, m, "list", "locks"), m)
 	if err != nil {
 		return nil, fmt.Errorf("list locks: %w", err)
 	}
@@ -137,7 +137,7 @@ func (r Restic) readLocks(ctx context.Context, repo string, m Mode) ([]repoLock,
 		if !lockIDRe.MatchString(id) {
 			continue
 		}
-		raw, err := r.run(ctx, lockArgs(repo, m, "cat", "lock", id), m)
+		raw, err := r.run(ctx, noLockArgs(repo, m, "cat", "lock", id), m)
 		if err != nil {
 			continue
 		}
@@ -161,8 +161,8 @@ func removeLocks(repo string, ids []string) error {
 	return errors.Join(errs...)
 }
 
-// lockArgs reads the lock list without taking a lock of its own.
-func lockArgs(repo string, m Mode, cmd ...string) []string {
+// noLockArgs runs a reading command without taking a lock.
+func noLockArgs(repo string, m Mode, cmd ...string) []string {
 	args := repoFlag(repo, m)
 	args = append(args, "--no-lock")
 	args = append(args, cmd...)

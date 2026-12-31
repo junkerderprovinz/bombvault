@@ -5736,12 +5736,13 @@ type fakeResticEngine struct {
 	forgetPolicyErr error
 	pruneErr        error // when set, the manual (no-policy) Prune call fails
 	// onPrune runs inside Prune, so a test can stop BombVault while one runs.
-	onPrune        func()
-	checkErr       error
-	checkDataRepos []string // repo of each CheckData (drill) call
-	checkDataPct   []int    // subset percent of each CheckData call
-	checkDataErr   error    // returned by CheckData (drill outcome)
-	unlockErr      error
+	onPrune          func()
+	checkErr         error
+	checkDataRepos   []string // repo of each CheckData (drill) call
+	checkDataSamples []restic.Sample
+	checkDataErr     error // returned by CheckData (drill outcome)
+	nextSampleErr    error
+	unlockErr        error
 	// previewItems is what RestorePreview reports for a step, by its target;
 	// previewSteps records every step it ran and previewHook replaces it.
 	previewItems map[string][]restic.PreviewItem
@@ -6309,16 +6310,23 @@ func (f *fakeResticEngine) Check(ctx context.Context, repo string, m restic.Mode
 	return f.checkErr
 }
 
-func (f *fakeResticEngine) CheckData(ctx context.Context, repo string, subsetPercent int, m restic.Mode) error {
+func (f *fakeResticEngine) CheckData(ctx context.Context, repo string, sample restic.Sample, m restic.Mode) error {
 	f.maintCtxErrs = append(f.maintCtxErrs, ctx.Err())
 	f.checkDataRepos = append(f.checkDataRepos, repo)
 	f.checkDataModes = append(f.checkDataModes, m)
-	f.checkDataPct = append(f.checkDataPct, subsetPercent)
+	f.checkDataSamples = append(f.checkDataSamples, sample)
 	f.callLog = append(f.callLog, "CheckData")
 	if f.duringCheckData != nil {
 		f.duringCheckData()
 	}
 	return f.checkDataErr
+}
+
+func (f *fakeResticEngine) NextSample(_ context.Context, _ string, last restic.Sample, _ restic.Mode) (restic.Sample, error) {
+	if f.nextSampleErr != nil {
+		return restic.Sample{}, f.nextSampleErr
+	}
+	return restic.Sample{Percent: last.Percent, Part: last.Part%last.Parts() + 1}, nil
 }
 
 func (f *fakeResticEngine) Unlock(ctx context.Context, repo string, removeAll bool, m restic.Mode) error {
@@ -6508,8 +6516,8 @@ func TestRunRestoreDrillRecordsResult(t *testing.T) {
 	if len(eng.checkDataRepos) != 1 {
 		t.Fatalf("expected exactly one CheckData call, got %v", eng.checkDataRepos)
 	}
-	if len(eng.checkDataPct) != 1 || eng.checkDataPct[0] != 5 {
-		t.Fatalf("expected the default 5%% subset, got %v", eng.checkDataPct)
+	if len(eng.checkDataSamples) != 1 || eng.checkDataSamples[0].Percent != 5 {
+		t.Fatalf("expected the default 5%% subset, got %v", eng.checkDataSamples)
 	}
 	// The result is persisted and readable via LatestDrill.
 	latest, found, err := svc.LatestDrill("containers", "local")
@@ -6550,6 +6558,100 @@ func TestTheScheduledCheckReadsARemoteRepositoryOnlyWithTheOffsiteTrialRestore(t
 			}
 		})
 	}
+}
+
+// wantSamples compares the samples the checks read, in restic's own spelling.
+func wantSamples(t *testing.T, eng *fakeResticEngine, want ...string) {
+	t.Helper()
+	var got []string
+	for _, s := range eng.checkDataSamples {
+		got = append(got, s.String())
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("read %v, want %v", got, want)
+	}
+}
+
+func TestTheCheckMovesToTheNextPartOnlyAfterAGoodOne(t *testing.T) {
+	eng := &fakeResticEngine{snaps: []restic.Snapshot{{ID: "aaaa1111bbbb2222"}}}
+	svc := initRepoSvc(t, eng)
+	check := func(scheduled bool) {
+		t.Helper()
+		_, err := svc.RunRestoreDrill(context.Background(), "containers", "local", "subset", scheduled)
+		if (err != nil) != (eng.checkDataErr != nil) {
+			t.Fatal(err)
+		}
+	}
+	check(true)
+	check(false)
+	eng.checkDataErr = errors.New("pack damaged")
+	check(true)
+	check(false)
+	eng.checkDataErr = nil
+	check(true)
+	check(true)
+	wantSamples(t, eng, "1/20", "2/20", "3/20", "3/20", "3/20", "4/20")
+}
+
+func TestEachPercentageKeepsItsOwnTurn(t *testing.T) {
+	eng := &fakeResticEngine{snaps: []restic.Snapshot{{ID: "aaaa1111bbbb2222"}}}
+	svc, st := initRepoSvcWithStore(t, eng)
+	for _, pct := range []int{5, 5, 10, 30, 60, 100, 5} {
+		s := mustSettings(t, st)
+		s.DrillsSubsetPct = pct
+		if err := st.UpdateSettings(s); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := svc.RunRestoreDrill(context.Background(), "containers", "local", "subset", false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wantSamples(t, eng, "1/20", "2/20", "1/10", "30%", "60%", "100%", "3/20")
+}
+
+func TestLookingAtACloudRepositoryKeepsItsTurn(t *testing.T) {
+	eng := &fakeResticEngine{snaps: []restic.Snapshot{{ID: "aaaa1111bbbb2222"}}}
+	svc, st := initRepoSvcWithStore(t, eng)
+	s := mustSettings(t, st)
+	s.ContainersPath = "s3:s3.example.com/bucket/containers"
+	s.OffsiteDrillsEnabled = false
+	if err := st.UpdateSettings(s); err != nil {
+		t.Fatal(err)
+	}
+	for _, scheduled := range []bool{true, false, true, false} {
+		if _, err := svc.RunRestoreDrill(context.Background(), "containers", "local", "subset", scheduled); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wantSamples(t, eng, "1/20", "2/20")
+}
+
+func TestSectionsThatShareARepositoryShareItsTurn(t *testing.T) {
+	eng := &fakeResticEngine{snaps: []restic.Snapshot{{ID: "aaaa1111bbbb2222"}}}
+	svc, st := initRepoSvcWithStore(t, eng)
+	s := mustSettings(t, st)
+	s.FlashPath = s.ContainersPath
+	if err := st.UpdateSettings(s); err != nil {
+		t.Fatal(err)
+	}
+	for _, domain := range []string{"containers", "flash", "containers"} {
+		if _, err := svc.RunRestoreDrill(context.Background(), domain, "local", "subset", true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wantSamples(t, eng, "1/20", "2/20", "3/20")
+}
+
+func TestACheckThatCannotListThePacksReadsARandomSample(t *testing.T) {
+	eng := &fakeResticEngine{snaps: []restic.Snapshot{{ID: "aaaa1111bbbb2222"}}, nextSampleErr: errors.New("listing timed out")}
+	svc := initRepoSvc(t, eng)
+	for range 2 {
+		if _, err := svc.RunRestoreDrill(context.Background(), "containers", "local", "subset", true); err != nil {
+			t.Fatal(err)
+		}
+		eng.nextSampleErr = nil
+	}
+	wantSamples(t, eng, "5%", "1/20")
 }
 
 // TestRunRestoreDrillNoBackups pins that a repo with no snapshots yields a clear

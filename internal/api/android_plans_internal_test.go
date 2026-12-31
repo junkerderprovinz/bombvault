@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
@@ -138,7 +139,7 @@ func TestACleanUpPlanDeletesOnlyTheBackupsOfRemovedApps(t *testing.T) {
 	}
 	f.leftAre(stay)
 	repo, mode := f.repoOf("files")
-	if err := f.svc.engine.CheckData(context.Background(), repo, 100, mode); err != nil {
+	if err := f.svc.engine.CheckData(context.Background(), repo, restic.Sample{Percent: 100}, mode); err != nil {
 		t.Errorf("the repository after the clean-up: %v", err)
 	}
 	runs := f.history()

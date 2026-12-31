@@ -1066,26 +1066,20 @@ func CheckArgs(repo string, m Mode) []string {
 }
 
 // CheckDataArgs returns the argv slice for a restore-readiness "drill":
-// `restic check --read-data-subset=<pct>%`. Unlike a plain CheckArgs (metadata
-// only), this actually reads back a random subset of the real pack data and
-// re-verifies it, proving the backup is genuinely restorable, without needing a
-// scratch disk to restore to. subsetPercent is clamped to 1..100. Under NoLock
+// `restic check --read-data-subset=<sample>`. Unlike a plain CheckArgs (metadata
+// only), this actually reads back part of the real pack data and re-verifies it,
+// without needing a scratch disk to restore to. Under NoLock
 // (the receiver's read-only deep check on a received / append-only repo) the
 // check is lock-free (--no-lock) so it never writes a lock into the received
 // repo; otherwise it carries --retry-lock (off-site DR path, unchanged).
-func CheckDataArgs(repo string, subsetPercent int, m Mode) []string {
-	if subsetPercent < 1 {
-		subsetPercent = 1
-	} else if subsetPercent > 100 {
-		subsetPercent = 100
-	}
+func CheckDataArgs(repo string, sample Sample, m Mode) []string {
 	args := repoFlag(repo, m)
 	if m.checkWithoutLock() {
 		args = append(args, "--no-lock")
 	} else {
 		args = append(args, retryLockFlags()...)
 	}
-	args = append(args, "check", fmt.Sprintf("--read-data-subset=%d%%", subsetPercent))
+	args = append(args, "check", "--read-data-subset="+sample.String())
 	if !m.Encrypted {
 		args = append(args, insecureFlag)
 	}
@@ -3576,12 +3570,11 @@ func (r Restic) Check(ctx context.Context, repo string, m Mode) error {
 }
 
 // CheckData runs a restore-readiness drill: `restic check
-// --read-data-subset=<pct>%`, which reads back and re-verifies a random subset of
-// the real pack data (not just metadata), proving the backup is restorable. It
-// returns nil when the checked data is intact, or a scrubbed error describing the
-// corruption. subsetPercent is clamped to 1..100 by CheckDataArgs.
-func (r Restic) CheckData(ctx context.Context, repo string, subsetPercent int, m Mode) error {
-	return r.runCounted(ctx, CheckDataArgs(repo, subsetPercent, m), m)
+// --read-data-subset=<sample>`, which reads back and re-verifies that part of the
+// real pack data (not just metadata). It returns nil when the checked data is
+// intact, or a scrubbed error describing the corruption.
+func (r Restic) CheckData(ctx context.Context, repo string, sample Sample, m Mode) error {
+	return r.runCounted(ctx, CheckDataArgs(repo, sample, m), m)
 }
 
 // ForgetPolicy applies a keep-policy to the repo. An inert policy (no keep

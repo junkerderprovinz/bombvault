@@ -379,7 +379,7 @@ func (s *Service) receiverCheck(ctx context.Context, rr store.ReceivedRepo, read
 	}
 	deep := readData && rr.ReadDataPercent > 0
 	if deep {
-		err = s.engine.CheckData(ctx, repo, rr.ReadDataPercent, mode)
+		err = s.checkNextPart(ctx, repo, rr.ReadDataPercent, mode)
 		res.RanReadData = true
 	} else {
 		err = s.engine.Check(ctx, repo, mode)

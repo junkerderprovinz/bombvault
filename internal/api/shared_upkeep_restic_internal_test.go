@@ -110,7 +110,7 @@ func TestTheOwnerKeepsASharedRepositoryWithRestic(t *testing.T) {
 	if u.Prune == nil || u.Prune.Error != "" || !u.Prune.Checked || u.Prune.CheckError != "" {
 		t.Fatalf("prune report %+v", u.Prune)
 	}
-	if err := f.svc.engine.CheckData(ctx, dest, 100, mode); err != nil {
+	if err := f.svc.engine.CheckData(ctx, dest, restic.Sample{Percent: 100}, mode); err != nil {
 		t.Fatalf("check after the upkeep: %v", err)
 	}
 

@@ -224,9 +224,12 @@ type ResticEngine interface {
 	// Check verifies repository structure + metadata integrity (restic check).
 	Check(ctx context.Context, repo string, mode restic.Mode) error
 	// CheckData runs a restore-readiness drill: `restic check
-	// --read-data-subset=<pct>%`, which reads back and re-verifies a random subset
-	// of the real pack data (not just metadata), proving the backup is restorable.
-	CheckData(ctx context.Context, repo string, subsetPercent int, mode restic.Mode) error
+	// --read-data-subset=<sample>`, which reads back and re-verifies that part of
+	// the real pack data (not just metadata).
+	CheckData(ctx context.Context, repo string, sample restic.Sample, mode restic.Mode) error
+	// NextSample is the sample whose turn it is after last, passing over the
+	// parts that hold no packs.
+	NextSample(ctx context.Context, repo string, last restic.Sample, mode restic.Mode) (restic.Sample, error)
 	// Unlock removes locks from the repo (restic unlock). removeAll clears all
 	// locks, not just stale ones.
 	Unlock(ctx context.Context, repo string, removeAll bool, mode restic.Mode) error
@@ -18394,8 +18397,8 @@ func (s *Service) runRestoreDrill(ctx context.Context, domain, source, kind stri
 }
 
 // runSubsetDrill checks that a domain's backup is restorable with
-// `restic check --read-data-subset`, which reads back and verifies a random
-// sample of the pack data itself without needing scratch space, and records the
+// `restic check --read-data-subset`, which reads back and verifies the next part
+// of the pack data itself without needing scratch space, and records the
 // result. Like Prune and Unlock it takes the domain lock, so it never reads a
 // repository a backup is writing.
 //
@@ -18553,7 +18556,7 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 		if wait && !settings.OffsiteDrillsEnabled && restic.IsRemoteRepo(r.Loc) {
 			checkErr = s.engine.Check(ctx, r.Loc, rMode)
 		} else {
-			checkErr = s.engine.CheckData(ctx, r.Loc, pct, rMode)
+			checkErr = s.checkNextPart(ctx, r.Loc, pct, rMode)
 		}
 		if checkErr != nil {
 			checkErr = fmt.Errorf("reading back %s: %w", s.refName(r), checkErr)

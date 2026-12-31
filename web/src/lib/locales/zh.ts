@@ -5403,7 +5403,7 @@ const zh: Partial<Translations> = {
   "verify.autoChecks": "自动检查",
   "verify.trialRestore": "试恢复",
   "verify.trialRestoreHint": "定期读取本地备份的一份样本，检查是否损坏。“关闭”即停用这一项。",
-  "verify.subsetPctHint": "每次试恢复读取并检查多大比例的数据包。比例越高越彻底，耗时也越长。",
+  "verify.subsetPctHint": "每次试恢复读取并检查多大比例的数据包。每次运行读取下一部分，因此设为 5% 时，运行 20 次后每个部分都读过一次。如果 100 不能被该比例整除，例如 30%，则每次运行随机选取数据包。比例越高越彻底，耗时也越长。",
   "verify.steps.title": "一次试恢复会做什么",
   "verify.steps.read": "读取 {n}% 的备份数据",
   "verify.steps.damage": "检查是否损坏",

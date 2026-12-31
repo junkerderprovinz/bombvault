@@ -5403,7 +5403,7 @@ const ko: Partial<Translations> = {
   "verify.autoChecks": "자동 검사",
   "verify.trialRestore": "시험 복원",
   "verify.trialRestoreHint": "로컬 백업의 일부를 정기적으로 읽어 손상이 없는지 검사합니다. “끄기”를 고르면 꺼집니다.",
-  "verify.subsetPctHint": "시험 복원할 때마다 데이터 팩의 얼마만큼을 읽고 검사할지 정합니다. 많을수록 더 꼼꼼하지만 오래 걸립니다.",
+  "verify.subsetPctHint": "시험 복원할 때마다 데이터 팩의 얼마만큼을 읽고 검사할지 정합니다. 실행할 때마다 다음 부분으로 넘어가므로 5%라면 20번 실행한 뒤 모든 부분을 한 번씩 읽게 됩니다. 30%처럼 100을 나누어떨어지게 하지 않는 비율에서는 매번 팩을 무작위로 고릅니다. 많을수록 더 꼼꼼하지만 오래 걸립니다.",
   "verify.steps.title": "시험 복원 한 번에 하는 일",
   "verify.steps.read": "백업된 데이터의 {n}% 읽기",
   "verify.steps.damage": "손상되었는지 검사",

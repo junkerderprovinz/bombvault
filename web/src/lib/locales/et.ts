@@ -5421,7 +5421,7 @@ const et: Partial<Translations> = {
   "verify.autoChecks": "Automaatsed kontrollid",
   "verify.trialRestore": "Proovitaastamine",
   "verify.trialRestoreHint": "Loeb regulaarselt valimi sinu kohalikest varundustest ja kontrollib, ega see pole kahjustatud. „Väljas“ lülitab selle välja.",
-  "verify.subsetPctHint": "Kui palju andmepakette iga proovitaastamine loeb ja kontrollib. Rohkem on põhjalikum ja võtab kauem aega.",
+  "verify.subsetPctHint": "Kui palju andmepakette iga proovitaastamine loeb ja kontrollib. Iga kord võetakse järgmine osa, nii et 5% korral on iga osa pärast 20 korda ühe korra loetud. Kui 100 ei jagu osakaaluga täpselt, näiteks 30% puhul, valitakse paketid iga kord juhuslikult. Rohkem on põhjalikum ja võtab kauem aega.",
   "verify.steps.title": "Mida üks proovitaastamine teeb",
   "verify.steps.read": "Loeb {n}% varundatud andmetest",
   "verify.steps.damage": "Kontrollib, kas need on kahjustatud",

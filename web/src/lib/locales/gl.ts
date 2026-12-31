@@ -5421,7 +5421,7 @@ const gl: Partial<Translations> = {
   "verify.autoChecks": "Comprobacións automáticas",
   "verify.trialRestore": "Restauración de proba",
   "verify.trialRestoreHint": "Le con regularidade unha mostra das túas copias locais e comproba se está danada. «Desactivado» desactívaa.",
-  "verify.subsetPctHint": "Que parte dos paquetes de datos le e comproba cada restauración de proba. Canto máis, máis a fondo e máis tempo leva.",
+  "verify.subsetPctHint": "Que parte dos paquetes de datos le e comproba cada restauración de proba. Cada execución colle a parte seguinte, así que cun 5 % todas as partes se leron unha vez despois de 20 execucións. Cunha proporción que non divide 100 de forma exacta, como o 30 %, cada execución escolle os paquetes ao chou. Canto máis, máis a fondo e máis tempo leva.",
   "verify.steps.title": "Que fai unha restauración de proba",
   "verify.steps.read": "Le o {n} % dos datos copiados",
   "verify.steps.damage": "Comproba se están danados",

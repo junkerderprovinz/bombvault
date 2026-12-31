@@ -297,28 +297,35 @@ func TestCheckArgs(t *testing.T) {
 
 func TestCheckDataArgs(t *testing.T) {
 	t.Run("encrypted builds read-data-subset", func(t *testing.T) {
-		got := CheckDataArgs("/repo", 5, Mode{Encrypted: true})
+		got := CheckDataArgs("/repo", Sample{Percent: 5}, Mode{Encrypted: true})
 		want := []string{"-r", "/repo", "--retry-lock", "5m", "check", "--read-data-subset=5%"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
 	t.Run("unencrypted adds insecure flag", func(t *testing.T) {
-		got := CheckDataArgs("/repo", 10, Mode{Encrypted: false})
+		got := CheckDataArgs("/repo", Sample{Percent: 10}, Mode{Encrypted: false})
 		want := []string{"-r", "/repo", "--retry-lock", "5m", "check", "--read-data-subset=10%", "--insecure-no-password"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
+	t.Run("a turn names its part", func(t *testing.T) {
+		got := CheckDataArgs("/repo", Sample{Percent: 5, Part: 3}, Mode{Encrypted: true})
+		want := []string{"-r", "/repo", "--retry-lock", "5m", "check", "--read-data-subset=3/20"}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("got %v want %v", got, want)
+		}
+	})
 	t.Run("percent clamps below 1 up to 1", func(t *testing.T) {
-		got := CheckDataArgs("/repo", 0, Mode{Encrypted: true})
+		got := CheckDataArgs("/repo", Sample{Percent: 0}, Mode{Encrypted: true})
 		want := []string{"-r", "/repo", "--retry-lock", "5m", "check", "--read-data-subset=1%"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
 		}
 	})
 	t.Run("percent clamps above 100 down to 100", func(t *testing.T) {
-		got := CheckDataArgs("/repo", 250, Mode{Encrypted: true})
+		got := CheckDataArgs("/repo", Sample{Percent: 250}, Mode{Encrypted: true})
 		want := []string{"-r", "/repo", "--retry-lock", "5m", "check", "--read-data-subset=100%"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)
@@ -327,7 +334,7 @@ func TestCheckDataArgs(t *testing.T) {
 	// Receiver read-only deep check (#61 discipline): NoLock swaps --retry-lock
 	// for --no-lock so the deep check never writes a lock into the received repo.
 	t.Run("no-lock swaps out retry-lock", func(t *testing.T) {
-		got := CheckDataArgs("/repo", 5, Mode{Encrypted: true, NoLock: true})
+		got := CheckDataArgs("/repo", Sample{Percent: 5}, Mode{Encrypted: true, NoLock: true})
 		want := []string{"-r", "/repo", "--no-lock", "check", "--read-data-subset=5%"}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %v want %v", got, want)

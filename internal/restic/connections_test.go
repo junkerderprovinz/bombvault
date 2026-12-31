@@ -59,7 +59,7 @@ func TestConnectionsReachEveryCommandThatOpensTheRepository(t *testing.T) {
 		"backup":   BackupArgs(repo, []string{"/p"}, nil, m),
 		"copy":     CopyArgs(repo, "/mnt/user/backups/containers", nil, Limits{}, m),
 		"check":    CheckArgs(repo, m),
-		"read":     CheckDataArgs(repo, 5, m),
+		"read":     CheckDataArgs(repo, Sample{Percent: 5}, m),
 		"forget":   ForgetPolicyArgs(repo, RetentionPolicy{KeepLast: 3}, m, nil, true),
 		"prune":    PruneArgs(repo, m),
 		"restore":  RestoreAllArgs(repo, "abc123", "/restore", m),
@@ -67,6 +67,7 @@ func TestConnectionsReachEveryCommandThatOpensTheRepository(t *testing.T) {
 		"ls":       LsArgs(repo, "abc123", m),
 		"find":     FindArgs(repo, []string{"abc123"}, "notes", m),
 		"unlock":   UnlockArgs(repo, false, m),
+		"packs":    noLockArgs(repo, m, "list", "packs"),
 	}
 	for name, args := range commands {
 		got, ok := connectionsOption(args)

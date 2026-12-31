@@ -189,6 +189,19 @@ func (f *resticFixture) checkEnd() map[string]any {
 	return state
 }
 
+// flipFirstByte damages a file. A second call mends it.
+func flipFirstByte(path string) error {
+	body, err := os.ReadFile(path) //nolint:gosec // G304: a file of this test
+	if err != nil {
+		return err
+	}
+	if err := os.Chmod(path, 0o600); err != nil {
+		return err
+	}
+	body[0] ^= 0xff
+	return os.WriteFile(path, body, 0o600) //nolint:gosec // G703: a file of this test
+}
+
 // damagePack flips bytes in every pack of the place.
 func (f *resticFixture) damagePack() {
 	f.t.Helper()
@@ -197,15 +210,7 @@ func (f *resticFixture) damagePack() {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		body, err := os.ReadFile(path) //nolint:gosec // G304: a file of this test
-		if err != nil {
-			return err
-		}
-		if err := os.Chmod(path, 0o600); err != nil { //nolint:gosec // G122: a file of this test
-			return err
-		}
-		body[0] ^= 0xff
-		return os.WriteFile(path, body, 0o600) //nolint:gosec // G122: a file of this test
+		return flipFirstByte(path)
 	})
 	if err != nil {
 		f.t.Fatal(err)
