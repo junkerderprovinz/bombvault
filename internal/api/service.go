@@ -2605,7 +2605,7 @@ func isBuiltInOffsiteTarget(settings store.Settings, domain string, t store.Offs
 func (s *Service) applyRetention(ctx context.Context, repo string, settings store.Settings, mode restic.Mode, id entryIdentity, domain string, hold anomalyScope) {
 	p := s.retentionPolicyForRef(settings, domain, s.refFor(settings, domain, repo))
 	if keep, _ := ctx.Value(keepLastKey{}).(int); keep > 0 {
-		p = restic.RetentionPolicy{KeepLast: keep}
+		p = androidKeepPolicy(keep)
 	}
 	if !p.Any() {
 		return

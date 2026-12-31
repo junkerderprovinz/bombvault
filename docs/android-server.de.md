@@ -38,7 +38,7 @@ Ein Server kann einstellen, wann dein Handy [sich selbst sichert](android.md#pho
 2. Öffne auf diesem Server **Instanzen** und klicke auf der Karte des Handys auf **Zeitplan und Auswahl**.
 3. Ändere, was du möchtest, und klicke auf **Speichern**.
 
-Das Handy holt sich die Änderung, wenn du seine App öffnest, nach einer Sicherung und etwa stündlich, während es im WLAN lädt. Bis dahin kannst du sie zurücknehmen. Danach steht im Fenster, ob das Handy sie übernommen hat, und wenn nicht, warum. Hat es sie übernommen, sagt dir das auch eine leise Benachrichtigung am Handy.
+Das Handy holt sich die Änderung, sobald du seine App öffnest. Es sieht außerdem nach jeder Sicherung nach und etwa jede Stunde, solange es im WLAN am Ladegerät hängt. Bis dahin sichert es wie bisher, und du kannst auf **Zurücknehmen** klicken. Danach steht im Fenster, ob das Handy die Änderung übernommen hat, und wenn nicht, warum. Auch am Handy sagt dir eine leise Benachrichtigung Bescheid.
 
 | Ein Server, dem du das erlaubt hast, kann | Er kann nie |
 |---|---|
@@ -46,9 +46,9 @@ Das Handy holt sich die Änderung, wenn du seine App öffnest, nach einer Sicher
 | Ändern, wann eine Sicherung läuft und unter welchen Bedingungen: Laden, WLAN, Akkustand | Ändern, wohin Sicherungen gehen oder wie viele bleiben |
 | Apps, Ordner, SMS, Anrufliste, Kontakte, Kalender und WLAN-Netze auswählen | Sicherungen löschen oder wiederherstellen oder der App Rechte geben |
 
-- Hat sich am Handy etwas geändert, seit der Server zuletzt von ihm gehört hat, behält das Handy seine eigenen Einstellungen. Der Server zeigt sie dir, und du machst deine Änderung noch einmal.
-- Braucht eine Auswahl eine Erlaubnis, die dein Handy noch nicht gegeben hat, wartet sie. In der Übersicht der App steht dann, was fehlt.
-- Schaltest du den Schalter aus, kann der Server ab sofort nichts mehr ändern, auch nicht mit einer Änderung, die noch gewartet hat. **Trennen** bewirkt dasselbe.
+- Änderst du etwas am Handy, nachdem du das Fenster am Server geöffnet hast, gilt das Handy. Deine ganze Änderung vom Server fällt dann weg, und du machst sie noch einmal.
+- Wählst du etwas aus, das BombVault am Handy noch nicht lesen darf, zum Beispiel SMS, wartet nur dieser Teil. In der Übersicht der App steht dann, was fehlt, mit einem Knopf **Erlauben**.
+- Schaltest du den Schalter aus, kann der Server ab sofort nichts mehr ändern, und eine wartende Änderung verfällt. Dasselbe passiert, wenn du den Server trennst.
 
 ## Ein verlorenes Handy {#instances}
 

@@ -691,8 +691,10 @@ func (s *Service) backupAndroidApp(ctx context.Context, place androidPlace, it a
 }
 
 // androidKeepPolicy keeps the newest backups of a part and every protected one.
+// It also counts by day, so a schedule that a server makes run all the time
+// cannot push out the backups of the days before.
 func androidKeepPolicy(keep int) restic.RetentionPolicy {
-	return restic.RetentionPolicy{KeepLast: keep, KeepProtected: true}
+	return restic.RetentionPolicy{KeepLast: keep, KeepDaily: keep, KeepProtected: true}
 }
 
 // keepAndroidBackups forgets the oldest backups of a part beyond keep, sparing

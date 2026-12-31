@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
@@ -120,8 +121,30 @@ func TestTheNumberOfBackupsToKeepIsChosenPerRun(t *testing.T) {
 	}
 }
 
+func TestManyRunsInADayLeaveTheBackupsOfTheDaysBefore(t *testing.T) {
+	start := time.Date(2026, 3, 1, 0, 30, 0, 0, time.UTC)
+	var snaps []restic.Snapshot
+	for h := range 5 * 24 {
+		at := start.Add(time.Duration(h) * time.Hour)
+		snaps = append(snaps, restic.Snapshot{ID: at.Format("02 15h"), Time: at.Format(time.RFC3339Nano)})
+	}
+	removed, ok := androidKeepPolicy(3).Forgets(snaps)
+	if !ok {
+		t.Fatal("the policy could not be worked out")
+	}
+	var left []string
+	for _, sn := range snaps {
+		if !removed[sn.ID] {
+			left = append(left, sn.ID)
+		}
+	}
+	if want := []string{"03 23h", "04 23h", "05 21h", "05 22h", "05 23h"}; !slices.Equal(left, want) {
+		t.Fatalf("left = %v, want %v", left, want)
+	}
+}
+
 func TestAChosenNumberOfBackupsHoldsForFoldersToo(t *testing.T) {
-	for name, tc := range map[string]struct{ keep, left int }{"chosen": {2, 2}, "not chosen": {0, 3}} {
+	for name, tc := range map[string]struct{ keep, left int }{"chosen": {1, 1}, "not chosen": {0, 3}} {
 		t.Run(name, func(t *testing.T) {
 			f := rootedPhone(t)
 			f.write("photos", map[string]string{"one.jpg": "0"})
