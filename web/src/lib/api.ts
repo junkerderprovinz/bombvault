@@ -2935,6 +2935,8 @@ export interface StartTest {
   method: "health" | "tcp" | "running" | "";
   durationMs: number;
   trigger: "schedule" | "manual";
+  /** The database dump the test loaded as well, empty when it loaded none. */
+  dumpId: string;
 }
 
 /** Why a container cannot be start-tested. */

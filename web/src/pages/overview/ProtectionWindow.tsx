@@ -175,7 +175,11 @@ export function ProtectionWindow({
             </Badge>
           )}
           {status.lastStartTest && (
-            <Badge tone={status.lastStartTest.ok ? "ok" : "fail"} wrap title={status.lastStartTest.detail || undefined}>
+            <Badge
+              tone={status.lastStartTest.ok ? "ok" : "fail"}
+              wrap
+              title={status.lastStartTest.detail || (status.lastStartTest.dumpId ? t("checks.startDump") : undefined)}
+            >
               {t(status.lastStartTest.ok ? "dashboard.startTestOk" : "dashboard.startTestFailed").replace(
                 "{name}",
                 status.lastStartTest.container
