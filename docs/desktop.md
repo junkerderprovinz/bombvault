@@ -68,16 +68,28 @@ Open **Restore**, click the folder, then pick the backup and the files. They lan
 
 **The computer is lost?** Install BombVault on the new one, open **Restore** and follow **Computer lost or set up again?** For that you need the recovery kit. Download it right after setup under **Settings > Restore** and keep it somewhere other than this computer. No password is needed for it.
 
-## Browsers and mail programs {#programs}
+## Programs {#programs}
 
-Click **Add** on the **Backup** page and choose **One program**. BombVault shows the browsers and mail programs it found on this computer. Pick one, and BombVault fills in its folder and skips what the program makes again by itself, such as its cache. Then click **Create**. On the **Backup** page your programs have a card of their own, **Programs**. BombVault knows these browsers and mail programs:
+Click **Add** on the **Backup** page and choose **One program**. BombVault shows the programs it found on this computer. Pick one, and BombVault fills in its folder and skips what the program makes again by itself, such as its cache. Then click **Create**. On the **Backup** page your programs have a card of their own, **Programs**. The restore was tried by hand with these browsers and mail programs:
 
 - Browsers: Firefox, LibreWolf, Waterfox, Floorp, Zen, Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera and Opera GX.
 - Mail programs: Thunderbird, Betterbird and Mailspring.
 
 A program keeps each user's data in a profile. If one of its profiles is in another folder, BombVault tells you. Then click **Add** again and choose **One folder** for it. Do the same if you moved your Thunderbird mail somewhere else yourself, otherwise it is missing from the backup.
 
-### What comes back {#programs-limits}
+### All other programs {#programs-other}
+
+BombVault finds the other programs by the name of their folder or in the list of [Mackup](https://github.com/lra/mackup). Nobody has tried a restore with them yet, and the form says so. Check that the folder is the right one before you click **Create**.
+
+- **Windows:** everything in the list of installed apps that has a folder or an entry in the Start menu, and apps from the Microsoft Store. If BombVault finds no folder, choose it yourself. Most are in your user folder under `AppData\Roaming` or `AppData\Local`, named after the program or its maker.
+- **macOS:** the programs in Mackup's list. Apps that keep their data in `Library/Containers` are not offered.
+- **Linux:** the programs in Mackup's list, Flatpaks and Snaps. A Snap keeps part of its data in a folder numbered by version. After an update of the Snap, restored settings may be in the folder of the older version.
+
+For these programs BombVault only leaves out caches. It cannot tell if one is open, so close it before each backup and before a restore. If BombVault knows other places the program keeps something in, the form names them. Saved passwords and sign-ins may not work on another computer.
+
+A folder that several programs use, such as `.ssh` in your home folder, is not offered here. Add it with **One folder**.
+
+### What comes back from browsers and mail programs {#programs-limits}
 
 Firefox, LibreWolf, Waterfox, Floorp, Zen, Thunderbird and Betterbird come back complete, on another computer too, with saved passwords, bookmarks and mail. Only card numbers saved in a browser may have to be entered again there. These programs can stay open during the backup.
 
@@ -89,7 +101,7 @@ Mailspring asks for the passwords of your mail accounts again on another compute
 
 ### Bring it back {#programs-restore}
 
-Close the program and open **Restore**. Click the program's entry, pick a backup and choose **Replace original**. The folder you have now is not lost: BombVault renames it first and shows you where it is. Its new name ends in `.bombvault-before-restore`. Delete it once everything works. To go back to it instead, close the program, delete the restored folder in your file manager and remove `.bombvault-before-restore` from the name of the other one.
+Close the program and open **Restore**. Click the program's entry, pick a backup and choose **Replace original**. The folder you have now is not lost: BombVault renames it first and shows you where it is. Its new name ends in `.bombvault-before-restore`. Delete it once everything works. To go back to it instead, close the program, delete the restored folder in your file manager and remove `.bombvault-before-restore` from the name of the other one. If you chose the folder of a program yourself, BombVault does not rename it. The restored files then replace those of the same name, and all others stay.
 
 On a new computer, **Replace original** creates the folder if your user name is the same as before. If it is different:
 

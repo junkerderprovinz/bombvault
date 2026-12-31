@@ -50,6 +50,7 @@ Browser --HTTPS--> BombVault container
 
 - [VolumeVault](https://github.com/Darkdragon14/VolumeVault) by [@Darkdragon14](https://github.com/Darkdragon14) (Apache-2.0) gave BombVault its starting idea: one-click backup and automatic reinstall of Docker containers.
 - [restic](https://restic.net/) is the backup engine, and [rclone](https://rclone.org/) provides the cloud backends.
+- The list of [Mackup](https://github.com/lra/mackup) (GPL-3.0) tells the desktop app where programs on Linux and macOS keep their settings.
 - Most button glyphs come from the free Core Solid set by [Streamline](https://streamlinehq.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [source](https://github.com/webalys-hq/streamline-vectors)). The others come from Font Awesome Free, Material Design Icons, Simple Icons and Tabler Icons, or were drawn for the project.
 
 ## License {#license}
