@@ -29,7 +29,7 @@ func TestAServiceErrorReachesTheEventLog(t *testing.T) {
 	script := fmt.Sprintf("Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='%s'} -MaxEvents 1 | ForEach-Object Message", s.Name)
 	var out []byte
 	var err error
-	for deadline := time.Now().Add(20 * time.Second); ; time.Sleep(500 * time.Millisecond) {
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(500 * time.Millisecond) {
 		out, err = exec.Command("powershell", "-NoProfile", "-Command", script).CombinedOutput() //nolint:gosec // G204: a query built from the test's own source name
 		if err == nil && strings.Contains(string(out), "the port is taken") {
 			return

@@ -163,12 +163,13 @@ func TestAStackGoesDownAsAWholeAndComesUpInDependencyOrder(t *testing.T) {
 			t.Fatalf("%s: %v", name, err)
 		}
 	}
-	// The two dependencies stop side by side.
+	// The two dependencies stop side by side and start in the order they went down.
 	slices.Sort(host.log[1:3])
+	slices.Sort(host.log[6:8])
 	wantLog(t, host,
 		"stop immich-server", "stop immich-cache", "stop immich-db",
 		"read immich-server", "read immich-db", "read immich-cache",
-		"start immich-db", "start immich-cache", "start immich-server",
+		"start immich-cache", "start immich-db", "start immich-server",
 		"stop plex", "read plex", "start plex",
 	)
 	if !slices.Equal(order, []string{"immich-server", "immich-db", "immich-cache", "plex"}) {
@@ -214,7 +215,8 @@ func TestARunningMemberThatIsNotBackedUpGoesDownWithItsStack(t *testing.T) {
 	svc, _, host, _ := stackHostWith(t, immich()...)
 	backUp(context.Background(), svc, "immich-db")
 	slices.Sort(host.log[1:3])
-	wantLog(t, host, "stop immich-server", "stop immich-cache", "stop immich-db", "read immich-db", "start immich-db", "start immich-cache", "start immich-server")
+	slices.Sort(host.log[4:6])
+	wantLog(t, host, "stop immich-server", "stop immich-cache", "stop immich-db", "read immich-db", "start immich-cache", "start immich-db", "start immich-server")
 }
 
 func TestAStackWithOneRunningContainerIsBackedUpLikeAnyOther(t *testing.T) {

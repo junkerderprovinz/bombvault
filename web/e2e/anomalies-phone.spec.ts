@@ -802,13 +802,13 @@ test.describe("on the desktop", () => {
   test("a finding that keeps old backups says so with a lock, in the list and in its window", async ({ page }) => {
     await stage(page, 1280);
     await openPage(page);
-    const lock = findingOf(page, NEXTCLOUD).getByLabel(/^Alte Sicherungen dieses Eintrags bleiben erhalten/);
+    const lock = findingOf(page, NEXTCLOUD).getByLabel(/^BombVault behält die alten Sicherungen dieses Eintrags/);
     await expect(lock).toBeVisible();
     const name = (await findingOf(page, NEXTCLOUD).getByRole("link", { name: NEXTCLOUD }).boundingBox())!;
     const at = (await lock.boundingBox())!;
     expect(Math.abs(at.y + at.height / 2 - (name.y + name.height / 2)), "the lock stands beside the name").toBeLessThanOrEqual(4);
     await findingOf(page, NEXTCLOUD).getByRole("button", { name: "Details" }).click();
-    await expect(page.getByRole("dialog").getByText(/^Alte Sicherungen dieses Eintrags bleiben erhalten/)).toBeVisible();
+    await expect(page.getByRole("dialog").getByText(/^BombVault behält die alten Sicherungen dieses Eintrags/)).toBeVisible();
   });
 
   test("Alle N quittieren sends exactly that item's ids", async ({ page }) => {
@@ -938,8 +938,8 @@ test("the overview on a phone names open findings first, among what needs the pe
   await expectNothingPansOrClips(page);
 
   const finding = page.getByTestId("need-anomaly").first();
-  const cut = await finding.locator("p").evaluate((p) => p.scrollWidth - p.clientWidth);
-  expect(cut, "the sentence of a finding is cut off").toBeLessThanOrEqual(1);
+  const cut = await finding.locator("p").evaluateAll((lines) => Math.max(...lines.map((p) => p.scrollWidth - p.clientWidth)));
+  expect(cut, "a line of a finding is cut off").toBeLessThanOrEqual(1);
   const [button, row] = await Promise.all([finding.getByRole("button", { name: "Prüfen" }).boundingBox(), finding.boundingBox()]);
   expect(button!.width, "a button takes the whole row").toBeLessThan(row!.width / 2);
 });
