@@ -206,6 +206,11 @@
     <string name="ui_unpair">Desemparejar</string>
     <string name="ui_unpair_ask">¿Desemparejar de verdad?</string>
     <string name="ui_unpaired">%1$s está desemparejado</string>
+    <string name="ui_plan_switch">Puede cambiar horario y selección</string>
+    <string name="ui_plan_switch_tip">Este servidor ve entonces tus apps y carpetas y puede elegir cuándo hace copias tu teléfono y qué incluyen. No puede cambiar contraseñas ni claves, ni borrar copias.</string>
+    <string name="ui_plan_taken">Último cambio desde allí: %1$s</string>
+    <string name="ui_plan_changed">Un cambio desde allí se descartó porque antes cambiaste algo aquí (%1$s).</string>
+    <string name="ui_plan_refused">Un cambio desde allí no encajaba con este teléfono y se descartó (%1$s).</string>
     <string name="ui_server_none_sub">Empareja el móvil con BombVault en tu servidor o NAS y lo controlas desde aquí.</string>
     <string name="ui_pair_intro">Introduce las doce palabras de tu instancia o escanea su código QR. Encuentras ambas cosas en BombVault en tu servidor o NAS, en Ajustes, Emparejamiento.</string>
     <string name="ui_pair_phrase">Frase de emparejamiento</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Te avisa cuando una copia programada lleva más de dos días de retraso.</string>
     <string name="ui_notice_damaged_tip">Te avisa cuando una comprobación encuentra copias dañadas.</string>
     <string name="ui_notice_comeback_tip">Te avisa cuando instalas una app de la que BombVault todavía guarda datos.</string>
+    <string name="ui_notice_changed_tip">Te avisa sin ruido cuando un servidor emparejado cambia el horario o lo que se copia.</string>
     <string name="ui_look_quiet">Notificaciones discretas</string>
     <string name="ui_look_quiet_tip">Oculta los avisos de éxito, como las confirmaciones de guardado y copia. Los errores y todo lo demás que te necesite siguen apareciendo.</string>
     <string name="ui_look_hidden">Avisos ocultos</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">La optimización de batería puede detener la copia por la noche</string>
     <string name="ui_need_storage">El lugar de almacenamiento está casi lleno</string>
     <string name="ui_need_card">La tarjeta o el pendrive con tus copias no está en el teléfono</string>
+    <string name="ui_need_allow">Aún necesita tu permiso: %1$s</string>
     <string name="ui_stor_full">%1$d por ciento lleno, quedan %2$s</string>
     <string name="ui_clean">Hacer sitio</string>
     <string name="ui_clean_tip">Toca las copias que pueden irse. Las copias protegidas y la más reciente se quedan siempre.</string>

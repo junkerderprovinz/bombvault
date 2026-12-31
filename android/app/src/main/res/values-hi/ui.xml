@@ -206,6 +206,11 @@
     <string name="ui_unpair">अनपेयर करो</string>
     <string name="ui_unpair_ask">सच में अनपेयर करना है?</string>
     <string name="ui_unpaired">%1$s अनपेयर हो गया</string>
+    <string name="ui_plan_switch">शेड्यूल और चयन बदल सकता है</string>
+    <string name="ui_plan_switch_tip">तब यह सर्वर तुम्हारे ऐप और फ़ोल्डर देखता है और तय कर सकता है कि फ़ोन कब बैकअप ले और उसमें क्या जाए। यह पासवर्ड या कुंजियाँ नहीं बदल सकता और बैकअप नहीं मिटा सकता।</string>
+    <string name="ui_plan_taken">वहाँ से पिछला बदलाव: %1$s</string>
+    <string name="ui_plan_changed">वहाँ का एक बदलाव छोड़ दिया गया, क्योंकि तुमने यहाँ पहले कुछ बदला था (%1$s)।</string>
+    <string name="ui_plan_refused">वहाँ का एक बदलाव इस फ़ोन के लिए ठीक नहीं था और छोड़ दिया गया (%1$s)।</string>
     <string name="ui_server_none_sub">फ़ोन को अपने सर्वर या NAS पर चल रहे BombVault से पेयर करो और उसे यहीं से कंट्रोल करो।</string>
     <string name="ui_pair_intro">अपने इंस्टेंस के बारह शब्द डालो या उसका QR कोड स्कैन करो। दोनों तुम्हें अपने सर्वर या NAS पर BombVault में सेटिंग्स, पेयरिंग में मिलेंगे।</string>
     <string name="ui_pair_phrase">पेयरिंग वाक्यांश</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">जब तय बैकअप में दो दिन से ज़्यादा की देर हो, तो तुम्हें बताता है।</string>
     <string name="ui_notice_damaged_tip">जब जाँच में ख़राब बैकअप मिलें, तो तुम्हें बताता है।</string>
     <string name="ui_notice_comeback_tip">जब तुम ऐसा ऐप इंस्टॉल करो जिसका डेटा BombVault के पास अब भी है, तो तुम्हें बताता है।</string>
+    <string name="ui_notice_changed_tip">जब कोई जुड़ा सर्वर शेड्यूल या बैकअप की चीज़ें बदले, तो तुम्हें चुपचाप बताता है।</string>
     <string name="ui_look_quiet">शांत सूचनाएँ</string>
     <string name="ui_look_quiet_tip">सफलता वाले संदेश छिपाता है, जैसे सहेजने और कॉपी करने की पुष्टि। त्रुटियाँ, और बाकी सब कुछ जिसमें तुम्हारी ज़रूरत हो, फिर भी दिखता रहता है।</string>
     <string name="ui_look_hidden">छिपे हुए नोटिस</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">बैटरी ऑप्टिमाइज़ेशन रात में बैकअप रोक सकता है</string>
     <string name="ui_need_storage">स्टोरेज की जगह लगभग भर गई है</string>
     <string name="ui_need_card">आपके बैकअप वाला कार्ड या स्टिक फ़ोन में नहीं है</string>
+    <string name="ui_need_allow">अभी तुम्हारी अनुमति चाहिए: %1$s</string>
     <string name="ui_stor_full">%1$d प्रतिशत भरा, %2$s बाकी</string>
     <string name="ui_clean">जगह बनाओ</string>
     <string name="ui_clean_tip">जो बैकअप हट सकते हैं उन पर टैप करो। सुरक्षित बैकअप और सबसे नया बैकअप हमेशा रहते हैं।</string>

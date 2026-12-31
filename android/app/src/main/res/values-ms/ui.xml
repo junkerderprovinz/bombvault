@@ -206,6 +206,11 @@
     <string name="ui_unpair">Putuskan gandingan</string>
     <string name="ui_unpair_ask">Betul mahu putuskan gandingan?</string>
     <string name="ui_unpaired">Gandingan %1$s diputuskan</string>
+    <string name="ui_plan_switch">Boleh mengubah jadual dan pilihan</string>
+    <string name="ui_plan_switch_tip">Pelayan ini kemudian dapat melihat apl dan folder anda serta menetapkan bila telefon membuat sandaran dan apa yang disertakan. Ia tidak dapat mengubah kata laluan atau kunci, dan tidak dapat memadam sandaran.</string>
+    <string name="ui_plan_taken">Terakhir diubah dari sana: %1$s</string>
+    <string name="ui_plan_changed">Perubahan dari sana ditinggalkan kerana anda mengubah sesuatu di sini dahulu (%1$s).</string>
+    <string name="ui_plan_refused">Perubahan dari sana tidak sesuai dengan telefon ini dan ditinggalkan (%1$s).</string>
     <string name="ui_server_none_sub">Gandingkan telefon dengan BombVault pada pelayan atau NAS anda dan anda mengawalnya dari sini.</string>
     <string name="ui_pair_intro">Masukkan dua belas perkataan instans anda atau imbas kod QR-nya. Kedua-duanya ada dalam BombVault pada pelayan atau NAS anda di bawah Tetapan, Gandingan.</string>
     <string name="ui_pair_phrase">Frasa gandingan</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Memberitahu anda apabila sandaran berjadual lewat lebih daripada dua hari.</string>
     <string name="ui_notice_damaged_tip">Memberitahu anda apabila pemeriksaan menemui sandaran yang rosak.</string>
     <string name="ui_notice_comeback_tip">Memberitahu anda apabila anda memasang apl yang datanya masih disimpan BombVault.</string>
+    <string name="ui_notice_changed_tip">Memberitahu anda secara senyap apabila pelayan yang digandingkan mengubah jadual atau kandungan sandaran.</string>
     <string name="ui_look_quiet">Pemberitahuan senyap</string>
     <string name="ui_look_quiet_tip">Menyembunyikan notis kejayaan seperti pengesahan simpan dan salin. Ralat, dan apa-apa lagi yang memerlukan anda, tetap dipaparkan.</string>
     <string name="ui_look_hidden">Notis tersembunyi</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Pengoptimuman bateri boleh menghentikan sandaran pada waktu malam</string>
     <string name="ui_need_storage">Tempat simpanan hampir penuh</string>
     <string name="ui_need_card">Kad atau pemacu pena yang ada sandaran anda tiada dalam telefon</string>
+    <string name="ui_need_allow">Masih memerlukan kebenaran anda: %1$s</string>
     <string name="ui_stor_full">%1$d peratus penuh, tinggal %2$s</string>
     <string name="ui_clean">Kosongkan ruang</string>
     <string name="ui_clean_tip">Ketik sandaran yang boleh dipadam. Sandaran yang dilindungi dan yang terbaharu sentiasa kekal.</string>

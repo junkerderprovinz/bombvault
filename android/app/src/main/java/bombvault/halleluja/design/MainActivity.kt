@@ -100,6 +100,7 @@ class MainActivity : ComponentActivity(), Host {
     private val routes = Routes()
 
     private lateinit var pairing: Pairing
+    private lateinit var keeper: PlanKeeper
 
     private val phoneStore by lazy { PhoneStore(PrefsValues(getSharedPreferences("phone", MODE_PRIVATE))) }
 
@@ -224,6 +225,7 @@ class MainActivity : ComponentActivity(), Host {
         servers = Servers(this)
         servers.letGoOfAddresses()
         pairing = Pairing(this, servers) { runOnUiThread(::publish) }
+        keeper = PlanKeeper(applicationContext, servers)
         AppParts.servers = servers
         AppParts.pairing = pairing
         AppParts.routes = routes
@@ -402,6 +404,8 @@ class MainActivity : ComponentActivity(), Host {
     // The bundles came from members whose keys the phone forgets with the group.
     private fun leaveGroup() {
         pairing.leave()
+        keeper.agreed.forgetAll()
+        phoneStore.dropAsked()
         pages.forgetAll()
     }
 
@@ -539,6 +543,7 @@ class MainActivity : ComponentActivity(), Host {
         hostState.value = HostState(
             access = access,
             servers = servers.all(),
+            planners = servers.all().filter { s -> s.member?.let(keeper.agreed::mayChange) == true }.associate { it.id to keeper.agreed.note(it.member!!) },
             group = Group(
                 pairing.paired,
                 pairing.connected,
@@ -655,6 +660,7 @@ class MainActivity : ComponentActivity(), Host {
         if (servers.all().size <= 1) {
             leaveGroup()
         } else {
+            letPlan(server, false)
             servers.forget(server.id)
         }
         publish()
@@ -665,6 +671,23 @@ class MainActivity : ComponentActivity(), Host {
 
     override suspend fun ask(server: Server, path: String): Answer =
         withContext(Dispatchers.IO) { pairing.ask(server, path) } ?: Answer(0, "not reached")
+
+    override fun letPlan(server: Server, on: Boolean) {
+        val member = server.member ?: return
+        if (on) {
+            keeper.agreed.agree(member)
+        } else {
+            keeper.agreed.withdraw(member)
+            phoneStore.dropAsked()
+        }
+        publish()
+        lifecycleScope.launch { visitPlan(server) }
+    }
+
+    override suspend fun visitPlan(server: Server) {
+        withContext(Dispatchers.IO) { keeper.visit(server, pairing) }
+        publish()
+    }
 
     override fun useOled(on: Boolean) {
         oled = on

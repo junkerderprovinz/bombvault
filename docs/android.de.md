@@ -50,7 +50,7 @@ Einmal im Monat liest das Handy einen Teil deiner Sicherungen zurück und prüft
 
 Mehr dazu steht unter [Handy-Sicherungen im Detail](phone-backups.md).
 
-Von jeder App bleiben die letzten drei Sicherungen, von Ordnern bleiben alle. Stellst du unter **Einstellungen > Zeitplan** bei **Sicherungen behalten** eine Zahl ein, gilt sie für Apps und Ordner. Im **Verlauf** kannst du eine Sicherung schützen oder eine Notiz dazuschreiben.
+Von jeder App bleiben die letzten drei Sicherungen, von Ordnern bleiben alle. Sichert dein Handy mehrmals am Tag, bleibt außerdem die jeweils neueste Sicherung der letzten drei Tage. Soll eine andere Zahl als drei gelten, stell sie unter **Einstellungen > Zeitplan** bei **Sicherungen behalten** ein. Sie gilt dann auch für Ordner. Im **Verlauf** kannst du eine Sicherung schützen oder eine Notiz dazuschreiben.
 
 Steckt der Stick oder die Karte nicht, wartet die Sicherung und startet, sobald es wieder da ist.
 

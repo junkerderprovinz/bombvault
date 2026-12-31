@@ -15,7 +15,7 @@ import { InfoBubble } from "../components/InfoBubble";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
 import { IconInfo, IconKey, IconLink } from "../components/glyphs";
-import { IconAdd, IconReceiver } from "../components/navGlyphs";
+import { IconAdd, IconReceiver, IconSchedules } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
 import { getSettings } from "../lib/api";
@@ -38,6 +38,7 @@ import { NodeCards } from "./instances/NodeCards";
 import { ComputerInstances } from "./instances/ComputerInstances";
 import { useDesktopApp } from "../lib/usePlatform";
 import { PeerDetails } from "./instances/PeerDetails";
+import { PhonePlanWindow } from "./instances/PhonePlanWindow";
 import { ReceiverServerWindow } from "./instances/ReceiverServerWindow";
 import { RemoveInstanceButton } from "./instances/RemoveInstanceButton";
 import { RouteBadge } from "./instances/route";
@@ -264,14 +265,17 @@ function PeerCard({
           peer && peer.lastPollAt > 0 ? t("fleet.lastPolled").replace("{time}", relativeTime(t, peer.lastPollAt)) : undefined,
         ]}
         problem={peer?.lastPollOk === false ? peer.lastPollError : undefined}
-        // A phone backs nothing up, so its card has no figures.
+        // A phone sends no scorecard, so its card has no figures.
         figures={instance.app ? undefined : figures}
         actions={
           <>
             {paired && !instance.app && (
               <Button label={t("fleet.details")} labelKey="fleet.details" glyph={<IconInfo />} tone="neutral" onClick={onDetails} />
             )}
-            {/* A phone has no details window, so its card carries the button the window has for an instance. */}
+            {paired && instance.app && (
+              <Button label={t("phonePlan.open")} labelKey="phonePlan.open" glyph={<IconSchedules />} tone="neutral" onClick={onDetails} />
+            )}
+            {/* A phone's window holds its plan alone, so the card carries the button the window has for an instance. */}
             {paired && instance.app && <ForgetKeyButton memberId={instance.memberId} />}
             {/* A card that is away stays until it is removed, so it carries
                 Remove whichever modules are on. */}
@@ -503,7 +507,8 @@ export function Instances() {
       )}
       {below && hasUnplaced && <UnplacedCard unplaced={unplaced} state={state} hueIndex={unplacedHue} />}
 
-      {opened && modules && (
+      {opened?.app && <PhonePlanWindow instance={opened} onClose={() => setDetailsOf(null)} />}
+      {opened && !opened.app && modules && (
         <PeerDetails
           instance={opened}
           peers={shown}

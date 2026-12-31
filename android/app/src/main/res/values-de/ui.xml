@@ -206,6 +206,11 @@
     <string name="ui_unpair">Trennen</string>
     <string name="ui_unpair_ask">Wirklich trennen?</string>
     <string name="ui_unpaired">%1$s ist getrennt</string>
+    <string name="ui_plan_switch">Darf Zeitplan und Auswahl ändern</string>
+    <string name="ui_plan_switch_tip">Dieser Server sieht dann deine Apps und Ordner und kann einstellen, wann dein Handy sichert und was mitkommt. Passwörter und Schlüssel ändern oder Sicherungen löschen kann er nicht.</string>
+    <string name="ui_plan_taken">Zuletzt von dort geändert: %1$s</string>
+    <string name="ui_plan_changed">Eine Änderung von dort blieb draußen, weil du hier zuerst etwas geändert hattest (%1$s).</string>
+    <string name="ui_plan_refused">Eine Änderung von dort passte nicht zu diesem Handy und blieb draußen (%1$s).</string>
     <string name="ui_server_none_sub">Kopple das Handy mit BombVault auf deinem Server oder NAS, dann steuerst du es von hier.</string>
     <string name="ui_pair_intro">Gib die zwölf Wörter deiner Instanz ein oder scanne ihren QR-Code. Du findest beides in BombVault auf deinem Server oder NAS unter Einstellungen, Kopplung.</string>
     <string name="ui_pair_phrase">Kopplungsphrase</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Sagt dir Bescheid, wenn eine geplante Sicherung mehr als zwei Tage zu spät ist.</string>
     <string name="ui_notice_damaged_tip">Sagt dir Bescheid, wenn eine Prüfung beschädigte Sicherungen findet.</string>
     <string name="ui_notice_comeback_tip">Sagt dir Bescheid, wenn du eine App installierst, von der BombVault noch Daten hat.</string>
+    <string name="ui_notice_changed_tip">Sagt dir leise Bescheid, wenn ein gekoppelter Server den Zeitplan oder die Auswahl ändert.</string>
     <string name="ui_look_quiet">Leise Benachrichtigungen</string>
     <string name="ui_look_quiet_tip">Blendet Meldungen bei Erfolg aus, etwa Speicher- und Kopierbestätigungen. Fehler und alles andere, das dich braucht, kommen weiter.</string>
     <string name="ui_look_hidden">Ausgeblendete Hinweise</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Die Akku-Optimierung kann die Sicherung nachts beenden</string>
     <string name="ui_need_storage">Der Speicherort ist fast voll</string>
     <string name="ui_need_card">Die Karte oder der Stick mit deinen Sicherungen steckt nicht im Handy</string>
+    <string name="ui_need_allow">Braucht noch deine Erlaubnis: %1$s</string>
     <string name="ui_stor_full">%1$d Prozent voll, noch %2$s frei</string>
     <string name="ui_clean">Platz schaffen</string>
     <string name="ui_clean_tip">Tippe die Sicherungen an, die weg können. Geschützte Sicherungen und die neueste bleiben immer.</string>

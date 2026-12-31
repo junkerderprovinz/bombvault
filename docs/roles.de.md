@@ -29,4 +29,4 @@ Der andere Server kann eine Rolle jederzeit zurücknehmen. Eine gestrichelte Lin
 
 Ein Server kann einem anderen Platz für seine Kopien anbieten. Das Angebot erscheint auf dem anderen Server unter **Details**. Dort kannst du es annehmen oder ablehnen.
 
-Mitglieder können beieinander nichts starten, wiederherstellen oder löschen. [Knoten](nodes.md) sind die Ausnahme.
+Mitglieder können beieinander nichts starten, wiederherstellen oder löschen. [Knoten](nodes.md) sind die Ausnahme. Ein Handy kann einem Server erlauben, [seinen Zeitplan und seine Auswahl zu ändern](android-server.md#phone-plan).

@@ -206,6 +206,11 @@
     <string name="ui_unpair">Putuskan</string>
     <string name="ui_unpair_ask">Yakin ingin memutuskan?</string>
     <string name="ui_unpaired">%1$s sudah diputuskan</string>
+    <string name="ui_plan_switch">Boleh mengubah jadwal dan pilihan</string>
+    <string name="ui_plan_switch_tip">Server ini lalu bisa melihat aplikasi dan foldermu serta mengatur kapan ponsel mencadangkan dan apa saja yang ikut. Server tidak bisa mengubah kata sandi atau kunci, dan tidak bisa menghapus cadangan.</string>
+    <string name="ui_plan_taken">Terakhir diubah dari sana: %1$s</string>
+    <string name="ui_plan_changed">Perubahan dari sana dilewati karena kamu lebih dulu mengubah sesuatu di sini (%1$s).</string>
+    <string name="ui_plan_refused">Perubahan dari sana tidak cocok dengan ponsel ini dan dilewati (%1$s).</string>
     <string name="ui_server_none_sub">Pasangkan ponsel dengan BombVault di server atau NAS milikmu dan kamu bisa mengendalikannya dari sini.</string>
     <string name="ui_pair_intro">Masukkan dua belas kata dari instansmu atau pindai kode QR-nya. Keduanya ada di BombVault pada server atau NAS milikmu di Pengaturan, Pemasangan.</string>
     <string name="ui_pair_phrase">Frasa pemasangan</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Memberi tahu kamu saat cadangan terjadwal terlambat lebih dari dua hari.</string>
     <string name="ui_notice_damaged_tip">Memberi tahu kamu saat pemeriksaan menemukan cadangan yang rusak.</string>
     <string name="ui_notice_comeback_tip">Memberi tahu kamu saat kamu memasang aplikasi yang datanya masih disimpan BombVault.</string>
+    <string name="ui_notice_changed_tip">Memberi tahu kamu tanpa suara saat server yang terpasang mengubah jadwal atau isi cadangan.</string>
     <string name="ui_look_quiet">Notifikasi senyap</string>
     <string name="ui_look_quiet_tip">Menyembunyikan pesan keberhasilan seperti konfirmasi simpan dan salin. Kesalahan, dan hal lain yang membutuhkanmu, tetap muncul.</string>
     <string name="ui_look_hidden">Pemberitahuan tersembunyi</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Pengoptimalan baterai bisa menghentikan cadangan di malam hari</string>
     <string name="ui_need_storage">Tempat penyimpanan hampir penuh</string>
     <string name="ui_need_card">Kartu atau flashdisk berisi cadanganmu tidak ada di ponsel</string>
+    <string name="ui_need_allow">Masih butuh izinmu: %1$s</string>
     <string name="ui_stor_full">Terisi %1$d persen, sisa %2$s</string>
     <string name="ui_clean">Kosongkan ruang</string>
     <string name="ui_clean_tip">Ketuk cadangan yang boleh dihapus. Cadangan yang dilindungi dan yang terbaru selalu tetap ada.</string>

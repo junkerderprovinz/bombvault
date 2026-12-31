@@ -206,6 +206,11 @@
     <string name="ui_unpair">ניתוק</string>
     <string name="ui_unpair_ask">לנתק באמת?</string>
     <string name="ui_unpaired">השרת %1$s נותק</string>
+    <string name="ui_plan_switch">רשאי לשנות לוח זמנים ובחירה</string>
+    <string name="ui_plan_switch_tip">השרת הזה יראה אז את האפליקציות והתיקיות שלך ויוכל לקבוע מתי הטלפון מגבה ומה נכנס לגיבוי. הוא לא יכול לשנות סיסמאות או מפתחות ולא למחוק גיבויים.</string>
+    <string name="ui_plan_taken">שינוי אחרון משם: %1$s</string>
+    <string name="ui_plan_changed">שינוי משם נשאר בחוץ כי שינית כאן משהו קודם (%1$s).</string>
+    <string name="ui_plan_refused">שינוי משם לא התאים לטלפון הזה ונשאר בחוץ (%1$s).</string>
     <string name="ui_server_none_sub">צמד את הטלפון ל-BombVault בשרת או ב-NAS שלך ותשלוט בו מכאן.</string>
     <string name="ui_pair_intro">הזן את שתים עשרה המילים של המופע שלך או סרוק את קוד ה QR שלו. שניהם נמצאים ב-BombVault בשרת או ב-NAS שלך תחת הגדרות, צימוד.</string>
     <string name="ui_pair_phrase">ביטוי צימוד</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">מודיע לך כשגיבוי מתוזמן מאחר ביותר מיומיים.</string>
     <string name="ui_notice_damaged_tip">מודיע לך כשבדיקה מוצאת גיבויים פגומים.</string>
     <string name="ui_notice_comeback_tip">מודיע לך כשמותקנת אפליקציה שהנתונים שלה עדיין שמורים ב BombVault.</string>
+    <string name="ui_notice_changed_tip">מודיע לך בשקט כששרת מצומד משנה את לוח הזמנים או את מה שמגובה.</string>
     <string name="ui_look_quiet">התראות שקטות</string>
     <string name="ui_look_quiet_tip">מסתיר הודעות הצלחה, כמו אישורי שמירה והעתקה. שגיאות וכל דבר אחר שצריך אותך ממשיכים להופיע.</string>
     <string name="ui_look_hidden">הודעות מוסתרות</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">אופטימיזציית הסוללה עלולה לעצור את הגיבוי בלילה</string>
     <string name="ui_need_storage">מקום האחסון כמעט מלא</string>
     <string name="ui_need_card">הכרטיס או הדיסק און קי עם הגיבויים שלך לא בטלפון</string>
+    <string name="ui_need_allow">עדיין צריך את האישור שלך: %1$s</string>
     <string name="ui_stor_full">מלא ב %1$d אחוז, נותרו %2$s</string>
     <string name="ui_clean">לפנות מקום</string>
     <string name="ui_clean_tip">הקש על הגיבויים שאפשר למחוק. גיבויים מוגנים והגיבוי החדש ביותר תמיד נשארים.</string>

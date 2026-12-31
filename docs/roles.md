@@ -29,4 +29,4 @@ The other server can take back a role at any time. A dashed line in the picture 
 
 A server can offer another one a place for its copies. The offer shows on the other server under **Details**. You can accept or decline it there.
 
-Members cannot start, restore or delete anything on each other. [Nodes](nodes.md) are the exception.
+Members cannot start, restore or delete anything on each other. [Nodes](nodes.md) are the exception. A phone can let a server [change its schedule and selection](android-server.md#phone-plan).

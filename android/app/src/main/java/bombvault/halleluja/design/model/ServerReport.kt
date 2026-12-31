@@ -21,12 +21,17 @@ class ServerReport(val since: Long, private val activity: String, private val ab
     val version: String
     val shielded: Shielded?
 
+    /** Whether the server can hold a change of a phone's schedule and selection. */
+    val changesPhones: Boolean
+
     init {
         val self = answerOf(about)
         val health = answerOf(status)
         kind = InstanceKind.entries.firstOrNull { it.name.equals(self?.optString("kind"), ignoreCase = true) }
         system = self?.optString("system").orEmpty()
         version = (self ?: health)?.optString("version").orEmpty()
+        val can = health?.optJSONArray("capabilities")
+        changesPhones = (0 until (can?.length() ?: 0)).any { can!!.optString(it) == PHONE_PLAN }
         val list = health?.optJSONArray("domains")
         val lights = (0 until (list?.length() ?: 0)).map { list!!.getJSONObject(it) }.filter { it.optBoolean("enabled") }.map { it.optString("protection") }.filter { it.isNotEmpty() }
         shielded = if (lights.isEmpty()) null else Shielded(lights.count { it == "green" }, lights.size)
@@ -38,6 +43,8 @@ class ServerReport(val since: Long, private val activity: String, private val ab
     fun toJson(): String = JSONObject().put("since", since).put("activity", activity).put("about", about).put("status", status).toString()
 
     companion object {
+        private const val PHONE_PLAN = "phone-plan"
+
         /** Reads what [toJson] wrote, or null when it is damaged. */
         fun of(json: String): ServerReport? = try {
             JSONObject(json).run { ServerReport(getLong("since"), getString("activity"), optString("about"), optString("status")) }

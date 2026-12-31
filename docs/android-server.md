@@ -30,6 +30,26 @@ Away from home, this goes through the relay.
 - If you acknowledge an anomaly on the phone, BombVault still deletes no old backups of that entry. That ends when you click **Stop keeping old backups** on the **Anomalies** page in a browser.
 - Over the relay, no files can be saved.
 
+## Plan the phone from a server {#phone-plan}
+
+A server can set when your phone [backs itself up](android.md#phone) and what goes in. The phone has to agree first.
+
+1. In the app, open **Settings > Instances** and turn on **May change schedule and selection** under the server.
+2. On that server, open **Instances** and click **Schedule and selection** on the phone's card.
+3. Change what you like and click **Save**.
+
+The phone fetches the change as soon as you open its app. It also looks after each backup, and about once an hour while it is charging on Wi-Fi. Until then it backs up the old way, and you can click **Take back**. Afterwards the window says whether the phone took the change over, and if not, why. A quiet notification on the phone tells you too.
+
+| A server you allowed this can | It can never |
+|---|---|
+| See your list of apps, your folders and the names of your plans | See or change passwords and keys |
+| Change when a backup runs, and the conditions for it: charging, Wi-Fi, battery level | Change where backups go or how many are kept |
+| Choose apps, folders, SMS, call log, contacts, calendar and Wi-Fi networks | Delete or restore backups, or give the app permissions |
+
+- If you change something on the phone after you opened the window on the server, the phone wins. It leaves out your whole change from the server, and you make it again.
+- If you choose something BombVault may not read on the phone yet, such as SMS, only that part waits. The app's overview then shows what is missing, with an **Allow** button.
+- When you turn the switch off, the server can change nothing from that moment, and a change that was still waiting is dropped. The same happens when you unpair the server.
+
 ## A lost phone {#instances}
 
 On the **Instances** page of every server, click **Remove** on the phone's card. The phone still knows the twelve words, though. To lock it out for good:

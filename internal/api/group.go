@@ -288,8 +288,8 @@ func (s *Service) removedFromGroup() {
 	}
 }
 
-// phoneTakenOut ends the receiver login of a phone that was refused or taken
-// out of the group, which goes by kitID there.
+// phoneTakenOut ends the receiver login and drops the plan of a phone that was
+// refused or taken out of the group, which goes by kitID there.
 func (s *Service) phoneTakenOut(kitID string) {
 	id := group.PhoneIDOf(kitID)
 	if id == "" {
@@ -307,6 +307,9 @@ func (s *Service) phoneTakenOut(kitID string) {
 	}
 	if err := s.dropReceiverLogin(context.Background(), id); err != nil {
 		log.Printf("receiver: end the login of phone %q: %v", id, err) //nolint:gosec // G706: the id is quoted
+	}
+	if err := s.store.DropPhonePlan(id); err != nil {
+		log.Printf("group: drop the plan of phone %q: %v", id, err) //nolint:gosec // G706: the id is quoted
 	}
 }
 
@@ -452,7 +455,8 @@ type peerRoute struct {
 // to replicate a ZFS item here, asking this instance to be Receiver or Fetcher with the
 // answer and the withdrawal that go with it, a way into the shared
 // repository this instance holds, what runs here and how it looks
-// for the Android app, a session for a phone of the group and the pages it
+// for the Android app, what a phone reports about its backups and the change of
+// them that waits for it, a session for a phone of the group and the pages it
 // opens away from home, the pages of this instance in a window of another one,
 // the word that a member leaves the group, what the
 // owner of a shared repository says about its upkeep, the keys a phone
@@ -469,6 +473,7 @@ func peerRoutes() []peerRoute {
 		{"POST /api/group/peer/mesh-offer", (*Service).handlePeerMeshOffer},
 		{"POST /api/group/peer/receiver", (*Service).handlePeerReceiver},
 		{"POST /api/group/peer/phone-receiver", (*Service).handlePeerPhoneReceiver},
+		{"POST /api/group/peer/phone-plan", (*Service).handlePeerPhonePlan},
 		{"GET /api/group/peer/pairing", (*Service).handlePeerPairing},
 		{"GET /api/group/peer/key", (*Service).handlePeerKey},
 		{"GET /api/group/peer/members", (*Service).handlePeerMembers},

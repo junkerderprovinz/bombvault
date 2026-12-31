@@ -206,6 +206,11 @@
     <string name="ui_unpair">Prekini</string>
     <string name="ui_unpair_ask">Res prekiniti?</string>
     <string name="ui_unpaired">Povezava prekinjena: %1$s</string>
+    <string name="ui_plan_switch">Sme spreminjati urnik in izbor</string>
+    <string name="ui_plan_switch_tip">Ta strežnik potem vidi tvoje aplikacije in mape ter lahko določi, kdaj telefon izdela varnostno kopijo in kaj gre vanjo. Ne more spreminjati gesel ali ključev in ne more brisati varnostnih kopij.</string>
+    <string name="ui_plan_taken">Zadnja sprememba od tam: %1$s</string>
+    <string name="ui_plan_changed">Sprememba od tam je bila izpuščena, ker se je tukaj nekaj spremenilo prej (%1$s).</string>
+    <string name="ui_plan_refused">Sprememba od tam ni ustrezala temu telefonu in je bila izpuščena (%1$s).</string>
     <string name="ui_server_none_sub">Seznani telefon z BombVaultom na svojem strežniku ali NAS-u in ga upravljaj od tukaj.</string>
     <string name="ui_pair_intro">Vnesi dvanajst besed svoje instance ali skeniraj njeno kodo QR. Oboje najdeš v BombVaultu na svojem strežniku ali NAS-u pod Nastavitve, Seznanjanje.</string>
     <string name="ui_pair_phrase">Fraza za seznanjanje</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Sporoči ti, ko načrtovana varnostna kopija zamuja več kot dva dni.</string>
     <string name="ui_notice_damaged_tip">Sporoči ti, ko preverjanje najde poškodovane kopije.</string>
     <string name="ui_notice_comeback_tip">Sporoči ti, ko namestiš aplikacijo, katere podatke BombVault še hrani.</string>
+    <string name="ui_notice_changed_tip">Potiho ti sporoči, ko seznanjeni strežnik spremeni urnik ali vsebino varnostne kopije.</string>
     <string name="ui_look_quiet">Tiha obvestila</string>
     <string name="ui_look_quiet_tip">Skrije obvestila o uspehu, kot so potrditve shranjevanja in kopiranja. Napake in vse drugo, kar potrebuje tebe, se še vedno prikažejo.</string>
     <string name="ui_look_hidden">Skrita opozorila</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Optimizacija baterije lahko ponoči ustavi varnostno kopiranje</string>
     <string name="ui_need_storage">Mesto shranjevanja je skoraj polno</string>
     <string name="ui_need_card">Kartice ali ključka s tvojimi varnostnimi kopijami ni v telefonu</string>
+    <string name="ui_need_allow">Še potrebuje tvoje dovoljenje: %1$s</string>
     <string name="ui_stor_full">Zasedeno %1$d odstotkov, ostane %2$s</string>
     <string name="ui_clean">Sprosti prostor</string>
     <string name="ui_clean_tip">Tapni kopije, ki lahko gredo. Zaščitene kopije in najnovejša vedno ostanejo.</string>

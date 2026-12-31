@@ -206,6 +206,11 @@
     <string name="ui_unpair">Koppla från</string>
     <string name="ui_unpair_ask">Koppla från på riktigt?</string>
     <string name="ui_unpaired">%1$s är frånkopplad</string>
+    <string name="ui_plan_switch">Får ändra schema och urval</string>
+    <string name="ui_plan_switch_tip">Servern ser då dina appar och mappar och kan ställa in när telefonen säkerhetskopierar och vad som följer med. Den kan inte ändra lösenord eller nycklar, och den kan inte radera säkerhetskopior.</string>
+    <string name="ui_plan_taken">Senast ändrat därifrån: %1$s</string>
+    <string name="ui_plan_changed">En ändring därifrån utelämnades eftersom du ändrade något här först (%1$s).</string>
+    <string name="ui_plan_refused">En ändring därifrån passade inte den här telefonen och utelämnades (%1$s).</string>
     <string name="ui_server_none_sub">Parkoppla telefonen med BombVault på din server eller NAS så styr du den härifrån.</string>
     <string name="ui_pair_intro">Ange de tolv orden för din instans eller skanna dess QR-kod. Du hittar båda i BombVault på din server eller NAS under Inställningar, Parkoppling.</string>
     <string name="ui_pair_phrase">Parkopplingsfras</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Säger till när en planerad säkerhetskopia är mer än två dagar sen.</string>
     <string name="ui_notice_damaged_tip">Säger till när en kontroll hittar skadade säkerhetskopior.</string>
     <string name="ui_notice_comeback_tip">Säger till när du installerar en app som BombVault har kvar data från.</string>
+    <string name="ui_notice_changed_tip">Säger tyst till när en parkopplad server ändrar schemat eller det som säkerhetskopieras.</string>
     <string name="ui_look_quiet">Tysta aviseringar</string>
     <string name="ui_look_quiet_tip">Döljer meddelanden om att något lyckades, som bekräftelser för sparande och kopiering. Fel och allt annat som behöver dig visas fortfarande.</string>
     <string name="ui_look_hidden">Dolda meddelanden</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Batterioptimering kan stoppa säkerhetskopian på natten</string>
     <string name="ui_need_storage">Lagringsplatsen är nästan full</string>
     <string name="ui_need_card">Kortet eller minnet med dina säkerhetskopior sitter inte i telefonen</string>
+    <string name="ui_need_allow">Behöver fortfarande ditt tillstånd: %1$s</string>
     <string name="ui_stor_full">%1$d procent full, %2$s kvar</string>
     <string name="ui_clean">Gör plats</string>
     <string name="ui_clean_tip">Tryck på de säkerhetskopior som kan tas bort. Skyddade kopior och den nyaste finns alltid kvar.</string>

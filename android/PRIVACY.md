@@ -75,6 +75,14 @@ server's full interface when you tap it. It goes to the server's own address ove
 HTTPS or HTTP, as the address says, and sends its session cookie the way a
 browser does.
 
+If you turn on **May change schedule and selection** for a server, the app also
+sends that server the names of your apps and folders, your plans and what you
+chose to back up, so it can offer them to you there. This goes over the relay,
+encrypted like everything else on it. When you turn the switch off, the app tells
+the server to delete all of this as soon as it reaches it. When you unpair the
+server, the app asks once. If the server is off at that moment, remove the phone
+from the server's **Instances** page to delete it there.
+
 ### To your storage place
 
 Backups go straight from the phone to the place you chose, with the login you

@@ -151,6 +151,7 @@ vi.mock("../lib/api", async (importOriginal) => {
       peers = peers.filter((p) => p.id !== id);
       return Promise.resolve({ ok: true });
     },
+    getPhonePlan: () => Promise.resolve({ ok: true, plan: null }),
     forgetMemberKey: (memberId: string) => {
       forgotten.push(memberId);
       return Promise.resolve({ ok: true });
@@ -1093,6 +1094,13 @@ describe("a paired phone", () => {
     expect(phone.querySelector<HTMLElement>('[data-new="instances-phones"] > span')?.style.maskImage).toContain("/logo-mono.png");
     expect(within(phone).queryByRole("button", { name: en["fleet.details"] })).toBeNull();
     expect(within(phone).getByRole("button", { name: en["fleet.remove"] })).toBeTruthy();
+  });
+
+  it("opens a window for its schedule and selection", async () => {
+    await renderPage();
+    await click(within(card("m3")).getByRole("button", { name: en["phonePlan.open"] }));
+    expect(screen.getByRole("dialog", { name: "Pixel 8" }).textContent).toContain(en["phonePlan.offTitle"]);
+    expect(within(card("m1")).queryByRole("button", { name: en["phonePlan.open"] })).toBeNull();
   });
 
   it("forgets the key pinned for it on the second click, so the phone pins its own on its next call", async () => {

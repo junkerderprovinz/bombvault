@@ -206,6 +206,11 @@
     <string name="ui_unpair">Скасувати спарювання</string>
     <string name="ui_unpair_ask">Справді скасувати?</string>
     <string name="ui_unpaired">Спарювання з %1$s скасовано</string>
+    <string name="ui_plan_switch">Може змінювати розклад і вибір</string>
+    <string name="ui_plan_switch_tip">Тоді цей сервер бачить твої застосунки й теки та може задати, коли телефон робить копії і що до них входить. Змінювати паролі й ключі або видаляти копії він не може.</string>
+    <string name="ui_plan_taken">Остання зміна звідти: %1$s</string>
+    <string name="ui_plan_changed">Зміну звідти пропущено, бо раніше щось змінили тут (%1$s).</string>
+    <string name="ui_plan_refused">Зміна звідти не підійшла цьому телефону, тож її пропущено (%1$s).</string>
     <string name="ui_server_none_sub">Спаруй телефон із BombVault на своєму сервері або NAS, і керуватимеш ним звідси.</string>
     <string name="ui_pair_intro">Введи дванадцять слів свого екземпляра або відскануй його QR-код. Обидва є в BombVault на твоєму сервері або NAS у розділі Налаштування, Спарювання.</string>
     <string name="ui_pair_phrase">Фраза сполучення</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Повідомляє, коли запланована копія запізнюється більш ніж на два дні.</string>
     <string name="ui_notice_damaged_tip">Повідомляє, коли перевірка знаходить пошкоджені копії.</string>
     <string name="ui_notice_comeback_tip">Повідомляє, коли ти встановлюєш застосунок, дані якого ще є в BombVault.</string>
+    <string name="ui_notice_changed_tip">Тихо повідомляє, коли пов\'язаний сервер змінює розклад або те, що потрапляє до копії.</string>
     <string name="ui_look_quiet">Тихі сповіщення</string>
     <string name="ui_look_quiet_tip">Приховує повідомлення про успіх, як-от підтвердження збереження й копіювання. Помилки та все інше, що потребує твоєї уваги, і далі показуються.</string>
     <string name="ui_look_hidden">Приховані підказки</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Оптимізація акумулятора може зупинити копіювання вночі</string>
     <string name="ui_need_storage">Місце зберігання майже заповнене</string>
     <string name="ui_need_card">Картки чи флешки з твоїми копіями немає в телефоні</string>
+    <string name="ui_need_allow">Ще потрібен твій дозвіл: %1$s</string>
     <string name="ui_stor_full">Заповнено на %1$d відсотків, залишилося %2$s</string>
     <string name="ui_clean">Звільнити місце</string>
     <string name="ui_clean_tip">Торкнися копій, які можна видалити. Захищені копії та найновіша завжди лишаються.</string>

@@ -7,10 +7,13 @@ import { TimePicker } from "./TimePicker";
 import { tLtr } from "../lib/ltrFragments";
 import { dateLocale } from "../lib/dateLocale";
 
-export type CadenceMode = "off" | "daily" | "weekly" | "everyN" | "cron";
+export type CadenceMode = "off" | "daily" | "weekly" | "everyN" | "hours" | "cron";
 
 /** Every mode the grammar knows, in the order the pills are rendered. */
-export const ALL_CADENCE_MODES: CadenceMode[] = ["off", "daily", "weekly", "everyN", "cron"];
+const MODE_ORDER: CadenceMode[] = ["off", "daily", "weekly", "everyN", "hours", "cron"];
+
+/** Every mode a server's schedule can have. Only a phone's plans run every few hours. */
+export const ALL_CADENCE_MODES: CadenceMode[] = MODE_ORDER.filter((m) => m !== "hours");
 
 /**
  * EXACT_CADENCE_MODES leaves out everyN, for schedules that have no last-run
@@ -27,6 +30,7 @@ export interface CadenceState {
   time: string; // "HH:MM"
   weekdays: string[]; // subset of WEEKDAYS, for weekly
   intervalDays: number; // for everyN
+  intervalHours: number; // for hours
   cron: string; // raw 5-field cron expression, for cron
 }
 
@@ -35,6 +39,7 @@ export const DEFAULT_CADENCE: CadenceState = {
   time: "02:00",
   weekdays: ["Mon"],
   intervalDays: 3,
+  intervalHours: 6,
   cron: "",
 };
 
@@ -52,6 +57,8 @@ export function buildCadenceString(s: CadenceState): string {
     }
     case "everyN":
       return `everyN ${Math.max(1, s.intervalDays)} ${s.time}`;
+    case "hours":
+      return `hours ${s.intervalHours}`;
     case "cron":
       // The backend's ParseCadence accepts any 5-field cron verbatim.
       // CadenceBuilder's update() only emits this when the expression validates.
@@ -108,6 +115,8 @@ export function formatCadence(raw: string, t: CadenceT, lang: string): string {
       // An interval of 1 is just daily.
       if (s.intervalDays <= 1) return t("cadence.fmtDaily").replace("{time}", time);
       return t("cadence.fmtEveryN", s.intervalDays).replace("{time}", time);
+    case "hours":
+      return t("cadence.fmtEveryHours", s.intervalHours);
     case "cron":
       // A raw expression has no prose form, so it is shown verbatim.
       return t("cadence.fmtCron").replace("{expr}", s.cron);
@@ -135,6 +144,9 @@ export function parseCadenceString(raw: string): CadenceState {
   if (everyNM) {
     return { ...DEFAULT_CADENCE, mode: "everyN", time: everyNM[2], intervalDays: parseInt(everyNM[1], 10) };
   }
+
+  const hoursM = /^hours\s+(\d+)$/.exec(s);
+  if (hoursM) return { ...DEFAULT_CADENCE, mode: "hours", intervalHours: parseInt(hoursM[1], 10) };
 
   // Anything else is kept verbatim as a raw cron cadence, so re-emitting it
   // never destroys a stored schedule. A string the validator rejects is kept
@@ -196,12 +208,13 @@ export function CadenceBuilder({
 }) {
   const { t, lang } = useT();
   const [state, setState] = useState<CadenceState>(() => parseCadenceString(value));
+  const timed = state.mode === "daily" || state.mode === "weekly" || state.mode === "everyN";
 
   const allowed = modes ?? ALL_CADENCE_MODES;
   // A stored mode outside `allowed`, such as an everyN value from an import,
   // keeps its pill so it is displayed rather than rewritten. The pill goes once
   // the user picks another mode.
-  const offered = ALL_CADENCE_MODES.filter((m) => allowed.includes(m) || m === state.mode);
+  const offered = MODE_ORDER.filter((m) => allowed.includes(m) || m === state.mode);
 
   // The stored value can change from outside, for example once settings load.
   useEffect(() => {
@@ -251,7 +264,9 @@ export function CadenceBuilder({
                 ? t("cadence.weekly")
                 : m === "everyN"
                   ? t("cadence.everyN")
-                  : t("cadence.cron"),
+                  : m === "hours"
+                    ? t("cadence.everyNHours")
+                    : t("cadence.cron"),
       }))}
       label={label}
       select="one"
@@ -282,7 +297,7 @@ export function CadenceBuilder({
       {row ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="min-w-0 flex-1 text-sm text-stone-text group-disabled:text-off">{label}</span>
-          {state.mode !== "off" && state.mode !== "cron" && (
+          {timed && (
             <TimePicker value={state.time} onChange={(time) => update({ time })} label={t("cadence.time")} hueIndex={hueIndex} disabled={disabled} />
           )}
           {strip}
@@ -298,8 +313,7 @@ export function CadenceBuilder({
         <p className="text-xs text-stone-textMuted group-disabled:text-off">{t("cadence.everyNUnavailable")}</p>
       )}
 
-      {/* A cron expression carries its own times. */}
-      {!row && state.mode !== "off" && state.mode !== "cron" && (
+      {!row && timed && (
         <div className="flex items-center gap-3">
           <label className="text-xs text-stone-textMuted w-16 group-disabled:text-off">{t("cadence.time")}</label>
           <TimePicker value={state.time} onChange={(time) => update({ time })} label={t("cadence.time")} hueIndex={hueIndex} disabled={disabled} />
@@ -331,6 +345,21 @@ export function CadenceBuilder({
             unit={t("cadence.daysUnit")}
             onChange={(n) => {
               if (n >= 1) update({ intervalDays: n });
+            }}
+          />
+        </div>
+      )}
+
+      {state.mode === "hours" && (
+        <div className={`flex flex-wrap items-center gap-3 ${end}`}>
+          <span className={subLabel}>{t("cadence.every")}</span>
+          <UnitField
+            min={1}
+            value={state.intervalHours}
+            label={t("cadence.every")}
+            unit={t("unitFields.unitHours")}
+            onChange={(n) => {
+              if (n >= 1) update({ intervalHours: n });
             }}
           />
         </div>

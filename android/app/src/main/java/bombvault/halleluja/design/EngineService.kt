@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -26,6 +27,7 @@ import bombvault.halleluja.design.model.Comeback
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.PrefsValues
 import bombvault.halleluja.design.model.ScheduleModel
+import bombvault.halleluja.design.model.VisitTimes
 import kotlinx.coroutines.launch
 
 /**
@@ -50,6 +52,9 @@ class EngineService : Service() {
     private val comeback by lazy { ComebackNotice(this, notices) }
 
     private val conditions by lazy { DeviceConditions(this) }
+
+    private val visits = VisitTimes()
+    private val keeper by lazy { PlanKeeper(applicationContext, AppParts.servers ?: Servers(applicationContext)) }
 
     private val refresh = Runnable { Thread { Apps.publish(this) }.start() }
 
@@ -177,7 +182,10 @@ class EngineService : Service() {
             // Shizuku installs without a prompt, so it needs no one in front of the phone.
             ApkInstaller.installWithShizuku(this)
             SettingsCopies.of(this).runIfDue()
-            if (Engine.state == EngineState.Running) notice.check()
+            if (Engine.state == EngineState.Running) {
+                notice.check()
+                if (visits.due(Engine.busy(), conditions.plugged, SystemClock.elapsedRealtime())) BackupTile.work.launch { keeper.visitAll() }
+            }
             Thread.sleep(if (Engine.state == EngineState.Running) POLL_MS else RETRY_MS)
         }
     }

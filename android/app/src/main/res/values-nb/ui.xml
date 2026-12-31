@@ -206,6 +206,11 @@
     <string name="ui_unpair">Fjern paring</string>
     <string name="ui_unpair_ask">Vil du virkelig fjerne den?</string>
     <string name="ui_unpaired">Paringen med %1$s er fjernet</string>
+    <string name="ui_plan_switch">Kan endre tidsplan og utvalg</string>
+    <string name="ui_plan_switch_tip">Serveren ser da appene og mappene dine og kan bestemme når telefonen tar sikkerhetskopi, og hva som blir med. Den kan ikke endre passord eller nøkler, og den kan ikke slette sikkerhetskopier.</string>
+    <string name="ui_plan_taken">Sist endret derfra: %1$s</string>
+    <string name="ui_plan_changed">En endring derfra ble utelatt fordi du endret noe her først (%1$s).</string>
+    <string name="ui_plan_refused">En endring derfra passet ikke til denne telefonen og ble utelatt (%1$s).</string>
     <string name="ui_server_none_sub">Par telefonen med BombVault på serveren eller NAS-en din, så styrer du den herfra.</string>
     <string name="ui_pair_intro">Skriv inn de tolv ordene til instansen din eller skann QR-koden dens. Du finner begge deler i BombVault på serveren eller NAS-en din under Innstillinger, Paring.</string>
     <string name="ui_pair_phrase">Paringsfrase</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Sier fra når en planlagt sikkerhetskopi er mer enn to dager forsinket.</string>
     <string name="ui_notice_damaged_tip">Sier fra når en sjekk finner skadede sikkerhetskopier.</string>
     <string name="ui_notice_comeback_tip">Sier fra når du installerer en app som BombVault fortsatt har data fra.</string>
+    <string name="ui_notice_changed_tip">Sier stille fra når en paret server endrer tidsplanen eller det som sikkerhetskopieres.</string>
     <string name="ui_look_quiet">Stille varsler</string>
     <string name="ui_look_quiet_tip">Skjuler meldinger om at noe lyktes, som bekreftelser på lagring og kopiering. Feil, og alt annet som trenger deg, kommer fortsatt frem.</string>
     <string name="ui_look_hidden">Skjulte merknader</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Batterioptimalisering kan stoppe sikkerhetskopien om natten</string>
     <string name="ui_need_storage">Lagringsstedet er nesten fullt</string>
     <string name="ui_need_card">Kortet eller minnepinnen med sikkerhetskopiene dine sitter ikke i telefonen</string>
+    <string name="ui_need_allow">Trenger fortsatt tillatelse fra deg: %1$s</string>
     <string name="ui_stor_full">%1$d prosent fullt, %2$s igjen</string>
     <string name="ui_clean">Lag plass</string>
     <string name="ui_clean_tip">Trykk på sikkerhetskopiene som kan slettes. Beskyttede kopier og den nyeste blir alltid værende.</string>

@@ -41,7 +41,7 @@ class NoticeSwitchesTest {
     fun everyKindHasAChannelOfItsOwn() {
         val channels = Channels()
         switches(channels)
-        assertEquals(mapOf("failed" to IMPORTANCE_DEFAULT, "overdue" to IMPORTANCE_DEFAULT, "damaged" to IMPORTANCE_DEFAULT, "comeback" to IMPORTANCE_DEFAULT), channels.importance)
+        assertEquals(mapOf("failed" to IMPORTANCE_DEFAULT, "overdue" to IMPORTANCE_DEFAULT, "damaged" to IMPORTANCE_DEFAULT, "comeback" to IMPORTANCE_DEFAULT, "changed" to IMPORTANCE_LOW), channels.importance)
     }
 
     @Test
@@ -57,7 +57,7 @@ class NoticeSwitchesTest {
     fun aKindTakenOverAsOffIsBackAtFullVolumeOnceItIsSwitchedOn() {
         val channels = Channels("backups" to IMPORTANCE_NONE)
         switches(channels)
-        assertEquals(setOf(IMPORTANCE_DEFAULT), channels.first.values.toSet())
+        assertEquals(NoticeKind.entries.associate { it.channel to it.importance }, channels.first)
     }
 
     @Test
@@ -72,7 +72,7 @@ class NoticeSwitchesTest {
         val channels = Channels()
         switches(channels)
         channels.importance["overdue"] = IMPORTANCE_NONE
-        assertEquals(listOf(NoticeKind.Failed, NoticeKind.Damaged, NoticeKind.Comeback), switches(channels).on())
+        assertEquals(listOf(NoticeKind.Failed, NoticeKind.Damaged, NoticeKind.Comeback, NoticeKind.Changed), switches(channels).on())
     }
 
     @Test
@@ -82,7 +82,7 @@ class NoticeSwitchesTest {
         assertEquals(NoticeKind.entries, switches.on())
         switches.switch(NoticeKind.Failed, false)
         channels.importance["overdue"] = IMPORTANCE_NONE
-        assertEquals(listOf(NoticeKind.Damaged, NoticeKind.Comeback), switches.on())
+        assertEquals(listOf(NoticeKind.Damaged, NoticeKind.Comeback, NoticeKind.Changed), switches.on())
         channels.allowed = false
         assertEquals(emptyList<NoticeKind>(), switches.on())
     }

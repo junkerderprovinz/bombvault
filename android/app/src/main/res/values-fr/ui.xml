@@ -206,6 +206,11 @@
     <string name="ui_unpair">Dissocier</string>
     <string name="ui_unpair_ask">Vraiment dissocier ?</string>
     <string name="ui_unpaired">%1$s est dissocié</string>
+    <string name="ui_plan_switch">Peut modifier planning et sélection</string>
+    <string name="ui_plan_switch_tip">Ce serveur voit alors tes apps et tes dossiers, et peut choisir quand ton téléphone sauvegarde et ce que la sauvegarde contient. Il ne peut ni modifier des mots de passe ou des clés, ni supprimer des sauvegardes.</string>
+    <string name="ui_plan_taken">Dernière modification de là-bas : %1$s</string>
+    <string name="ui_plan_changed">Une modification de là-bas a été écartée, car tu avais d\'abord changé quelque chose ici (%1$s).</string>
+    <string name="ui_plan_refused">Une modification de là-bas ne convenait pas à ce téléphone et a été écartée (%1$s).</string>
     <string name="ui_server_none_sub">Appaire le téléphone avec BombVault sur ton serveur ou ton NAS et tu le pilotes d\'ici.</string>
     <string name="ui_pair_intro">Saisis les douze mots de ton instance ou scanne son code QR. Tu trouves les deux dans BombVault sur ton serveur ou ton NAS, dans Paramètres, Appairage.</string>
     <string name="ui_pair_phrase">Phrase d’appairage</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Te prévient quand une sauvegarde prévue a plus de deux jours de retard.</string>
     <string name="ui_notice_damaged_tip">Te prévient quand une vérification trouve des sauvegardes endommagées.</string>
     <string name="ui_notice_comeback_tip">Te prévient quand tu installes une appli dont BombVault a encore les données.</string>
+    <string name="ui_notice_changed_tip">Te prévient discrètement quand un serveur associé modifie le planning ou le contenu de la sauvegarde.</string>
     <string name="ui_look_quiet">Notifications discrètes</string>
     <string name="ui_look_quiet_tip">Masque les messages de réussite, comme les confirmations d\'enregistrement et de copie. Les erreurs, et tout ce qui a besoin de toi, restent affichés.</string>
     <string name="ui_look_hidden">Avertissements masqués</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">L\'optimisation de la batterie peut arrêter la sauvegarde la nuit</string>
     <string name="ui_need_storage">Le lieu de stockage est presque plein</string>
     <string name="ui_need_card">La carte ou la clé avec tes sauvegardes n\'est pas dans le téléphone</string>
+    <string name="ui_need_allow">Encore besoin de ton autorisation : %1$s</string>
     <string name="ui_stor_full">Plein à %1$d pour cent, il reste %2$s</string>
     <string name="ui_clean">Faire de la place</string>
     <string name="ui_clean_tip">Touche les sauvegardes qui peuvent partir. Les sauvegardes protégées et la plus récente restent toujours.</string>

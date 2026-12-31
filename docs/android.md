@@ -50,7 +50,7 @@ Once a month, the phone reads back part of your backups and checks that everythi
 
 More on this: [Phone backups in detail](phone-backups.md).
 
-BombVault keeps the last three backups of each app and all backups of a folder. If you set a number under **Settings > Schedule** in **Backups to keep**, it counts for apps and folders. In **History**, you can protect a backup or add a note.
+BombVault keeps the last three backups of each app and all backups of a folder. If your phone backs up several times a day, it also keeps the newest backup of each of the last three days. To use another number than three, set it under **Settings > Schedule** in **Backups to keep**. It then counts for folders too. In **History**, you can protect a backup or add a note.
 
 If the stick or card is not plugged in, the backup waits and starts once it is.
 
