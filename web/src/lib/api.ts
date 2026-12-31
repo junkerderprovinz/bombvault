@@ -7730,6 +7730,66 @@ export function memberAbout(id: string): Promise<OkEnvelope & { kind?: string; s
   return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/about`);
 }
 
+/** When a phone of the group backs up and what goes in, as far as this
+ *  instance may ask for a change. A record is "sms", "calls", "contacts" or
+ *  "calendar", and `accounts` names those taken from accounts too. */
+export interface PhonePlanSettings {
+  on: boolean;
+  cadence: string;
+  onlyWifi: boolean;
+  onlyCharging: boolean;
+  minBattery: number;
+  /** The packages left out. Every other app goes in. */
+  excluded?: string[];
+  folders?: string[];
+  records?: string[];
+  accounts?: string[];
+  wifi: boolean;
+  /** The phone's further plans, which run under the same conditions. */
+  plans?: { id: string; cadence: string }[];
+}
+
+export interface PhonePlan {
+  /** Names the settings the phone reported, which a change has to be made from. */
+  state: string;
+  settings: PhonePlanSettings;
+  choices: {
+    apps?: { package: string; label: string }[];
+    folders?: string[];
+    records?: string[];
+    accounts?: string[];
+    wifi: boolean;
+    plans?: { id: string; name: string }[];
+  };
+  /** What is switched on but waits for a permission on the phone: a record, or
+   *  "files" for folders. */
+  needs?: string[];
+  reportedAt: number;
+  /** The change the phone has not fetched yet. */
+  wanted: { at: number; settings: PhonePlanSettings } | null;
+  /** What became of the last change. */
+  outcome: { result: "taken" | "refused"; reason?: string; at: number } | null;
+}
+
+/** GET /api/group/members/{id}/phone-plan. The plan is null while the phone
+ *  lets nobody change it from here. */
+export function getPhonePlan(id: string): Promise<OkEnvelope & { plan?: PhonePlan | null }> {
+  return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/phone-plan`);
+}
+
+/** The code of a change made from settings the phone has moved on from. */
+export const PHONE_PLAN_MOVED = "phone-plan-moved";
+
+/** PUT /api/group/members/{id}/phone-plan: keep a change for the phone to fetch. */
+export function wantPhonePlan(id: string, state: string, settings: PhonePlanSettings): Promise<OkEnvelope> {
+  return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/phone-plan`, { method: "PUT", body: JSON.stringify({ state, settings }) });
+}
+
+/** DELETE /api/group/members/{id}/phone-plan: take back a change the phone has not fetched. */
+export function withdrawPhonePlan(id: string): Promise<OkEnvelope> {
+  return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/phone-plan`, { method: "DELETE" });
+}
+
 /** GET /api/group/members/{id}/repos: the locations a member offers. */
 export function memberRepos(id: string): Promise<OkEnvelope & { instanceName?: string; repos?: MemberRepo[] }> {
   return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/repos`);

@@ -62,6 +62,25 @@ afterEach(() => {
   cleanup();
 });
 
+describe("CadenceBuilder where a plan can run every few hours", () => {
+  const modes: CadenceMode[] = ["daily", "hours"];
+
+  it("emits the hours that are set", () => {
+    const spy = vi.fn();
+    render(<Card initial="daily 02:00" modes={modes} onChangeSpy={spy} />);
+    fireEvent.click(screen.getByRole("tab", { name: en["cadence.everyNHours"] }));
+    expect(spy).toHaveBeenLastCalledWith("hours 6");
+    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "12" } });
+    expect(spy).toHaveBeenLastCalledWith("hours 12");
+  });
+
+  it("asks for no time of day", () => {
+    render(<Card initial="hours 6" modes={modes} />);
+    expect(selectedLabel()).toBe(en["cadence.everyNHours"]);
+    expect(screen.queryByText(en["cadence.time"])).toBeNull();
+  });
+});
+
 describe("CadenceBuilder with the default modes", () => {
   it("offers all five modes, Every N days included", () => {
     render(<Card initial="off" />);

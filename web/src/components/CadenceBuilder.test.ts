@@ -28,7 +28,7 @@ describe("raw cron round-trip", () => {
 });
 
 describe("builder grammar round-trip", () => {
-  it.each(["off", "daily 02:00", "weekly Mon,Fri 03:30", "everyN 3 04:00"])(
+  it.each(["off", "daily 02:00", "weekly Mon,Fri 03:30", "everyN 3 04:00", "hours 6"])(
     "round-trips %j",
     (raw) => {
       expect(buildCadenceString(parseCadenceString(raw))).toBe(raw);

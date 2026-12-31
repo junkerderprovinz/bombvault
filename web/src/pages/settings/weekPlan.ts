@@ -73,12 +73,14 @@ function cronStarts(expr: string): [number, number][] {
 /**
  * planStarts lists a cadence's starts in one week as [day, minute]. A plan
  * that runs every N days is counted on from its next fire, and stays out of
- * the week while that is not known.
+ * the week while that is not known. One that runs every few hours has no fixed
+ * starts.
  */
 export function planStarts(cadence: string, next?: Date, serverOffsetSeconds = 0): [number, number][] {
   const c = parseCadenceString(cadence);
   switch (c.mode) {
     case "off":
+    case "hours":
       return [];
     case "daily":
       return WEEK.map((d) => [d, minuteOf(c.time)]);
