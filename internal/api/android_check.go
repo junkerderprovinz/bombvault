@@ -13,13 +13,6 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
-// How much of the backups a check reads back. A remote place sends it over the
-// phone's own connection.
-const (
-	checkedPercent       = 5
-	checkedRemotePercent = 1
-)
-
 // androidCheck is the running check of a place, or the last one since the
 // engine started. Error is empty when everything it read was whole.
 type androidCheck struct {
@@ -79,13 +72,12 @@ func (s *Service) startAndroidCheck(repoID string) error {
 // the domain. Only a result is remembered: a place that could not be read
 // through leaves the check still to do.
 func (s *Service) checkAndroidPlace(ctx context.Context, c androidCheck, repo string, mode restic.Mode) {
-	percent := checkedPercent
-	if restic.IsRemoteRepo(repo) {
-		percent = checkedRemotePercent
-	}
 	c.Running = true
 	s.setAndroidCheck(c)
-	err := s.readAndroidBackups(ctx, repo, percent, mode)
+	percent, err := s.store.AndroidCheckPercent()
+	if err == nil {
+		err = s.readAndroidBackups(ctx, repo, percent, mode)
+	}
 	c.Running, c.EndedAt = false, time.Now().Unix()
 	c.Damaged, c.Error, c.ErrorCode = isDamage(repo, err), scrubError(err), androidCode(err)
 	switch {
@@ -209,27 +201,45 @@ func (h *Handler) handleAndroidCheck(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	out := map[string]any{"check": h.svc.androidCheckNow(), "auto": auto}
+	percent, err := h.svc.store.AndroidCheckPercent()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	out := map[string]any{"check": h.svc.androidCheckNow(), "auto": auto, "percent": percent}
 	if last != nil {
 		out["last"] = androidCheckView{last.At, last.Damaged, last.Automatic}
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(out))
 }
 
-// PUT /api/android/check
+// PUT /api/android/check changes what the body names and leaves the rest.
 func (h *Handler) handleSetAndroidCheck(w http.ResponseWriter, r *http.Request) {
 	if !h.onlyOnAndroid(w) {
 		return
 	}
 	var body struct {
-		Auto bool `json:"auto"`
+		Auto    *bool `json:"auto"`
+		Percent *int  `json:"percent"`
 	}
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	if err := h.svc.store.SetAndroidAutoCheck(body.Auto); err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
+	if body.Percent != nil {
+		if *body.Percent < 1 || *body.Percent > 100 {
+			writeJSON(w, http.StatusBadRequest, failEnvelope(errors.New("a check reads between 1 and 100 percent of the backups")))
+			return
+		}
+		if err := h.svc.store.SetAndroidCheckPercent(*body.Percent); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+	}
+	if body.Auto != nil {
+		if err := h.svc.store.SetAndroidAutoCheck(*body.Auto); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(nil))
 }

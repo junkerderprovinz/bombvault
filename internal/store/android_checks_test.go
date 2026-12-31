@@ -37,3 +37,22 @@ func TestAPhoneChecksByItselfUntilThatIsTurnedOff(t *testing.T) {
 		t.Fatalf("turned off: %v, %v", on, err)
 	}
 }
+
+func TestAPhoneReadsFivePercentUntilAnotherShareIsSet(t *testing.T) {
+	r := androidRepo(t)
+	if percent, err := r.AndroidCheckPercent(); err != nil || percent != 5 {
+		t.Fatalf("a new phone reads %d%% (%v)", percent, err)
+	}
+	if err := r.SetAndroidAutoCheck(false); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SetAndroidCheckPercent(40); err != nil {
+		t.Fatal(err)
+	}
+	if percent, err := r.AndroidCheckPercent(); err != nil || percent != 40 {
+		t.Errorf("reads %d%% (%v), want 40", percent, err)
+	}
+	if on, err := r.AndroidAutoCheck(); err != nil || on {
+		t.Errorf("the share turned the checks to %v (%v)", on, err)
+	}
+}

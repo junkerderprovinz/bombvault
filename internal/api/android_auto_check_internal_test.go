@@ -3,9 +3,12 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -52,6 +55,13 @@ func (f *resticFixture) backUpFolder(set string) {
 	f.svc.WaitForSamples()
 }
 
+func (f *resticFixture) setCheck(body map[string]any) {
+	f.t.Helper()
+	if res := f.do(http.MethodPut, "/api/android/check", body); res["ok"] != true {
+		f.t.Fatalf("setting %v: %v", body, res)
+	}
+}
+
 func (f *resticFixture) lastCheck() *store.AndroidCheck {
 	f.t.Helper()
 	last, err := f.st.LastAndroidCheck("")
@@ -87,9 +97,7 @@ func TestABackupChecksItsPlaceOnceAMonth(t *testing.T) {
 				}
 			}
 			if tc.off {
-				if res := f.do(http.MethodPut, "/api/android/check", map[string]any{"auto": false}); res["ok"] != true {
-					t.Fatalf("turning it off: %v", res)
-				}
+				f.setCheck(map[string]any{"auto": false})
 			}
 			f.backUpFolder(set)
 			if n := checks.Load(); n != tc.want {
@@ -207,4 +215,59 @@ func TestACheckStopsWhenThePhoneLeavesTheCharger(t *testing.T) {
 	if checks.Load() != 1 || f.lastCheck() != nil {
 		t.Errorf("%d checks left %+v", checks.Load(), f.lastCheck())
 	}
+}
+
+func TestTheShareCountsForTheCheckOfAMonthToo(t *testing.T) {
+	f, set, checks := checkedPhone(t, nil)
+	var samples []string
+	f.svc.engine = sampledEngine{f.svc.engine, &samples}
+	f.setCheck(map[string]any{"percent": 100})
+	f.backUpFolder(set)
+	if checks.Load() != 1 || samples[0] != "100%" {
+		t.Errorf("%d checks read %v, want one of 100%%", checks.Load(), samples)
+	}
+}
+
+func TestACloudIsReadWithTheSameShare(t *testing.T) {
+	f := rootedPhone(t)
+	f.setCheck(map[string]any{"percent": 30})
+	var samples []string
+	f.svc.engine = readsNothing{sampledEngine{f.svc.engine, &samples}}
+	f.svc.checkAndroidPlace(context.Background(), androidCheck{Repo: "cloud"}, "rclone:cloud:backups", restic.Mode{})
+	if len(samples) != 1 || samples[0] != "30%" {
+		t.Errorf("read %v of the cloud, want 30%%", samples)
+	}
+}
+
+// readsNothing passes every check without touching the repository.
+type readsNothing struct{ sampledEngine }
+
+func (e readsNothing) CheckData(_ context.Context, _ string, sample restic.Sample, _ restic.Mode) error {
+	*e.samples = append(*e.samples, sample.String())
+	return nil
+}
+
+func TestTheSwitchAndTheShareAreSetApart(t *testing.T) {
+	f := rootedPhone(t)
+	want := func(auto bool, percent float64) {
+		t.Helper()
+		got := f.do(http.MethodGet, "/api/android/check?repo=", nil)
+		if got["auto"] != auto || got["percent"] != percent {
+			t.Errorf("by itself %v with %v%%, want %v with %v%%", got["auto"], got["percent"], auto, percent)
+		}
+	}
+	want(true, 5)
+	f.setCheck(map[string]any{"percent": 100})
+	want(true, 100)
+	f.setCheck(map[string]any{"auto": false})
+	want(false, 100)
+	for _, percent := range []int{-1, 0, 101} {
+		rec := httptest.NewRecorder()
+		body := strings.NewReader(fmt.Sprintf(`{"auto": true, "percent": %d}`, percent))
+		f.h.Router().ServeHTTP(rec, jsonReq(http.MethodPut, "/api/android/check", body))
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("%d%% answers %d: %s", percent, rec.Code, rec.Body)
+		}
+	}
+	want(false, 100)
 }

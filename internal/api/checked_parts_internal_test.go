@@ -80,6 +80,31 @@ func TestAPhoneChecksTheNextPartOfAPlaceEachTime(t *testing.T) {
 	wantTwoParts(t, samples)
 }
 
+func TestAPhoneCarriesOnWithTheRoundOfAShareItReadBefore(t *testing.T) {
+	f := rootedPhone(t)
+	f.write("photos", map[string]string{"one.jpg": "1", "two.jpg": "2"})
+	f.backUpFolder(f.fileSet("photos").ID)
+	var samples []string
+	f.svc.engine = everyPartHoldsPacks{sampledEngine{f.svc.engine, &samples}}
+	for _, percent := range []int{5, 5, 50, 30, 100, 5, 50} {
+		f.setCheck(map[string]any{"percent": percent})
+		if end := f.checkEnd(); end["error"] != "" {
+			t.Fatalf("a check of %d%%: %v", percent, end)
+		}
+	}
+	if want := []string{"1/20", "2/20", "1/2", "30%", "100%", "3/20", "2/2"}; !slices.Equal(samples, want) {
+		t.Errorf("read %v, want %v", samples, want)
+	}
+}
+
+// everyPartHoldsPacks moves on by one part, as in a repository large enough
+// for each of its parts to hold packs.
+type everyPartHoldsPacks struct{ sampledEngine }
+
+func (everyPartHoldsPacks) NextSample(_ context.Context, _ string, last restic.Sample, _ restic.Mode) (restic.Sample, error) {
+	return restic.Sample{Percent: last.Percent, Part: last.Part%last.Parts() + 1}, nil
+}
+
 func TestADeepCheckOfAReceivedRepositoryTakesTheNextPart(t *testing.T) {
 	f := newResticFixture(t)
 	appKey, sendingKey := strings.Repeat("ab", 32), strings.Repeat("cd", 32)
