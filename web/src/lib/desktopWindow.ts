@@ -1,8 +1,9 @@
-// The desktop app's main window has no frame of its own on Windows and Linux,
-// so the page draws its title bar and asks Wails to move, size and close the
-// window. The page does not load the Wails runtime: it calls the runtime's
-// endpoint by object and method number, as @wailsio/runtime does, and posts
-// drags and resizes to the webview's message channel, which Wails reads.
+// The desktop app's main window has no frame of its own on Windows and on most
+// Linux desktops, so the page draws its title bar and asks Wails to move, size
+// and close the window. The page does not load the Wails runtime: it calls the
+// runtime's endpoint by object and method number, as @wailsio/runtime does,
+// and posts drags and resizes to the webview's message channel, which Wails
+// reads.
 
 import { useEffect } from "react";
 
@@ -12,10 +13,27 @@ export function inAppWindow(): boolean {
   return window.location.protocol === "wails:" || window.location.hostname === "wails.localhost";
 }
 
+// Where the window keeps, for its session, that the system draws its title bar.
+const SYSTEM_FRAME = "bv-system-frame";
+
+/** systemFrame is whether the window manager draws the title bar, which the
+ *  app says with frame=system in the address it opens. A move to another page
+ *  drops the query, and a reload there has to know all the same. */
+function systemFrame(): boolean {
+  const said = new URLSearchParams(window.location.search).get("frame") === "system";
+  try {
+    if (said) sessionStorage.setItem(SYSTEM_FRAME, "1");
+    return said || sessionStorage.getItem(SYSTEM_FRAME) === "1";
+  } catch {
+    return said;
+  }
+}
+
 /** drawsOwnFrame is whether the desktop app draws its title bar here. macOS
- *  keeps its native bar and the traffic lights people expect there. */
+ *  keeps its native bar and the traffic lights people expect there, and KDE
+ *  Plasma puts its bar on the window regardless. */
 export function drawsOwnFrame(): boolean {
-  return !/Macintosh/.test(navigator.userAgent);
+  return !/Macintosh/.test(navigator.userAgent) && !systemFrame();
 }
 
 // The runtime's window object and its methods, as messageprocessor_window.go

@@ -314,7 +314,9 @@ if (windows) {
     mkdirSync(dir, { recursive: true })
     const icon = join(dir, 'bombvault-desktop.png')
     cpSync(join(build, 'appicon.png'), icon)
-    const entry = join(dir, 'bombvault-desktop.desktop')
+    // KWin takes a window's icon from the entry named after its app id, and
+    // this app id ends in .desktop itself.
+    const entry = join(dir, 'com.junkerderprovinz.bombvault.desktop.desktop')
     writeFileSync(entry, [
       '[Desktop Entry]',
       'Type=Application',

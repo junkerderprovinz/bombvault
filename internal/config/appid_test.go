@@ -50,3 +50,14 @@ func TestTheAppIDInAFlatpakLiesBelowItsID(t *testing.T) {
 		t.Errorf("AppID = %s, want it below the Flatpak's ID", id)
 	}
 }
+
+func TestTheDesktopIDNamesTheEntryTheAppIsInstalledWith(t *testing.T) {
+	t.Setenv("FLATPAK_ID", "")
+	if got := config.DesktopID(); got != "com.junkerderprovinz.bombvault.desktop" {
+		t.Errorf("outside a Flatpak the desktop id is %q", got)
+	}
+	t.Setenv("FLATPAK_ID", "io.github.junkerderprovinz.bombvault")
+	if got := config.DesktopID(); got != "io.github.junkerderprovinz.bombvault" {
+		t.Errorf("in the Flatpak the desktop id is %q", got)
+	}
+}

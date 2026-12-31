@@ -34,20 +34,10 @@ func (t *tray) attach(app *application.App) {
 	if darkMode() {
 		ground = application.NewRGB(22, 22, 22)
 	}
-	t.main = app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name:             "main",
-		Title:            "BombVault",
-		Width:            mainWidth,
-		Height:           mainHeight,
-		MinWidth:         360,
-		MinHeight:        480,
-		URL:              "/",
-		Hidden:           showOnLoad || t.inTray,
-		BackgroundColour: ground,
-		// The page draws its own title bar in the app's style.
-		Frameless: true,
-		Windows:   application.WindowsWindow{Theme: application.SystemDefault},
-	})
+	window := mainWindow(settleTitleBars())
+	window.Hidden = showOnLoad || t.inTray
+	window.BackgroundColour = ground
+	t.main = app.Window.NewWithOptions(window)
 	hideOnClose(app, t.main)
 	if showOnLoad && !t.inTray {
 		whenLoaded(t.main, t.showMain)
@@ -67,6 +57,26 @@ func (t *tray) attach(app *application.App) {
 	t.icon.SetMenu(menu)
 	t.icon.OnClick(t.showMain)
 	go t.followBackups()
+}
+
+// mainWindow is the app's main window. The page draws its title bar in the
+// app's style, unless the window manager puts one on it regardless.
+func mainWindow(systemBar bool) application.WebviewWindowOptions {
+	page := "/"
+	if systemBar {
+		page = framedPage
+	}
+	return application.WebviewWindowOptions{
+		Name:      "main",
+		Title:     "BombVault",
+		Width:     mainWidth,
+		Height:    mainHeight,
+		MinWidth:  360,
+		MinHeight: 480,
+		URL:       page,
+		Frameless: !systemBar,
+		Windows:   application.WindowsWindow{Theme: application.SystemDefault},
+	}
 }
 
 // showMain brings the app's main window to the front.

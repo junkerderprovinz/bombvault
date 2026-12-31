@@ -11,7 +11,7 @@ import { StartUnlock } from "../pages/StartUnlock";
 import { FirstStart } from "../pages/FirstStart";
 import { AppWindowBar } from "../components/AppWindowBar";
 import { QuickSearch } from "../components/QuickSearch";
-import { drawsOwnFrame } from "../lib/desktopWindow";
+import { drawsOwnFrame, inAppWindow } from "../lib/desktopWindow";
 import { useT } from "../lib/i18n";
 import { reauthClient, signIn } from "../lib/signInKit";
 import { reauthText } from "../lib/signInWords";
@@ -63,6 +63,9 @@ export function Layout() {
   const platform = usePlatform();
   const desktopApp = platform === DESKTOP;
   const phone = platform === ANDROID;
+  // Asked from the first render on, since the redirect from / drops the query
+  // it reads.
+  const ownFrame = drawsOwnFrame();
   // The page wrapper remounts per section, so moving between Settings pages
   // keeps the page and its loaded settings.
   const section = location.pathname.split("/")[1];
@@ -309,24 +312,36 @@ export function Layout() {
   const startDone = useCallback(() => setStarted(true), []);
   const session = useMemo(() => ({ endable: signOutOffered && !relayed, relayed }), [signOutOffered, relayed]);
 
+  // Where the desktop app's window has no native frame, the page draws its
+  // title bar on every screen. The platform is only known after the sign-in,
+  // the window's own address before it.
+  const windowBar = (desktopApp || inAppWindow()) && ownFrame ? <AppWindowBar /> : null;
+
   // Render nothing until the auth probe answers, so app content never flashes.
   if (authGate === "loading") {
     return null;
   }
 
   // Auth is on and not authenticated; show the login screen. This branch
-  // returns before the shell root below, which is why login never renders any
-  // chrome (no Sidebar, no bottom bar): the guarantee is structural, not CSS.
+  // returns before the shell root below, which is why login never renders a
+  // Sidebar or bottom bar: the guarantee is structural, not CSS.
   if (authGate === "blocked") {
-    return <LoginPage onLogin={checkAuth} />;
+    return (
+      <>
+        {windowBar}
+        <LoginPage onLogin={checkAuth} />
+      </>
+    );
   }
   if (authGate === "sealed") {
-    return <StartUnlock onOpen={checkAuth} />;
+    return (
+      <>
+        {windowBar}
+        <StartUnlock onOpen={checkAuth} />
+      </>
+    );
   }
 
-  // The desktop app's window has no native frame, so the page draws its title
-  // bar on every screen, the first start included.
-  const windowBar = desktopApp && drawsOwnFrame() ? <AppWindowBar /> : null;
   if (desktopApp && started === null) return windowBar;
   if (desktopApp && !started)
     return (

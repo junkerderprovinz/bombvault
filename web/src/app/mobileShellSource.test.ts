@@ -285,7 +285,8 @@ describe("login renders before any shell, structurally", () => {
   // Scope note: this asserts order only. The guarantee: on a password-
   // protected instance the login screen can never render with the app chrome
   // around it, because the blocked branch returns before any shell renders.
-  const blocked = /if \(authGate === "blocked"\) \{\s*\n\s*return <LoginPage/.exec(layout);
+  // Only the desktop window's title bar may stand beside it.
+  const blocked = /if \(authGate === "blocked"\) \{\s*return \(\s*<>\s*\{windowBar\}\s*<LoginPage/.exec(layout);
   // The shell root's height is h-dvh (the dynamic-viewport discipline below)
   // and its className is a template literal, because the one chrome switch
   // appends `flex-col` on the mobile branch; so the root div no longer
@@ -295,7 +296,7 @@ describe("login renders before any shell, structurally", () => {
   it("finds both the blocked branch and the shell root at all (self-guard)", () => {
     expect(
       blocked,
-      'Layout.tsx no longer has a `return <LoginPage` in the authGate === "blocked" ' +
+      'Layout.tsx no longer returns `<LoginPage` alone in the authGate === "blocked" ' +
         "branch; the login screen's chrome-free guarantee is this early return, so " +
         "its removal is a regression unless the shell was restructured."
     ).not.toBeNull();
