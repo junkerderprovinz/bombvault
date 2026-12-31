@@ -442,14 +442,24 @@ test("every status keeps to one line and the run strips line up, in the longest 
     const cells = await rows(page).evaluateAll((all) =>
       all.map((row) => {
         const stripEl = row.querySelector("[data-testid=run-strip]")!;
-        const status = stripEl.parentElement!.previousElementSibling!.getBoundingClientRect();
+        const [statusEl, infoEl] = stripEl.parentElement!.nextElementSibling!.children;
+        const status = statusEl.getBoundingClientRect();
         const strip = stripEl.getBoundingClientRect();
-        return { height: Math.round(status.height), width: Math.round(status.width), strip: Math.round(strip.right) };
+        const info = infoEl.getBoundingClientRect();
+        return {
+          height: Math.round(status.height),
+          width: Math.round(status.width),
+          strip: Math.round(strip.right),
+          info: Math.round(info.right),
+          inOrder: strip.right <= status.left && status.right <= info.left && info.right <= row.getBoundingClientRect().right,
+        };
       }),
     );
     expect(new Set(cells.map((c) => c.height)).size, `a status wraps in ${lang}`).toBe(1);
     expect(new Set(cells.map((c) => c.width)).size, `the statuses differ in width in ${lang}`).toBe(1);
     expect(new Set(cells.map((c) => c.strip)).size, `the strips do not line up in ${lang}`).toBe(1);
+    expect(new Set(cells.map((c) => c.info)).size, `the info bubbles do not line up in ${lang}`).toBe(1);
+    expect(cells.filter((c) => !c.inOrder), `a row does not end with its runs, status and info bubble in ${lang}`).toEqual([]);
     await page.unrouteAll({ behavior: "ignoreErrors" });
   }
 });
@@ -786,6 +796,13 @@ for (const width of [320, 390]) {
       all.filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1).map((el) => el.textContent),
     );
     expect(past, "rows run past the edge").toEqual([]);
+    const ends = await page.locator('[data-testid="backup-row"], [data-testid="backup-self-row"]').evaluateAll((all) =>
+      all.map((row) => {
+        const [status, info] = row.querySelector(":scope > span:last-child > :last-child")!.children;
+        return `${Math.round(status.getBoundingClientRect().right)} ${Math.round(info.getBoundingClientRect().right)}`;
+      }),
+    );
+    expect(new Set(ends).size, "the statuses and info bubbles do not line up").toBe(1);
   });
 }
 
@@ -933,7 +950,7 @@ for (const lang of ["de", "en"] as const) {
       if (picked === 3) {
         await page.setViewportSize({ width: widths[0], height: 900 });
         if (phone) {
-          // On the kind glyph, away from a name's (i).
+          // On the kind glyph, away from the row's (i).
           await rows(page).nth(1).tap({ position: { x: 30, y: 20 } });
           await rows(page).nth(2).tap({ position: { x: 30, y: 20 } });
         } else {

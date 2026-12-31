@@ -410,7 +410,7 @@ describe("a row", () => {
     expect(within(row("plex")).queryByRole("link", { name: /anomal/i })).toBeNull();
   });
 
-  it("carries what else there is to say in the bubble beside the name", async () => {
+  it("carries what else there is to say in the bubble", async () => {
     getAnomalyItems.mockResolvedValue({
       ok: true,
       items: [watched({ learning: { samples: 3, needed: 10, newData: 3, source: 3, duration: 3, noData: false } })],
@@ -424,6 +424,22 @@ describe("a row", () => {
     expect(said).toContain("Learning 3/10.");
     expect(said).toMatch(/Runs .*, its own schedule\.$/);
     expect(within(row("win11")).getByLabelText("The VM is off.")).toBeTruthy();
+  });
+
+  it("ends every row with the runs, the status and the bubble", async () => {
+    serve([
+      entry({ key: "gitea", included: false, effectiveSchedule: { kind: "none", spec: "", reason: "excluded" } }),
+      entry({ key: "bombvault", self: true }),
+    ]);
+    await renderPage();
+    const gitea = row("gitea");
+    const status = within(gitea).getByText(en["backups.status.notProtected"]);
+    const bubble = within(gitea).getByLabelText(`${en["schedule.paused"]}.`);
+    const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(within(gitea).getByTestId("run-strip"), status)).toBe(true);
+    expect(follows(status, bubble)).toBe(true);
+    const self = screen.getByTestId("backup-self-row");
+    expect(follows(within(self).getByText(en["backups.status.self"]), within(self).getByLabelText(en["backups.selfNote"]))).toBe(true);
   });
 
   it("writes the bubble's text into the row for a mouse that hovers it", async () => {
