@@ -77,7 +77,7 @@ func (r *Repo) LatestRestoreDrill(domain, source string) (RestoreDrill, bool, er
 		SELECT domain, source, at, ok, detail, kind, offsite_target_id, item, snapshot_id
 		FROM restore_drills
 		WHERE domain = ? AND source = ? AND `+currentDrillSQL+`
-		ORDER BY at DESC
+		ORDER BY at DESC, rowid DESC
 		LIMIT 1`, domain, source, source, domain)
 	d, err := scanRestoreDrill(row)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -98,7 +98,7 @@ func (r *Repo) LatestRestoreDrillKind(domain, source, kind string) (RestoreDrill
 		SELECT domain, source, at, ok, detail, kind, offsite_target_id, item, snapshot_id
 		FROM restore_drills
 		WHERE domain = ? AND source = ? AND kind = ? AND `+currentDrillSQL+`
-		ORDER BY at DESC
+		ORDER BY at DESC, rowid DESC
 		LIMIT 1`, domain, source, kind, source, domain)
 	d, err := scanRestoreDrill(row)
 	if errors.Is(err, sql.ErrNoRows) {

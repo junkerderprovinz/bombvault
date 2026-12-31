@@ -18339,6 +18339,9 @@ func (s *Service) CheckDomain(ctx context.Context, domain, source string) (err e
 		s.unlockStale(ctx, r.Loc, rMode)
 		if err = s.engine.Check(ctx, r.Loc, rMode); err != nil {
 			err = fmt.Errorf("verifying %s: %w", s.refName(r), err)
+			if errors.Is(err, restic.ErrRepoDamaged) {
+				s.recordDamage(domain, source, err)
+			}
 			return err
 		}
 	}
@@ -18347,6 +18350,19 @@ func (s *Service) CheckDomain(ctx context.Context, domain, source string) (err e
 	// a green tick over the rest.
 	err = skippedError("this verify", skipped)
 	return err
+}
+
+// recordDamage enters damage an integrity check found as a failed drill, which
+// the section's "verified" badge reads. A passing check records nothing there,
+// since it reads no file contents.
+func (s *Service) recordDamage(domain, source string, err error) {
+	rec := store.RestoreDrill{
+		Domain: domain, Source: source, Kind: "subset",
+		At: time.Now().Unix(), Detail: truncateRunErr(err),
+	}
+	if rErr := s.recordDrill(rec); rErr != nil {
+		log.Printf("api: verify: record the damage in %q: %v", domain, rErr) //nolint:gosec // G706: domain is %q-quoted
+	}
 }
 
 // drillSubsetPct clamps the configured drill subset percentage into restic's

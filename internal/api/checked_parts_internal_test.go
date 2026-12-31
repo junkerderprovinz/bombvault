@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -181,5 +182,45 @@ func wantTwoParts(t *testing.T, samples []string) {
 	parts := slices.Compact(slices.Clone(samples))
 	if len(samples) != 2 || len(parts) != 2 || slices.ContainsFunc(parts, func(p string) bool { return !strings.HasSuffix(p, "/20") }) {
 		t.Fatalf("read %v, want two parts of 20", samples)
+	}
+}
+
+func TestAnIntegrityCheckThatFindsDamageTurnsTheSectionRed(t *testing.T) {
+	f := newResticFixture(t)
+	f.write("docs", map[string]string{"letter.txt": "letter"})
+	f.backup("files", "docs", "fileset:docs")
+	ctx := context.Background()
+	if _, err := f.svc.RunRestoreDrill(ctx, "files", "local", "subset", false); err != nil {
+		t.Fatal(err)
+	}
+	verified := func() DomainStatusEntry {
+		t.Helper()
+		domains, err := f.svc.DomainStatus()
+		if err != nil {
+			t.Fatal(err)
+		}
+		i := slices.IndexFunc(domains, func(d DomainStatusEntry) bool { return d.Domain == "files" })
+		return domains[i]
+	}
+	if err := f.svc.CheckDomain(ctx, "files", "local"); err != nil {
+		t.Fatal(err)
+	}
+	if !verified().LastVerifiedOK {
+		t.Fatal("a sound repository does not count as verified")
+	}
+
+	repo, _ := f.repoOf("files")
+	packs, err := filepath.Glob(filepath.Join(filepath.FromSlash(repo), "data", "*", "*"))
+	if err != nil || len(packs) == 0 {
+		t.Fatalf("packs %v, %v", packs, err)
+	}
+	if err := os.Remove(packs[0]); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.svc.CheckDomain(ctx, "files", "local"); err == nil {
+		t.Fatal("the check passed over a missing pack")
+	}
+	if got := verified(); got.LastVerifiedOK || got.VerifiedCode != errcode.RepoDamaged {
+		t.Errorf("after the check verified = %v with code %q", got.LastVerifiedOK, got.VerifiedCode)
 	}
 }
