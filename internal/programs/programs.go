@@ -1,5 +1,7 @@
 // Package programs finds the programs on this computer whose data BombVault
-// can back up and bring back as one folder: browsers and mail programs.
+// can back up and bring back as one folder. The browsers and mail programs in
+// places were tried by hand. Every other one is found by its name or in a
+// list, and nobody has tried to bring it back.
 package programs
 
 import (
@@ -26,6 +28,8 @@ const (
 	chromium
 	// electron is an app in a Chromium of its own.
 	electron
+	// untried is any program nobody has brought back by hand.
+	untried
 )
 
 // marker is the file that proves the folder belongs to a program of the family.
@@ -43,24 +47,39 @@ func (f family) marker() string {
 const (
 	Browser = "browser"
 	Mail    = "mail"
+	Other   = "other"
 )
 
-// Program is an installed program and the folder with all its profiles.
+// Program is an installed program and the folder with all its data.
 type Program struct {
 	// ID is the program without the way it was installed, "firefox" for its
-	// Flatpak too.
+	// Flatpak too. One nobody tried starts with where it was found, such as
+	// "snap:vlc".
 	ID    string
 	Name  string
 	Group string
-	Dir   string
+	// Dir is empty where the program is installed and its folder was not found.
+	Dir string
+	// IconFile is set for an untried program whose icon was found.
+	IconFile IconFile
 
 	goos   string
 	family family
 	// sandboxed is set where the program counts its processes on its own.
 	sandboxed bool
+	// also is what an untried program keeps outside its folder.
+	also []string
 }
 
-// Find lists the programs that have profiles in the signed-in user's home.
+// Untried is a program nobody has brought back by hand, with dir as its folder.
+func Untried(id, name, dir string) Program {
+	return Program{ID: id, Name: name, Group: Other, Dir: dir, goos: runtime.GOOS, family: untried}
+}
+
+// In reports whether the program's folder is dir.
+func (p Program) In(dir string) bool { return system{goos: p.goos}.sameFolder(p.Dir, dir) }
+
+// Find lists the programs of the signed-in user.
 func Find() []Program {
 	s, err := thisSystem()
 	if err != nil {
@@ -69,8 +88,8 @@ func Find() []Program {
 	return s.find()
 }
 
-// At is the program that keeps its profiles in dir, whether the folder is
-// there or not.
+// At is the tried program that keeps its profiles in dir, whether the folder
+// is there or not.
 func At(dir string) (Program, bool) {
 	s, err := thisSystem()
 	if err != nil {
@@ -87,6 +106,16 @@ type system struct {
 	config string
 	// local is %LOCALAPPDATA% on Windows.
 	local string
+
+	// data are the folders a Linux desktop reads its launchers and icons from.
+	data []string
+	// bundles are the folders a Mac keeps its apps in.
+	bundles []string
+	// menus are the Start menus on Windows.
+	menus []string
+	// uninstall and store read what Windows says is installed.
+	uninstall func() []uninstallEntry
+	store     func() []storePackage
 }
 
 func thisSystem() (system, error) {
@@ -97,18 +126,31 @@ func thisSystem() (system, error) {
 	s := system{goos: runtime.GOOS, home: home}
 	if s.goos == "windows" {
 		s.config, s.local = os.Getenv("APPDATA"), os.Getenv("LOCALAPPDATA")
+		for _, dir := range []string{s.config, os.Getenv("ProgramData")} {
+			if filepath.IsAbs(dir) {
+				s.menus = append(s.menus, filepath.Join(dir, "Microsoft", "Windows", "Start Menu", "Programs"))
+			}
+		}
+		s.uninstall, s.store = uninstallEntries, storePackages
 		return s, nil
 	}
-	// A Flatpak sees its own folder in XDG_CONFIG_HOME and the session's here.
-	env := "XDG_CONFIG_HOME"
-	if flatpak.ID() != "" {
-		env = "HOST_XDG_CONFIG_HOME"
-	}
-	s.config = os.Getenv(env)
-	if !filepath.IsAbs(s.config) {
-		s.config = filepath.Join(home, ".config")
-	}
+	s.config = xdgHome("CONFIG", filepath.Join(home, ".config"))
+	s.data = launcherFolders(home)
+	s.bundles = []string{"/Applications", "/Applications/Utilities", "/Applications/Setapp", filepath.Join(home, "Applications")}
 	return s, nil
+}
+
+// xdgHome is the session's XDG folder of the kind. A Flatpak sees its own in
+// the plain variable and the session's in the one with HOST in front.
+func xdgHome(kind, fallback string) string {
+	env := "XDG_" + kind + "_HOME"
+	if flatpak.ID() != "" {
+		env = "HOST_" + env
+	}
+	if dir := os.Getenv(env); filepath.IsAbs(dir) {
+		return dir
+	}
+	return fallback
 }
 
 // brand is a program before it is known where it keeps its data.
@@ -252,7 +294,7 @@ func (s system) find() []Program {
 		p.Dir, p.goos = dir, s.goos
 		found = append(found, p)
 	}
-	return found
+	return append(found, s.untried()...)
 }
 
 func (s system) at(dir string) (Program, bool) {
@@ -273,21 +315,29 @@ func (s system) sameFolder(a, b string) bool {
 
 // Bound reports whether the program encrypts saved passwords and sign-ins with
 // a key of this computer, so that another one cannot read them.
-func (p Program) Bound() bool { return p.family != mozilla }
+func (p Program) Bound() bool { return p.family == chromium || p.family == electron }
 
 // CloseFirst reports whether a backup made while the program runs misses
 // something: on Windows Chromium lets nobody read its cookies, which hold the
 // sign-ins.
-func (p Program) CloseFirst() bool { return p.family != mozilla && p.goos == "windows" }
+func (p Program) CloseFirst() bool { return p.Bound() && p.goos == "windows" }
 
-// Elsewhere names the profiles that lie outside the program's folder, by
-// their folder or, where profiles.ini does not spell it out, by their name.
+// Tried reports whether somebody brought the program back by hand and
+// BombVault can tell when it runs.
+func (p Program) Tried() bool { return p.family != untried }
+
+// Elsewhere names what lies outside the program's folder. For a Mozilla
+// program these are profiles, by their folder or, where profiles.ini does not
+// spell it out, by their name.
 func (p Program) Elsewhere() []string {
-	if p.family != mozilla {
-		return nil
+	switch p.family {
+	case mozilla:
+		_, outside := p.profiles()
+		return outside
+	case untried:
+		return p.also
 	}
-	_, outside := p.profiles()
-	return outside
+	return nil
 }
 
 // profiles reads the folders out of profiles.ini, those below Dir relative
@@ -335,6 +385,9 @@ var disposable = []string{
 // backing up. Those with a plain name reach exactly one level into the
 // profiles, since a mail folder may well be called "lock" or "crashes".
 func (p Program) Excludes() []string {
+	if p.family == untried {
+		return cacheExcludes(p.Dir)
+	}
 	base := filepath.Base(p.Dir)
 	if p.family != mozilla {
 		return chromiumExcludes(base)
@@ -358,9 +411,12 @@ func (p Program) Excludes() []string {
 }
 
 // Open reports whether the program runs, which it shows by the lock on the
-// profile it uses.
+// profile it uses. An untried program shows nothing and passes for closed.
 func (p Program) Open() bool {
-	if p.family != mozilla {
+	switch p.family {
+	case untried:
+		return false
+	case chromium, electron:
 		return p.chromiumOpen()
 	}
 	inside, folders := p.profiles()
