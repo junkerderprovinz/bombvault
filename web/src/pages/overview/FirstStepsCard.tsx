@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { KIND_LABEL, KindGlyph, entryName } from "../../components/backups/kinds";
+import { EntryGlyph, KIND_LABEL, KindGlyph, entryName } from "../../components/backups/kinds";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { IconForward } from "../../components/glyphs";
@@ -252,7 +252,7 @@ function Waiting({ tally, t }: { tally: Tally; t: T }) {
             className="glim-hue flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2"
           >
             <span className="glim-row-glyph flex h-[34px] w-[34px] flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-[18px] [&_svg]:w-[18px]">
-              <KindGlyph kind={item.kind} />
+              <EntryGlyph item={item} />
             </span>
             <Link
               to={entryTarget(item)}

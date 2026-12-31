@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ExcludePreset } from "../lib/api";
 import type { TranslationKey, useT } from "../lib/i18n";
+import { isolateLtr } from "../lib/ltrFragments";
 import { useDesktopApp } from "../lib/usePlatform";
 import { Button } from "./Button";
 import { Rows, SettingRow } from "./storage/rows";
@@ -76,30 +77,32 @@ export function knownEntries(preset: ExcludePreset, computer = false): ExcludePr
   return preset.entries.filter((e) => KIND_LABEL[e.kind] && !(computer && SERVER_ONLY.has(e.kind)));
 }
 
+/** The entries in one sentence, each by its kind with its line behind it. */
+export function entryNames(entries: ExcludePreset["entries"], t: T, lang: string): string {
+  return new Intl.ListFormat(lang, { type: "conjunction" }).format(entries.map((e) => `${t(KIND_LABEL[e.kind])} (${isolateLtr(e.line)})`));
+}
+
 /** What a preset starts with: every line ticked that is not optional. */
-export function presetPicks(preset: ExcludePreset): Record<string, boolean> {
+function presetPicks(preset: ExcludePreset): Record<string, boolean> {
   return Object.fromEntries(preset.entries.map((e) => [e.line, !e.optional]));
 }
 
 // PresetRows is one switch per offered line, with what the line leaves out.
-export function PresetRows({
+function PresetRows({
   entries,
   picked,
   onPick,
   disabled,
-  plain = false,
   t,
 }: {
   entries: ExcludePreset["entries"];
   picked: Record<string, boolean>;
   onPick: (line: string, on: boolean) => void;
   disabled?: boolean;
-  /** Parts the rows by their room alone, without lines between them. */
-  plain?: boolean;
   t: T;
 }) {
   return (
-    <Rows plain={plain}>
+    <Rows>
       {entries.map((e) => (
         <SettingRow
           key={e.line}

@@ -198,6 +198,12 @@ describe("the pictures", () => {
     ]);
   });
 
+  it("marks as many of a hundred packs as the check reads percent", () => {
+    show(<CheckSteps percent={5} startTest={false} offsite={false} />);
+    expect(document.querySelectorAll("[data-pack]")).toHaveLength(100);
+    expect(document.querySelectorAll(".glim-pack-hit")).toHaveLength(5);
+  });
+
   it("deletes what either of the two has restored", () => {
     show(<CheckSteps percent={5} startTest={false} offsite />);
     expect(steps()?.slice(2)).toEqual([en["verify.steps.offsite"], en["verify.steps.delete"]]);

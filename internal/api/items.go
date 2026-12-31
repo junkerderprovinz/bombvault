@@ -140,6 +140,8 @@ type backupItemView struct {
 	Installed    *bool  `json:"installed,omitempty"`
 	Self         bool   `json:"self,omitempty"`
 	KindDisabled bool   `json:"kindDisabled,omitempty"`
+	// Program is the ID of the program whose folder a folder set holds.
+	Program string `json:"program,omitempty"`
 	// RestoredFrom names the container this one is a copy of, when a restore
 	// created it next to that one.
 	RestoredFrom string `json:"restoredFrom,omitempty"`
@@ -386,7 +388,7 @@ func (h *Handler) backupItems(ctx context.Context, settings store.Settings) (ite
 		return nil, nil, err
 	}
 	for _, set := range sets {
-		items = append(items, fileSetRow(hist, set, settings))
+		items = append(items, fileSetRow(h.svc, hist, set, settings))
 	}
 	datasets, err := h.store.ListZFSDatasets()
 	if err != nil {
@@ -404,9 +406,10 @@ func (h *Handler) backupItems(ctx context.Context, settings store.Settings) (ite
 	return items, unlisted, nil
 }
 
-func fileSetRow(hist itemHistory, set store.FileSet, settings store.Settings) backupItemView {
+func fileSetRow(svc *Service, hist itemHistory, set store.FileSet, settings store.Settings) backupItemView {
 	v := hist.row("files", set.ID, fileSetFacts(set, settings))
 	v.KindDisabled = !settings.FilesEnabled
+	v.Program = svc.programOf(set)
 	return v
 }
 
@@ -492,7 +495,7 @@ func (h *Handler) backupItem(ctx context.Context, settings store.Settings, kind,
 		if err != nil {
 			return notStored(err)
 		}
-		return withHistory(set.ID, func(hist itemHistory) backupItemView { return fileSetRow(hist, set, settings) })
+		return withHistory(set.ID, func(hist itemHistory) backupItemView { return fileSetRow(h.svc, hist, set, settings) })
 	case zfsDomain:
 		d, err := h.store.GetZFSDataset(key)
 		if err != nil {

@@ -4504,6 +4504,9 @@ export interface BackupItem {
   /** True while the kind is switched off in the settings. Flash and config
    *  are not listed at all then. */
   kindDisabled?: boolean;
+  /** Folder sets in the desktop app: the program whose folder it is, such as
+   *  "firefox". Absent for any other folder. */
+  program?: string;
   /** Containers: the address, the image and the compose project. A container
    *  that is gone has no address and names the image and project of its
    *  stored definition. */

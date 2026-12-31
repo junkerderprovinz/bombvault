@@ -1,87 +1,43 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import type { TileMark } from "@glimstone/core";
 import { PickerWindow } from "@glimstone/react/PickerWindow";
 import {
   browse,
   getFileSetPreset,
   listFileSets,
-  zfsHostDatasets,
   type FileSetPresetResponse,
   type ProgramFolder,
-  type ProgramGroup,
-  type ZFSHostResult,
 } from "../../lib/api";
 import type { EntryKind } from "../../lib/backupEntry";
 import { DISK_ADD_PATH, DISK_IMAGES, diskFree, type AddedKind } from "../../lib/backupList";
 import { useT } from "../../lib/i18n";
 import { useAndroid, useDesktopApp } from "../../lib/usePlatform";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
+import { ActionColumn, type ColumnEntry } from "../ActionColumn";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
-import { IconBack, IconDesktop } from "../glyphs";
+import { IconBack } from "../glyphs";
 import { ZFSAddForm } from "../zfs/ZFSAddDialog";
 import { FolderAddForm, type FoundFolder } from "./FolderAddForm";
-import { IconTabApps } from "../navGlyphs";
+import { IconLocal, IconTabApps } from "../navGlyphs";
 import { KindGlyph } from "./kinds";
-import { PROGRAM_MARKS } from "./programMarks";
+import { programMark } from "./programMarks";
 
 // Unraid keeps its user shares in this folder of the host mount. Elsewhere it
 // does not exist and nothing is offered.
 const SHARES = "user";
 
-const MARKS: Partial<Record<string, TileMark>> = PROGRAM_MARKS;
-const PROGRAM_GROUPS: ProgramGroup[] = ["browser", "mail"];
-
-// The programs a choice names before it only hints at the rest.
-const NAMED = 3;
-
-function programNames(programs: ProgramFolder[]): string {
-  const names = programs.slice(0, NAMED).map((p) => p.name);
-  return names.join(", ") + (programs.length > NAMED ? ", …" : "");
-}
-
-function Choice({
-  glyph,
-  title,
-  line,
-  disabled = false,
-  onChoose,
-}: {
-  glyph: ReactNode;
-  title: string;
-  line: string;
-  disabled?: boolean;
-  onChoose: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onChoose}
-      className="flex items-start gap-3 rounded-control bg-stone-surface2 p-4 text-start transition-colors hover:bg-hover disabled:bg-off disabled:text-off disabled:hover:bg-stone-surface2"
-    >
-      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-control bg-accent text-accentContrast [&_svg]:h-[22px] [&_svg]:w-[22px]">
-        {glyph}
-      </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm font-semibold text-stone-text">{title}</span>
-        <span className="text-xs text-stone-textSub wrap-anywhere">{line}</span>
-      </span>
-    </button>
-  );
-}
-
 /**
  * AddWindow adds what BombVault cannot find by itself: a folder, a ZFS dataset
  * or, in the desktop app, a program. Opened from the tile of a folder or a
- * dataset it starts in that form, otherwise with the choice.
+ * dataset it starts in that form, otherwise with the choice over the button.
  */
 export function AddWindow({
   start,
   enabled,
   hostMountRoot,
   hostRoot,
+  anchor,
   onClose,
   onAdded,
 }: {
@@ -90,6 +46,8 @@ export function AddWindow({
   hostMountRoot: string;
   /** What the host calls the folder mounted at hostMountRoot. */
   hostRoot: string;
+  /** The button that opened it, over which the choice stands. */
+  anchor: HTMLElement | null;
   onClose: () => void;
   onAdded: () => void;
 }) {
@@ -102,10 +60,8 @@ export function AddWindow({
   const [shares, setShares] = useState<FoundFolder[]>([]);
   const [taken, setTaken] = useState<ReadonlySet<string>>(new Set());
   const [preset, setPreset] = useState<FileSetPresetResponse | null>(null);
-  const [host, setHost] = useState<ZFSHostResult | "loading" | "down">("loading");
 
-  // None of these holds the window up: a failed read leaves its line or its
-  // list out.
+  // None of these holds the window up: a failed read leaves its list out.
   useEffect(() => {
     if (!phone && !desktopApp) {
       browse(SHARES)
@@ -120,17 +76,7 @@ export function AddWindow({
       .catch(() => undefined);
   }, [phone, desktopApp]);
 
-  const zfsOn = !!enabled.zfs;
-  useEffect(() => {
-    if (!zfsOn) return;
-    zfsHostDatasets()
-      .then((res) => setHost(res.ok && res.available ? res : "down"))
-      .catch(() => setHost("down"));
-  }, [zfsOn]);
-
   const programs = preset?.programs ?? [];
-  let programLine = preset ? t("backups.add.programNone") : t("folder.loading");
-  if (programs.length > 0) programLine = programNames(programs);
 
   const found: FoundFolder[] =
     shares.length > 0 ? [...shares, { name: t("backups.add.allShares"), path: SHARES }] : [];
@@ -140,21 +86,35 @@ export function AddWindow({
       .replace("{kind}", name)
       .replace("{where}", `${t("nav.settings")} › ${t("settings.tab.general")}`);
 
-  let folderLine = desktopApp
-    ? t("backups.add.folderHere")
-    : phone
-      ? t("backups.add.folderPhone")
-      : t("backups.add.folderAny").replace("{root}", hostRoot);
-  if (!enabled.files) folderLine = sectionOff(t("nav.files"));
-  else if (shares.length > 0) {
-    const backedUp = shares.filter((share) => taken.has(share.path)).length;
-    folderLine = t("backups.add.folderFound", shares.length).replace("{m}", String(backedUp));
+  const choices: ColumnEntry[] = [];
+  if (desktopApp) {
+    if (DISK_IMAGES) choices.push({ id: "disk", label: t("backups.add.disk"), glyph: <IconLocal />, onSelect: () => navigate(DISK_ADD_PATH, { replace: true }) });
+    choices.push({
+      id: "program",
+      label: t("backups.add.program"),
+      glyph: <IconTabApps />,
+      reason: programs.length > 0 ? undefined : t(preset ? "backups.add.programNone" : "folder.loading"),
+      newId: "browser-mail",
+      onSelect: () => setKind("program"),
+    });
+  } else {
+    choices.push({
+      id: "zfs",
+      label: t("backups.add.dataset"),
+      glyph: <KindGlyph kind="zfs" />,
+      reason: enabled.zfs ? undefined : sectionOff(t("nav.zfs")),
+      onSelect: () => setKind("zfs"),
+    });
   }
-
-  let datasetLine = t("zfs.add.loading");
-  if (!zfsOn) datasetLine = sectionOff(t("nav.zfs"));
-  else if (host === "down") datasetLine = t("backups.add.datasetDown");
-  else if (host !== "loading") datasetLine = t("zfs.notInItem", host.notInItem);
+  const files = desktopApp || !!enabled.files;
+  choices.push({
+    id: "files",
+    label: t("backups.add.folder"),
+    glyph: <KindGlyph kind="files" />,
+    reason: files ? undefined : sectionOff(t("nav.files")),
+    newWay: files ? "add-folder" : undefined,
+    onSelect: () => setKind("files"),
+  });
 
   const chosen = (label: string) => (
     <div className="flex justify-end">
@@ -163,7 +123,6 @@ export function AddWindow({
   );
   const back = <Button label={t("backups.add.other")} labelKey={null} glyph={<IconBack />} tone="subtle" onClick={() => setKind(null)} />;
   const toPrograms = <Button label={t("common.back")} labelKey="common.back" glyph={<IconBack />} tone="subtle" onClick={() => setProgram(null)} />;
-  const cancel = <Button label={t("common.cancel")} labelKey="common.cancel" tone="subtle" onClick={onClose} />;
   const frame = (title: string, hint: string, body: ReactNode, footer: ReactNode, closable = true) => (
     <InstanceWindow title={title} hint={hint} footer={footer} onClose={closable ? onClose : () => false}>
       {body}
@@ -175,14 +134,12 @@ export function AddWindow({
       <PickerWindow
         title={t("backups.add.programTitle")}
         hint={t("backups.add.programTitleHint")}
-        items={programs.map((p) => ({
+        items={programs.map((p, i) => ({
           id: p.path,
           label: p.name,
-          mark: MARKS[p.id] ?? <IconTabApps />,
-          group: p.group,
+          mark: programMark(p.id, `pick${i}`) ?? <IconTabApps />,
           status: taken.has(p.path) ? t("backups.add.taken") : undefined,
         }))}
-        groups={PROGRAM_GROUPS.map((id) => ({ id, title: t(`backups.add.programs.${id}`) }))}
         text={{
           search: "",
           none: "",
@@ -255,51 +212,5 @@ export function AddWindow({
     );
   }
 
-  if (desktopApp)
-    return frame(
-      t("backups.add.title"),
-      t(diskFree("backups.add.hintDesktop")),
-      <div className="grid gap-3">
-        <span data-new-way="add-folder" className="grid">
-          <Choice glyph={<KindGlyph kind="files" />} title={t("backups.add.folder")} line={folderLine} onChoose={() => setKind("files")} />
-        </span>
-        <span data-new="browser-mail" className="grid">
-          <Choice
-            glyph={<IconTabApps />}
-            title={t("backups.add.program")}
-            line={programLine}
-            disabled={programs.length === 0}
-            onChoose={() => setKind("program")}
-          />
-        </span>
-        {DISK_IMAGES && (
-          <Choice glyph={<IconDesktop />} title={t("backups.add.disk")} line={t("backups.add.diskLine")} onChoose={() => navigate(DISK_ADD_PATH)} />
-        )}
-      </div>,
-      cancel
-    );
-
-  return frame(
-    t("backups.add.title"),
-    t("backups.add.hint"),
-    <div className="grid gap-3 md:grid-cols-2">
-      <span data-new-way={enabled.files ? "add-folder" : undefined} className="grid">
-        <Choice
-          glyph={<KindGlyph kind="files" />}
-          title={t("backups.add.folder")}
-          line={folderLine}
-          disabled={!enabled.files}
-          onChoose={() => setKind("files")}
-        />
-      </span>
-      <Choice
-        glyph={<KindGlyph kind="zfs" />}
-        title={t("backups.add.dataset")}
-        line={datasetLine}
-        disabled={!zfsOn}
-        onChoose={() => setKind("zfs")}
-      />
-    </div>,
-    cancel
-  );
+  return <ActionColumn label={t("backups.add.title")} entries={choices} anchor={anchor} onClose={onClose} />;
 }

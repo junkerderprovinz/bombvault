@@ -58,21 +58,52 @@ async function create() {
 afterEach(cleanup);
 
 describe("system junk on a new folder set", () => {
-  it("is excluded whole unless a line is switched off", async () => {
+  const junkSwitch = () => screen.getByRole("switch", { name: en["excludes.junk.load"] });
+
+  it("is excluded with one switch that starts on and names what it leaves out", async () => {
     renderForm();
-    for (const kind of ["macMetadata", "windowsThumbnails", "tempFiles"] as const) {
-      expect(screen.getByRole("switch", { name: en[`excludes.presetKind.${kind}`] }).getAttribute("aria-checked")).toBe("true");
-    }
+    expect(junkSwitch().getAttribute("aria-checked")).toBe("true");
+    expect(screen.getAllByRole("switch")).toHaveLength(2);
+    expect(screen.getByRole("img", { name: /\.DS_Store.*Thumbs\.db.*\*\.tmp/ })).toBeTruthy();
     await create();
     expect(created.mock.calls[0][0]).toMatchObject({ excludes: [".DS_Store", "Thumbs.db", "*.tmp"] });
   });
 
-  it("leaves out a line the user switched off", async () => {
+  const patterns = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: new RegExp(`^${en["files.excludes"]}`) });
+
+  it("stands in the exclude patterns, where the switch puts it and takes it out", async () => {
     created.mockClear();
     renderForm();
-    fireEvent.click(screen.getByRole("switch", { name: en["excludes.presetKind.windowsThumbnails"] }));
+    expect(patterns().value).toBe(".DS_Store\nThumbs.db\n*.tmp");
+    fireEvent.click(junkSwitch());
+    expect(patterns().value).toBe("");
     await create();
-    expect(created.mock.calls[0][0]).toMatchObject({ excludes: [".DS_Store", "*.tmp"] });
+    expect(created.mock.calls[0][0]).toMatchObject({ excludes: [] });
+  });
+
+  it("leaves typed patterns alone when it goes and comes back", () => {
+    renderForm();
+    fireEvent.change(patterns(), { target: { value: "cache/\n.DS_Store\nThumbs.db\n*.tmp" } });
+    fireEvent.click(junkSwitch());
+    expect(patterns().value).toBe("cache/");
+    fireEvent.click(junkSwitch());
+    expect(patterns().value).toBe("cache/\n.DS_Store\nThumbs.db\n*.tmp");
+  });
+
+  it("reads as off once one of its lines is deleted by hand", async () => {
+    created.mockClear();
+    renderForm();
+    fireEvent.change(patterns(), { target: { value: ".DS_Store" } });
+    expect(junkSwitch().getAttribute("aria-checked")).toBe("false");
+    await create();
+    expect(created.mock.calls[0][0]).toMatchObject({ excludes: [".DS_Store"] });
+  });
+
+  it("stays out when it was switched off before a folder was chosen", () => {
+    renderForm();
+    fireEvent.click(junkSwitch());
+    fireEvent.click(screen.getByText("photos"));
+    expect(patterns().value).toBe("");
   });
 });
 
@@ -126,7 +157,7 @@ describe("found folders", () => {
 });
 
 describe("withJunk", () => {
-  it("puts the junk lines behind the typed ones and names each line once", () => {
-    expect(withJunk("cache/\n\n *.tmp \n", ["*.tmp", ".DS_Store"])).toEqual(["cache/", "*.tmp", ".DS_Store"]);
+  it("puts the junk lines behind the others and names each line once", () => {
+    expect(withJunk(["cache/", "*.tmp"], ["*.tmp", ".DS_Store"])).toEqual(["cache/", "*.tmp", ".DS_Store"]);
   });
 });

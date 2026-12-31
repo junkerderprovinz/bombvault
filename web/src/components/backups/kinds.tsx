@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { BackupItem } from "../../lib/api";
 import type { EntryKind } from "../../lib/backupEntry";
 import { NOT_INSTALLED, TILE_KINDS, type Tile } from "../../lib/backupList";
 import type { TranslationKey } from "../../lib/i18n";
 import { IconArchive, IconClearSelection } from "../glyphs";
 import { IconConfig, IconContainers, IconFlash, IconFolder, IconVM, IconZFS } from "../navGlyphs";
+import { programMark } from "./programMarks";
 
 type T = (key: TranslationKey, n?: number) => string;
 
@@ -39,6 +40,13 @@ const KIND_GLYPH: Record<EntryKind, () => ReactNode> = {
 export function KindGlyph({ kind }: { kind: EntryKind }) {
   const Glyph = KIND_GLYPH[kind];
   return <Glyph />;
+}
+
+/** EntryGlyph draws an entry by its kind, or a program by its logo. */
+export function EntryGlyph({ item }: { item: BackupItem }) {
+  const mark = programMark(item.program, useId());
+  if (!mark) return <KindGlyph kind={item.kind} />;
+  return <span data-logo aria-hidden className="flex *:size-6!" dangerouslySetInnerHTML={{ __html: mark.svg }} />;
 }
 
 export function TileGlyph({ tile }: { tile: Tile }) {

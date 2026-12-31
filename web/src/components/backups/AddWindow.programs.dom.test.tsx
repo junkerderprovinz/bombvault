@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The desktop app's way from "one program" to a folder set: the choice, the
 // tiles of what was found, and the form filled in for the one picked.
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProgramFolder } from "../../lib/api";
@@ -64,13 +64,13 @@ async function open(programs: ProgramFolder[] = [firefox, chrome, thunderbird]) 
   await act(async () => {
     render(
       <MemoryRouter>
-        <AddWindow start="choose" enabled={{ files: true }} hostMountRoot="/" hostRoot="/" onClose={() => undefined} onAdded={() => undefined} />
+        <AddWindow start="choose" enabled={{ files: true }} hostMountRoot="/" hostRoot="/" anchor={null} onClose={() => undefined} onAdded={() => undefined} />
       </MemoryRouter>,
     );
   });
 }
 
-const choice = () => screen.getByRole<HTMLButtonElement>("button", { name: new RegExp(`^${en["backups.add.program"]}`) });
+const choice = () => screen.getByRole<HTMLButtonElement>("menuitem", { name: new RegExp(`^${en["backups.add.program"]}`) });
 const tile = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name: new RegExp(`^${name}`) });
 const press = (el: HTMLElement) => act(async () => void fireEvent.click(el));
 
@@ -87,9 +87,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("one program", () => {
-  it("is a choice of its own that names what was found", async () => {
+  it("is a choice of its own", async () => {
     await open();
-    expect(choice().textContent).toContain("Firefox, Google Chrome, Thunderbird");
     expect(choice().disabled).toBe(false);
   });
 
@@ -99,13 +98,10 @@ describe("one program", () => {
     expect(choice().textContent).toContain(en["backups.add.programNone"]);
   });
 
-  it("shows the found programs as tiles, browsers apart from mail programs", async () => {
-    await open();
+  it("shows the found programs as tiles in the order of their names", async () => {
+    await open([thunderbird, firefox, chrome]);
     await press(choice());
-    const section = (title: string) => within(screen.getByRole("heading", { name: title }).closest("section")!);
-    const names = (title: string) => section(title).getAllByRole("listitem").map((li) => li.textContent);
-    expect(names(en["backups.add.programs.browser"])).toEqual(["Firefox", "Google Chrome"]);
-    expect(names(en["backups.add.programs.mail"])).toEqual(["Thunderbird"]);
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Firefox", "Google Chrome", "Thunderbird"]);
   });
 
   it("holds back a program that is backed up already", async () => {

@@ -31,7 +31,7 @@ import { InfoBubble } from "../InfoBubble";
 import { IconAnomalies, IconCheck } from "../navGlyphs";
 import { ProgressBar } from "../ProgressBar";
 import { TAKEOVER_REASONS } from "../RenameTakeoverRow";
-import { KindGlyph, kindHue } from "./kinds";
+import { EntryGlyph, KindGlyph, kindHue } from "./kinds";
 
 type T = (key: TranslationKey, n?: number) => string;
 
@@ -340,7 +340,7 @@ export function BackupRow({
       <span
         className={`glim-row-glyph ${GLYPH_TILE} has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus-ring)`}
       >
-        {picked ? <IconCheck /> : <KindGlyph kind={item.kind} />}
+        {picked ? <IconCheck /> : <EntryGlyph item={item} />}
         {/* A mouse picks with Ctrl or Shift and a finger with a long press,
             so the row draws no mark. The switch is there for the keyboard
             and a screen reader, and its focus rings the glyph tile. */}

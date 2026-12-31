@@ -291,8 +291,8 @@
     transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
   }
 }
-.glim-hue:is(:hover, :focus-within, [data-picked]) > .glim-row-glyph,
-.glim-hue:is(:hover, :focus-within, [data-picked]) > button:not(:disabled) > .glim-row-glyph {
+.glim-hue:is(:hover, :focus-within, [data-picked]) > .glim-row-glyph:not(:has([data-logo])),
+.glim-hue:is(:hover, :focus-within, [data-picked]) > button:not(:disabled) > .glim-row-glyph:not(:has([data-logo])) {
   background-color: var(--accent);
   color: var(--accent-contrast);
 }
@@ -6013,6 +6013,26 @@ a.glim-version-number {
     animation: glim-rail-pulse calc(var(--motion-ring-dur, 500ms) * 3) ease-out var(--motion-ring-dur, 500ms) 1;
   }
 
+  /* The steps of a check. A marked pack lights up as the scan passes it, and
+     each further step plays a little after the one before it. */
+  :root:not([data-motion="off"]) .glim-pack-hit {
+    animation: glim-pack-hit var(--motion-scene-dur, 6s) linear infinite backwards;
+    animation-delay: calc(var(--motion-scene-dur, 6s) * var(--pack-at, 0) * .7);
+  }
+  :root:not([data-motion="off"]) .glim-pack-scan {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
+    animation: glim-pack-scan var(--motion-scene-dur, 6s) linear infinite;
+  }
+  :root:not([data-motion="off"]) :is(.glim-step-lens, .glim-step-pop, .glim-step-drop, .glim-step-ring, .glim-step-travel, .glim-step-fall) {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 1deg;
+  }
+  :root:not([data-motion="off"]) :is(.glim-step-lens, .glim-step-pop, .glim-step-drop, .glim-step-ring, .glim-step-travel, .glim-step-fall, .glim-step-lid) {
+    animation: var(--step-moves) var(--motion-scene-dur, 6s) ease-in-out calc(var(--motion-scene-dur, 6s) * var(--step, 0) * .12) infinite;
+  }
   :root:not([data-motion="off"]) .glim-week-now::before {
     rotate: 1deg;
     animation: glim-week-now calc(var(--motion-scene-dur, 6s) / 2.5) ease-in-out infinite;
@@ -10575,7 +10595,26 @@ a.glim-version-number {
   opacity: 0;
 }
 
-/* The picture of what encryption leaves at a storage location. */
+/* The pictures in the settings: the steps of a check and what encryption
+   leaves at a storage location. */
+.glim-pack-scan {
+  fill: var(--pic);
+  opacity: 0;
+}
+.glim-step-lens { --step-moves: glim-step-lens; }
+.glim-step-pop { --step-moves: glim-step-pop; }
+.glim-step-drop { --step-moves: glim-step-drop; }
+.glim-step-travel { --step-moves: glim-step-travel; }
+.glim-step-fall { --step-moves: glim-step-fall; }
+.glim-step-ring {
+  --step-moves: glim-step-ring;
+  fill: var(--pic);
+  opacity: 0;
+}
+.glim-step-lid {
+  --step-moves: glim-step-lid;
+  transform-origin: 34px 22px;
+}
 .glim-crypt-caption {
   font-size: 10px;
   fill: var(--stone-text-sub);
@@ -10773,6 +10812,66 @@ a.glim-version-number {
   background: var(--week);
 }
 
+@keyframes glim-pack-hit {
+  0%        { opacity: 0; }
+  2%, 80%   { opacity: 1; }
+  86%, 100% { opacity: 0; }
+}
+/* The bar crosses in the time the packs take to light up and is gone until
+   the next pass. */
+@keyframes glim-pack-scan {
+  0%        { opacity: 1; transform: translateX(-204px); }
+  70%       { opacity: 1; transform: none; }
+  72%, 100% { opacity: 0; transform: none; }
+}
+/* The lens reads down the sheet and the tick follows it. */
+@keyframes glim-step-lens {
+  0%        { opacity: 0; transform: translate(6px, -30px); }
+  6%        { opacity: 1; transform: translate(6px, -30px); }
+  18%       { opacity: 1; transform: translate(34px, -22px); }
+  30%       { opacity: 1; transform: translate(6px, -12px); }
+  42%, 90%  { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+@keyframes glim-step-pop {
+  0%, 44%   { opacity: 0; transform: scale(.4); }
+  51%       { opacity: 1; transform: scale(1.15); }
+  56%, 90%  { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+@keyframes glim-step-drop {
+  0%, 10%   { opacity: 0; transform: translateY(-14px); }
+  16%       { opacity: 1; transform: translateY(-14px); }
+  34%, 90%  { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+@keyframes glim-step-ring {
+  0%, 54%   { opacity: 0; transform: none; }
+  55%       { opacity: .6; transform: none; }
+  78%, 100% { opacity: 0; transform: scale(1.7); }
+}
+@keyframes glim-step-travel {
+  0%, 6%    { opacity: 0; transform: translate(-46px, -22px) scale(.6); }
+  14%       { opacity: 1; transform: translate(-46px, -22px) scale(.6); }
+  34%       { opacity: 1; transform: translate(0, -24px); }
+  48%, 90%  { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+/* The sheet is behind the bin once it has fallen, and the lid closes over it. */
+@keyframes glim-step-fall {
+  0%, 12%   { opacity: 1; transform: none; }
+  34%, 88%  { opacity: 1; transform: translateY(32px); }
+  89%       { opacity: 0; transform: translateY(32px); }
+  90%       { opacity: 0; transform: none; }
+  100%      { opacity: 1; transform: none; }
+}
+@keyframes glim-step-lid {
+  0%, 32%   { transform: none; }
+  42%       { transform: rotate(15deg) translateY(3px); }
+  46%       { transform: rotate(12deg) translateY(2px); }
+  50%, 84%  { transform: rotate(14deg) translateY(3px); }
+  96%, 100% { transform: none; }
+}
 @keyframes glim-week-now {
   50% { scale: 1.35; }
 }

@@ -191,6 +191,7 @@ export function Backups() {
   // then and never on a timer: listing the VMs costs the server a round trip
   // to libvirt.
   const running = anyActive(progress);
+  const addButton = useRef<HTMLSpanElement>(null);
   const wasBusy = useRef(false);
   useEffect(() => {
     if (wasBusy.current && !running.active) void load();
@@ -228,11 +229,13 @@ export function Backups() {
 
   const shown = useMemo(() => {
     const nameOf = (item: BackupItem) => entryName(item, t);
-    return sortItems(filterEntries(entries, tile, view, query, nameOf), view.sort, {
+    const sorted = sortItems(filterEntries(entries, tile, view, query, nameOf), view.sort, {
       nameOf,
       isRunning: (item) => runsNow(progress[itemProgressKey(item)]),
       lang,
     });
+    // The programs stand in the first card.
+    return [...sorted.filter((item) => item.program), ...sorted.filter((item) => !item.program)];
   }, [entries, tile, view, query, progress, t, lang]);
 
   const selection = useRowSelection(useMemo(() => shown.map(itemId), [shown]));
@@ -248,6 +251,10 @@ export function Backups() {
   const { visible, showMore, hasMore } = useLoadMore(shown, isDesktop ? Infinity : PHONE_ROWS, windowKey);
   const installed = visible.filter((item) => !isGone(item));
   const notInstalled = visible.filter(isGone);
+  const programs = installed.filter((item) => item.program);
+  const others = installed.filter((item) => !item.program);
+  const onlyPrograms = programs.length > 0 && programs.length === shown.length;
+  const cards = programs.length > 0 && !onlyPrograms ? 2 : 1;
   const selfShown = showsSelf(self, tile, view, query) && installed.length === shown.filter((item) => !isGone(item)).length;
   const showIp = view.sort.field === "ip";
 
@@ -402,6 +409,7 @@ export function Backups() {
 
   // An open finding that is more than a note colours the run it was raised on.
   const flagged = (runId: string) => (byRunId.get(runId) ?? []).some((a) => a.severity !== "info");
+  const listBox = `@container glim-content-fade${selection.selecting ? " select-none" : ""}`;
   const row = (item: BackupItem) => {
     const id = itemId(item);
     return (
@@ -484,48 +492,60 @@ export function Backups() {
           ) : (
             <div className="flex flex-col gap-4 md:gap-6">
               <ListBar view={view} onView={changeView} query={query} onQuery={setQuery} t={t} />
-              <Card title={desktopApp ? tileLabel("files", t) : tile === "all" ? t("backups.allEntries") : tileLabel(tile, t)} hueIndex={0}>
-                <div className={`@container glim-content-fade${selection.selecting ? " select-none" : ""}`}>
-                  <div className={LIST_COLUMNS}>
-                    <ul className={LIST_SPAN}>
-                      {installed.map(row)}
-                      {selfShown && <SelfRow item={self} showIp={showIp} t={t} />}
-                    </ul>
-                    {notInstalled.length > 0 && (installed.length > 0 || selfShown) && (
-                      <div className="col-span-full flex items-center gap-1.5 border-t border-stone-border px-1.5 pb-1.5 pt-4 text-xs font-medium uppercase tracking-wider text-stone-textMuted">
-                        <h3>{t("containers.notInstalledTitle")}</h3>
-                        <InfoBubble tip={t("backups.notInstalledHint")} />
+              {programs.length > 0 && (
+                <Card title={t("nav.programs")} hueIndex={0}>
+                  <div className={listBox}>
+                    <div className={LIST_COLUMNS}>
+                      <ul className={LIST_SPAN}>{programs.map(row)}</ul>
+                    </div>
+                    {onlyPrograms && <RunLegend />}
+                  </div>
+                </Card>
+              )}
+              {!onlyPrograms && (
+                <Card title={desktopApp ? tileLabel("files", t) : tile === "all" ? t("backups.allEntries") : tileLabel(tile, t)} hueIndex={cards - 1}>
+                  <div className={listBox}>
+                    <div className={LIST_COLUMNS}>
+                      <ul className={LIST_SPAN}>
+                        {others.map(row)}
+                        {selfShown && <SelfRow item={self} showIp={showIp} t={t} />}
+                      </ul>
+                      {notInstalled.length > 0 && (installed.length > 0 || selfShown) && (
+                        <div className="col-span-full flex items-center gap-1.5 border-t border-stone-border px-1.5 pb-1.5 pt-4 text-xs font-medium uppercase tracking-wider text-stone-textMuted">
+                          <h3>{t("containers.notInstalledTitle")}</h3>
+                          <InfoBubble tip={t("backups.notInstalledHint")} />
+                        </div>
+                      )}
+                      <ul className={LIST_SPAN}>{notInstalled.map(row)}</ul>
+                    </div>
+                    {installed.length > 0 && <RunLegend />}
+                    {shown.length === 0 && !selfShown && (
+                      <EmptyState nested art="empty" title={t("filter.noMatch")} />
+                    )}
+                    {hasMore && (
+                      <div className="pt-2">
+                        <Button
+                          label={t("common.loadMore")}
+                          labelKey="common.loadMore"
+                          tone="subtle"
+                          onClick={showMore}
+                          className="min-h-11 w-full justify-center"
+                        />
                       </div>
                     )}
-                    <ul className={LIST_SPAN}>{notInstalled.map(row)}</ul>
                   </div>
-                  {installed.length > 0 && <RunLegend />}
-                  {shown.length === 0 && !selfShown && (
-                    <EmptyState nested art="empty" title={t("filter.noMatch")} />
-                  )}
-                  {hasMore && (
-                    <div className="pt-2">
-                      <Button
-                        label={t("common.loadMore")}
-                        labelKey="common.loadMore"
-                        tone="subtle"
-                        onClick={showMore}
-                        className="min-h-11 w-full justify-center"
-                      />
-                    </div>
-                  )}
-                </div>
-              </Card>
+                </Card>
+              )}
             </div>
           )}
-          <NodeSections nodes={nodes} kinds={nodeKinds} firstHue={1} />
+          <NodeSections nodes={nodes} kinds={nodeKinds} firstHue={cards} />
           {sandboxed && (
-            <AppImageCard dismissKey="flatpak-disks" title={t("disks.sets")} hueIndex={1}>
+            <AppImageCard dismissKey="flatpak-disks" title={t("disks.sets")} hueIndex={cards}>
               {t("flatpak.disks")}
             </AppImageCard>
           )}
-          {desktopApp && DISK_IMAGES && <DiskSets firstHue={1} />}
-          {desktopApp && DISK_IMAGES && <CloneCard hueIndex={3} />}
+          {desktopApp && DISK_IMAGES && <DiskSets firstHue={cards} />}
+          {desktopApp && DISK_IMAGES && <CloneCard hueIndex={cards + 2} />}
         </>
       )}
 
@@ -544,6 +564,7 @@ export function Backups() {
           enabled={enabled}
           hostMountRoot={host.mountRoot}
           hostRoot={host.sourceRoot}
+          anchor={addButton.current}
           onClose={() => setAdding(null)}
           onAdded={() => void load()}
         />
@@ -592,7 +613,7 @@ export function Backups() {
             </span>
           )}
           {addWith && (
-            <span data-new-way={addsFolder ? "add-entry" : undefined} className="flex">
+            <span ref={addButton} data-new-way={addsFolder ? "add-entry" : undefined} className="flex">
               <PageAction
                 primary
                 label={t(tile === "files" ? "backups.addFolder" : tile === "zfs" ? "backups.addDataset" : "folders.add")}

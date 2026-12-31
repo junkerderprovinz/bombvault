@@ -13,7 +13,7 @@ import { formatClockTime, formatRecent } from "../../lib/reltime";
 import { zfsReplicaFailure } from "../../lib/zfsCodes";
 import { BackupCancelButton } from "../BackupCancelButton";
 import { runningLabel } from "../backups/BackupRow";
-import { KIND_SCHEDULE_LABEL, KindGlyph, kindHue } from "../backups/kinds";
+import { EntryGlyph, KIND_SCHEDULE_LABEL, kindHue } from "../backups/kinds";
 import { Badge } from "../Badge";
 import { ContainerChangeNotice } from "../ContainerChangeNotice";
 import { useScheduleSentence } from "../EffectiveScheduleLine";
@@ -179,7 +179,7 @@ export function EntryHead({
       <span className="flex flex-none items-center gap-2">
         {back}
         <span data-new="entry-page" className="glim-row-glyph flex h-10 w-10 flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-5 [&_svg]:w-5">
-          <KindGlyph kind={item.kind} />
+          <EntryGlyph item={item} />
         </span>
       </span>
       <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">

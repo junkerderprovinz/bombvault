@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import { formatCadence } from "../CadenceBuilder";
 import { Badge } from "../Badge";
 import { Note } from "../entry/Note";
-import { IconDesktop, IconForward } from "../glyphs";
-import { IconFlash } from "../navGlyphs";
+import { IconForward } from "../glyphs";
+import { IconFlash, IconLocal } from "../navGlyphs";
 import { RowGlyph } from "../storage/rows";
 import { rescueMedia, type DiskSet, type RescueMedia } from "../../lib/disks";
 import { humanBytes } from "../../lib/forecast";
@@ -25,7 +25,7 @@ function SetRow({ set, line, bars }: { set: DiskSet; line: string; bars: React.R
         className="flex min-h-[50px] flex-wrap items-center gap-x-3 gap-y-2 rounded-control px-1.5 py-2.5 hover:bg-hover"
       >
         <RowGlyph>
-          <IconDesktop />
+          <IconLocal />
         </RowGlyph>
         <span className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
           <span className="truncate text-sm font-semibold text-stone-text">{set.name}</span>

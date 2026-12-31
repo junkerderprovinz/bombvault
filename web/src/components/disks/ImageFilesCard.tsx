@@ -6,8 +6,7 @@ import { listDiskImages, listDiskSets, type DiskImage, type DiskSet } from "../.
 import { useT } from "../../lib/i18n";
 import { formatRecent } from "../../lib/reltime";
 import { Card } from "../../pages/settings/shared";
-import { IconDesktop } from "../glyphs";
-import { IconCheck } from "../navGlyphs";
+import { IconCheck, IconLocal } from "../navGlyphs";
 import { ImageBrowser } from "./ImageBrowser";
 
 /**
@@ -60,7 +59,7 @@ export function ImageFilesCard({ hueIndex }: { hueIndex: number }) {
               className={`glim-hue flex items-center gap-3 rounded-control p-2 text-start transition-colors ${on ? "bg-accentSoft" : "hover:bg-hover"}`}
             >
               <span className="glim-row-glyph flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-[18px] [&_svg]:w-[18px]">
-                {on ? <IconCheck /> : <IconDesktop />}
+                {on ? <IconCheck /> : <IconLocal />}
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-semibold text-stone-text">{s.name}</span>

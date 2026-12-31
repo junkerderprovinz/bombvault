@@ -7,7 +7,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { BarButton, BulkBar } from "../components/backups/BulkBar";
-import { KIND_LABEL, KindGlyph, entryName, kindHue } from "../components/backups/kinds";
+import { EntryGlyph, KIND_LABEL, KindGlyph, entryName, kindHue } from "../components/backups/kinds";
 import { KindTile, TileRow } from "../components/backups/KindTiles";
 import { useRowSelection } from "../components/backups/useRowSelection";
 import { Button } from "../components/Button";
@@ -146,7 +146,7 @@ function EntryPick({
         <span
           className="glim-row-glyph flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 [&_svg]:h-[18px] [&_svg]:w-[18px]"
         >
-          {chosen ? <IconCheck /> : <KindGlyph kind={item.kind} />}
+          {chosen ? <IconCheck /> : <EntryGlyph item={item} />}
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-sm font-semibold text-stone-text">{name}</span>
@@ -513,7 +513,7 @@ function DesktopRestore() {
                 {restorable.map((item) => (
                   <Way
                     key={itemId(item)}
-                    glyph={<KindGlyph kind={item.kind} />}
+                    glyph={<EntryGlyph item={item} />}
                     name={entryName(item, t)}
                     sub={t("restorePage.newest").replace("{when}", () => formatRecent(item.lastBackup, lang))}
                     onOpen={() => setOpened({ item, ask: {} })}

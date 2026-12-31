@@ -15,7 +15,7 @@ import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { Note } from "../entry/Note";
 import { ExcludesEverythingNote } from "../ExcludesEverythingNote";
-import { knownEntries, PresetRows, presetPicks } from "../ExcludePresetPanel";
+import { entryNames, knownEntries } from "../ExcludePresetPanel";
 import { createPlacedFileSet } from "../files/createPlacedFileSet";
 import { SizeLimitRow } from "../files/SizeLimitRow";
 import { FolderBrowser } from "../FolderBrowser";
@@ -40,12 +40,16 @@ export interface FolderAddParts {
   forward: ReactNode;
 }
 
-/** The typed exclude lines with the picked junk lines behind them, each once. */
-export function withJunk(typed: string, junk: string[]): string[] {
-  const lines = typed
+/** The patterns in the field, one per line. */
+function linesOf(text: string): string[] {
+  return text
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line !== "");
+}
+
+/** The lines with the junk lines they lack behind them. */
+export function withJunk(lines: string[], junk: string[]): string[] {
   return [...lines, ...junk.filter((line) => !lines.includes(line))];
 }
 
@@ -91,20 +95,25 @@ export function FolderAddForm({
   const hostOs = useHostOs(desktopApp);
   const [name, setName] = useState(program ? setNameFor(program.name) : "");
   const [path, setPath] = useState(program?.path ?? "");
-  const [excludes, setExcludes] = useState(program?.excludes.join("\n") ?? "");
-  // The lines the last choice put there, which go when another is made.
-  const [filled, setFilled] = useState("");
+  // The patterns that come with the program or the found folder. They stand in
+  // the field, with the junk behind them, until somebody types in it.
+  const [suggested, setSuggested] = useState<string[]>(program?.excludes ?? []);
+  const [typed, setTyped] = useState<string | null>(null);
   const [sizeLimit, setSizeLimit] = useState(() => sizeLimitParts(0));
   const [enabled, setEnabled] = useState(true);
   const [placement, setPlacement] = useState<PlacementDraftValue>({});
   const [saving, setSaving] = useState(false);
   const [shake, setShake] = useState(0);
-  // Only the switches the user flipped are held, so the group arrives ticked
-  // however late the preset comes in.
-  const [junkFlipped, setJunkFlipped] = useState<Record<string, boolean>>({});
-  const junk = preset?.junk;
-  const junkEntries = junk ? knownEntries(junk, desktopApp) : [];
-  const junkPicked = { ...(junk ? presetPicks(junk) : {}), ...junkFlipped };
+  const [wantsJunkOut, setWantsJunkOut] = useState(true);
+  const junkEntries = preset?.junk ? knownEntries(preset.junk, desktopApp) : [];
+  const junk = junkEntries.map((e) => e.line);
+  const excludes = typed ?? withJunk(suggested, wantsJunkOut ? junk : []).join("\n");
+  const lines = linesOf(excludes);
+
+  function leaveJunkOut(on: boolean) {
+    setWantsJunkOut(on);
+    if (typed !== null) setTyped((on ? withJunk(lines, junk) : lines.filter((line) => !junk.includes(line))).join("\n"));
+  }
 
   const offered: FoundFolder[] = program
     ? []
@@ -117,9 +126,11 @@ export function FolderAddForm({
     const fromPreset = preset?.offered && folder.path === preset.path;
     setName(fromPreset ? preset.name : setNameFor(folder.name));
     setPath(folder.path);
-    const lines = (folder.excludes ?? []).join("\n");
-    if (lines !== "" || excludes === filled) setExcludes(lines);
-    setFilled(lines);
+    const own = folder.excludes ?? [];
+    if (own.length > 0 || typed === null) {
+      setSuggested(own);
+      setTyped(null);
+    }
   }
 
   async function create() {
@@ -130,7 +141,7 @@ export function FolderAddForm({
         {
           name: name.trim(),
           path: path.trim(),
-          excludes: withJunk(excludes, junkEntries.filter((e) => junkPicked[e.line]).map((e) => e.line)),
+          excludes: lines,
           ...(maxFileSize > 0 ? { maxFileSize } : {}),
           enabled,
         },
@@ -273,9 +284,9 @@ export function FolderAddForm({
           </span>
           <textarea
             value={excludes}
-            onChange={(e) => setExcludes(e.target.value)}
+            onChange={(e) => setTyped(e.target.value)}
             spellCheck={false}
-            rows={3}
+            rows={Math.min(Math.max(lines.length, 3), 10)}
             placeholder={"*.tmp\ncache/"}
             dir="ltr"
             className={`font-mono text-start ${FIELD}`}
@@ -284,20 +295,15 @@ export function FolderAddForm({
         <ExcludesEverythingNote text={excludes} />
 
         {junkEntries.length > 0 && (
-          <section data-new="files-junk" className="flex flex-col gap-2">
-            <div className="flex items-center gap-1.5 text-sm text-stone-text">
-              <h3>{t("excludes.junk.title")}</h3>
-              <InfoBubble tip={t(desktopApp ? "desk.junkHint" : phone ? "excludes.junk.hintPhone" : "excludes.junk.hint")} />
-            </div>
-            <PresetRows
-              entries={junkEntries}
-              picked={junkPicked}
-              onPick={(line, on) => setJunkFlipped((flipped) => ({ ...flipped, [line]: on }))}
+          <div data-new="files-junk">
+            <ToggleRow
+              checked={junk.every((line) => lines.includes(line))}
+              onChange={leaveJunkOut}
               disabled={saving}
-              plain={desktopApp}
-              t={t}
+              label={t("excludes.junk.load")}
+              hint={t(desktopApp ? "desk.junkHint" : phone ? "excludes.junk.hintPhone" : "excludes.junk.hint").replace("{names}", () => entryNames(junkEntries, t, lang))}
             />
-          </section>
+          </div>
         )}
 
         <SizeLimitRow value={sizeLimit} onChange={setSizeLimit} />

@@ -2,7 +2,7 @@
 // On a phone the add window offers folders of the phone's own storage and
 // nothing about ZFS or shares.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, screen } from "@testing-library/react";
 import { DESKTOP_QUERY } from "../../lib/useMediaQuery";
 import { renderWithProviders } from "../../lib/placement.testsupport";
 
@@ -68,7 +68,7 @@ afterEach(cleanup);
 async function open() {
   await act(async () => {
     renderWithProviders(
-      <AddWindow start="choose" enabled={{ files: true, zfs: true }} hostMountRoot="/storage/emulated/0" hostRoot="/sdcard" onClose={vi.fn()} onAdded={vi.fn()} />
+      <AddWindow start="choose" enabled={{ files: true, zfs: true }} hostMountRoot="/storage/emulated/0" hostRoot="/sdcard" anchor={null} onClose={vi.fn()} onAdded={vi.fn()} />
     );
   });
 }
@@ -82,12 +82,11 @@ describe("the add window on a phone", () => {
     expect(screen.queryByText(/VMs/)).toBeNull();
   });
 
-  it("offers only the junk a phone leaves behind", async () => {
+  it("names only the junk a phone leaves behind", async () => {
     await open();
-    await waitFor(() => expect(screen.getByText(".trashed-*")).toBeTruthy());
-    expect(screen.getByText(".thumbnails")).toBeTruthy();
-    expect(screen.getByText(".pending-*")).toBeTruthy();
-    expect(screen.queryByText("@eaDir")).toBeNull();
+    const hint = await screen.findByRole("img", { name: /\.trashed-\*/ });
+    expect(hint.getAttribute("aria-label")).toContain(".pending-*");
+    expect(hint.getAttribute("aria-label")).not.toContain("@eaDir");
   });
 });
 

@@ -10,6 +10,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/programs"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 // programOffer is a program found on this computer as the form for a new
@@ -48,6 +49,20 @@ func (s *Service) programOffers() []programOffer {
 		})
 	}
 	return offers
+}
+
+// programOf is the ID of the program whose folder the set backs up, or empty
+// for any other folder.
+func (s *Service) programOf(set store.FileSet) string {
+	if !s.onDesktop() || set.Path == "" {
+		return ""
+	}
+	dir, err := paths.Resolve(s.cfg.HostMountRoot, set.Path)
+	if err != nil {
+		return ""
+	}
+	p, _ := programs.At(hostfs.Native(dir))
+	return p.ID
 }
 
 // programOpenErr refuses a restore into the folder of a program that runs. It

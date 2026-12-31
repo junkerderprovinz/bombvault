@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-// The window that adds a folder or a ZFS dataset: what the choice says about
-// each kind, what the folder form offers and sends, and that the ZFS form
-// stands in the same window.
+// Adding a folder or a ZFS dataset: the column of choices over the Add
+// button, what the folder form offers and sends, and the ZFS form.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { EntryKind } from "../../lib/backupEntry";
@@ -58,12 +57,12 @@ const onAdded = vi.fn();
 async function open(start: AddedKind | "choose", enabled: Partial<Record<EntryKind, boolean>> = { files: true, zfs: true }) {
   await act(async () => {
     renderWithProviders(
-      <AddWindow start={start} enabled={enabled} hostMountRoot="/host/user" hostRoot="/mnt" onClose={onClose} onAdded={onAdded} />
+      <AddWindow start={start} enabled={enabled} hostMountRoot="/host/user" hostRoot="/mnt" anchor={null} onClose={onClose} onAdded={onAdded} />
     );
   });
 }
 
-const choice = (name: RegExp) => screen.getByRole("button", { name });
+const choice = (name: RegExp) => screen.getByRole("menuitem", { name });
 const found = () => within(screen.getByTestId("found-folders"));
 
 beforeEach(() => {
@@ -79,34 +78,28 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the choice", () => {
-  it("says how many shares the server has and how many are backed up already", async () => {
+  it("stands as single buttons with the folder nearest to the Add button, which has the focus", async () => {
     await open("choose");
-    expect(calls.browse).toHaveBeenCalledWith("user");
-    expect(choice(/^One folder/).textContent).toContain("3 shares found, you back up 1 of them already");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["A ZFS dataset", "One folder"]);
+    expect(document.activeElement).toBe(choice(/^One folder/));
   });
 
-  it("names the host's folder where the server has no shares to offer", async () => {
-    calls.browse.mockResolvedValue({ ok: false, error: "could not read directory" });
+  it("is walked with the arrow keys and left with Escape or a press beside it", async () => {
     await open("choose");
-    expect(choice(/^One folder/).textContent).toContain("Any folder under /mnt");
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(choice(/^A ZFS dataset/));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("menu").parentElement!);
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it("says how many datasets no item covers, or that the server does not answer", async () => {
-    await open("choose");
-    expect(choice(/^A ZFS dataset/).textContent).toContain("3 datasets on the host are in no entry");
-
-    cleanup();
-    calls.zfsHostDatasets.mockResolvedValue({ ...HOST, available: false, code: "ssh-auth" });
-    await open("choose");
-    expect(choice(/^A ZFS dataset/).textContent).toContain("The connection to the server is not working right now");
-  });
-
-  it("holds back a kind that is switched off, says where to switch it on and does not ask its server", async () => {
+  it("holds back a kind that is switched off, says where to switch it on", async () => {
     await open("choose", { files: true, zfs: false });
     const zfs = choice(/^A ZFS dataset/) as HTMLButtonElement;
     expect(zfs.disabled).toBe(true);
     expect(zfs.textContent).toContain("The ZFS section is switched off under Settings › General");
-    expect(calls.zfsHostDatasets).not.toHaveBeenCalled();
     expect((choice(/^One folder/) as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -219,7 +212,8 @@ describe("the ZFS form", () => {
     expect(await screen.findByRole("dialog", { name: "Add ZFS datasets" })).toBeTruthy();
     expect(await screen.findByPlaceholderText("Filter datasets…")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Other selection" }));
-    expect(screen.getByRole("dialog", { name: "What else should BombVault back up?" })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(choice(/^One folder/)).toBeTruthy();
   });
 
   it("can be left while the server does not answer", async () => {

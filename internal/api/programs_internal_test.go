@@ -162,6 +162,41 @@ func TestOnlyADesktopOffersThePrograms(t *testing.T) {
 	}
 }
 
+func TestTheListNamesTheProgramAFolderBelongsTo(t *testing.T) {
+	f := newPlacementFixture(t)
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	firefox := homeIn(t, home)
+	writeProfile(t, firefox, map[string]string{"profiles.ini": profilesIni})
+	documents := filepath.Join(home, "Documents")
+	writeProfile(t, documents, map[string]string{"a.txt": "a"})
+	f.svc.cfg.HostMountRoot, f.svc.cfg.HostSourceRoot = "/", "/"
+	for name, dir := range map[string]string{"Browser": firefox, "Documents": documents} {
+		if _, err := f.st.CreateFileSet(store.FileSet{Name: name, Path: belowSlash(dir), Enabled: true}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	named := func() map[string]any {
+		got := map[string]any{}
+		for _, item := range f.do(http.MethodGet, "/api/items", nil)["items"].([]any) {
+			if row := item.(map[string]any); row["kind"] == "files" {
+				got[row["name"].(string)] = row["program"]
+			}
+		}
+		return got
+	}
+
+	if got := named(); got["Browser"] != nil {
+		t.Errorf("a server names %v", got)
+	}
+	f.svc.SetPlatform(platform.Desktop{})
+	if got := named(); got["Browser"] != "firefox" || got["Documents"] != nil {
+		t.Errorf("a desktop names %v, want firefox for the browser alone", got)
+	}
+}
+
 func offerStrings(v any) []string {
 	var out []string
 	for _, e := range v.([]any) {

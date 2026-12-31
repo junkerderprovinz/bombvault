@@ -27,12 +27,13 @@ const CODE = sources(SRC).map((path) => readFileSync(path, "utf8"));
 const found = (pattern: RegExp) => new Set(CODE.flatMap((source) => [...source.matchAll(pattern)].map((m) => m[1])));
 
 // A card takes its mark as a prop, and a group of cards one such prop per
-// card, such as flowNewId; every other element takes the attribute.
-const MARKED = found(/(?:data-new|[nN]ewId)="([^"$]+)"/g);
+// card, such as flowNewId; an entry of a column has it as a field, and every
+// other element takes the attribute.
+const MARKED = found(/(?:data-new=|[nN]ewId(?:=|: ))"([^"$]+)"/g);
 // A way that only some rows carry is written as a condition, and every
 // string in it is a way.
 const WAYS = new Set(
-  [...found(/data-new-way=("[^"$]+"|\{[^}]*\})/g)].flatMap((attr) => [...attr.matchAll(/"([^"$]+)"/g)].flatMap((m) => m[1].split(" ")))
+  [...found(/(?:data-new-way=|newWay: )("[^"$]+"|\{[^}]*\}|[^,{}"]+"[^"$]+"[^,}]*)/g)].flatMap((attr) => [...attr.matchAll(/"([^"$]+)"/g)].flatMap((m) => m[1].split(" ")))
 );
 // A link on the way is written with the path it leads to.
 const LINKED = found(/\bto[=:]\s*\{?[`"](\/[^`"$]*)[`"]/g);
