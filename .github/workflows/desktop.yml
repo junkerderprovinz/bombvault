@@ -209,7 +209,7 @@ jobs:
           set -eu
           mnt=$(mktemp -d)
           hdiutil attach "dist/bombvault-${{ matrix.name }}.dmg" -mountpoint "$mnt" -nobrowse -quiet
-          trap 'hdiutil detach "$mnt" -quiet' EXIT
+          trap 'hdiutil detach "$mnt" -force -quiet' EXIT
           app="$mnt/BombVault.app"
           codesign --verify --deep --strict "$app"
           lipo -archs "$app/Contents/MacOS/BombVault"
