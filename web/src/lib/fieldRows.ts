@@ -8,7 +8,7 @@
 const CONTROL = "[data-row-control]";
 const SCOPE = '.glim-card, .glim-panel, [role="dialog"]';
 const TEXT = 'input:not([type="file"], [type="range"], [type="color"], [type="number"], [type="hidden"]), textarea';
-const FIELD = `${TEXT}, input[type="number"], [aria-haspopup="listbox"], .glim-plan-btn`;
+const FIELD = `${TEXT}, input[type="number"], [aria-haspopup="listbox"], .glim-select-trigger, .glim-plan-btn`;
 /** A field with its unit, or several inputs that read as one value. */
 const JOINED = ".glim-unit, .glim-rate, .glim-time, .glim-date";
 

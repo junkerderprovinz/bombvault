@@ -185,7 +185,7 @@ describe("the vessel", () => {
 
 describe("how the pictures are drawn", () => {
   const css = readFileSync(join(HERE, "..", "..", "index.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
-  const PICTURE = /\.glim-(bucket-|keep-|scene-|parcel-|lock-|slosh\b)/;
+  const PICTURE = /\.glim-(bucket-|keep-|scene-(?!pic|name|marks)|parcel-|lock-|slosh\b)/;
 
   /** Every rule that names a picture class and sets `property`, with where it
    *  stands in the stylesheet. */

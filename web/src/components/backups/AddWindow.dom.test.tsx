@@ -91,7 +91,10 @@ describe("the choice", () => {
     expect(document.activeElement).toBe(choice(/^A ZFS dataset/));
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("menu").parentElement!);
+
+    cleanup();
+    await open("choose");
+    fireEvent.mouseDown(screen.getByRole("menu").parentElement!);
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 

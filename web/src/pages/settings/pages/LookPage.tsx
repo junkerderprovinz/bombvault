@@ -38,7 +38,6 @@ import {
 } from "../../../lib/controls";
 import { labelModeChanged } from "../../../lib/useLabelMode";
 import { Badge } from "../../../components/Badge";
-import { InfoBubble } from "../../../components/InfoBubble";
 import { useT, type TranslationKey } from "../../../lib/i18n";
 import { ColorPickerSwatch } from "../../../components/ColorPickerPopover";
 import { RAINBOW, getRainbow, setRainbow, type RainbowState } from "../../../lib/appearance";
@@ -134,17 +133,13 @@ function PaletteSwatch({
   );
 }
 
-/** SignInSceneRow picks the picture on the sign-in page. Its tiles need the card's width, so they stand under the label. */
+/** SignInSceneRow picks the picture on the sign-in page. */
 function SignInSceneRow() {
   const { t, lang } = useT();
   const text = componentText(lang).signInScene;
   const [scene, setScene] = useState(storedScene);
   return (
-    <div data-search-row={text.label} data-new="sign-in-picture" className="flex flex-col gap-2 py-3">
-      <span className="flex items-center gap-1.5 text-sm text-stone-text">
-        {text.label}
-        <InfoBubble tip={t("settings.signInSceneHint")} />
-      </span>
+    <SettingRow label={text.label} hint={t("settings.signInSceneHint")} newId="sign-in-picture">
       <SignInSceneChoice
         value={scene}
         onChange={(next) => {
@@ -154,7 +149,7 @@ function SignInSceneRow() {
         mark={LOGO_MARK}
         text={text}
       />
-    </div>
+    </SettingRow>
   );
 }
 

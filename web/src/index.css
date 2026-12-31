@@ -2978,38 +2978,155 @@ body {
 @keyframes glim-signin-through { 60% { opacity: 1; } to { opacity: 0; transform: scale(4.5); } }
 @keyframes glim-signin-glint { to { background-position: -30% 0; } }
 
-/* The picker of the sign-in screens (SignInSceneChoice): a small picture per
-   screen with its name under it, two to a row on a narrow card. */
-.glim-scene-choice {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100% / 2 - var(--space-6)), 1fr));
-  gap: var(--space-6);
-}
-.glim-scene-tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: 0 0 var(--space-4);
-  overflow: hidden;
+/* GlimStone's Popover, in the top layer beside the control that opened it. */
+.glim-popover {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 16px));
+  margin: 0;
+  padding: var(--space-8);
   border: 0;
-  border-radius: var(--radius-control);
-  background-color: var(--stone-surface2);
+  border-radius: var(--radius-card);
+  background-color: var(--surface-overlay);
   color: var(--stone-text);
-  font-family: inherit;
-  font-size: var(--text-subline);
-  text-align: center;
-  cursor: pointer;
+  box-shadow: var(--elevation-float), var(--hairline);
+}
+/* Under the trigger and centred on it, above where there is no room below. */
+@supports (anchor-name: --a) {
+  .glim-popover {
+    position-area: block-end;
+    position-try-fallbacks: flip-block;
+    margin: 8px;
+  }
+}
+
+/* The picker of the sign-in screens (SignInSceneChoice): a dropdown field
+   that opens on one picture, with its name and its place among the others
+   between two arrows. */
+.glim-scene-pick {
+  width: 20rem;
+  max-width: 100%;
+}
+/* The arrow every SelectField has, in place of the kit's chevron. */
+[data-glim="SignInSceneChoice"] .glim-select-indicator > svg { display: none; }
+[data-glim="SignInSceneChoice"] .glim-select-indicator::after {
+  content: "";
+  width: 10px;
+  height: 6px;
+  background-color: currentColor;
+  opacity: 0.7;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M5 4.3 L1.4 1.4 L8.6 1.4 Z' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.glim-scene-picture {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-control);
   box-shadow: 0 0 0 1px var(--stone-border);
 }
-.glim-scene-tile > canvas {
-  display: block;
+.glim-scene-picture > canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
+  opacity: 0;
 }
-.glim-scene-tile > span { padding-inline: var(--space-3); }
-.glim-scene-tile[aria-checked="true"] {
-  box-shadow: 0 0 0 3px var(--accent);
-  font-weight: var(--font-weight-strong);
+.glim-scene-picture > canvas[data-shown] { opacity: 1; }
+.glim-scene-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-start: var(--space-3);
+}
+.glim-scene-foot > .glim-icon-btn:dir(rtl) > svg { scale: -1 1; }
+.glim-scene-name {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-subline);
+}
+.glim-scene-marks {
+  display: flex;
+  gap: var(--space-2);
+}
+.glim-scene-marks > span {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--stone-text) 35%, transparent);
+}
+.glim-scene-marks > span[data-shown] { background-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .glim-scene-picture > canvas { transition: opacity var(--motion-control-dur, 0s) var(--motion-ease); }
+}
+
+/* The column of single buttons a button opens into (ActionColumn). Cancel
+   covers the button, and the choices rise from it, or hang from it where it
+   stands in the upper half of the window. */
+.glim-column, .glim-column-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.glim-column {
+  position: absolute;
+  align-items: flex-end;
+  max-width: calc(100% - var(--column-side) - var(--space-4));
+  max-height: calc(100% - var(--column-edge) - var(--space-4));
+}
+.glim-column-menu {
+  align-items: inherit;
+  min-height: 0;
+  max-width: 100%;
+}
+.glim-column[data-align="start"] { align-items: flex-start; }
+.glim-column[data-below], .glim-column[data-below] > .glim-column-menu { flex-direction: column-reverse; }
+.glim-column-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: 100%;
+  min-height: 3rem;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-control);
+  background-color: var(--surface-overlay);
+  box-shadow: var(--elevation-float);
+  color: var(--stone-text);
+  font-size: var(--text-body);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+.glim-column-item:not(:disabled):is(:hover, :focus-visible) {
+  background-color: var(--accent-raised);
+  color: var(--accent-contrast);
+}
+.glim-column-item:disabled {
+  color: color-mix(in oklab, var(--stone-text) 38%, transparent);
+  cursor: default;
+}
+.glim-column-glyph { flex: none; display: grid; place-items: center; }
+.glim-column-glyph svg { width: 1.25rem; height: 1.25rem; }
+.glim-column-words { display: grid; min-width: 0; }
+.glim-column-reason {
+  max-width: 18rem;
+  color: var(--stone-text-sub);
+  font-size: var(--text-meta);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+/* The button it covers stands in a page's corner, where buttons are the taller kind. */
+.glim-column-cancel { flex: none; min-width: var(--column-anchor, 0px); height: var(--btn-h-key); }
+.glim-column-cancel .glim-btn-glyph > svg { width: 1.25rem; height: 1.25rem; }
+/* On a phone held sideways the choices scroll. The padding keeps their shadows. */
+@media (max-height: 30rem) {
+  .glim-column-menu {
+    overflow-y: auto;
+    margin: calc(-1 * var(--space-6));
+    padding: var(--space-6);
+  }
 }
 
 /* Toast chrome. The layout is Tailwind classes in components/Toast.tsx, but
@@ -7180,6 +7297,11 @@ a.glim-version-number {
   width: 100%;
   min-width: 0;
 }
+.glim-select--steady {
+  display: inline-grid;
+  width: auto;
+  flex-shrink: 0;
+}
 .glim-select-value {
   display: grid;
   flex: 1;
@@ -7418,7 +7540,7 @@ a.glim-version-number {
     /* A well or a sub-card curves alongside the card it sits in. */
     --radius-nested: max(0px, calc(var(--radius-card) - var(--space-3)));
   }
-  .glim-modal-backdrop:has(> :is(.glim-window, .glim-window--small)) {
+  .glim-modal-backdrop:has(> :is(.glim-window, .glim-window--small, .glim-column)) {
     position: fixed;
     inset: 0;
     z-index: 50;
@@ -12287,13 +12409,14 @@ a.glim-version-number {
   .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field:not(:placeholder-shown) { padding-inline-end: calc(var(--num-unit-end) + var(--num-unit-room)); }
   .glim-num-wrap > .glim-num-field:placeholder-shown + .glim-num-unit { display: none; }
   .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: var(--space-11); }
-  .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 7.5rem; }
+  /* The short numbers of a card are as wide as the one that carries a unit. */
+  :has(> .glim-field-row--short > .glim-num-wrap > .glim-num-unit) > .glim-field-row--short > .glim-num-wrap > .glim-num-field { width: 7.5rem; }
   /* Under a coarse pointer the two arrows stand side by side, each 2rem wide. */
   @media (pointer: coarse) {
     .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-4)); }
     .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 11.5rem; }
     .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-2)); }
-    .glim-field-row--short > .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 10rem; }
+    :has(> .glim-field-row--short > .glim-num-wrap > .glim-num-unit) > .glim-field-row--short > .glim-num-wrap > .glim-num-field { width: 10rem; }
   }
 
   .glim-rate {

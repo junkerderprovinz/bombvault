@@ -34,10 +34,15 @@ const THEMES = {
 };
 
 describe("the focus ring", () => {
+  it("is the ink of a control's own fill where that fill is the accent", () => {
+    const rule = /\.glim-nav-search \{([^}]*)\}/.exec(CSS)![1];
+    expect(rule).toContain("--focus-ring: var(--accent-contrast);");
+  });
+
   it("is the accent's ink in every theme block, which derives it on the OKLab steps", () => {
     const flat = [...CSS.matchAll(/--focus-ring(?:-flat)?:\s*([^;]+);/g)]
       .map((m) => m[1].trim())
-      .filter((value) => !value.includes("--item-hue-ring"));
+      .filter((value) => !value.includes("--item-hue-ring") && value !== "var(--accent-contrast)");
     expect(flat.length).toBeGreaterThan(0);
     for (const value of flat) expect(value).toBe("var(--accent-text)");
     expect(block(DARK_BLOCK)).toContain(`--accent-text: var(--accent-ink-dark, ${darkInkCss("var(--accent)")});`);

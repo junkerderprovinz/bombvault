@@ -282,15 +282,19 @@ it("shows speeds in megabits once that is chosen, and keeps the choice", async (
   }
 });
 
-it("picks the sign-in screen by its picture and keeps it in this browser", async () => {
+it("picks the sign-in screen in one field and keeps it in this browser", async () => {
+  // jsdom has no popovers.
+  HTMLElement.prototype.showPopover = () => undefined;
   try {
     await renderAt("/settings/look");
-    const group = within(await screen.findByRole("radiogroup", { name: componentText("en").signInScene.label }));
-    expect(group.getByRole("radio", { name: "Particles" }).getAttribute("aria-checked")).toBe("true");
-    await act(async () => group.getByRole("radio", { name: "Paper cut" }).click());
-    expect(group.getByRole("radio", { name: "Paper cut" }).getAttribute("aria-checked")).toBe("true");
+    const { label } = componentText("en").signInScene;
+    await act(async () => screen.getByRole("button", { name: `${label}: Particles` }).click());
+    const picture = within(screen.getByRole("dialog", { hidden: true }));
+    await act(async () => picture.getByRole("button", { name: "Paper cut", hidden: true }).click());
+    expect(screen.getByRole("button", { name: `${label}: Paper cut` })).toBeTruthy();
     expect(storedScene()).toBe("paper");
   } finally {
+    Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
     localStorage.removeItem("bv-sign-in-scene");
   }
 });

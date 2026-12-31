@@ -150,7 +150,7 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
   const pinned =
     open || query !== "" || (typeof document !== "undefined" && document.activeElement === field.current);
   const { pathname } = useLocation();
-  const { revealed, barRef, show, hide } = useRevealOnScrollUp(pathname, pinned);
+  const { revealed, show, hide } = useRevealOnScrollUp(pathname, pinned);
   const [summoned, setSummoned] = useState(0);
   // The cursor goes in once per summons. A bar that comes back because the
   // page scrolled up leaves the focus where it is.
@@ -252,7 +252,7 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
   if (!revealed) return null;
 
   return (
-    <div ref={barRef} data-settings-search className="relative">
+    <div data-settings-search className="relative">
       <div className="flex h-(--btn-h) items-center gap-2 rounded-control bg-stone-surface2 ps-3 pe-1 glim-field-focus-within">
         <span className="shrink-0 text-stone-textMuted [&_svg]:h-4 [&_svg]:w-4">
           <IconSearch />

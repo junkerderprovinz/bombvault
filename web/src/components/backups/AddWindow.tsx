@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { ActionColumn, type ActionColumnProps, type ColumnEntry } from "@glimstone/react/ActionColumn";
 import { PickerWindow } from "@glimstone/react/PickerWindow";
 import {
   browse,
@@ -12,9 +13,9 @@ import {
 import type { EntryKind } from "../../lib/backupEntry";
 import { DISK_ADD_PATH, DISK_IMAGES, diskFree, type AddedKind } from "../../lib/backupList";
 import { useT } from "../../lib/i18n";
+import { useBackCloses } from "../../lib/useBackCloses";
 import { useAndroid, useDesktopApp } from "../../lib/usePlatform";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
-import { ActionColumn, type ColumnEntry } from "../ActionColumn";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import { IconBack } from "../glyphs";
@@ -110,7 +111,7 @@ export function AddWindow({
         </span>
       ),
       reason: programs.length > 0 ? undefined : t(preset ? "backups.add.programNone" : "folder.loading"),
-      newId: "browser-mail",
+      attrs: { "data-new": "browser-mail" },
       onSelect: () => setKind("program"),
     });
   } else {
@@ -128,7 +129,7 @@ export function AddWindow({
     label: t("backups.add.folder"),
     glyph: <KindGlyph kind="files" />,
     reason: files ? undefined : sectionOff(t("nav.files")),
-    newWay: files ? "add-folder" : undefined,
+    attrs: files ? { "data-new-way": "add-folder" } : undefined,
     onSelect: () => setKind("files"),
   });
 
@@ -229,5 +230,10 @@ export function AddWindow({
     );
   }
 
-  return <ActionColumn label={t("backups.add.title")} entries={choices} anchor={anchor} onClose={onClose} />;
+  return <Choices label={t("backups.add.title")} entries={choices} anchor={anchor} text={{ cancel: t("common.cancel") }} onClose={onClose} />;
+}
+
+function Choices(props: ActionColumnProps) {
+  useBackCloses(true, props.onClose);
+  return <ActionColumn {...props} />;
 }

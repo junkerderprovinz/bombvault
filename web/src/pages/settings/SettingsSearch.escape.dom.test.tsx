@@ -18,7 +18,9 @@ beforeEach(() => {
   main = document.createElement("main");
   main.id = "bv-main";
   document.body.appendChild(main);
-  vi.spyOn(performance, "now").mockReturnValue(10_000);
+  // A second passes between two looks, so the page always rests at its top.
+  let now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => (now += 1000));
 });
 
 afterEach(() => {
