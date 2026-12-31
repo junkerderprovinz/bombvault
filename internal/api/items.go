@@ -127,7 +127,10 @@ type backupItemView struct {
 	Paused            bool                       `json:"paused"`
 	EffectiveSchedule schedule.EffectiveSchedule `json:"effectiveSchedule"`
 	LastBackup        int64                      `json:"lastBackup"`
-	LastRunStatus     string                     `json:"lastRunStatus"`
+	// HeldBackup is set for a folder set in the desktop app that has no backup
+	// from this computer while a storage location holds some.
+	HeldBackup    *heldBackup `json:"heldBackup,omitempty"`
+	LastRunStatus string      `json:"lastRunStatus"`
 	// LastRunError is why the newest backup failed, empty unless it did.
 	LastRunError string `json:"lastRunError,omitempty"`
 	// LastRunErrorCode is the kind of that failure when it is a known one.
@@ -210,6 +213,7 @@ type itemReplicaView struct {
 // itemHistory is what the runs table says about the items of one answer, with
 // the items the person declined and the sections that have no place for them.
 type itemHistory struct {
+	held      map[string]heldBackup
 	stamps    map[string]store.BackupStamp
 	sizes     map[string]int64
 	runs      map[string][]store.RunBrief
@@ -387,6 +391,9 @@ func (h *Handler) backupItems(ctx context.Context, settings store.Settings) (ite
 	if err != nil {
 		return nil, nil, err
 	}
+	if hist.held, err = h.svc.heldBackups(ctx, sets, hist.stamps); err != nil {
+		return nil, nil, err
+	}
 	for _, set := range sets {
 		items = append(items, fileSetRow(h.svc, hist, set, settings))
 	}
@@ -410,6 +417,9 @@ func fileSetRow(svc *Service, hist itemHistory, set store.FileSet, settings stor
 	v := hist.row("files", set.ID, fileSetFacts(set, settings))
 	v.KindDisabled = !settings.FilesEnabled
 	v.Program = svc.programOf(set)
+	if held, ok := hist.held[set.Name]; ok && v.LastBackup == 0 {
+		v.HeldBackup = &held
+	}
 	return v
 }
 
@@ -495,7 +505,14 @@ func (h *Handler) backupItem(ctx context.Context, settings store.Settings, kind,
 		if err != nil {
 			return notStored(err)
 		}
-		return withHistory(set.ID, func(hist itemHistory) backupItemView { return fileSetRow(h.svc, hist, set, settings) })
+		hist, err := h.readHistoryOf(set.ID)
+		if err != nil {
+			return backupItemView{}, err
+		}
+		if hist.held, err = h.svc.heldBackups(ctx, []store.FileSet{set}, hist.stamps); err != nil {
+			return backupItemView{}, err
+		}
+		return fileSetRow(h.svc, hist, set, settings), nil
 	case zfsDomain:
 		d, err := h.store.GetZFSDataset(key)
 		if err != nil {

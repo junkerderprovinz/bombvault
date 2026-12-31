@@ -167,6 +167,12 @@ describe("settingsOfPlaces", () => {
     });
   });
 
+  it("points a section's copies at the folder of a disk", () => {
+    expect(
+      settingsOfPlaces([place({ domain: "files", kind: "offsite", location: "/media/usb/files", folder: "media/usb/files" })])
+    ).toEqual({ filesOffsite: "media/usb/files" });
+  });
+
   it("leaves out a local place outside the mount and what belongs to no section", () => {
     expect(
       settingsOfPlaces([

@@ -29,6 +29,9 @@ type OffsiteEntries struct {
 	FileSets   map[string]int64  `json:"fileSets"`
 	From       OffsiteSources    `json:"from"`
 	Unread     map[string]string `json:"unread,omitempty"`
+
+	// fileCopies are the listings the file sets come from.
+	fileCopies []offsiteCopy
 }
 
 // OffsiteSources names, per entry, the source that reads its newest snapshot.
@@ -41,11 +44,19 @@ type OffsiteSources struct {
 // errOffsiteSilent is a copy that did not answer in time. The others still count.
 var errOffsiteSilent = errors.New("it did not answer within a minute, so it was left out")
 
-// offsiteCopy is what one off-site copy of a section lists.
+// offsiteCopy is what one off-site copy of a section lists. A copy on a disk
+// that is not connected has neither snaps nor err.
 type offsiteCopy struct {
+	target store.OffsiteTarget
 	source string
-	newest map[string]int64
+	snaps  []restic.Snapshot
+	newest map[string]newestTagged
 	err    error
+}
+
+type newestTagged struct {
+	at   int64
+	tags []string
 }
 
 // EmergencyOffsiteEntries lists what the off-site copies hold, for an
@@ -73,16 +84,20 @@ func (s *Service) EmergencyOffsiteEntries(ctx context.Context) (OffsiteEntries, 
 	} {
 		var unread []string
 		targets := s.offsiteReplicationTargets(sec.domain, settings)
-		for i, list := range s.listOffsiteCopies(ctx, settings, targets, sec.prefix) {
+		copies := s.listOffsiteCopies(ctx, settings, targets, sec.prefix)
+		for _, list := range copies {
 			if list.err != nil {
-				unread = append(unread, fmt.Sprintf("%s (%s): %s.", targets[i].Name, scrubRepoLocation(targets[i].Repo), scrubError(list.err)))
+				unread = append(unread, fmt.Sprintf("%s (%s): %s.", list.target.Name, scrubRepoLocation(list.target.Repo), scrubError(list.err)))
 				continue
 			}
-			for name, ts := range list.newest {
-				if ts > sec.into[name] {
-					sec.into[name], sec.from[name] = ts, list.source
+			for name, sn := range list.newest {
+				if sn.at > sec.into[name] {
+					sec.into[name], sec.from[name] = sn.at, list.source
 				}
 			}
+		}
+		if sec.domain == "files" {
+			out.fileCopies = copies
 		}
 		if len(unread) > 0 {
 			if out.Unread == nil {
@@ -114,7 +129,7 @@ func (s *Service) listOffsiteCopies(ctx context.Context, settings store.Settings
 }
 
 func (s *Service) listOffsiteCopy(ctx context.Context, settings store.Settings, target store.OffsiteTarget, prefix string) offsiteCopy {
-	list := offsiteCopy{source: "offsite", newest: map[string]int64{}}
+	list := offsiteCopy{target: target, source: "offsite"}
 	if target.ID != "" {
 		list.source = offsiteSourcePrefix + target.ID
 	}
@@ -126,18 +141,16 @@ func (s *Service) listOffsiteCopy(ctx context.Context, settings store.Settings, 
 	if localRepoMissing(repo) {
 		return list
 	}
-	list.err = s.newestPerTag(ctx, repo, s.offsiteModeForTarget(settings, target), prefix, list.newest)
+	list.snaps, list.err = s.listSnapshots(ctx, repo, s.offsiteModeForTarget(settings, target))
+	list.newest = newestPerTag(list.snaps, prefix)
 	return list
 }
 
-// newestPerTag puts the newest snapshot time of every name tagged prefix+name
-// in repo into into. A VM's zvol images count to the VM.
-func (s *Service) newestPerTag(ctx context.Context, repo string, mode restic.Mode, prefix string, into map[string]int64) error {
-	all, err := s.listSnapshots(ctx, repo, mode)
-	if err != nil {
-		return err
-	}
-	for _, snap := range all {
+// newestPerTag is the newest snapshot of every name tagged prefix+name. A VM's
+// zvol images count to the VM.
+func newestPerTag(snaps []restic.Snapshot, prefix string) map[string]newestTagged {
+	newest := map[string]newestTagged{}
+	for _, snap := range snaps {
 		ts, err := time.Parse(time.RFC3339Nano, snap.Time)
 		if err != nil {
 			continue
@@ -150,18 +163,26 @@ func (s *Service) newestPerTag(ctx context.Context, repo string, mode restic.Mod
 			if vm, disk := splitDisk(name); disk && prefix == "vm:" {
 				name = vm
 			}
-			if ts.Unix() > into[name] {
-				into[name] = ts.Unix()
+			if ts.Unix() > newest[name].at {
+				newest[name] = newestTagged{at: ts.Unix(), tags: snap.Tags}
 			}
 		}
 	}
-	return nil
+	return newest
 }
 
 // AdoptOffsiteFileSets gives every folder set an off-site copy holds a row of
 // its own, disabled and path-less, as DiscoverFileSets does for a local
 // repository. A restore goes by that row.
 func (s *Service) AdoptOffsiteFileSets(entries OffsiteEntries) error {
+	tags := map[string][]string{}
+	for _, list := range entries.fileCopies {
+		for name, sn := range list.newest {
+			if list.source == entries.From.FileSets[name] {
+				tags[name] = sn.tags
+			}
+		}
+	}
 	var failed []error
 	for name := range entries.FileSets {
 		if !validResourceName(name) {
@@ -171,11 +192,31 @@ func (s *Service) AdoptOffsiteFileSets(entries OffsiteEntries) error {
 		if _, err := s.store.GetFileSetByName(name); err == nil {
 			continue
 		}
-		if _, err := s.store.CreateFileSet(store.FileSet{Name: name, Enabled: false}); err != nil {
+		if _, err := s.store.CreateFileSet(store.FileSet{Name: name, Enabled: false, Program: s.recoveredProgram(name, tags[name])}); err != nil {
 			failed = append(failed, fmt.Errorf("adopt file set %q: %w", name, err))
 		}
 	}
+	if s.onDesktop() {
+		if err := s.recordFileCopies(entries.fileCopies); err != nil {
+			failed = append(failed, err)
+		}
+	}
 	return errors.Join(failed...)
+}
+
+// recordFileCopies keeps what the emergency read in the copies, so the Restore
+// page can list a recovered entry without reading them again.
+func (s *Service) recordFileCopies(copies []offsiteCopy) error {
+	owners, err := s.ownerContextFor("files")
+	if err != nil {
+		return fmt.Errorf("read the file sets: %w", err)
+	}
+	for _, list := range copies {
+		if list.target.ID != "" && len(list.snaps) > 0 {
+			s.recordListing("files", list.target, owners, list.snaps, nil)
+		}
+	}
+	return nil
 }
 
 // handleEmergencyOffsiteEntries serves GET /api/emergency/offsite-entries.

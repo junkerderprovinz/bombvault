@@ -170,24 +170,35 @@ func (s *Service) closedProgramAt(dir string) (*programs.Program, error) {
 	return &p, nil
 }
 
-// untriedProgramAt is the program the set was made for, where a restore writes
+// madeFor is the program a set was made for. A set that names none, or that
+// only a repository knows, goes by the backup being restored.
+func (s *Service) madeFor(setID, name string, snap *restic.Snapshot) (store.SetProgram, error) {
+	if setID != "" {
+		set, err := s.store.GetFileSet(setID)
+		if err != nil || set.Program.ID != "" {
+			return set.Program, err
+		}
+	}
+	return s.recoveredProgram(name, snap.Tags), nil
+}
+
+// untriedProgramAt is the program a set was made for, where a restore writes
 // into its folder. found is false for a folder somebody chose, which may hold
 // more than the program's data.
-func (s *Service) untriedProgramAt(setID, dir string, inPlace bool) (p *programs.Program, found bool, err error) {
-	set, err := s.store.GetFileSet(setID)
-	if err != nil || set.Program.ID == "" || !s.onDesktop() {
-		return nil, false, err
+func (s *Service) untriedProgramAt(made store.SetProgram, dir string, inPlace bool) (p *programs.Program, found bool) {
+	if made.ID == "" || !s.onDesktop() {
+		return nil, false
 	}
-	at := programs.Untried(set.Program.ID, set.Program.Name, hostfs.Native(dir))
-	if own, err := paths.Resolve(s.cfg.HostMountRoot, set.Program.Path); err == nil && set.Program.Path != "" {
+	at := programs.Untried(made.ID, made.Name, hostfs.Native(dir))
+	if own, err := paths.Resolve(s.cfg.HostMountRoot, made.Path); err == nil && made.Path != "" {
 		found = at.In(hostfs.Native(own))
 	}
 	// Another computer may keep it somewhere else.
 	found = found || slices.ContainsFunc(s.found.look(), func(p programs.Program) bool { return p.ID == at.ID && p.Dir != "" && at.In(p.Dir) })
 	if !found && !inPlace {
-		return nil, false, nil
+		return nil, false
 	}
-	return &at, found, nil
+	return &at, found
 }
 
 const programAsideSuffix = ".bombvault-before-restore"
@@ -198,16 +209,23 @@ const programAsideSuffix = ".bombvault-before-restore"
 // its folders leaves the rest where it is.
 func (s *Service) planProgram(plan *fileSetRestorePlan, snaps []restic.Snapshot) error {
 	dir := plan.folder()
+	snap := chosenSnapshot(snaps, plan.snapshotID)
 	p, err := s.closedProgramAt(dir)
-	found := p != nil
-	if p == nil && err == nil {
-		p, found, err = s.untriedProgramAt(plan.setID, dir, plan.inPlace != "")
-	}
-	if p == nil || err != nil {
+	if err != nil {
 		return err
 	}
+	found := p != nil
+	if !found {
+		made, err := s.madeFor(plan.setID, plan.setName, snap)
+		if err != nil {
+			return err
+		}
+		if p, found = s.untriedProgramAt(made, dir, plan.inPlace != ""); p == nil {
+			return nil
+		}
+	}
 	plan.program = p
-	whole := found && slices.Contains(chosenSnapshot(snaps, plan.snapshotID).Paths, plan.subtree) &&
+	whole := found && slices.Contains(snap.Paths, plan.subtree) &&
 		(plan.inPlace == "" || plan.inPlace == plan.subtree)
 	if whole && !plan.file && !paths.EmptyOrMissing(dir) {
 		plan.aside = unusedName(p.Dir + programAsideSuffix)

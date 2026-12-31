@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -57,7 +58,7 @@ func (r *restoreRig) seedPlex(t *testing.T) (store.Target, string) {
 
 func (r *restoreRig) check(t *testing.T, req RestoreCheckRequest) RestoreCheck {
 	t.Helper()
-	req.Source = "local"
+	req.Source = cmp.Or(req.Source, "local")
 	res, err := r.svc.CheckRestore(context.Background(), req)
 	if err != nil {
 		t.Fatalf("CheckRestore: %v", err)
