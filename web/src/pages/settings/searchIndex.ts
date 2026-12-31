@@ -12,11 +12,12 @@ import type { SettingsPageId } from "./settingsPages";
 /** The words GlimStone's cards show in the reader's language, which
  *  BombVault's own language files do not hold. */
 export function kitWords(lang: string) {
-  const { signInSwitch, encryptionCard, autoBackupCard } = componentText(lang);
+  const { signInSwitch, signInScene, encryptionCard, autoBackupCard } = componentText(lang);
   return {
     "kit.signIn": signInSwitch.title,
     "kit.requireSignIn": signInSwitch.label,
     "kit.requireSignInHint": withApp(signInSwitch.hint, "BombVault"),
+    "kit.signInScene": signInScene.label,
     "kit.encryption": encryptionCard.title,
     "kit.encryptionHint": withApp(encryptionCard.hint, "BombVault"),
     "kit.recoveryCodes": encryptionCard.codes,
@@ -104,6 +105,7 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
         { key: "settings.light", hint: "settings.lightHint" },
         { key: "settings.glyphs", hint: "settings.glyphsHint" },
         { key: "settings.layout", hint: "settings.layoutHint" },
+        { key: "kit.signInScene", hint: "settings.signInSceneHint" },
         { key: "settings.quietToasts", hint: "settings.quietToastsHint" },
         { key: "settings.hiddenNotices", hint: "settings.hiddenNoticesHint" },
         { key: "tile.look.order", hint: "tile.look.orderHint" },

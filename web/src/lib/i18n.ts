@@ -1443,6 +1443,7 @@ export const en = {
   "settings.layoutHint": "Cards give every group of settings a surface of its own. Without them the groups lie flat on the page.",
   "settings.layout.cards": "With cards",
   "settings.layout.flat": "Without cards",
+  "settings.signInSceneHint": "What the sign-in page looks like in this browser. It appears once the app has a password.",
   // Rainbow: an eight-colour palette handed out by list position instead of
   // one accent everywhere. The labels are short and their sentences sit in the
   // hints, so they differ from KnightLoader's keys of the same name.
@@ -5382,6 +5383,7 @@ export const en = {
   "whatsNew.oneCodeSet": "There is one set of recovery codes now. Any of them helps when you forget your password, lose your phone or need the copy of your recovery kit on another server.",
   "whatsNew.browserMail": "The desktop app finds your browsers and mail programs, such as Firefox, Chrome and Thunderbird. Pick one under “One program” and it is backed up with its bookmarks, settings and mail.",
   "whatsNew.instanceGroups": "Other apps and shared repositories have their own cards here now, each group under its heading.",
+  "whatsNew.signInPicture": "The sign-in page has a moving picture of the logo. Under \"Look\" you choose which one.",
   "whatsNew.desktopApprovesServer": "The desktop app's Pairing page shows a server that waits for this computer's approval, with an Approve button.",
   "whatsNew.androidSettingsExport": "The Android app saves your settings to a file and brings them back.",
   "whatsNew.backupPassword": "A backup password kept on the server seals every settings export, passwords and credentials included.",
@@ -8195,6 +8197,7 @@ export const de: Translations = {
   "settings.layoutHint": "Karten geben jeder Gruppe von Einstellungen eine eigene Fläche. Ohne sie liegen die Gruppen flach auf der Seite.",
   "settings.layout.cards": "Mit Karten",
   "settings.layout.flat": "Ohne Karten",
+  "settings.signInSceneHint": "So sieht die Anmeldeseite in diesem Browser aus. Sie erscheint, sobald die App ein Passwort hat.",
   "settings.rainbow": "Regenbogen-Modus",
   "settings.rainbowHint": "Jede Zeile in einer Liste bekommt eine eigene Farbe aus einer festen Auswahl von acht, statt dass alles dieselbe Akzentfarbe hat. Das macht lange Listen auf einen Blick leichter unterscheidbar.",
   "settings.disco": "Disco-Modus",
@@ -12075,6 +12078,7 @@ export const de: Translations = {
   "whatsNew.oneCodeSet": "Es gibt nur noch einen Satz Wiederherstellungscodes. Einer davon hilft, wenn du dein Passwort vergisst, dein Handy fehlt oder du die Kopie deines Recovery-Kits von einem anderen Server brauchst.",
   "whatsNew.browserMail": "Die Desktop-App findet deine Browser und Mailprogramme, zum Beispiel Firefox, Chrome und Thunderbird. Wähl eins unter „Ein Programm“ aus, dann ist es samt Lesezeichen, Einstellungen und E-Mails gesichert.",
   "whatsNew.instanceGroups": "Andere Apps und gemeinsame Repositories haben hier jetzt eigene Karten, jede Gruppe unter ihrer Überschrift.",
+  "whatsNew.signInPicture": "Die Anmeldeseite hat ein bewegtes Bild aus dem Logo. Unter „Aussehen“ wählst du, welches.",
   "whatsNew.desktopApprovesServer": "Die Seite Kopplung der Desktop-App zeigt einen Server, der auf die Freigabe dieses Computers wartet, mit dem Knopf Freigeben.",
   "whatsNew.androidSettingsExport": "Die Android-App sichert deine Einstellungen in eine Datei und liest sie wieder ein.",
   "whatsNew.backupPassword": "Ein Sicherungspasswort auf dem Server verschlüsselt jeden Einstellungsexport, auch Passwörter und Zugangsdaten.",

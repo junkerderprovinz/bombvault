@@ -23,9 +23,9 @@ const WORDMARKS: Record<string, string> = {
   "pages/Dashboard.tsx": "text-lg",
 };
 
-/** Stylesheet rules that size the text of a picture, by selector prefix, and
- *  the README button's second line, which belongs to the giving buttons that
- *  stay as they are. */
+/** Stylesheet rules that size the text of a picture, by selector prefix, the
+ *  app's name as the wordmark of the sign-in screens, and the README button's
+ *  second line, which belongs to the giving buttons that stay as they are. */
 const CSS_PICTURES = [
   ".glim-target-word",
   ".glim-crypt-caption",
@@ -33,6 +33,7 @@ const CSS_PICTURES = [
   ".glim-route-",
   ".glim-step-",
   ".glim-flow",
+  ".glim-signin[data-scene] .glim-signin-name",
   ".glim-readme-btn-sub",
 ];
 

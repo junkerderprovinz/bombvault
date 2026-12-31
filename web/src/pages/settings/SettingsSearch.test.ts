@@ -150,6 +150,12 @@ describe("the settings index in English", () => {
     expect(search(items, "bombvault opens for everyone").map((h) => h.item.name)).toContain(componentText("en").signInSwitch.label);
   });
 
+  it("leads the sign-in screen to the Appearance card, in the reader's language", () => {
+    expect(where("sign-in screen")).toEqual([`look: ${en["tile.look.title"]}`]);
+    const german = buildItems((k) => de[k], SETTINGS_PAGES, "de");
+    expect(search(german, "Anmeldebildschirm")[0].item).toMatchObject({ page: "look", cardName: de["tile.look.title"] });
+  });
+
   it("finds a page by the name its tile carried before, and says where that went", () => {
     const former = (query: string) => search(items, query).find((h) => h.item.former);
     expect(former("off-site")?.item).toMatchObject({ page: "storage", to: "storage#offsite", name: en["settings.tab.offsite"] });

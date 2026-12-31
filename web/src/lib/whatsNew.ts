@@ -67,6 +67,18 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.10.2",
+    changes: [
+      {
+        id: "sign-in-picture",
+        page: "/settings/look",
+        where: ["nav.settings", "settings.tab.look"],
+        way: ["/settings", "/settings/look"],
+        text: "whatsNew.signInPicture",
+      },
+    ],
+  },
+  {
     version: "10.10.1",
     changes: [
       {
