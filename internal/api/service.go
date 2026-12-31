@@ -9011,7 +9011,7 @@ func (s *Service) Discover(ctx context.Context, dryRun bool) (DiscoverResult, er
 	// repositories yielded, so an install whose domain repository is unreadable
 	// is still rebuilt as far as it can be. The Recovery wizard classifies on
 	// that error.
-	names, formerNames, skipped, directRows, readErr := s.discoverNamesAcrossRepos(ctx, settings, "containers", "container:", dbDumpIdentityPrefix)
+	names, formerNames, _, skipped, directRows, readErr := s.discoverNamesAcrossRepos(ctx, settings, "containers", "container:", dbDumpIdentityPrefix)
 	findings, fErr := s.directFindings("containers", directRows)
 	if fErr != nil {
 		log.Printf("api: discover containers: could not match direct repositories to targets: %v", fErr)
@@ -9394,7 +9394,7 @@ func (s *Service) DiscoverVMs(ctx context.Context, dryRun bool) (DiscoverResult,
 	// readErr together with whatever the named repositories yielded, so an
 	// install whose domain repository is unreadable is still rebuilt as far as
 	// it can be. The Recovery wizard classifies on that error.
-	names, formerNames, skipped, directRows, readErr := s.discoverNamesAcrossRepos(ctx, settings, "vms", "vm:")
+	names, formerNames, _, skipped, directRows, readErr := s.discoverNamesAcrossRepos(ctx, settings, "vms", "vm:")
 	findings, fErr := s.directFindings("vms", directRows)
 	if fErr != nil {
 		log.Printf("api: discover vms: could not match direct repositories to targets: %v", fErr)
@@ -10720,13 +10720,14 @@ func nothingCoveredError(skipped []repoSkip) error {
 //
 // The second result maps a discovered name to the formerly: names on its own
 // snapshots, so Discover can name each one no stored definition records as a
-// link. Only container and VM backups write that tag. The fourth is every plain
-// named repository holding bv:direct snapshots of the domain: a direct
-// repository that lost its link.
-func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.Settings, domain string, tagPrefixes ...string) (map[string]string, map[string][]string, []repoSkip, []store.OffsiteTarget, error) {
+// link. Only container and VM backups write that tag. The third holds the tags
+// of each name's newest snapshot. The fifth is every plain named repository
+// holding bv:direct snapshots of the domain: a direct repository that lost its
+// link.
+func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.Settings, domain string, tagPrefixes ...string) (map[string]string, map[string][]string, map[string][]string, []repoSkip, []store.OffsiteTarget, error) {
 	own, err := s.repoFor(settings, domain, "local")
 	if err != nil {
-		return nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, err
 	}
 	// Every enabled named repository that resolves somewhere else first, then the
 	// domain's own last: the domain's listing failure ends the pass, so putting
@@ -10768,6 +10769,7 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 		when int64
 	}
 	best := map[string]candidate{}
+	newestTags := map[string][]string{}
 	// formerly[name] holds the former names on name's snapshots in every
 	// repository, not only the one best settles on: a formerly: tag holds
 	// wherever it was written.
@@ -10808,7 +10810,7 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 				for name, c := range best {
 					out[name] = c.id
 				}
-				return out, formerlyOut(formerly), skipped, direct, errors.New("the " + domain + " repository is not reachable: " + reason)
+				return out, formerlyOut(formerly), newestTags, skipped, direct, errors.New("the " + domain + " repository is not reachable: " + reason)
 			}
 			switch est {
 			case repoWasEstablished:
@@ -10859,7 +10861,7 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 				for name, c := range best {
 					out[name] = c.id
 				}
-				return out, formerlyOut(formerly), skipped, direct, sErr
+				return out, formerlyOut(formerly), newestTags, skipped, direct, sErr
 			}
 			skipped = append(skipped, repoSkip{Name: s.refName(ref), Reason: scrubError(sErr), Unreachable: true})
 			log.Printf("api: discover %s: could not read %s (continuing): %v", domain, s.refName(ref), scrubError(sErr)) //nolint:gosec // G706: domain is a fixed literal, the name is the row's own and the error scrubbed
@@ -10919,6 +10921,7 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 				ownWinsTie := seen && when == prev.when && ref.Own && prev.id != ""
 				if !seen || when > prev.when || ownWinsTie {
 					best[rest] = candidate{id: id, when: when}
+					newestTags[rest] = snap.Tags
 				}
 			}
 		}
@@ -10927,7 +10930,7 @@ func (s *Service) discoverNamesAcrossRepos(ctx context.Context, settings store.S
 	for name, c := range best {
 		out[name] = c.id
 	}
-	return out, formerlyOut(formerly), skipped, direct, nil
+	return out, formerlyOut(formerly), newestTags, skipped, direct, nil
 }
 
 // formerlyOut flattens formerly into sorted lists, so Discover writes the same
@@ -16199,7 +16202,7 @@ func (s *Service) BackupFileSet(ctx context.Context, id string) (_ backup.Summar
 		SetName:     set.Name,
 		Excludes:    excludes,
 		Restic: &resticAdapter{
-			engine: step.engine, mode: mode, selectionFP: selectionFP, extraTags: withTags(s.directTags(settings, "files", repo), beforeRestoreTags(ctx)),
+			engine: step.engine, mode: mode, selectionFP: selectionFP, extraTags: withTags(s.directTags(settings, "files", repo), append(beforeRestoreTags(ctx), programTags(set.Program)...)),
 			missing: strings.Join(missing, ", "), watchEmpty: true, watch: databases,
 		},
 		Runs: runs,
@@ -17371,9 +17374,11 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 			return fileSetFilesRestorePlan{}, err
 		}
 		if known == nil {
-			if plan.program, _, err = s.untriedProgramAt(plan.setID, subtree, true); err != nil {
+			made, err := s.madeFor(setID, setName, chosenSnapshot(snaps, snapshotID))
+			if err != nil {
 				return fileSetFilesRestorePlan{}, err
 			}
+			plan.program, _ = s.untriedProgramAt(made, subtree, true)
 		}
 	}
 
@@ -17553,7 +17558,7 @@ func (s *Service) DiscoverFileSets(ctx context.Context, dryRun bool) (DiscoverRe
 	// readErr together with whatever the named repositories yielded, so an
 	// install whose domain repository is unreadable is still rebuilt as far as
 	// it can be. The Recovery wizard classifies on that error.
-	names, _, skipped, directRows, readErr := s.discoverNamesAcrossRepos(ctx, settings, "files", "fileset:")
+	names, _, newestTags, skipped, directRows, readErr := s.discoverNamesAcrossRepos(ctx, settings, "files", "fileset:")
 	findings, fErr := s.directFindings("files", directRows)
 	if fErr != nil {
 		log.Printf("api: discover files: could not match direct repositories to targets: %v", fErr)
@@ -17585,7 +17590,7 @@ func (s *Service) DiscoverFileSets(ctx context.Context, dryRun bool) (DiscoverRe
 		existing, gErr := s.store.GetFileSetByName(name)
 		switch {
 		case errors.Is(gErr, sql.ErrNoRows):
-			if _, cErr := s.store.CreateFileSet(store.FileSet{Name: name, Enabled: false, Repo: write.Repo, RepoChosen: write.Choice}); cErr != nil {
+			if _, cErr := s.store.CreateFileSet(store.FileSet{Name: name, Enabled: false, Repo: write.Repo, RepoChosen: write.Choice, Program: s.recoveredProgram(name, newestTags[name])}); cErr != nil {
 				log.Printf("api: discover files: could not create set %q: %v", name, cErr) //nolint:gosec // G706: %q-quoted
 				continue
 			}

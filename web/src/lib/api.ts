@@ -4484,6 +4484,10 @@ export interface BackupItem {
   effectiveSchedule: EffectiveSchedule;
   /** Unix seconds of the last successful backup, 0 for none. */
   lastBackup: number;
+  /** Folder sets in the desktop app without a backup from this computer: the
+   *  newest one a storage location holds, in Unix seconds, and which second
+   *  location that is. Without a place it lies in a repository on this computer. */
+  heldBackup?: { at: number; place?: string };
   /** Status of the last finished backup, "" for none. */
   lastRunStatus: string;
   /** Why that backup failed, as its run recorded it. Absent unless it did. */

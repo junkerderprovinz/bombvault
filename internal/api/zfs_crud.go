@@ -512,7 +512,7 @@ func (s *Service) DiscoverZFSDatasets(ctx context.Context, dryRun bool) (int, []
 	if err != nil {
 		return 0, nil, fmt.Errorf("read settings: %w", err)
 	}
-	names, _, skipped, _, readErr := s.discoverNamesAcrossRepos(ctx, settings, zfsDomain, "zfs:")
+	names, _, _, skipped, _, readErr := s.discoverNamesAcrossRepos(ctx, settings, zfsDomain, "zfs:")
 
 	// Dataset names carry slashes and spaces, so the boundary charset of the
 	// other domains would drop every one of them.

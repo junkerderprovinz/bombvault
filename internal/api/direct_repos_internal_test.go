@@ -1233,7 +1233,7 @@ func TestDiscoverNamesAPlainRepositoryHoldingDirectSnapshots(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, _, _, rows, err := f.svc.discoverNamesAcrossRepos(context.Background(), settings, "containers", "container:")
+	_, _, _, _, rows, err := f.svc.discoverNamesAcrossRepos(context.Background(), settings, "containers", "container:")
 	if err != nil {
 		t.Fatal(err)
 	}

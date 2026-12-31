@@ -86,6 +86,12 @@ function hasBackups(item: BackupItem): boolean {
   return item.lastBackup > 0;
 }
 
+/** When the newest backup of an entry was made, on this computer or on the one
+ *  it was recovered from. */
+function newestBackup(item: BackupItem): number {
+  return item.lastBackup || (item.heldBackup?.at ?? 0);
+}
+
 const LEFT_OUT_TIP: Record<LeftOut, TranslationKey> = {
   zfs: "restoreMany.leftOut.zfs",
   config: "restoreMany.leftOut.config",
@@ -464,7 +470,7 @@ function DesktopRestore() {
   const restorable = useMemo(
     () =>
       entriesOf(listedItems(items ?? []))
-        .filter(hasBackups)
+        .filter((item) => newestBackup(item) > 0)
         .sort((a, b) => entryName(a, t).localeCompare(entryName(b, t), lang)),
     [items, t, lang]
   );
@@ -483,7 +489,10 @@ function DesktopRestore() {
         <EmergencyWindow
           start={emergency}
           way={parseEmergencyWay(params.get("way"))}
-          onClose={() => leaveLayers(() => setParams({}, { replace: true }))}
+          onClose={() => {
+            leaveLayers(() => setParams({}, { replace: true }));
+            load();
+          }}
           onPairing={() => navigate("/settings/pairing?for=emergency", { replace: true })}
           onOldFolder={() => leaveLayers(() => {
             setParams({}, { replace: true });
@@ -516,8 +525,8 @@ function DesktopRestore() {
                     key={itemId(item)}
                     glyph={<EntryGlyph item={item} />}
                     name={entryName(item, t)}
-                    sub={t("restorePage.newest").replace("{when}", () => formatRecent(item.lastBackup, lang))}
-                    onOpen={() => setOpened({ item, ask: {} })}
+                    sub={t("restorePage.newest").replace("{when}", () => formatRecent(newestBackup(item), lang))}
+                    onOpen={() => setOpened({ item, ask: { place: item.heldBackup?.place } })}
                   />
                 ))}
                 {diskSets.map((set) => (

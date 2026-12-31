@@ -784,6 +784,28 @@ describe("restoring several entries", () => {
     expect(api.restoreVM).not.toHaveBeenCalled();
   });
 
+  it("lists a recovered entry by the backup a storage location holds of it, and reads that location on a click", async () => {
+    asDesktop = true;
+    const recovered = { ...PHOTOS, lastBackup: 0, lastRunStatus: "", heldBackup: { at: RUNS[1].startedAt, place: BOX.place } };
+    serveEntries(mocks, { items: [recovered, { ...PHOTOS, key: "f2", name: "Music", lastBackup: 0 }] });
+    getTimeline.mockResolvedValue(timelineOf([], [{ ...BOX, state: "unchecked" }]));
+    getTimelinePlace.mockResolvedValue({ ok: false });
+    await renderPage();
+    const list = within(await screen.findByTestId("restore-backups"));
+    expect(list.queryByText("Music")).toBeNull();
+    expect(getTimelinePlace).not.toHaveBeenCalled();
+    await press(list.getByRole("button", { name: /^Photos/ }));
+    await waitFor(() => expect(getTimelinePlace).toHaveBeenCalledWith("files", PHOTOS.key, BOX.place));
+  });
+
+  it("reads the entries again once the emergency window is closed", async () => {
+    asDesktop = true;
+    await renderPage("/restore?emergency=access");
+    serveEntries(mocks, { items: [{ ...PHOTOS, key: "f2", name: "Music" }] });
+    await press(await screen.findByRole("button", { name: en["common.cancel"] }));
+    expect(await screen.findByText("Music")).toBeTruthy();
+  });
+
   it("lists no disk images in a build that has none", async () => {
     const { listDiskSets } = await import("../lib/disks");
     asDesktop = true;
