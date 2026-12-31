@@ -5408,7 +5408,7 @@ const sl: Partial<Translations> = {
   "verify.autoChecks": "Samodejna preverjanja",
   "verify.trialRestore": "Poskusna obnova",
   "verify.trialRestoreHint": "Redno prebere vzorec tvojih lokalnih varnostnih kopij in preveri, ali je poškodovan. »Izklopljeno« to izklopi.",
-  "verify.subsetPctHint": "Koliko paketov podatkov prebere in preveri vsaka poskusna obnova. Vsak zagon vzame naslednji del, zato je pri 5 % po 20 zagonih vsak del enkrat prebran. Pri deležu, s katerim 100 ni deljivo brez ostanka, na primer 30 %, vsak zagon pakete izbere naključno. Več pomeni temeljitejše preverjanje, ki traja dlje.",
+  "verify.subsetPctHint": "Kolikšen del tvojih varnostnih kopij prebere vsako preverjanje. Pri 1, 2, 4, 5, 10, 20, 25 ali 50 % vsako preverjanje vzame naslednji del, zato je pri 5 % po 20 preverjanjih vse enkrat prebrano. Pri kateri koli drugi vrednosti pod 100 % izbira naključno in lahko kaj dolgo izpušča. Višja vrednost poškodbe najde prej, vendar traja dlje.",
   "verify.steps.title": "Kaj naredi ena poskusna obnova",
   "verify.steps.read": "Prebere {n} % varnostno kopiranih podatkov",
   "verify.steps.damage": "Preveri, ali so poškodovani",

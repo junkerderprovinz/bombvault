@@ -5421,7 +5421,7 @@ const lt: Partial<Translations> = {
   "verify.autoChecks": "Automatinės patikros",
   "verify.trialRestore": "Bandomasis atkūrimas",
   "verify.trialRestoreHint": "Reguliariai perskaito tavo vietinių atsarginių kopijų mėginį ir tikrina, ar jis nepažeistas. „Išjungta“ šį tikrinimą išjungia.",
-  "verify.subsetPctHint": "Kokią duomenų paketų dalį perskaito ir patikrina kiekvienas bandomasis atkūrimas. Kiekvienas paleidimas ima kitą dalį, todėl esant 5 % po 20 paleidimų kiekviena dalis būna perskaityta vieną kartą. Jei 100 iš pasirinktos dalies nesidalija be liekanos, pavyzdžiui, 30 %, kiekvienas paleidimas paketus renkasi atsitiktinai. Daugiau reiškia kruopščiau ir ilgiau.",
+  "verify.subsetPctHint": "Kokią tavo atsarginių kopijų dalį perskaito kiekviena patikra. Esant 1, 2, 4, 5, 10, 20, 25 arba 50 %, kiekviena patikra ima kitą dalį, todėl esant 5 % po 20 patikrų viskas būna perskaityta vieną kartą. Esant bet kuriai kitai vertei, mažesnei nei 100 %, ji renkasi atsitiktinai ir gali ką nors ilgai praleisti. Didesnė vertė pažeidimus randa anksčiau, bet trunka ilgiau.",
   "verify.steps.title": "Ką daro vienas bandomasis atkūrimas",
   "verify.steps.read": "Perskaito {n} % nukopijuotų duomenų",
   "verify.steps.damage": "Patikrina, ar jie nepažeisti",

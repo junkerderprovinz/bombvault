@@ -5410,7 +5410,7 @@ const cs: Partial<Translations> = {
   "verify.autoChecks": "Automatické kontroly",
   "verify.trialRestore": "Zkušební obnova",
   "verify.trialRestoreHint": "Pravidelně čte vzorek tvých místních záloh a kontroluje, zda není poškozený. „Vypnuto“ ji vypne.",
-  "verify.subsetPctHint": "Kolik datových balíčků každá zkušební obnova přečte a zkontroluje. Každý běh vezme další část, takže při 5 % je po 20 bězích každá část jednou přečtená. U podílu, kterým nelze 100 dělit beze zbytku, například 30 %, vybírá každý běh balíčky náhodně. Více je důkladnější a trvá déle.",
+  "verify.subsetPctHint": "Jak velkou část tvých záloh každá kontrola přečte. Při 1, 2, 4, 5, 10, 20, 25 nebo 50 % vezme každá kontrola další část, takže při 5 % je po 20 kontrolách všechno jednou přečtené. Při jiné hodnotě pod 100 % vybírá náhodně a něco může dlouho vynechávat. Vyšší hodnota najde poškození dříve, ale trvá déle.",
   "verify.steps.title": "Co udělá jedna zkušební obnova",
   "verify.steps.read": "Přečte {n} % zálohovaných dat",
   "verify.steps.damage": "Zkontroluje, jestli nejsou poškozená",

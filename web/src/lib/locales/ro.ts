@@ -5411,7 +5411,7 @@ const ro: Partial<Translations> = {
   "verify.autoChecks": "Verificări automate",
   "verify.trialRestore": "Restaurare de probă",
   "verify.trialRestoreHint": "Citește periodic un eșantion din copiile tale de rezervă locale și verifică dacă este deteriorat. „Oprit” o dezactivează.",
-  "verify.subsetPctHint": "Cât din pachetele de date citește și verifică fiecare restaurare de probă. Fiecare rulare ia partea următoare, așa că la 5% fiecare parte a fost citită o dată după 20 de rulări. Cu un procent la care 100 nu se împarte exact, cum ar fi 30%, fiecare rulare alege pachetele la întâmplare. Mai mult înseamnă mai temeinic și durează mai mult.",
+  "verify.subsetPctHint": "Cât din copiile tale de rezervă citește fiecare verificare. La 1, 2, 4, 5, 10, 20, 25 sau 50%, fiecare verificare ia partea următoare, așa că la 5% totul a fost citit o dată după 20 de verificări. La orice altă valoare sub 100%, alege la întâmplare și poate omite ceva mult timp. O valoare mai mare găsește deteriorările mai devreme, dar durează mai mult.",
   "verify.steps.title": "Ce face o restaurare de probă",
   "verify.steps.read": "Citește {n}% din datele copiate",
   "verify.steps.damage": "Verifică dacă sunt deteriorate",

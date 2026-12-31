@@ -5421,7 +5421,7 @@ const lv: Partial<Translations> = {
   "verify.autoChecks": "Automātiskās pārbaudes",
   "verify.trialRestore": "Izmēģinājuma atjaunošana",
   "verify.trialRestoreHint": "Regulāri nolasa jūsu lokālo rezerves kopiju paraugu un pārbauda, vai tas nav bojāts. “Izslēgts” to izslēdz.",
-  "verify.subsetPctHint": "Cik daudz datu pakotņu katra izmēģinājuma atjaunošana nolasa un pārbauda. Katra izpilde ņem nākamo daļu, tāpēc ar 5% pēc 20 izpildēm katra daļa ir nolasīta vienu reizi. Ja 100 ar izvēlēto procentu nedalās bez atlikuma, piemēram, ar 30%, katra izpilde pakotnes izvēlas nejauši. Vairāk nozīmē rūpīgāk un ilgāk.",
+  "verify.subsetPctHint": "Cik daudz no jūsu rezerves kopijām nolasa katra pārbaude. Ar 1, 2, 4, 5, 10, 20, 25 vai 50% katra pārbaude ņem nākamo daļu, tāpēc ar 5% pēc 20 pārbaudēm viss ir nolasīts vienu reizi. Ar jebkuru citu vērtību zem 100% tā izvēlas nejauši un var kaut ko ilgi izlaist. Lielāka vērtība bojājumus atrod agrāk, bet aizņem vairāk laika.",
   "verify.steps.title": "Ko dara viena izmēģinājuma atjaunošana",
   "verify.steps.read": "Nolasa {n}% dublēto datu",
   "verify.steps.damage": "Pārbauda, vai tie nav bojāti",

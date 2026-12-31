@@ -5413,7 +5413,7 @@ const nl: Partial<Translations> = {
   "verify.autoChecks": "Automatische controles",
   "verify.trialRestore": "Proefherstel",
   "verify.trialRestoreHint": "Leest regelmatig een steekproef van je lokale back-ups en controleert die op schade. “Uit” schakelt dit uit.",
-  "verify.subsetPctHint": "Hoeveel van de datapakketten elk proefherstel leest en controleert. Elke keer is het volgende deel aan de beurt, dus bij 5% is na 20 keer elk deel één keer gelezen. Bij een aandeel waardoor 100 niet precies deelbaar is, zoals 30%, worden de pakketten elke keer willekeurig gekozen. Meer is grondiger en duurt langer.",
+  "verify.subsetPctHint": "Hoeveel van je back-ups elke controle leest. Bij 1, 2, 4, 5, 10, 20, 25 of 50% neemt elke controle het volgende deel, dus bij 5% is na 20 controles alles één keer gelezen. Bij elke andere waarde onder 100% kiest de controle willekeurig en kan ze dingen lang overslaan. Een hogere waarde vindt schade eerder, maar duurt langer.",
   "verify.steps.title": "Wat één proefherstel doet",
   "verify.steps.read": "{n}% van de geback-upte gegevens lezen",
   "verify.steps.damage": "Controleren op schade",
