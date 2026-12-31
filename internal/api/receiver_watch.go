@@ -24,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/errcode"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
@@ -379,7 +380,7 @@ func (s *Service) notifyReceiverDeadMan(ctx context.Context, c notify.Config, re
 }
 
 func (s *Service) notifyReceiverIntegrity(ctx context.Context, c notify.Config, repoName, detail string) {
-	s.notifyReceiver(ctx, c, "BombVault: integrity check failed", fmt.Sprintf("Integrity check FAILED on %s: %s", repoLabel(repoName), detail))
+	s.notifyReceiver(ctx, c, "BombVault: integrity check failed", fmt.Sprintf("Integrity check FAILED on %s: %s", repoLabel(repoName), errcode.Explain(detail)))
 }
 
 // repoLabel renders a received repo's display name for an alert, falling back to a

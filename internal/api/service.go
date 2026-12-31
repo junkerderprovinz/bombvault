@@ -3594,7 +3594,9 @@ type DomainStatusEntry struct {
 	// can show why and which check failed. Both are "" on success, so carrying
 	// them unconditionally is safe.
 	VerifiedDetail string `json:"verifiedDetail"`
-	DrillDetail    string `json:"drillDetail"`
+	// VerifiedCode is the errcode of VerifiedDetail, when it is a known kind.
+	VerifiedCode string `json:"verifiedCode,omitempty"`
+	DrillDetail  string `json:"drillDetail"`
 	// LastStartTest is the newest start test of any container, only on the
 	// containers row.
 	LastStartTest *store.StartTest `json:"lastStartTest,omitempty"`
@@ -4438,6 +4440,7 @@ func (s *Service) domainStatusFrom(settings store.Settings) ([]DomainStatusEntry
 			LastVerified:          lastVerified,
 			LastVerifiedOK:        lastVerifiedOK,
 			VerifiedDetail:        verifiedDetail,
+			VerifiedCode:          errcode.Classify(verifiedDetail),
 			OffsiteConfigured:     offsiteConfigured,
 			OffPremisesCovered:    offPremisesCovered,
 			OffsiteImmutable:      offsiteImmutable,
@@ -18605,8 +18608,8 @@ func (s *Service) runSubsetDrill(ctx context.Context, domain, source string, wai
 	}
 	if checkErr != nil {
 		drill.Detail = scrubError(checkErr)
-		if len(drill.Detail) > 200 {
-			drill.Detail = drill.Detail[:200]
+		if len(drill.Detail) > 500 {
+			drill.Detail = drill.Detail[:500]
 		}
 	}
 	// Mirror the drill outcome into the shared runs table so it shows in the

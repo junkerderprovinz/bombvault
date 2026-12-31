@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/errcode"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -230,8 +231,8 @@ func TestARealFailureStillAlertsAfterAnUnreadCheck(t *testing.T) {
 	if err := svc.runReceiverChecksAt(context.Background(), fire.AddDate(0, 0, 1).Unix()); err != nil {
 		t.Fatal(err)
 	}
-	if got := alerts(); len(got) != 1 || !strings.Contains(got[0], "Integrity check FAILED") {
-		t.Fatalf("alerts = %q, want the real failure", got)
+	if got := alerts(); len(got) != 1 || !strings.Contains(got[0], "Integrity check FAILED") || !strings.Contains(got[0], errcode.Plain(errcode.RepoDamaged)) {
+		t.Fatalf("alerts = %q, want the real failure and what to do", got)
 	}
 }
 

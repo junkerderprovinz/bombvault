@@ -9,7 +9,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/junkerderprovinz/bombvault/internal/errcode"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 // sampledEngine writes down which sample each check read.
@@ -65,6 +67,57 @@ func TestARoundOfChecksFindsADamagedPackWhereverItLies(t *testing.T) {
 		}
 		if err := check(); err != nil {
 			t.Fatalf("a check of the mended repository: %v", err)
+		}
+	}
+}
+
+func TestACheckThatFindsADamagedPackIsRecordedWithItsCodeAndThePack(t *testing.T) {
+	f := newResticFixture(t)
+	f.write("docs", map[string]string{"letter.txt": "letter"})
+	f.backup("files", "docs", "fileset:docs")
+	set, err := f.svc.store.GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	set.DrillsSubsetPct = 100
+	if err := f.svc.store.UpdateSettings(set); err != nil {
+		t.Fatal(err)
+	}
+	repo, _ := f.repoOf("files")
+	packs, err := filepath.Glob(filepath.Join(filepath.FromSlash(repo), "data", "*", "*"))
+	if err != nil || len(packs) == 0 {
+		t.Fatalf("packs %v, %v", packs, err)
+	}
+	if err := flipFirstByte(packs[0]); err != nil {
+		t.Fatal(err)
+	}
+
+	drill, err := f.svc.RunRestoreDrill(context.Background(), "files", "local", "subset", false)
+	if code := errcode.ClassifyError(err); code != errcode.RepoDamaged {
+		t.Errorf("the answer to the check has code %q, want %q: %v", code, errcode.RepoDamaged, err)
+	}
+	pack := filepath.Base(packs[0])
+	if !strings.Contains(drill.Detail, pack) {
+		t.Errorf("the drill says %q, without pack %s", drill.Detail, pack)
+	}
+	runs, err := f.svc.store.ListRuns(10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(runs, func(r store.Run) bool { return r.Kind == "drill" })
+	if i < 0 {
+		t.Fatalf("no run of the check in %+v", runs)
+	}
+	if runs[i].ErrorCode != errcode.RepoDamaged || !strings.Contains(runs[i].Error, pack) {
+		t.Errorf("run = %q with code %q", runs[i].Error, runs[i].ErrorCode)
+	}
+	domains, err := f.svc.DomainStatus()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range domains {
+		if d.Domain == "files" && d.VerifiedCode != errcode.RepoDamaged {
+			t.Errorf("the status has code %q, want %q", d.VerifiedCode, errcode.RepoDamaged)
 		}
 	}
 }

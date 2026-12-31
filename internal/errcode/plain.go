@@ -25,6 +25,7 @@ var plain = map[string]string{
 	DBDumpLogin:         "The database refused the login. Check the user and password in the container settings.",
 	DBDumpFailed:        "The database dump failed. The files backup is not affected, see the details for the database's own message.",
 	SnapshotDamaged:     "A snapshot in the repository is damaged. Run a check under Settings, Verify, and remove the damaged snapshot.",
+	RepoDamaged:         "Part of the stored backups is damaged, often by a failing disk or an interrupted transfer. Your own files are not affected. Check the disk of this storage location first. The manual then shows the repair under 'A check found damage'.",
 	SourceUnreachable:   "The folders to back up are not reachable. Check that the share is mounted and the path is right.",
 	StorageGone:         "The storage location went away during the job. Check that the drive or share is connected, then run it again.",
 	Interrupted:         "BombVault was restarted during the job. Run it again.",
