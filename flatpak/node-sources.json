@@ -295,6 +295,13 @@
     },
     {
         "type": "file",
+        "url": "https://registry.npmjs.org/@fontsource/bree-serif/-/bree-serif-6.0.0.tgz",
+        "sha512": "1f5ae9e88b4f9fdb9011810bd6e6d153353a9a6f58e721a5f17fc0556c312053be33b2af3da8426bc0b9706e68eeb64b8af3a399b7cc205e5274d0f75f751dfa",
+        "dest-filename": "e9e88b4f9fdb9011810bd6e6d153353a9a6f58e721a5f17fc0556c312053be33b2af3da8426bc0b9706e68eeb64b8af3a399b7cc205e5274d0f75f751dfa",
+        "dest": "flatpak-node/npm-cache/_cacache/content-v2/sha512/1f/5a"
+    },
+    {
+        "type": "file",
         "url": "https://registry.npmjs.org/@glimstone/core/-/core-5.5.0.tgz",
         "sha512": "eee347e9984c0d28838646defa22306c3b390fb5c344fd820e104545f4f76c3d090f4ad422a0137ad38661fb15e963c7f60717cea0281592fc949018c19e62cd",
         "dest-filename": "47e9984c0d28838646defa22306c3b390fb5c344fd820e104545f4f76c3d090f4ad422a0137ad38661fb15e963c7f60717cea0281592fc949018c19e62cd",
@@ -4305,6 +4312,12 @@
         "contents": "fd54922d7267a4e2a335f4faa666e3a88bf25bae\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/find-up/-/find-up-5.0.0.tgz\", \"integrity\": \"sha512-78/PXT1wlLLDgTzDs7sjq9hzz0vXD+zn+7wypEe4fXQxCmdmqfGsEPQxmiCSQI3ajFV91bVSsvNtrJRiW6nGng==\", \"time\": 0, \"size\": 3806, \"metadata\": {\"url\": \"https://registry.npmjs.org/find-up/-/find-up-5.0.0.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
         "dest-filename": "a2590d81727a5f907971aec316d449516a7f62bdc4422e85ce5dbe1cc3ce",
         "dest": "flatpak-node/npm-cache/_cacache/index-v5/ce/0c"
+    },
+    {
+        "type": "inline",
+        "contents": "fd7a4a7b33b5feea350a31e88aa456db2611b5ad\t{\"key\": \"make-fetch-happen:request-cache:https://registry.npmjs.org/@fontsource/bree-serif/-/bree-serif-6.0.0.tgz\", \"integrity\": \"sha512-H1rp6ItPn9uQEYEL1ubRUzU6mm9Y5yGl8X/AVWwxIFO+M7KvPahCa8C5cG5o7rZLivOjmbfMIF5SdND3X3Ud+g==\", \"time\": 0, \"size\": 23134, \"metadata\": {\"url\": \"https://registry.npmjs.org/@fontsource/bree-serif/-/bree-serif-6.0.0.tgz\", \"reqHeaders\": {}, \"resHeaders\": {}}}",
+        "dest-filename": "fc85687bff19546899817a9039579aa24b04ce5ec2b24dde4181ff20fa82",
+        "dest": "flatpak-node/npm-cache/_cacache/index-v5/11/98"
     },
     {
         "type": "inline",
