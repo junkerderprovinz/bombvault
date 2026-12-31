@@ -5032,7 +5032,6 @@ const da: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefonen tjekker selv sine sikkerhedskopier én gang om måneden.",
   "whatsNew.phoneErrors": "Når en sikkerhedskopi på telefonen mislykkes, står årsagen på dit sprog i historikken.",
   "whatsNew.oneCodeSet": "Der er nu kun ét sæt gendannelseskoder. En af dem hjælper, hvis du glemmer din adgangskode, mister din telefon eller skal bruge kopien af dit gendannelseskit fra en anden server.",
-  "whatsNew.browserMail": "Computerappen finder dine browsere og mailprogrammer, for eksempel Firefox, Chrome og Thunderbird. Vælg et under \"Ét program\", så sikkerhedskopieres det med bogmærker, indstillinger og mails.",
   "whatsNew.instanceGroups": "Andre apps og delte arkiver har nu deres egne kort her, hver gruppe under sin overskrift.",
   "whatsNew.signInPicture": "Login-siden har et levende billede af logoet. Under »Udseende« vælger du hvilket.",
   "whatsNew.moreDumps": "MongoDB, Redis og Valkey får også et dump før hver sikkerhedskopi. Så har du en ren eksport af databasen ved siden af filerne.",

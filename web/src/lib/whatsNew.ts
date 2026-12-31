@@ -70,7 +70,7 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
-    version: "10.10.2",
+    version: "11.0.0",
     changes: [
       {
         id: "sign-in-picture",
@@ -123,11 +123,6 @@ export const RELEASES: Release[] = [
       },
       { id: "phone-check-amount", text: "whatsNew.phoneCheckAmount" },
       { id: "phone-lock-picture", text: "whatsNew.phoneLockPicture" },
-    ],
-  },
-  {
-    version: "10.10.1",
-    changes: [
       {
         id: "weekly-check",
         page: "/settings/integrity",
@@ -155,19 +150,6 @@ export const RELEASES: Release[] = [
       { id: "phone-errors", text: "whatsNew.phoneErrors" },
       // The codes stand on GlimStone's sign-in card, which carries no marks.
       { id: "one-code-set", text: "whatsNew.oneCodeSet" },
-      {
-        id: "browser-mail",
-        page: "/backups",
-        where: ["backups.title"],
-        way: ["/backups", "add-entry"],
-        desktop: true,
-        text: "whatsNew.browserMail",
-      },
-    ],
-  },
-  {
-    version: "10.10.0",
-    changes: [
       {
         id: "password-opens",
         page: "/settings/security",

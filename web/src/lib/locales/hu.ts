@@ -5031,7 +5031,6 @@ const hu: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "A telefon havonta egyszer magától ellenőrzi a mentéseit.",
   "whatsNew.phoneErrors": "Ha egy mentés nem sikerül a telefonon, az előzményekben a saját nyelveden olvashatod az okát.",
   "whatsNew.oneCodeSet": "Mostantól csak egy készlet helyreállítási kód van. Bármelyik segít, ha elfelejted a jelszavadat, elveszíted a telefonodat, vagy egy másik szerverről kell a helyreállítási csomagod másolata.",
-  "whatsNew.browserMail": "Az asztali alkalmazás megtalálja a böngészőidet és a levelezőprogramjaidat, például a Firefoxot, a Chrome-ot és a Thunderbirdöt. Válassz egyet a(z) „Egy program” alatt, és könyvjelzőkkel, beállításokkal és levelekkel együtt mentésre kerül.",
   "whatsNew.instanceGroups": "A többi alkalmazásnak és a közös tárolóknak már saját kártyájuk van itt, minden csoport a saját címsora alatt.",
   "whatsNew.signInPicture": "A bejelentkezési oldalon mozgó kép látható a logóból. A „Megjelenés” alatt választod ki, melyik.",
   "whatsNew.moreDumps": "A MongoDB, a Redis és a Valkey is kap adatbázis-mentést minden mentés előtt. Így a fájlok mellett az adatbázis tiszta exportja is megvan.",

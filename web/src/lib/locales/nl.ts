@@ -5033,7 +5033,6 @@ const nl: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "De telefoon controleert zijn back-ups één keer per maand vanzelf.",
   "whatsNew.phoneErrors": "Mislukt een back-up op de telefoon, dan staat de reden in jouw taal in de geschiedenis.",
   "whatsNew.oneCodeSet": "Er is nu nog maar één set herstelcodes. Elke code helpt als je je wachtwoord vergeet, je telefoon kwijt bent of de kopie van je herstelkit van een andere server nodig hebt.",
-  "whatsNew.browserMail": "De desktop-app vindt je browsers en mailprogramma's, zoals Firefox, Chrome en Thunderbird. Kies er een onder “Eén programma” en het gaat met bladwijzers, instellingen en mail mee in de back-up.",
   "whatsNew.instanceGroups": "Andere apps en gedeelde repository's hebben hier nu hun eigen kaarten, elke groep onder een eigen kop.",
   "whatsNew.signInPicture": "De inlogpagina heeft een bewegend beeld van het logo. Onder “Uiterlijk” kies je welk.",
   "whatsNew.moreDumps": "Ook MongoDB, Redis en Valkey krijgen voor elke back-up een dump. Zo heb je naast de bestanden een schone export van de database.",

@@ -5028,7 +5028,6 @@ const sl: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefon enkrat na mesec sam preveri svoje varnostne kopije.",
   "whatsNew.phoneErrors": "Če varnostna kopija na telefonu ne uspe, najdeš v zgodovini razlog v svojem jeziku.",
   "whatsNew.oneCodeSet": "Zdaj je samo še en nabor obnovitvenih kod. Vsaka od njih pomaga, če pozabiš geslo, izgubiš telefon ali potrebuješ kopijo svojega obnovitvenega kompleta z drugega strežnika.",
-  "whatsNew.browserMail": "Namizna aplikacija najde tvoje brskalnike in poštne programe, na primer Firefox, Chrome in Thunderbird. Izberi enega pod »En program« in shrani se z zaznamki, nastavitvami in pošto.",
   "whatsNew.instanceGroups": "Druge aplikacije in skupni repozitoriji imajo zdaj tukaj svoje kartice, vsaka skupina pod svojim naslovom.",
   "whatsNew.signInPicture": "Stran za prijavo ima gibljivo sliko iz logotipa. Pod »Videz« izbereš, katero.",
   "whatsNew.moreDumps": "Tudi MongoDB, Redis in Valkey dobijo izvoz pred vsako varnostno kopijo. Tako imaš ob datotekah še čist izvoz baze podatkov.",

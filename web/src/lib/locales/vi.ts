@@ -5023,7 +5023,6 @@ const vi: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Điện thoại tự kiểm tra các bản sao lưu của mình mỗi tháng một lần.",
   "whatsNew.phoneErrors": "Khi một bản sao lưu trên điện thoại thất bại, lịch sử cho biết lý do bằng ngôn ngữ của bạn.",
   "whatsNew.oneCodeSet": "Giờ chỉ còn một bộ mã khôi phục. Mã nào trong đó cũng giúp được khi bạn quên mật khẩu, mất điện thoại hoặc cần bản sao bộ khôi phục của mình trên máy chủ khác.",
-  "whatsNew.browserMail": "Ứng dụng máy tính tìm thấy trình duyệt và chương trình thư của bạn, như Firefox, Chrome và Thunderbird. Chọn một chương trình trong “Một chương trình” và nó được sao lưu cùng dấu trang, cài đặt và thư.",
   "whatsNew.instanceGroups": "Các ứng dụng khác và các kho chung giờ có thẻ riêng ở đây, mỗi nhóm nằm dưới tiêu đề của mình.",
   "whatsNew.signInPicture": "Trang đăng nhập có hình động tạo từ logo. Trong “Giao diện”, bạn chọn hình nào.",
   "whatsNew.moreDumps": "MongoDB, Redis và Valkey cũng được kết xuất trước mỗi lần sao lưu. Nhờ vậy bạn có một bản xuất cơ sở dữ liệu sạch bên cạnh các tệp.",

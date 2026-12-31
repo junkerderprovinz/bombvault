@@ -170,14 +170,14 @@ describe("a change on the page", () => {
   });
 
   it("has a dot for an element only the desktop app shows, in that app alone", async () => {
-    const programs = <span data-new="browser-mail">Firefox</span>;
+    const programs = <span data-new="nearly-all-programs">Firefox</span>;
     await renderAt("/backups", programs);
-    expect(dotOf("browser-mail")).toBeNull();
+    expect(dotOf("nearly-all-programs")).toBeNull();
 
     cleanup();
     localStorage.setItem("bv-platform", "desktop");
     await renderAt("/backups", programs);
-    expect(dotOf("browser-mail")).not.toBeNull();
+    expect(dotOf("nearly-all-programs")).not.toBeNull();
   });
 
   it("has no dot in the desktop app on the way to a settings page that app leaves out", async () => {

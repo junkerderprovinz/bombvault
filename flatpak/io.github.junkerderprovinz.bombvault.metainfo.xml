@@ -72,11 +72,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="10.10.1" date="2026-12-31">
+    <release version="11.0.0" date="2026-12-31">
       <description>
-        <p>BombVault can check your local backups by itself every week. After the update, the overview asks you once whether you want that. If you have a rescue stick and a key keeper, make the stick again.</p>
+        <p>If your computer is ever gone, your password is enough to get your backups back. BombVault finds nearly every program on your computer and can check your local backups by itself every week.</p>
       </description>
-      <url type="details">https://github.com/junkerderprovinz/bombvault/releases/tag/v10.10.1</url>
+      <url type="details">https://github.com/junkerderprovinz/bombvault/releases/tag/v11.0.0</url>
     </release>
   </releases>
 </component>

@@ -5041,7 +5041,6 @@ const ca: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "El telèfon comprova tot sol les seves còpies un cop al mes.",
   "whatsNew.phoneErrors": "Quan falla una còpia del telèfon, l'historial en diu el motiu en la teva llengua.",
   "whatsNew.oneCodeSet": "Ara hi ha un sol joc de codis de recuperació. Qualsevol d'ells t'ajuda si oblides la contrasenya, perds el telèfon o necessites la còpia del teu kit de recuperació que hi ha en un altre servidor.",
-  "whatsNew.browserMail": "L'aplicació d'escriptori troba els teus navegadors i programes de correu, com ara Firefox, Chrome i Thunderbird. Tria'n un a «Un programa» i se'n copien els marcadors, la configuració i el correu.",
   "whatsNew.instanceGroups": "Les altres apps i els repositoris compartits tenen ara aquí targetes pròpies, cada grup sota el seu títol.",
   "whatsNew.signInPicture": "La pàgina d'inici de sessió té una imatge en moviment feta amb el logotip. A «Aparença» tries quina.",
   "whatsNew.moreDumps": "MongoDB, Redis i Valkey també tenen un bolcat abans de cada còpia. Així tens una exportació neta de la base de dades al costat dels fitxers.",

@@ -5041,7 +5041,6 @@ const lt: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefonas kartą per mėnesį pats patikrina savo atsargines kopijas.",
   "whatsNew.phoneErrors": "Jei atsarginė kopija telefone nepavyksta, istorijoje rasi priežastį savo kalba.",
   "whatsNew.oneCodeSet": "Dabar visur tinka tie patys atkūrimo kodai. Bet kuris iš jų padeda, jei pamiršti slaptažodį, pameti telefoną ar prireikia atkūrimo rinkinio kopijos iš kito serverio.",
-  "whatsNew.browserMail": "Kompiuterio programa randa tavo naršykles ir pašto programas, pavyzdžiui, „Firefox“, „Chrome“ ir „Thunderbird“. Pasirink vieną ties „Viena programa“, ir ji bus nukopijuota su žymelėmis, nustatymais ir laiškais.",
   "whatsNew.instanceGroups": "Kitos programos ir bendros saugyklos čia dabar turi savo korteles, kiekviena grupė po savo antrašte.",
   "whatsNew.signInPicture": "Prisijungimo puslapyje yra judantis paveikslas iš logotipo. Skiltyje „Išvaizda“ pasirenki, kuris.",
   "whatsNew.moreDumps": "„MongoDB“, „Redis“ ir „Valkey“ taip pat gauna išklotinę prieš kiekvieną atsarginę kopiją. Taip šalia failų turi švarų duomenų bazės eksportą.",

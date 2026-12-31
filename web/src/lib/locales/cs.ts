@@ -5030,7 +5030,6 @@ const cs: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefon jednou měsíčně sám zkontroluje své zálohy.",
   "whatsNew.phoneErrors": "Když se záloha v telefonu nepovede, najdeš v historii důvod ve svém jazyce.",
   "whatsNew.oneCodeSet": "Je teď jen jedna sada záchranných kódů. Kterýkoli z nich pomůže, když zapomeneš heslo, ztratíš telefon nebo potřebuješ kopii své sady pro obnovu z jiného serveru.",
-  "whatsNew.browserMail": "Aplikace pro počítač najde tvé prohlížeče a poštovní programy, třeba Firefox, Chrome a Thunderbird. Vyber jeden pod „Jeden program“ a zazálohuje se se záložkami, nastavením a poštou.",
   "whatsNew.instanceGroups": "Ostatní aplikace a sdílené repozitáře tu teď mají vlastní karty, každá skupina pod svým nadpisem.",
   "whatsNew.signInPicture": "Přihlašovací stránka má pohyblivý obrázek z loga. V části „Vzhled“ si vybereš, který.",
   "whatsNew.moreDumps": "Také MongoDB, Redis a Valkey dostanou před každou zálohou výpis. Vedle souborů tak máš čistý export databáze.",

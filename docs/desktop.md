@@ -127,7 +127,7 @@ BombVault always renames the folder of the browsers and mail programs above. It 
 
 1. Start the program on the new computer once and close it, so it creates its own folder.
 2. Install BombVault and click **Skip** at the first start. On the **Backup** page, click **Add**, choose **One program** and pick it. Note what the **Folder** field says, then click **Cancel**.
-3. Move everything in that folder somewhere else, so old and new files do not mix. For a browser or mail program you can skip this, because BombVault renames the new folder itself, just like above. It does the same for any other program whose backup was made with BombVault 10.10.2 or newer.
+3. Move everything in that folder somewhere else, so old and new files do not mix. For a browser or mail program you can skip this, because BombVault renames the new folder itself, just like above. It does the same for any other program whose backup was made with BombVault 11.0.0 or newer.
 4. Open **Restore**, click **Computer lost or set up again?** and go on with step 2 under [Get files back](#restore). When you see your folders listed there, set the **Target folder** of the program to the folder you noted.
 
 ## Connect it to your server {#join}

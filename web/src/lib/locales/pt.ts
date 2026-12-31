@@ -5032,7 +5032,6 @@ const pt: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "O telemóvel verifica sozinho os seus backups uma vez por mês.",
   "whatsNew.phoneErrors": "Quando um backup do telemóvel falha, o histórico mostra o motivo na tua língua.",
   "whatsNew.oneCodeSet": "Agora há um só conjunto de códigos de recuperação. Qualquer um deles ajuda se te esqueceres da palavra-passe, perderes o telemóvel ou precisares da cópia do teu kit de recuperação que está noutro servidor.",
-  "whatsNew.browserMail": "A aplicação de computador encontra os teus navegadores e programas de correio, como o Firefox, o Chrome e o Thunderbird. Escolhe um em «Um programa» e entra no backup com marcadores, definições e correio.",
   "whatsNew.instanceGroups": "As outras apps e os repositórios partilhados têm agora aqui cartões próprios, cada grupo sob o seu título.",
   "whatsNew.signInPicture": "A página de início de sessão tem uma imagem em movimento feita com o logótipo. Em «Aspeto» escolhes qual.",
   "whatsNew.moreDumps": "O MongoDB, o Redis e o Valkey também têm um despejo antes de cada backup. Assim tens uma exportação limpa da base de dados ao lado dos ficheiros.",

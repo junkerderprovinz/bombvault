@@ -5031,7 +5031,6 @@ const ro: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefonul își verifică singur copiile de rezervă o dată pe lună.",
   "whatsNew.phoneErrors": "Când o copie de rezervă de pe telefon eșuează, istoricul îți arată motivul în limba ta.",
   "whatsNew.oneCodeSet": "Acum există un singur set de coduri de recuperare. Oricare dintre ele te ajută când îți uiți parola, îți pierzi telefonul sau ai nevoie de copia kitului tău de recuperare de pe alt server.",
-  "whatsNew.browserMail": "Aplicația pentru computer găsește browserele și programele tale de e-mail, de exemplu Firefox, Chrome și Thunderbird. Alege unul la „Un program” și e copiat cu marcaje, setări și e-mailuri.",
   "whatsNew.instanceGroups": "Celelalte aplicații și depozitele comune au acum aici propriile carduri, fiecare grup sub titlul lui.",
   "whatsNew.signInPicture": "Pagina de conectare are o imagine în mișcare făcută din logo. În „Aspect” alegi care.",
   "whatsNew.moreDumps": "Și MongoDB, Redis și Valkey primesc o copie a bazei de date înainte de fiecare backup. Astfel ai un export curat al bazei de date lângă fișiere.",

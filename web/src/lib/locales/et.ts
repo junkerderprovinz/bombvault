@@ -5041,7 +5041,6 @@ const et: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefon kontrollib oma varundusi ise kord kuus.",
   "whatsNew.phoneErrors": "Kui varundus telefonis ebaõnnestub, leiad põhjuse ajaloost oma keeles.",
   "whatsNew.oneCodeSet": "Nüüd on ainult üks komplekt taastekoode. Igaüks neist aitab, kui unustad parooli, kaotad telefoni või vajad oma taastekomplekti koopiat teisest serverist.",
-  "whatsNew.browserMail": "Arvutirakendus leiab sinu brauserid ja meiliprogrammid, näiteks Firefoxi, Chrome'i ja Thunderbirdi. Vali üks jaotises „Üks programm“ ja see varundatakse koos järjehoidjate, seadete ja kirjadega.",
   "whatsNew.instanceGroups": "Teistel rakendustel ja ühistel hoidlatel on siin nüüd oma kaardid, iga grupp oma pealkirja all.",
   "whatsNew.signInPicture": "Sisselogimislehel on logost tehtud liikuv pilt. Jaotises „Välimus“ valid, milline.",
   "whatsNew.moreDumps": "Ka MongoDB, Redis ja Valkey saavad enne iga varundust tõmmise. Nii on sul failide kõrval andmebaasist puhas eksport.",

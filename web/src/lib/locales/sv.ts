@@ -5032,7 +5032,6 @@ const sv: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefonen kontrollerar själv sina säkerhetskopior en gång i månaden.",
   "whatsNew.phoneErrors": "När en säkerhetskopia på telefonen misslyckas står orsaken på ditt språk i historiken.",
   "whatsNew.oneCodeSet": "Nu finns det bara en uppsättning återställningskoder. En av dem hjälper om du glömmer lösenordet, tappar bort telefonen eller behöver kopian av ditt återställningskit från en annan server.",
-  "whatsNew.browserMail": "Datorappen hittar dina webbläsare och e-postprogram, till exempel Firefox, Chrome och Thunderbird. Välj ett under ”Ett program”, så säkerhetskopieras det med bokmärken, inställningar och e-post.",
   "whatsNew.instanceGroups": "Andra appar och gemensamma arkiv har nu egna kort här, varje grupp under sin rubrik.",
   "whatsNew.signInPicture": "Inloggningssidan har en rörlig bild av logotypen. Under ”Utseende” väljer du vilken.",
   "whatsNew.moreDumps": "Även MongoDB, Redis och Valkey får en dump före varje säkerhetskopia. Då har du en ren export av databasen bredvid filerna.",

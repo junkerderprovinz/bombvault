@@ -5041,7 +5041,6 @@ const ms: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefon menyemak sandarannya secara automatik sebulan sekali.",
   "whatsNew.phoneErrors": "Jika sandaran di telefon gagal, sejarah menunjukkan sebabnya dalam bahasa anda.",
   "whatsNew.oneCodeSet": "Kini hanya ada satu set kod pemulihan. Mana-mana kod boleh digunakan apabila anda terlupa kata laluan, kehilangan telefon atau memerlukan salinan kit pemulihan di pelayan lain.",
-  "whatsNew.browserMail": "Aplikasi desktop menemui pelayar dan program e-mel anda, seperti Firefox, Chrome dan Thunderbird. Pilih satu di bawah “Satu program” dan ia disandarkan bersama penanda halaman, tetapan dan e-mel.",
   "whatsNew.instanceGroups": "Apl lain dan repositori bersama kini ada kad sendiri di sini, setiap kumpulan di bawah tajuknya.",
   "whatsNew.signInPicture": "Halaman log masuk mempunyai gambar bergerak daripada logo. Di bawah “Rupa” anda memilih yang mana.",
   "whatsNew.moreDumps": "MongoDB, Redis dan Valkey juga mendapat dump sebelum setiap sandaran. Jadi anda ada eksport pangkalan data yang bersih di samping fail.",

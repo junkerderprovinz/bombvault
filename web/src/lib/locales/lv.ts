@@ -5041,7 +5041,6 @@ const lv: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Tālrunis reizi mēnesī pats pārbauda savas rezerves kopijas.",
   "whatsNew.phoneErrors": "Ja rezerves kopija tālrunī neizdodas, vēsturē redzams iemesls jūsu valodā.",
   "whatsNew.oneCodeSet": "Tagad visam der vieni un tie paši atkopšanas kodi. Jebkurš no tiem palīdz, ja aizmirstat paroli, pazaudējat tālruni vai jums vajadzīga atkopšanas komplekta kopija no cita servera.",
-  "whatsNew.browserMail": "Datora lietotne atrod jūsu pārlūkus un e-pasta programmas, piemēram, Firefox, Chrome un Thunderbird. Izvēlieties vienu sadaļā “Viena programma”, un tā tiek dublēta ar grāmatzīmēm, iestatījumiem un vēstulēm.",
   "whatsNew.instanceGroups": "Citām lietotnēm un kopīgajiem repozitorijiem šeit tagad ir savas kartītes, katra grupa zem sava virsraksta.",
   "whatsNew.signInPicture": "Pierakstīšanās lapā ir kustīgs attēls no logotipa. Sadaļā “Izskats” izvēlies, kurš.",
   "whatsNew.moreDumps": "Arī MongoDB, Redis un Valkey pirms katras dublēšanas saņem izgāztuvi. Tā blakus failiem ir tīrs datubāzes eksports.",

@@ -5030,7 +5030,6 @@ const es: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "El móvil comprueba sus copias por sí solo una vez al mes.",
   "whatsNew.phoneErrors": "Cuando falla una copia del móvil, el historial te da el motivo en tu idioma.",
   "whatsNew.oneCodeSet": "Ahora hay un solo juego de códigos de recuperación. Cualquiera de ellos te sirve si olvidas la contraseña, pierdes el móvil o necesitas la copia de tu kit de recuperación que está en otro servidor.",
-  "whatsNew.browserMail": "La aplicación de escritorio encuentra tus navegadores y programas de correo, como Firefox, Chrome y Thunderbird. Elige uno en «Un programa» y se copia con marcadores, ajustes y correo.",
   "whatsNew.instanceGroups": "Las demás apps y los repositorios compartidos tienen ahora aquí sus propias tarjetas, cada grupo bajo su título.",
   "whatsNew.signInPicture": "La página de inicio de sesión tiene una imagen en movimiento hecha con el logotipo. En «Aspecto» eliges cuál.",
   "whatsNew.moreDumps": "MongoDB, Redis y Valkey también tienen un volcado antes de cada copia. Así tienes una exportación limpia de la base de datos junto a los archivos.",

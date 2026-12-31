@@ -5031,7 +5031,6 @@ const pl: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefon sam sprawdza swoje kopie zapasowe raz w miesiącu.",
   "whatsNew.phoneErrors": "Gdy kopia zapasowa w telefonie się nie uda, w historii znajdziesz powód w swoim języku.",
   "whatsNew.oneCodeSet": "Jest teraz jeden komplet kodów odzyskiwania. Każdy z nich pomoże, gdy zapomnisz hasła, stracisz telefon albo będziesz potrzebować kopii zestawu odzyskiwania z innego serwera.",
-  "whatsNew.browserMail": "Aplikacja na komputer znajduje twoje przeglądarki i programy pocztowe, na przykład Firefox, Chrome i Thunderbird. Wybierz jeden w sekcji „Jeden program”, a kopia obejmie zakładki, ustawienia i pocztę.",
   "whatsNew.instanceGroups": "Inne aplikacje i wspólne repozytoria mają tu teraz własne karty, każda grupa pod swoim nagłówkiem.",
   "whatsNew.signInPicture": "Strona logowania ma ruchomy obraz z logo. W sekcji „Wygląd” wybierasz, który.",
   "whatsNew.moreDumps": "MongoDB, Redis i Valkey też dostają zrzut przed każdą kopią zapasową. Dzięki temu obok plików masz czysty eksport bazy danych.",

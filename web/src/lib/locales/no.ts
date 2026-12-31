@@ -5032,7 +5032,6 @@ const no: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefonen kontrollerer sikkerhetskopiene sine av seg selv én gang i måneden.",
   "whatsNew.phoneErrors": "Når en sikkerhetskopi på telefonen mislykkes, står årsaken på ditt språk i historikken.",
   "whatsNew.oneCodeSet": "Nå finnes det bare ett sett med gjenopprettingskoder. En av dem hjelper hvis du glemmer passordet, mister telefonen eller trenger kopien av gjenopprettingssettet ditt fra en annen server.",
-  "whatsNew.browserMail": "Datamaskinappen finner nettleserne og e-postprogrammene dine, for eksempel Firefox, Chrome og Thunderbird. Velg ett under «Ett program», så sikkerhetskopieres det med bokmerker, innstillinger og e-post.",
   "whatsNew.instanceGroups": "Andre apper og felles repositorier har nå egne kort her, hver gruppe under sin overskrift.",
   "whatsNew.signInPicture": "Påloggingssiden har et levende bilde av logoen. Under «Utseende» velger du hvilket.",
   "whatsNew.moreDumps": "MongoDB, Redis og Valkey får også en dump før hver sikkerhetskopi. Da har du en ren eksport av databasen ved siden av filene.",

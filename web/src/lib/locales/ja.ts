@@ -5023,7 +5023,6 @@ const ja: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "スマートフォンは月に 1 回、自分のバックアップを自動でチェックします。",
   "whatsNew.phoneErrors": "スマートフォンのバックアップが失敗すると、その理由が履歴にあなたの言語で表示されます。",
   "whatsNew.oneCodeSet": "リカバリーコードは 1 組だけになりました。パスワードを忘れたとき、スマートフォンをなくしたとき、別のサーバーにあるリカバリーキットのコピーが必要なときに、どのコードでも使えます。",
-  "whatsNew.browserMail": "デスクトップアプリが Firefox、Chrome、Thunderbird などのブラウザーやメールソフトを見つけます。「1つのプログラム」で選ぶと、ブックマーク、設定、メールごとバックアップされます。",
   "whatsNew.instanceGroups": "ほかのアプリと共有リポジトリは、ここで専用のカードになりました。グループごとに見出しが付いています。",
   "whatsNew.signInPicture": "サインインページに、ロゴでできた動く絵が入りました。「外観」でどの絵にするかを選べます。",
   "whatsNew.moreDumps": "MongoDB、Redis、Valkey も、バックアップのたびに事前にダンプされます。ファイルとは別に、データベースのきれいなエクスポートが手元に残ります。",

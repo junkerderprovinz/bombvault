@@ -127,7 +127,7 @@ Bei den Browsern und Mailprogrammen von oben benennt BombVault den Ordner immer 
 
 1. Starte das Programm auf dem neuen Computer einmal und schließ es wieder, damit es seinen eigenen Ordner anlegt.
 2. Installiere BombVault und klick beim ersten Start auf **Überspringen**. Klick auf der Seite **Sicherung** auf **Hinzufügen**, wähle **Ein Programm** und dann das Programm. Merk dir, was im Feld **Ordner** steht, und klick auf **Abbrechen**.
-3. Verschieb alles aus diesem Ordner an einen anderen Ort, damit sich alte und neue Dateien nicht mischen. Bei einem Browser oder Mailprogramm kannst du dir das sparen, dort benennt BombVault den neuen Ordner wie oben selbst um. Das gilt auch für jedes andere Programm, dessen Sicherung mit BombVault 10.10.2 oder neuer entstanden ist.
+3. Verschieb alles aus diesem Ordner an einen anderen Ort, damit sich alte und neue Dateien nicht mischen. Bei einem Browser oder Mailprogramm kannst du dir das sparen, dort benennt BombVault den neuen Ordner wie oben selbst um. Das gilt auch für jedes andere Programm, dessen Sicherung mit BombVault 11.0.0 oder neuer entstanden ist.
 4. Öffne **Wiederherstellung**, klick auf **Computer verloren oder neu aufgesetzt?** und mach mit Schritt 2 unter [Dateien zurückholen](#restore) weiter. Sobald du dort deine Ordner in der Liste siehst, trag als **Zielordner** des Programms den Ordner ein, den du dir gemerkt hast.
 
 ## Mit deinem Server verbinden {#join}

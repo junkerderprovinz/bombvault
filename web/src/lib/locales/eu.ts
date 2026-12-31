@@ -5041,7 +5041,6 @@ const eu: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefonoak hilean behin bere kabuz egiaztatzen ditu babeskopiak.",
   "whatsNew.phoneErrors": "Telefonoko babeskopia batek huts egiten duenean, historiak arrazoia zure hizkuntzan erakusten du.",
   "whatsNew.oneCodeSet": "Orain berreskuratze-kode sorta bakarra dago. Haietako edozeinek balio du pasahitza ahazten baduzu, telefonoa galtzen baduzu edo beste zerbitzari batean dagoen zure berreskuratze-kitaren kopia behar baduzu.",
-  "whatsNew.browserMail": "Mahaigaineko aplikazioak zure nabigatzaileak eta posta-programak aurkitzen ditu, hala nola Firefox, Chrome eta Thunderbird. Aukeratu bat \"Programa bat\" atalean, eta laster-markekin, ezarpenekin eta postarekin babeskopiatuko da.",
   "whatsNew.instanceGroups": "Beste aplikazioek eta biltegi partekatuek beren txartelak dituzte orain hemen, talde bakoitza bere izenburuaren azpian.",
   "whatsNew.signInPicture": "Saio-hasierako orriak logotipoarekin egindako irudi mugikor bat du. «Itxura» atalean aukeratzen duzu zein.",
   "whatsNew.moreDumps": "MongoDB, Redis eta Valkey datu-baseek ere iraulketa bat izaten dute babeskopia bakoitzaren aurretik. Horrela, datu-basearen esportazio garbi bat duzu fitxategien ondoan.",

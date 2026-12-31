@@ -5032,7 +5032,6 @@ const fr: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Le téléphone vérifie de lui-même ses sauvegardes une fois par mois.",
   "whatsNew.phoneErrors": "Quand une sauvegarde du téléphone échoue, l'historique en donne la raison dans votre langue.",
   "whatsNew.oneCodeSet": "Il n'y a plus qu'un seul jeu de codes de récupération. N'importe lequel vous aide si vous oubliez votre mot de passe, perdez votre téléphone ou avez besoin de la copie de votre kit de récupération gardée sur un autre serveur.",
-  "whatsNew.browserMail": "L'application de bureau trouve vos navigateurs et logiciels de messagerie, comme Firefox, Chrome et Thunderbird. Choisissez-en un sous « Un programme » : il est sauvegardé avec ses favoris, ses réglages et ses e-mails.",
   "whatsNew.instanceGroups": "Les autres apps et les dépôts partagés ont maintenant leurs propres cartes ici, chaque groupe sous son titre.",
   "whatsNew.signInPicture": "La page de connexion montre une image animée du logo. Dans « Apparence », vous choisissez laquelle.",
   "whatsNew.moreDumps": "MongoDB, Redis et Valkey ont aussi droit à un export avant chaque sauvegarde. Vous avez ainsi une copie propre de la base de données à côté des fichiers.",

@@ -5041,7 +5041,6 @@ const is: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Síminn athugar afritin sín sjálfur einu sinni í mánuði.",
   "whatsNew.phoneErrors": "Þegar afritun í símanum mistekst stendur ástæðan á þínu tungumáli í sögunni.",
   "whatsNew.oneCodeSet": "Nú er aðeins eitt sett af endurheimtarkóðum. Einn þeirra hjálpar ef þú gleymir lykilorðinu, týnir símanum eða þarft afritið af endurheimtarpakkanum þínum frá öðrum þjóni.",
-  "whatsNew.browserMail": "Tölvuforritið finnur vafrana þína og póstforritin, til dæmis Firefox, Chrome og Thunderbird. Veldu eitt undir „Eitt forrit“ og það er afritað með bókamerkjum, stillingum og pósti.",
   "whatsNew.instanceGroups": "Önnur forrit og sameiginleg geymslusöfn eru nú með eigin spjöld hér, hver hópur undir sinni fyrirsögn.",
   "whatsNew.signInPicture": "Innskráningarsíðan er með hreyfimynd úr merkinu. Undir „Útlit“ velurðu hvaða mynd það er.",
   "whatsNew.moreDumps": "MongoDB, Redis og Valkey fá líka gagnagrunnsafrit fyrir hverja afritun. Þannig áttu hreinan útflutning á gagnagrunninum við hlið skránna.",

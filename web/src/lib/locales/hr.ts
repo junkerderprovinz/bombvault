@@ -5041,7 +5041,6 @@ const hr: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefon jednom mjesečno sam provjerava svoje sigurnosne kopije.",
   "whatsNew.phoneErrors": "Kad sigurnosna kopija na telefonu ne uspije, u povijesti piše razlog na vašem jeziku.",
   "whatsNew.oneCodeSet": "Sada postoji samo jedan skup kodova za oporavak. Svaki od njih pomaže ako zaboravite lozinku, izgubite telefon ili trebate kopiju svog kompleta za oporavak s drugog poslužitelja.",
-  "whatsNew.browserMail": "Aplikacija za računalo pronalazi vaše preglednike i programe za e-poštu, primjerice Firefox, Chrome i Thunderbird. Odaberite jedan pod „Jedan program” i kopira se s oznakama, postavkama i poštom.",
   "whatsNew.instanceGroups": "Ostale aplikacije i zajednički repozitoriji sada ovdje imaju vlastite kartice, svaka skupina pod svojim naslovom.",
   "whatsNew.signInPicture": "Stranica za prijavu ima pokretnu sliku logotipa. Pod „Izgled“ biraš koju.",
   "whatsNew.moreDumps": "I MongoDB, Redis i Valkey dobivaju ispis prije svake sigurnosne kopije. Tako uz datoteke imaš i čist izvoz baze podataka.",

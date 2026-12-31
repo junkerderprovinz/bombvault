@@ -5032,7 +5032,6 @@ const it: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Il telefono controlla da solo i suoi backup una volta al mese.",
   "whatsNew.phoneErrors": "Quando un backup del telefono non riesce, la cronologia ne riporta il motivo nella tua lingua.",
   "whatsNew.oneCodeSet": "Ora c'è un solo set di codici di recupero. Uno qualsiasi ti aiuta se dimentichi la password, perdi il telefono o ti serve la copia del tuo kit di ripristino che si trova su un altro server.",
-  "whatsNew.browserMail": "L'app desktop trova i tuoi browser e programmi di posta, come Firefox, Chrome e Thunderbird. Scegline uno in «Un programma» e viene salvato con segnalibri, impostazioni e posta.",
   "whatsNew.instanceGroups": "Le altre app e i repository condivisi ora hanno qui le proprie schede, ogni gruppo sotto il suo titolo.",
   "whatsNew.signInPicture": "La pagina di accesso ha un'immagine animata del logo. In «Aspetto» scegli quale.",
   "whatsNew.moreDumps": "Anche MongoDB, Redis e Valkey hanno un dump prima di ogni backup. Così hai un'esportazione pulita del database accanto ai file.",

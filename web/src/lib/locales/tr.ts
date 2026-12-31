@@ -5032,7 +5032,6 @@ const tr: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Telefon yedeklerini ayda bir kez kendiliğinden denetler.",
   "whatsNew.phoneErrors": "Telefondaki bir yedekleme başarısız olursa nedenini geçmişte kendi dilinde görürsün.",
   "whatsNew.oneCodeSet": "Artık tek bir kurtarma kodu seti var. Parolanı unutursan, telefonunu kaybedersen ya da kurtarma kitinin başka bir sunucudaki kopyasına ihtiyaç duyarsan bunlardan herhangi biri işe yarar.",
-  "whatsNew.browserMail": "Masaüstü uygulaması Firefox, Chrome ve Thunderbird gibi tarayıcılarını ve e-posta programlarını bulur. “Tek program” altında birini seç, yer imleri, ayarları ve e-postalarıyla yedeklensin.",
   "whatsNew.instanceGroups": "Diğer uygulamaların ve ortak depoların artık burada kendi kartları var, her grup kendi başlığının altında.",
   "whatsNew.signInPicture": "Oturum açma sayfasında logodan yapılmış hareketli bir resim var. “Görünüm” altında hangisi olacağını seçersin.",
   "whatsNew.moreDumps": "MongoDB, Redis ve Valkey için de her yedeklemeden önce bir döküm alınır. Böylece dosyaların yanında veritabanının temiz bir dışa aktarımı olur.",

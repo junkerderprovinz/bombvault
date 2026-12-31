@@ -5032,7 +5032,6 @@ const fi: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Puhelin tarkistaa varmuuskopionsa itse kerran kuukaudessa.",
   "whatsNew.phoneErrors": "Kun varmuuskopiointi puhelimessa epäonnistuu, syy näkyy historiassa omalla kielelläsi.",
   "whatsNew.oneCodeSet": "Palautuskoodeja on nyt vain yksi sarja. Mikä tahansa niistä auttaa, jos unohdat salasanasi, puhelimesi katoaa tai tarvitset palautuspakettisi kopion toiselta palvelimelta.",
-  "whatsNew.browserMail": "Työpöytäsovellus löytää selaimesi ja sähköpostiohjelmasi, esimerkiksi Firefoxin, Chromen ja Thunderbirdin. Valitse yksi kohdasta ”Yksi ohjelma”, niin se varmuuskopioidaan kirjanmerkkeineen, asetuksineen ja viesteineen.",
   "whatsNew.instanceGroups": "Muilla sovelluksilla ja jaetuilla arkistoilla on nyt täällä omat korttinsa, jokainen ryhmä oman otsikkonsa alla.",
   "whatsNew.signInPicture": "Kirjautumissivulla on logosta tehty liikkuva kuva. Kohdassa ”Ulkoasu” valitset, mikä niistä.",
   "whatsNew.moreDumps": "Myös MongoDB, Redis ja Valkey saavat vedoksen ennen jokaista varmuuskopiota. Näin sinulla on tiedostojen vieressä puhdas vienti tietokannasta.",

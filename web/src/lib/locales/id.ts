@@ -5041,7 +5041,6 @@ const id: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "Ponsel memeriksa cadangannya secara otomatis sebulan sekali.",
   "whatsNew.phoneErrors": "Jika pencadangan di ponsel gagal, riwayat menampilkan alasannya dalam bahasa Anda.",
   "whatsNew.oneCodeSet": "Kini hanya ada satu set kode pemulihan. Kode mana pun bisa dipakai saat Anda lupa kata sandi, kehilangan ponsel, atau memerlukan salinan kit pemulihan di server lain.",
-  "whatsNew.browserMail": "Aplikasi desktop menemukan peramban dan program email Anda, misalnya Firefox, Chrome, dan Thunderbird. Pilih salah satu di “Satu program”, lalu markah, pengaturan, dan emailnya ikut dicadangkan.",
   "whatsNew.instanceGroups": "Aplikasi lain dan repositori bersama kini punya kartu sendiri di sini, tiap grup di bawah judulnya.",
   "whatsNew.signInPicture": "Halaman login punya gambar bergerak dari logo. Di “Tampilan” kamu memilih yang mana.",
   "whatsNew.moreDumps": "MongoDB, Redis, dan Valkey juga mendapat dump sebelum setiap pencadangan. Jadi ada ekspor basis data yang bersih di samping filenya.",

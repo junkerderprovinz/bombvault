@@ -5023,7 +5023,6 @@ const zh: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "手机每月会自动检查一次自己的备份。",
   "whatsNew.phoneErrors": "手机备份失败时，历史里会用你的语言写明原因。",
   "whatsNew.oneCodeSet": "现在只有一套恢复码。忘记密码、手机丢失，或需要另一台服务器上的恢复工具包副本时，用其中任意一个都行。",
-  "whatsNew.browserMail": "桌面应用会找到你的浏览器和邮件程序，例如 Firefox、Chrome 和 Thunderbird。在“一个程序”中选一个，它就会连同书签、设置和邮件一起备份。",
   "whatsNew.instanceGroups": "其他应用和共享仓库现在在这里有自己的卡片，每组都有自己的标题。",
   "whatsNew.signInPicture": "登录页面有一幅由徽标构成的动态图画。在“外观”中可以选择用哪一幅。",
   "whatsNew.moreDumps": "MongoDB、Redis 和 Valkey 也会在每次备份前转储。这样除了文件，你还有一份干净的数据库导出。",

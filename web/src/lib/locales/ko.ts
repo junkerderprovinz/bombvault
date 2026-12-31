@@ -5023,7 +5023,6 @@ const ko: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "휴대폰이 한 달에 한 번 스스로 백업을 검사합니다.",
   "whatsNew.phoneErrors": "휴대폰 백업이 실패하면 기록에서 그 이유를 내 언어로 볼 수 있습니다.",
   "whatsNew.oneCodeSet": "이제 복구 코드는 한 세트뿐입니다. 비밀번호를 잊었거나, 휴대폰을 잃어버렸거나, 다른 서버에 있는 복구 키트 사본이 필요할 때 그중 아무 코드나 쓰면 됩니다.",
-  "whatsNew.browserMail": "데스크톱 앱이 Firefox, Chrome, Thunderbird 같은 브라우저와 메일 프로그램을 찾습니다. '프로그램 하나'에서 하나를 선택하면 북마크, 설정, 메일까지 함께 백업됩니다.",
   "whatsNew.instanceGroups": "다른 앱과 공유 저장소가 이제 여기에 각자의 카드로 나오고, 그룹마다 제목이 붙어 있습니다.",
   "whatsNew.signInPicture": "로그인 페이지에 로고로 만든 움직이는 그림이 있습니다. “모양”에서 어떤 그림을 쓸지 선택합니다.",
   "whatsNew.moreDumps": "MongoDB, Redis, Valkey도 백업할 때마다 먼저 덤프합니다. 파일과 함께 데이터베이스를 깔끔하게 내보낸 사본이 남습니다.",

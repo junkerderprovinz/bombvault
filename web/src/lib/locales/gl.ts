@@ -5041,7 +5041,6 @@ const gl: Partial<Translations> = {
   "whatsNew.phoneMonthlyCheck": "O teléfono comproba el só as súas copias unha vez ao mes.",
   "whatsNew.phoneErrors": "Cando falla unha copia do teléfono, o historial dá o motivo na túa lingua.",
   "whatsNew.oneCodeSet": "Agora hai un só xogo de códigos de recuperación. Calquera deles sérveche se esqueces o contrasinal, perdes o teléfono ou precisas a copia do teu kit de recuperación que está noutro servidor.",
-  "whatsNew.browserMail": "A aplicación de escritorio atopa os teus navegadores e programas de correo, como Firefox, Chrome e Thunderbird. Escolle un en «Un programa» e cópiase con marcadores, axustes e correo.",
   "whatsNew.instanceGroups": "As outras apps e os repositorios compartidos teñen agora aquí tarxetas propias, cada grupo baixo o seu título.",
   "whatsNew.signInPicture": "A páxina de inicio de sesión ten unha imaxe en movemento feita co logotipo. En «Aparencia» escolles cal.",
   "whatsNew.moreDumps": "MongoDB, Redis e Valkey tamén teñen un volcado antes de cada copia. Así tes unha exportación limpa da base de datos a carón dos ficheiros.",
