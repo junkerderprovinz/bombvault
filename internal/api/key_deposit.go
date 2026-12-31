@@ -44,7 +44,7 @@ const (
 )
 
 // peerCapabilities is what this instance names in its status.
-var peerCapabilities = []string{keyDepositCapability, codesDepositCapability}
+var peerCapabilities = []string{keyDepositCapability, codesDepositCapability, phonePlanCapability}
 
 // roleKeeper is the role a member takes when it keeps this install's deposit.
 const roleKeeper = "keeper"

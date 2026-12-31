@@ -190,6 +190,9 @@ func (r *Repo) DropMemberFleetPeers(memberID string) error {
 		if _, err := tx.Exec(`UPDATE fleet_peers SET member_id = '', kind = '', member_url = '' WHERE url != '' AND `+match, memberID, memberID); err != nil {
 			return err
 		}
+		if _, err := tx.Exec(`DELETE FROM phone_plans WHERE ? = '' OR member_id = ?`, memberID, memberID); err != nil {
+			return err
+		}
 		_, err := tx.Exec(`DELETE FROM fleet_peers WHERE `+match, memberID, memberID)
 		return err
 	})

@@ -155,8 +155,8 @@ func (h *Handler) handleDeleteFleetPeer(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, okEnvelope(nil))
 }
 
-// forgetPhone switches a phone off until a person switches it on again, and
-// ends its login on the receiver. What it backed up there stays.
+// forgetPhone switches a phone off until a person switches it on again, drops
+// what it reported and ends its login on the receiver. What it backed up there stays.
 func (s *Service) forgetPhone(ctx context.Context, memberID string) error {
 	if err := s.store.NotePhoneRemoved(memberID); err != nil {
 		return err
@@ -173,6 +173,9 @@ func (s *Service) forgetPhone(ctx context.Context, memberID string) error {
 		if err := s.store.UpdateFleetPeer(p); err != nil {
 			return err
 		}
+	}
+	if err := s.store.DropPhonePlan(memberID); err != nil {
+		return err
 	}
 	return s.dropReceiverLogin(ctx, memberID)
 }
