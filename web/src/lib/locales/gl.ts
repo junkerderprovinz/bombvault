@@ -3367,8 +3367,6 @@ const gl: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Copias de seguranza automáticas",
   "settingsCopies.failed": "Non se puido escribir a última copia: {error}. BombVault téntao de novo nunha hora.",
-  "settingsIO.guarded": "Protexido co teu contrasinal",
-  "settingsIO.credentialsWaiting": "As credenciais quedan fóra ata que configures un contrasinal en Seguridade.",
   "settingsIO.ageKeys": "As túas propias claves age",
   "settingsIO.ageKeysLine": "Abren as exportacións de contedores, VM e Flash e o teu kit de recuperación.",
   "settingsIO.ageKeysRemove": "Estas claves non abrirán as exportacións novas e o kit de recuperación deixará de estar cifrado.",

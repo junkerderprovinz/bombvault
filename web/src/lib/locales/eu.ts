@@ -3367,8 +3367,6 @@ const eu: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Babeskopia automatikoak",
   "settingsCopies.failed": "Ezin izan da azken babeskopia idatzi: {error}. BombVault-ek ordubete barru saiatuko da berriro.",
-  "settingsIO.guarded": "Zure pasahitzarekin babestuta",
-  "settingsIO.credentialsWaiting": "Kredentzialak kanpoan geratzen dira Segurtasuna atalean pasahitza ezarri arte.",
   "settingsIO.ageKeys": "Zure age gakoak",
   "settingsIO.ageKeysLine": "Edukiontzien, VMen eta Flash-aren esportazioak eta zure berreskuratze-kita irekitzen dituzte.",
   "settingsIO.ageKeysRemove": "Gako hauek ez dituzte esportazio berriak irekiko, eta berreskuratze-kita ez da gehiago zifratuta egongo.",

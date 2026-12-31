@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
-import { componentText } from "@glimstone/core";
+import { componentText, fill } from "@glimstone/core";
 import { en } from "../../lib/i18n";
 import { renderWithProviders } from "../../lib/placement.testsupport";
 import { COPIES } from "./copies.testsupport";
@@ -21,6 +21,7 @@ const { SettingsPortabilityCard } = await import("./SettingsPortabilityCard");
 const { useT } = await import("../../lib/i18n");
 
 const words = componentText("en").autoBackupCard;
+const setPassword = fill(words.openHint, { place: words.passwordPlace });
 const onCredentials = vi.fn();
 
 function Harness({ credentials }: { credentials: boolean }) {
@@ -61,7 +62,7 @@ afterEach(cleanup);
 describe("the protection band with a password", () => {
   it("says that the credentials go in, and turns them off", async () => {
     await show({ password: true });
-    expect(band().getByText(en["settingsIO.guarded"])).toBeTruthy();
+    expect(band().getByText(words.guarded)).toBeTruthy();
     expect(band().getByText(words.carried)).toBeTruthy();
     expect(credentialsSwitch().getAttribute("aria-checked")).toBe("true");
     fireEvent.click(credentialsSwitch());
@@ -70,7 +71,7 @@ describe("the protection band with a password", () => {
 
   it("says that the credentials stay out while they are off", async () => {
     await show({ password: true, credentials: false });
-    expect(band().getByText(en["settingsIO.guarded"])).toBeTruthy();
+    expect(band().getByText(words.guarded)).toBeTruthy();
     expect(band().getByText(words.leftOut)).toBeTruthy();
     expect(credentialsSwitch().getAttribute("aria-checked")).toBe("false");
   });
@@ -82,16 +83,14 @@ describe("the protection band without a password", () => {
     expect(band().getByText(words.open)).toBeTruthy();
     expect(credentialsSwitch().getAttribute("aria-checked")).toBe("false");
     expect(credentialsSwitch().getAttribute("aria-disabled")).toBe("true");
-    expect(document.getElementById(credentialsSwitch().getAttribute("aria-describedby")!)?.textContent).toBe(
-      en["settingsIO.credentialsWaiting"]
-    );
+    expect(document.getElementById(credentialsSwitch().getAttribute("aria-describedby")!)?.textContent).toBe(setPassword);
     fireEvent.click(credentialsSwitch());
     expect(onCredentials).not.toHaveBeenCalled();
   });
 
-  it("names the page that sets one", async () => {
+  it("names the card that sets one", async () => {
     await show({ password: false });
-    expect(document.querySelector(".glim-backup-guard-line")?.textContent).toBe(en["settingsIO.credentialsWaiting"]);
+    expect(document.querySelector(".glim-backup-guard-line")?.textContent).toBe(setPassword);
   });
 });
 

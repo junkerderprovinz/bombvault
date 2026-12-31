@@ -3367,8 +3367,6 @@ const sk: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Automatické zálohy",
   "settingsCopies.failed": "Poslednú zálohu sa nepodarilo zapísať: {error}. BombVault to skúsi znova o hodinu.",
-  "settingsIO.guarded": "Chránené tvojím heslom",
-  "settingsIO.credentialsWaiting": "Prihlasovacie údaje zostávajú vonku, kým v časti Zabezpečenie nenastavíš heslo.",
   "settingsIO.ageKeys": "Tvoje vlastné kľúče age",
   "settingsIO.ageKeysLine": "Otvárajú exporty kontajnerov, VM a Flash aj tvoju súpravu na obnovenie.",
   "settingsIO.ageKeysRemove": "Nové exporty tieto kľúče neotvoria a súprava na obnovenie už nebude šifrovaná.",

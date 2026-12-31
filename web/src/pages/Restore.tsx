@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
+import { TextButton } from "@glimstone/react/TextButton";
 
 import { BarButton, BulkBar } from "../components/backups/BulkBar";
 import { EntryGlyph, KIND_LABEL, KindGlyph, entryName, kindHue } from "../components/backups/kinds";
@@ -535,14 +536,12 @@ function DesktopRestore() {
         </>
       )}
 
-      <button
-        type="button"
+      <TextButton
         data-emergency-link
+        label={t("desktop.emergencyLink")}
         onClick={() => setParams({ emergency: "access" }, { replace: true })}
-        className="self-start rounded-control text-start text-sm text-stone-textSub underline decoration-stone-border underline-offset-4 transition-colors hover:text-stone-text hover:decoration-current"
-      >
-        {t("desktop.emergencyLink")}
-      </button>
+        className="self-start text-start"
+      />
     </div>
   );
 }

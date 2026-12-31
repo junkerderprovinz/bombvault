@@ -2905,8 +2905,6 @@ const ro: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Copii automate",
   "settingsCopies.failed": "Ultima copie nu a putut fi scrisă: {error}. BombVault încearcă din nou peste o oră.",
-  "settingsIO.guarded": "Protejat cu parola ta",
-  "settingsIO.credentialsWaiting": "Datele de autentificare rămân pe dinafară până setezi o parolă la Securitate.",
   "settingsIO.ageKeys": "Cheile tale age",
   "settingsIO.ageKeysLine": "Ele deschid exporturile de containere, VM-uri și Flash și kitul tău de recuperare.",
   "settingsIO.ageKeysRemove": "Aceste chei nu vor deschide exporturile noi, iar kitul de recuperare nu va mai fi criptat.",

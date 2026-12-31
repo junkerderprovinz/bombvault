@@ -2906,8 +2906,6 @@ const he: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "גיבויים אוטומטיים",
   "settingsCopies.failed": "לא ניתן היה לכתוב את הגיבוי האחרון: {error}. BombVault ינסה שוב בעוד שעה.",
-  "settingsIO.guarded": "מוגן בסיסמה שלך",
-  "settingsIO.credentialsWaiting": "פרטי ההתחברות נשארים בחוץ עד שתוגדר סיסמה תחת אבטחה.",
   "settingsIO.ageKeys": "מפתחות age משלך",
   "settingsIO.ageKeysLine": "הם פותחים את הייצוא של קונטיינרים, מכונות וירטואליות ו-flash ואת ערכת השחזור.",
   "settingsIO.ageKeysRemove": "המפתחות האלה לא יפתחו קובצי ייצוא חדשים, וערכת השחזור כבר לא תהיה מוצפנת.",

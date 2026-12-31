@@ -5,14 +5,14 @@
 // It is written by hand, because cards take their strings through helpers and
 // from other files. searchIndex.test.ts checks every card title a page draws
 // against it, page by page.
-import { componentText, withApp } from "@glimstone/core";
+import { componentText, fill, withApp } from "@glimstone/core";
 import type { TranslationKey } from "../../lib/i18n";
 import type { SettingsPageId } from "./settingsPages";
 
 /** The words GlimStone's cards show in the reader's language, which
  *  BombVault's own language files do not hold. */
 export function kitWords(lang: string) {
-  const { signInSwitch, encryptionCard } = componentText(lang);
+  const { signInSwitch, encryptionCard, autoBackupCard } = componentText(lang);
   return {
     "kit.signIn": signInSwitch.title,
     "kit.requireSignIn": signInSwitch.label,
@@ -20,7 +20,9 @@ export function kitWords(lang: string) {
     "kit.encryption": encryptionCard.title,
     "kit.encryptionHint": withApp(encryptionCard.hint, "BombVault"),
     "kit.recoveryCodes": encryptionCard.codes,
-    "kit.recoveryCodesHint": encryptionCard.codesHint,
+    "kit.recoveryCodesHint": encryptionCard.codesHintAll,
+    "kit.copiesLocked": autoBackupCard.guarded,
+    "kit.copiesLockedHint": fill(autoBackupCard.openHint, { place: autoBackupCard.passwordPlace }),
   };
 }
 
@@ -538,7 +540,7 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
         { key: "settingsIO.exportButton" },
         { key: "settingsIO.importButton" },
         { key: "settingsTransfer.passwordOpen" },
-        { key: "settingsIO.guarded", hint: "settingsIO.credentialsWaiting" },
+        { key: "kit.copiesLocked", hint: "kit.copiesLockedHint" },
         { key: "settingsIO.previewCredentials" },
       ],
     },

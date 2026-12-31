@@ -2904,8 +2904,6 @@ const es: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Copias automáticas",
   "settingsCopies.failed": "No se pudo escribir la última copia: {error}. BombVault lo intentará de nuevo dentro de una hora.",
-  "settingsIO.guarded": "Protegido con tu contraseña",
-  "settingsIO.credentialsWaiting": "Las credenciales se quedan fuera hasta que establezcas una contraseña en Seguridad.",
   "settingsIO.ageKeys": "Tus propias claves age",
   "settingsIO.ageKeysLine": "Abren tus exportaciones de contenedores, VM y flash y tu kit de recuperación.",
   "settingsIO.ageKeysRemove": "Estas claves no abrirán las exportaciones nuevas y el kit de recuperación dejará de estar cifrado.",

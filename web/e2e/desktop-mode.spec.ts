@@ -8,6 +8,7 @@
 // DESKTOP_SHOTS=<folder> also writes a picture of each page:
 //
 //   DESKTOP_SHOTS=../shots npx playwright test desktop-mode --project=desktop-1280
+import { componentText } from "@glimstone/core";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -111,7 +112,7 @@ test("the settings of a computer export without a question and a locked file imp
   const card = page.locator(`[data-search-card="${t("settingsCopies.title")}"]`);
   await expect(card).toBeVisible();
   const band = card.locator(".glim-backup-guard");
-  await expect(band.getByText(t("settingsIO.guarded"))).toBeVisible();
+  await expect(band.getByText(componentText("en").autoBackupCard.guarded)).toBeVisible();
   await expect(band.getByRole("switch")).toBeChecked();
 
   const locked = ["-----BEGIN AGE ENCRYPTED FILE-----", "YWdl", "-----END AGE ENCRYPTED FILE-----", ""].join("\n");

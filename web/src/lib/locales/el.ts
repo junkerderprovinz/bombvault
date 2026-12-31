@@ -2906,8 +2906,6 @@ const el: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Αυτόματα αντίγραφα",
   "settingsCopies.failed": "Το τελευταίο αντίγραφο δεν μπόρεσε να γραφτεί: {error}. Το BombVault θα ξαναδοκιμάσει σε μία ώρα.",
-  "settingsIO.guarded": "Προστατεύεται με τον κωδικό σου",
-  "settingsIO.credentialsWaiting": "Τα στοιχεία σύνδεσης μένουν έξω μέχρι να ορίσεις κωδικό στην Ασφάλεια.",
   "settingsIO.ageKeys": "Τα δικά σου κλειδιά age",
   "settingsIO.ageKeysLine": "Ανοίγουν τις εξαγωγές container, VM και flash και το κιτ ανάκτησης.",
   "settingsIO.ageKeysRemove": "Αυτά τα κλειδιά δεν θα ανοίγουν νέες εξαγωγές και το κιτ ανάκτησης δεν θα είναι πια κρυπτογραφημένο.",

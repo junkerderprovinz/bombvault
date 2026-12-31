@@ -2906,8 +2906,6 @@ const fi: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Automaattiset varmuuskopiot",
   "settingsCopies.failed": "Viimeisintä varmuuskopiota ei voitu kirjoittaa: {error}. BombVault yrittää uudelleen tunnin kuluttua.",
-  "settingsIO.guarded": "Suojattu salasanallasi",
-  "settingsIO.credentialsWaiting": "Kirjautumistiedot jäävät pois, kunnes asetat salasanan kohdassa Turvallisuus.",
   "settingsIO.ageKeys": "Omat age-avaimesi",
   "settingsIO.ageKeysLine": "Ne avaavat konttien, virtuaalikoneiden ja flashin viennit sekä palautuspakettisi.",
   "settingsIO.ageKeysRemove": "Nämä avaimet eivät avaa uusia vientejä, eikä palautuspaketti ole enää salattu.",

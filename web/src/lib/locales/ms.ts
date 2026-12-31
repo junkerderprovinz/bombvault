@@ -3367,8 +3367,6 @@ const ms: Partial<Translations> = {
   // Export / import settings
   "settingsCopies.title": "Sandaran automatik",
   "settingsCopies.failed": "Sandaran terakhir tidak dapat ditulis: {error}. BombVault akan cuba lagi dalam masa sejam.",
-  "settingsIO.guarded": "Dilindungi kata laluan anda",
-  "settingsIO.credentialsWaiting": "Kelayakan kekal di luar sehingga anda menetapkan kata laluan di bawah Keselamatan.",
   "settingsIO.ageKeys": "Kunci age anda sendiri",
   "settingsIO.ageKeysLine": "Kunci ini membuka eksport kontena, VM dan Flash serta kit pemulihan anda.",
   "settingsIO.ageKeysRemove": "Kunci ini tidak akan membuka eksport baharu, dan kit pemulihan tidak lagi disulitkan.",

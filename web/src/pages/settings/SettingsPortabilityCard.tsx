@@ -93,19 +93,7 @@ export function SettingsPortabilityCard({
 }) {
   const { lang } = useT();
   const words = useMemo(() => componentText(lang).passwordField, [lang]);
-  const text = useMemo(() => {
-    const own = componentText(lang).autoBackupCard;
-    const waiting = t("settingsIO.credentialsWaiting");
-    return {
-      ...own,
-      title: t("settingsCopies.title"),
-      sealed: t("settingsIO.guarded"),
-      sealedHint: credentials ? own.carried : own.leftOut,
-      unlocked: own.open,
-      unlockedHint: waiting,
-      credentialsUnlocked: waiting,
-    };
-  }, [t, lang, credentials]);
+  const text = useMemo(() => ({ ...componentText(lang).autoBackupCard, title: t("settingsCopies.title") }), [t, lang]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const locked = useExportLocked();
@@ -244,7 +232,7 @@ export function SettingsPortabilityCard({
       <AutoBackupCard
         value={plan}
         onChange={onPlan}
-        sealed={locked !== false}
+        locked={locked !== false}
         credentials={credentials}
         onCredentials={onCredentials}
         latest={copies?.files[0] ? new Date(copies.files[0].made) : null}

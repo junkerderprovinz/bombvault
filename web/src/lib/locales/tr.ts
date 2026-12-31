@@ -2906,8 +2906,6 @@ const tr: Partial<Translations> = {
   // Export / import settings (portable config file)
   "settingsCopies.title": "Otomatik yedekler",
   "settingsCopies.failed": "Son yedek yazılamadı: {error}. BombVault bir saat sonra yeniden dener.",
-  "settingsIO.guarded": "Parolanla korunuyor",
-  "settingsIO.credentialsWaiting": "Güvenlik altında bir parola belirleyene kadar giriş bilgileri dışarıda kalır.",
   "settingsIO.ageKeys": "Kendi age anahtarların",
   "settingsIO.ageKeysLine": "Konteyner, VM ve flash dışa aktarmalarını ve kurtarma kitini açarlar.",
   "settingsIO.ageKeysRemove": "Bu anahtarlar yeni dışa aktarmaları açmaz ve kurtarma kiti artık şifrelenmez.",
