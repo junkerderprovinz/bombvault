@@ -4519,6 +4519,12 @@ INSERT OR IGNORE INTO android_settings (id) VALUES (1);`,
 ALTER TABLE android_runs ADD COLUMN error_item TEXT NOT NULL DEFAULT '';
 ALTER TABLE android_runs ADD COLUMN error_count INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		version:          androidChecksMigration + 2,
+		name:             "file_sets_program",
+		alreadySatisfied: columnPresent("file_sets", "program"),
+		sql:              `ALTER TABLE file_sets ADD COLUMN program TEXT NOT NULL DEFAULT '';`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

@@ -123,8 +123,12 @@ func restoreFileSet(tx *sql.Tx, fs FileSet) error {
 		}
 		selected = new(string(b))
 	}
-	_, err = tx.Exec(`INSERT INTO file_sets (id, name, path, excludes, max_file_size, enabled, schedule_cadence, selected_paths, repo, repo_chosen, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
-		fs.ID, fs.Name, fs.Path, string(excludes), fs.MaxFileSize, boolInt(fs.Enabled), fs.ScheduleCadence, selected, fs.Repo, fs.RepoChosen, fs.CreatedAt)
+	program, err := fs.Program.column()
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(`INSERT INTO file_sets (id, name, path, excludes, max_file_size, enabled, schedule_cadence, selected_paths, repo, repo_chosen, program, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+		fs.ID, fs.Name, fs.Path, string(excludes), fs.MaxFileSize, boolInt(fs.Enabled), fs.ScheduleCadence, selected, fs.Repo, fs.RepoChosen, program, fs.CreatedAt)
 	return err
 }
