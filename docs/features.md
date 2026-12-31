@@ -39,6 +39,7 @@ What BombVault does, with a link to each page.
 
 - [Overview](overview.md) with everything that needs you
 - [Anomalies](anomalies.md) that point to ransomware or lost data
+- A check of the [SQLite files](anomalies.md#sqlite) in your backups, which reports a damaged one while a good backup still exists
 - [Restore checks and start tests](entry.md#verify-tab)
 - [Notifications](notifications.md) to ten kinds of channels
 - [API](api.md), [Home Assistant](home-assistant.md), Prometheus and [MCP](mcp.md)
