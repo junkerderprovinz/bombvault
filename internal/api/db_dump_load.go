@@ -18,8 +18,8 @@ type loadFile struct{ dir, name string }
 // loadFileOf picks that file from what the running server reported. With
 // append-only on, the server reads the append-only file and ignores the
 // snapshot beside it, and it takes a snapshot under that name as well. Without
-// it the append-only file is never read. ok is false when the server keeps its
-// data outside the data folder.
+// it the append-only file is never read. ok is false when that file would lie
+// outside the data folder.
 func loadFileOf(e dbdump.Engine, settings map[string]string) (f loadFile, ok bool) {
 	root := e.DataDirs(nil)[0]
 	dir := root
@@ -36,6 +36,11 @@ func loadFileOf(e dbdump.Engine, settings map[string]string) (f loadFile, ok boo
 	}
 	if settings[key] != "" {
 		name = settings[key]
+	}
+	// The name comes from inside the container, and the file is written on the
+	// host.
+	if name != filepath.Base(name) || name == "." || name == ".." {
+		return loadFile{}, false
 	}
 	return loadFile{dir: strings.TrimSuffix(rel, "/"), name: name}, true
 }

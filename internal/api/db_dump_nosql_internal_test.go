@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/dbdump"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -246,5 +247,18 @@ func TestDumpProbeTagsCountWhatTheServerHolds(t *testing.T) {
 	tags := dumpAdapter(&dumpFakeEngine{}, dock).probeTags(context.Background(), "redis")
 	if !slices.Contains(tags, "dbitems:7") {
 		t.Errorf("tags = %q, want dbitems:7", tags)
+	}
+}
+
+func TestALoadFileStaysInTheDataFolder(t *testing.T) {
+	for _, name := range []string{"../dump.rdb", "/etc/cron.d/dump", "sub/dump.rdb", "..", "."} {
+		for _, settings := range []map[string]string{
+			{"dir": "/data", "dbfilename": name},
+			{"dir": "/data", "aof": "1", "appendfilename": name},
+		} {
+			if f, ok := loadFileOf(dbdump.EngineRedis, settings); ok {
+				t.Errorf("settings %v: took %+v", settings, f)
+			}
+		}
 	}
 }
