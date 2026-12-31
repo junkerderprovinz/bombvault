@@ -69,7 +69,18 @@ Du brauchst restic, das Programm hinter den Sicherungen, und das [Recovery-Kit](
 
     Hat die MongoDB kein Passwort, lässt du `-u`, `-p` und `--authenticationDatabase` weg.
 
-Für Redis und Valkey gibt es keinen Importbefehl. Stoppe den Container, leg die Datei als `dump.rdb` in den leeren Datenordner und starte den Container. Ist `appendonly` an, nennst du die Datei stattdessen `appendonly.aof`.
+Für Redis und Valkey gibt es keinen Importbefehl. Sie lesen beim Start eine Datei aus dem Datenordner, und welche das ist, hängt von der Einstellung `appendonly` ab:
+
+1. Frag den laufenden Container, ob `appendonly` an ist. Die Antwort ist `yes` oder `no`. Die zweite Zeile ist für einen Server mit Passwort und fragt dich danach. Bei Valkey schreibst du `valkey-cli` statt `redis-cli`.
+
+    ```sh
+    docker exec <container> redis-cli config get appendonly
+    docker exec -it <container> redis-cli --askpass config get appendonly
+    ```
+
+2. Stoppe den Container und verschieb alles aus seinem Datenordner in einen anderen Ordner, außer Konfigurations- und Kontendateien (`.conf`, `.acl`). Bleiben alte Daten liegen, etwa der Ordner `appendonlydir`, lädt der Server vielleicht die statt deines Dumps.
+3. Kopiere die `.rdb`-Datei in den Datenordner. Nenn sie `dump.rdb`, wenn die Antwort `no` war, und `appendonly.aof`, wenn sie `yes` war. Es ist beide Male dieselbe Datei. Ist `appendonly` an, sucht der Server nur nach diesem Namen und liest darunter auch eine `.rdb`-Datei.
+4. Starte den Container.
 
 Bei PostgreSQL ist die Meldung `role ... already exists` harmlos.
 

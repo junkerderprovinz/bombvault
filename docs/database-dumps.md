@@ -69,7 +69,18 @@ You need restic, the program behind the backups, and the [recovery kit](recovery
 
     A MongoDB without a password takes the line without `-u`, `-p` and `--authenticationDatabase`.
 
-Redis and Valkey have no import command. Stop the container, put the file into the empty data folder as `dump.rdb` and start the container. If `appendonly` is on, name the file `appendonly.aof` instead.
+Redis and Valkey have no import command. They read a file from the data folder when they start, and the setting `appendonly` decides which one:
+
+1. Ask the running container whether `appendonly` is on. The answer is `yes` or `no`. The second line is for a server with a password and asks you for it. For Valkey, write `valkey-cli` instead of `redis-cli`.
+
+    ```sh
+    docker exec <container> redis-cli config get appendonly
+    docker exec -it <container> redis-cli --askpass config get appendonly
+    ```
+
+2. Stop the container and move everything in its data folder to another folder, except config and account files (`.conf`, `.acl`). If old data stays there, such as the folder `appendonlydir`, the server can load that instead of your dump.
+3. Copy the `.rdb` file into the data folder. Name it `dump.rdb` if the answer was `no`, and `appendonly.aof` if it was `yes`. It is the same file either way. With `appendonly` on, the server looks only for that name and reads an `.rdb` file under it too.
+4. Start the container.
 
 On PostgreSQL, the message `role ... already exists` is harmless.
 

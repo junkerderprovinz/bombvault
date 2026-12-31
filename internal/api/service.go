@@ -21170,10 +21170,21 @@ Valkey. The commands below name the .sql file, so put your extension in.
        MongoDB (leave out -u, -p and --authenticationDatabase without a password):
          docker exec -i <container> sh -c 'exec mongorestore --archive -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin' < <container>.archive
 
-   Redis and Valkey read their file when they start, so there is nothing to run.
-   Stop the container, empty its data folder, copy the file there as dump.rdb and
-   start it. With "appendonly yes" name it appendonly.aof instead: the server then
-   ignores dump.rdb.
+   Redis and Valkey have no import command. They read a file from the data
+   folder when they start, and the setting appendonly decides which one. Ask the
+   running container for it. The answer is yes or no. The second command is for
+   a server with a password and asks for it. For Valkey write valkey-cli:
+
+         docker exec <container> redis-cli config get appendonly
+         docker exec -it <container> redis-cli --askpass config get appendonly
+
+   Stop the container and move everything in its data folder to another folder,
+   except .conf and .acl files. If old data stays there, such as the folder
+   appendonlydir, the server can load that instead of the dump. Then copy the
+   dump into the data folder and start the container. Name the copy dump.rdb if
+   the answer was no, and appendonly.aof if it was yes. It is the same file
+   either way: with appendonly on, the server looks only for that name and reads
+   an .rdb file under it too.
 
    A dump taken with an app user instead of root (it holds one database) is
    imported the same way with that user and its password variable.
