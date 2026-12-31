@@ -206,6 +206,11 @@
     <string name="ui_unpair">Отменить сопряжение</string>
     <string name="ui_unpair_ask">Точно отменить?</string>
     <string name="ui_unpaired">Сопряжение с %1$s отменено</string>
+    <string name="ui_plan_switch">Может менять расписание и выбор</string>
+    <string name="ui_plan_switch_tip">Тогда этот сервер видит твои приложения и папки и может задать, когда телефон делает копии и что в них входит. Менять пароли и ключи или удалять копии он не может.</string>
+    <string name="ui_plan_taken">Последнее изменение оттуда: %1$s</string>
+    <string name="ui_plan_changed">Изменение оттуда пропущено, потому что раньше что-то изменили здесь (%1$s).</string>
+    <string name="ui_plan_refused">Изменение оттуда не подошло этому телефону и пропущено (%1$s).</string>
     <string name="ui_server_none_sub">Сопряги телефон с BombVault на своём сервере или NAS, и ты будешь управлять им отсюда.</string>
     <string name="ui_pair_intro">Введи двенадцать слов своего экземпляра или отсканируй его QR-код. И то и другое есть в BombVault на твоём сервере или NAS в разделе Настройки, Сопряжение.</string>
     <string name="ui_pair_phrase">Фраза сопряжения</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Сообщает, когда копия по расписанию запаздывает больше чем на два дня.</string>
     <string name="ui_notice_damaged_tip">Сообщает, когда проверка находит повреждённые копии.</string>
     <string name="ui_notice_comeback_tip">Сообщает, когда ты устанавливаешь приложение, данные которого ещё есть у BombVault.</string>
+    <string name="ui_notice_changed_tip">Тихо сообщает, когда связанный сервер меняет расписание или то, что попадает в копию.</string>
     <string name="ui_look_quiet">Тихие уведомления</string>
     <string name="ui_look_quiet_tip">Скрывает сообщения об успехе, например подтверждения сохранения и копирования. Ошибки и всё остальное, что требует тебя, по-прежнему показываются.</string>
     <string name="ui_look_hidden">Скрытые подсказки</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Оптимизация батареи может остановить копирование ночью</string>
     <string name="ui_need_storage">Место хранения почти заполнено</string>
     <string name="ui_need_card">Карты или флешки с твоими копиями нет в телефоне</string>
+    <string name="ui_need_allow">Ещё нужно твоё разрешение: %1$s</string>
     <string name="ui_stor_full">Заполнено на %1$d процентов, осталось %2$s</string>
     <string name="ui_clean">Освободить место</string>
     <string name="ui_clean_tip">Нажми на копии, которые можно удалить. Защищённые копии и самая новая всегда остаются.</string>

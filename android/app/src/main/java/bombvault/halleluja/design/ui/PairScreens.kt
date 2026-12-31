@@ -14,7 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.R
+import bombvault.halleluja.design.Server
 import bombvault.halleluja.design.model.PhraseFields
+import bombvault.halleluja.design.model.Refusal
 import bombvault.halleluja.design.model.ServerUi
 import bombvault.halleluja.design.model.report
 import io.github.junkerderprovinz.glimstone.GlimBadge
@@ -46,9 +48,25 @@ fun ServersPage(c: AppController, host: HostState) = SubPage(c, stringResource(R
                 ReachBadge(c.serverUi(server))
                 AskBtn(stringResource(R.string.ui_unpair), GlimGlyphs.unlink, stringResource(R.string.ui_unpair_ask), { c.unpair(server) }, lone = true)
             }
+            PlanRow(c, host, server)
         }
     }
     CardActions { Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true) }
+}
+
+/** Lets [server] change the schedule and the selection of this phone, where it knows how to. */
+@Composable
+private fun PlanRow(c: AppController, host: HostState, server: Server) {
+    val on = server.id in host.planners
+    if (!c.phoneMode || !on && c.serverUi(server).report?.changesPhones != true) return
+    SwitchRow(stringResource(R.string.ui_plan_switch), on, { c.letPlan(server, it) }, stringResource(R.string.ui_plan_switch_tip))
+    val last = host.planners[server.id] ?: return
+    val text = when (last.refused) {
+        null -> R.string.ui_plan_taken
+        Refusal.Changed -> R.string.ui_plan_changed
+        else -> R.string.ui_plan_refused
+    }
+    GlimText(stringResource(text, whenInText(last.at)), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
 }
 
 /** Whether a server answered, or nothing while it is still being asked. */

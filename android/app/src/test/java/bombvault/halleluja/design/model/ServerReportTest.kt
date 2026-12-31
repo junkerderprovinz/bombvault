@@ -1,7 +1,9 @@
 package bombvault.halleluja.design.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -42,6 +44,14 @@ class ServerReportTest {
     fun aServerThatBacksUpNothingCountsNothing() {
         assertNull(ServerReport(50, activity, status = status(true to "", false to "green")).shielded)
         assertNull(ServerReport(50, activity).shielded)
+    }
+
+    @Test
+    fun onlyAServerThatNamesTheFeatureChangesPhones() {
+        val able = """{"ok":true,"capabilities":["pairing","phone-plan"],"domains":[]}"""
+        assertTrue(ServerReport(50, activity, status = able).changesPhones)
+        assertFalse(ServerReport(50, activity, status = status(true to "green")).changesPhones)
+        assertFalse(ServerReport(50, activity).changesPhones)
     }
 
     @Test

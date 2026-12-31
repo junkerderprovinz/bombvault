@@ -206,6 +206,11 @@
     <string name="ui_unpair">Pura pariliitos</string>
     <string name="ui_unpair_ask">Puretaanko varmasti?</string>
     <string name="ui_unpaired">Pariliitos purettu: %1$s</string>
+    <string name="ui_plan_switch">Saa muuttaa aikataulua ja valintaa</string>
+    <string name="ui_plan_switch_tip">Tämä palvelin näkee silloin sovelluksesi ja kansiosi ja voi määrittää, milloin puhelimesi varmuuskopioi ja mitä mukaan tulee. Se ei voi muuttaa salasanoja tai avaimia eikä poistaa varmuuskopioita.</string>
+    <string name="ui_plan_taken">Viimeksi muutettu sieltä: %1$s</string>
+    <string name="ui_plan_changed">Sieltä tullut muutos jäi pois, koska muutit täällä jotain ensin (%1$s).</string>
+    <string name="ui_plan_refused">Sieltä tullut muutos ei sopinut tähän puhelimeen ja jäi pois (%1$s).</string>
     <string name="ui_server_none_sub">Pariuta puhelin palvelimesi tai NAS:si BombVaultiin, niin ohjaat sitä täältä.</string>
     <string name="ui_pair_intro">Anna instanssisi kaksitoista sanaa tai skannaa sen QR-koodi. Löydät molemmat palvelimesi tai NAS:si BombVaultista kohdasta Asetukset, Pariliitos.</string>
     <string name="ui_pair_phrase">Pariliitoksen lause</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Kertoo, kun ajastettu varmuuskopio on yli kaksi päivää myöhässä.</string>
     <string name="ui_notice_damaged_tip">Kertoo, kun tarkistus löytää vioittuneita varmuuskopioita.</string>
     <string name="ui_notice_comeback_tip">Kertoo, kun asennat sovelluksen, jonka tiedot ovat yhä BombVaultissa.</string>
+    <string name="ui_notice_changed_tip">Kertoo hiljaa, kun paritettu palvelin muuttaa aikataulua tai varmuuskopioitavaa sisältöä.</string>
     <string name="ui_look_quiet">Hiljaiset ilmoitukset</string>
     <string name="ui_look_quiet_tip">Piilottaa onnistumisilmoitukset, kuten tallennus- ja kopiointivahvistukset. Virheet ja kaikki muu, mikä tarvitsee sinua, näkyvät edelleen.</string>
     <string name="ui_look_hidden">Piilotetut huomautukset</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Akun optimointi voi pysäyttää varmuuskopioinnin yöllä</string>
     <string name="ui_need_storage">Tallennuspaikka on melkein täynnä</string>
     <string name="ui_need_card">Kortti tai muistitikku, jolla varmuuskopiosi ovat, ei ole puhelimessa</string>
+    <string name="ui_need_allow">Tarvitsee vielä lupasi: %1$s</string>
     <string name="ui_stor_full">%1$d prosenttia täynnä, vapaana %2$s</string>
     <string name="ui_clean">Tee tilaa</string>
     <string name="ui_clean_tip">Napauta varmuuskopioita, jotka voivat mennä. Suojatut varmuuskopiot ja uusin säilyvät aina.</string>

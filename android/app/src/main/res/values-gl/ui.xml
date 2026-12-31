@@ -206,6 +206,11 @@
     <string name="ui_unpair">Desemparellar</string>
     <string name="ui_unpair_ask">Desemparellar de verdade?</string>
     <string name="ui_unpaired">%1$s está desemparellado</string>
+    <string name="ui_plan_switch">Pode cambiar horario e selección</string>
+    <string name="ui_plan_switch_tip">Este servidor ve entón as túas apps e cartafoles e pode escoller cando fai copias o teu teléfono e que inclúen. Non pode cambiar contrasinais nin claves, nin borrar copias.</string>
+    <string name="ui_plan_taken">Último cambio desde alí: %1$s</string>
+    <string name="ui_plan_changed">Un cambio desde alí quedou fóra porque antes cambiaches algo aquí (%1$s).</string>
+    <string name="ui_plan_refused">Un cambio desde alí non encaixaba con este teléfono e quedou fóra (%1$s).</string>
     <string name="ui_server_none_sub">Emparella o móbil con BombVault no teu servidor ou NAS e contrólalo desde aquí.</string>
     <string name="ui_pair_intro">Introduce as doce palabras da túa instancia ou escanea o seu código QR. Atoparás as dúas cousas en BombVault no teu servidor ou NAS, en Configuración, Emparellamento.</string>
     <string name="ui_pair_phrase">Frase de emparellamento</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Avísate cando unha copia programada leva máis de dous días de atraso.</string>
     <string name="ui_notice_damaged_tip">Avísate cando unha comprobación atopa copias danadas.</string>
     <string name="ui_notice_comeback_tip">Avísate cando instalas unha app da que BombVault aínda ten datos.</string>
+    <string name="ui_notice_changed_tip">Avísate sen ruído cando un servidor emparellado cambia o horario ou o que se copia.</string>
     <string name="ui_look_quiet">Notificacións discretas</string>
     <string name="ui_look_quiet_tip">Oculta os avisos de éxito, como as confirmacións de gardado e copia. Os erros, e calquera outra cousa que te precise, seguen aparecendo.</string>
     <string name="ui_look_hidden">Avisos agochados</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">A optimización da batería pode deter a copia pola noite</string>
     <string name="ui_need_storage">O lugar de almacenamento está case cheo</string>
     <string name="ui_need_card">A tarxeta ou o pendrive coas túas copias non está no teléfono</string>
+    <string name="ui_need_allow">Aínda necesita o teu permiso: %1$s</string>
     <string name="ui_stor_full">%1$d por cento cheo, quedan %2$s</string>
     <string name="ui_clean">Facer sitio</string>
     <string name="ui_clean_tip">Toca as copias que poden marchar. As copias protexidas e a máis recente quedan sempre.</string>

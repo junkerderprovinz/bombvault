@@ -108,6 +108,9 @@ internal class DeviceConditions(private val context: Context) {
         ShizukuAccess.unlisten(shizukuChanged)
     }
 
+    /** Whether the phone charges on a Wi-Fi without a data limit. */
+    val plugged: Boolean get() = read().let { it.charging && it.unmetered }
+
     fun write() {
         runCatching { writeConditions(Apps.folder(context), read()) }
     }

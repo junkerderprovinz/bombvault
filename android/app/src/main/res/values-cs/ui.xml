@@ -206,6 +206,11 @@
     <string name="ui_unpair">Odpárovat</string>
     <string name="ui_unpair_ask">Opravdu odpárovat?</string>
     <string name="ui_unpaired">Odpárováno: %1$s</string>
+    <string name="ui_plan_switch">Smí měnit plán a výběr</string>
+    <string name="ui_plan_switch_tip">Tento server pak vidí tvoje aplikace a složky a může nastavit, kdy telefon zálohuje a co do zálohy patří. Nemůže měnit hesla ani klíče a nemůže mazat zálohy.</string>
+    <string name="ui_plan_taken">Naposledy změněno odtamtud: %1$s</string>
+    <string name="ui_plan_changed">Změna odtamtud se nepoužila, protože jsi tu něco změnil dřív (%1$s).</string>
+    <string name="ui_plan_refused">Změna odtamtud se k tomuto telefonu nehodila a nepoužila se (%1$s).</string>
     <string name="ui_server_none_sub">Spáruj telefon s BombVault na svém serveru nebo NAS a ovládej ho odsud.</string>
     <string name="ui_pair_intro">Zadej dvanáct slov své instance nebo naskenuj její QR kód. Obojí najdeš v BombVault na svém serveru nebo NAS v Nastavení, Párování.</string>
     <string name="ui_pair_phrase">Párovací fráze</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Dá ti vědět, když má plánovaná záloha víc než dva dny zpoždění.</string>
     <string name="ui_notice_damaged_tip">Dá ti vědět, když kontrola najde poškozené zálohy.</string>
     <string name="ui_notice_comeback_tip">Dá ti vědět, když nainstaluješ aplikaci, jejíž data BombVault pořád má.</string>
+    <string name="ui_notice_changed_tip">Potichu ti dá vědět, když spárovaný server změní plán nebo to, co se zálohuje.</string>
     <string name="ui_look_quiet">Tichá oznámení</string>
     <string name="ui_look_quiet_tip">Skryje hlášení o úspěchu, třeba potvrzení uložení a kopírování. Chyby a všechno ostatní, co tě potřebuje, se dál zobrazí.</string>
     <string name="ui_look_hidden">Skrytá upozornění</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Optimalizace baterie může v noci zastavit zálohu</string>
     <string name="ui_need_storage">Místo uložení je skoro plné</string>
     <string name="ui_need_card">Karta nebo flashka s tvými zálohami není v telefonu</string>
+    <string name="ui_need_allow">Ještě potřebuje tvoje povolení: %1$s</string>
     <string name="ui_stor_full">Zaplněno z %1$d procent, zbývá %2$s</string>
     <string name="ui_clean">Uvolnit místo</string>
     <string name="ui_clean_tip">Ťukni na zálohy, které můžou pryč. Chráněné zálohy a ta nejnovější vždy zůstanou.</string>

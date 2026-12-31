@@ -206,6 +206,11 @@
     <string name="ui_unpair">解除</string>
     <string name="ui_unpair_ask">本当に解除しますか？</string>
     <string name="ui_unpaired">%1$sのペアリングを解除しました</string>
+    <string name="ui_plan_switch">スケジュールと選択の変更を許可</string>
+    <string name="ui_plan_switch_tip">このサーバーはアプリとフォルダーを確認でき、スマホがいつバックアップし、何を含めるかを設定できます。パスワードや鍵の変更、バックアップの削除はできません。</string>
+    <string name="ui_plan_taken">そこからの最後の変更：%1$s</string>
+    <string name="ui_plan_changed">先にここで変更があったため、そこからの変更は見送られました（%1$s）。</string>
+    <string name="ui_plan_refused">そこからの変更はこのスマホに合わず、見送られました（%1$s）。</string>
     <string name="ui_server_none_sub">サーバーやNASのBombVaultとスマホをペアリングすると、ここから操作できます。</string>
     <string name="ui_pair_intro">インスタンスの12個の単語を入力するか、QRコードをスキャンしてください。どちらもサーバーやNASのBombVaultの「設定、ペアリング」にあります。</string>
     <string name="ui_pair_phrase">ペアリングフレーズ</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">予定のバックアップが2日を超えて遅れたときにお知らせします。</string>
     <string name="ui_notice_damaged_tip">確認で壊れたバックアップが見つかったときにお知らせします。</string>
     <string name="ui_notice_comeback_tip">BombVaultにデータが残っているアプリをインストールしたときにお知らせします。</string>
+    <string name="ui_notice_changed_tip">ペアリングしたサーバーがスケジュールやバックアップの内容を変更したとき、静かにお知らせします。</string>
     <string name="ui_look_quiet">控えめな通知</string>
     <string name="ui_look_quiet_tip">保存やコピーの完了など、成功のお知らせを表示しません。エラーや対応が必要なことは、これまでどおり表示されます。</string>
     <string name="ui_look_hidden">非表示にしたお知らせ</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">バッテリーの最適化により、夜間のバックアップが止まることがあります</string>
     <string name="ui_need_storage">保存先がほぼいっぱいです</string>
     <string name="ui_need_card">バックアップのあるカードやUSBメモリが電話に入っていません</string>
+    <string name="ui_need_allow">まだあなたの許可が必要です：%1$s</string>
     <string name="ui_stor_full">%1$dパーセント使用、残り%2$s</string>
     <string name="ui_clean">空きを作る</string>
     <string name="ui_clean_tip">削除してよいバックアップをタップしてください。保護されたバックアップと最新のものは必ず残ります。</string>

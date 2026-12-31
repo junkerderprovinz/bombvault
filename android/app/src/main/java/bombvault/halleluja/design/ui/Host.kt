@@ -12,6 +12,7 @@ import bombvault.halleluja.design.model.ImportModel
 import bombvault.halleluja.design.model.MakerPage
 import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.PhoneRecord
+import bombvault.halleluja.design.model.PlanNote
 import bombvault.halleluja.design.model.Volume
 import kotlinx.coroutines.flow.StateFlow
 
@@ -36,6 +37,8 @@ data class Permission(val name: String, val granted: Boolean)
 data class HostState(
     val access: Access = Access(),
     val servers: List<Server> = emptyList(),
+    /** How the last change of each server went that may change the schedule and the selection, by its id, and null before the first. */
+    val planners: Map<String, PlanNote?> = emptyMap(),
     val group: Group = Group(),
     val camera: Boolean = false,
     /** The records Android lets the app read without root. */
@@ -137,6 +140,12 @@ interface Host {
 
     /** Posts [body] to a route of [server] through the group, and says how it answered. */
     suspend fun tell(server: Server, path: String, body: String): Answer
+
+    /** Lets [server] change the schedule and the selection, or ends that. */
+    fun letPlan(server: Server, on: Boolean)
+
+    /** Takes the plan to [server] and brings back what was changed there, if it may. */
+    suspend fun visitPlan(server: Server)
 
     fun link(url: String)
 

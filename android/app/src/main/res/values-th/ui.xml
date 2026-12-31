@@ -206,6 +206,11 @@
     <string name="ui_unpair">ยกเลิกการจับคู่</string>
     <string name="ui_unpair_ask">ยกเลิกการจับคู่จริงหรือ</string>
     <string name="ui_unpaired">ยกเลิกการจับคู่ %1$s แล้ว</string>
+    <string name="ui_plan_switch">เปลี่ยนตารางเวลาและรายการที่เลือกได้</string>
+    <string name="ui_plan_switch_tip">เซิร์ฟเวอร์นี้จะเห็นแอปและโฟลเดอร์ของคุณ และกำหนดได้ว่าโทรศัพท์จะสำรองข้อมูลเมื่อไรและมีอะไรบ้าง แต่เปลี่ยนรหัสผ่านหรือกุญแจไม่ได้ และลบข้อมูลสำรองไม่ได้</string>
+    <string name="ui_plan_taken">เปลี่ยนจากที่นั่นล่าสุด: %1$s</string>
+    <string name="ui_plan_changed">การเปลี่ยนแปลงจากที่นั่นถูกข้าม เพราะคุณเปลี่ยนบางอย่างที่นี่ก่อน (%1$s)</string>
+    <string name="ui_plan_refused">การเปลี่ยนแปลงจากที่นั่นไม่เหมาะกับโทรศัพท์เครื่องนี้จึงถูกข้าม (%1$s)</string>
     <string name="ui_server_none_sub">จับคู่โทรศัพท์กับ BombVault บนเซิร์ฟเวอร์หรือ NAS ของคุณ แล้วคุณจะควบคุมได้จากที่นี่</string>
     <string name="ui_pair_intro">ใส่คำสิบสองคำของอินสแตนซ์ หรือสแกนคิวอาร์โค้ดของอินสแตนซ์ คุณจะพบทั้งสองอย่างใน BombVault บนเซิร์ฟเวอร์หรือ NAS ของคุณที่การตั้งค่า, การจับคู่</string>
     <string name="ui_pair_phrase">วลีจับคู่</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">บอกให้รู้เมื่อการสำรองข้อมูลตามกำหนดช้าไปเกินสองวัน</string>
     <string name="ui_notice_damaged_tip">บอกให้รู้เมื่อการตรวจสอบพบข้อมูลสำรองที่เสียหาย</string>
     <string name="ui_notice_comeback_tip">บอกให้รู้เมื่อติดตั้งแอปที่ BombVault ยังมีข้อมูลอยู่</string>
+    <string name="ui_notice_changed_tip">แจ้งอย่างเงียบ ๆ เมื่อเซิร์ฟเวอร์ที่จับคู่ไว้เปลี่ยนตารางเวลาหรือสิ่งที่สำรอง</string>
     <string name="ui_look_quiet">การแจ้งเตือนแบบเงียบ</string>
     <string name="ui_look_quiet_tip">ซ่อนข้อความเมื่อทำสำเร็จ เช่น การยืนยันการบันทึกและคัดลอก ข้อผิดพลาดและสิ่งอื่นที่ต้องให้คุณจัดการยังคงแสดงอยู่</string>
     <string name="ui_look_hidden">ประกาศที่ซ่อนไว้</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">การเพิ่มประสิทธิภาพแบตเตอรี่อาจหยุดการสำรองข้อมูลตอนกลางคืน</string>
     <string name="ui_need_storage">ที่เก็บข้อมูลใกล้เต็มแล้ว</string>
     <string name="ui_need_card">การ์ดหรือแฟลชไดรฟ์ที่มีข้อมูลสำรองของคุณไม่ได้อยู่ในโทรศัพท์</string>
+    <string name="ui_need_allow">ยังต้องได้รับอนุญาตจากคุณ: %1$s</string>
     <string name="ui_stor_full">เต็ม %1$d เปอร์เซ็นต์ เหลือ %2$s</string>
     <string name="ui_clean">เพิ่มพื้นที่ว่าง</string>
     <string name="ui_clean_tip">แตะข้อมูลสำรองที่ลบได้ ข้อมูลสำรองที่ป้องกันไว้และอันล่าสุดจะอยู่เสมอ</string>

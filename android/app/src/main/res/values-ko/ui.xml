@@ -206,6 +206,11 @@
     <string name="ui_unpair">연결 해제</string>
     <string name="ui_unpair_ask">정말 해제할까요?</string>
     <string name="ui_unpaired">%1$s 페어링을 해제했어요</string>
+    <string name="ui_plan_switch">일정과 선택 변경 허용</string>
+    <string name="ui_plan_switch_tip">그러면 이 서버가 앱과 폴더를 보고, 휴대폰이 언제 백업하고 무엇을 담을지 정할 수 있어요. 비밀번호나 키를 바꾸거나 백업을 삭제할 수는 없어요.</string>
+    <string name="ui_plan_taken">그곳에서 마지막으로 변경: %1$s</string>
+    <string name="ui_plan_changed">여기서 먼저 바꾼 것이 있어서 그곳의 변경 사항은 적용되지 않았어요(%1$s).</string>
+    <string name="ui_plan_refused">그곳의 변경 사항이 이 휴대폰에 맞지 않아 적용되지 않았어요(%1$s).</string>
     <string name="ui_server_none_sub">휴대폰을 서버나 NAS의 BombVault와 페어링하면 여기서 제어할 수 있어요.</string>
     <string name="ui_pair_intro">인스턴스의 열두 단어를 입력하거나 QR 코드를 스캔해 주세요. 둘 다 서버나 NAS의 BombVault에서 설정, 페어링에 있어요.</string>
     <string name="ui_pair_phrase">페어링 문구</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">예정된 백업이 이틀 넘게 늦어지면 알려 드려요.</string>
     <string name="ui_notice_damaged_tip">검사에서 손상된 백업을 발견하면 알려 드려요.</string>
     <string name="ui_notice_comeback_tip">BombVault에 데이터가 남아 있는 앱을 설치하면 알려 드려요.</string>
+    <string name="ui_notice_changed_tip">페어링한 서버가 일정이나 백업할 내용을 바꾸면 조용히 알려 드려요.</string>
     <string name="ui_look_quiet">조용한 알림</string>
     <string name="ui_look_quiet_tip">저장이나 복사 확인 같은 성공 알림을 숨겨요. 오류와 내가 챙겨야 할 일은 계속 표시돼요.</string>
     <string name="ui_look_hidden">숨긴 안내</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">배터리 최적화 때문에 밤에 백업이 멈출 수 있어요</string>
     <string name="ui_need_storage">저장 위치가 거의 찼어요</string>
     <string name="ui_need_card">백업이 담긴 카드나 USB가 휴대폰에 없어요</string>
+    <string name="ui_need_allow">아직 권한이 필요해요: %1$s</string>
     <string name="ui_stor_full">%1$d퍼센트 사용 중, %2$s 남음</string>
     <string name="ui_clean">공간 확보</string>
     <string name="ui_clean_tip">지워도 되는 백업을 누르세요. 보호된 백업과 가장 최신 백업은 항상 남아요.</string>

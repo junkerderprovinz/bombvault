@@ -206,6 +206,11 @@
     <string name="ui_unpair">Atcelt pārošanu</string>
     <string name="ui_unpair_ask">Tiešām atcelt?</string>
     <string name="ui_unpaired">Pārošana atcelta: %1$s</string>
+    <string name="ui_plan_switch">Drīkst mainīt grafiku un izvēli</string>
+    <string name="ui_plan_switch_tip">Tad šis serveris redz tavas lietotnes un mapes un var iestatīt, kad tālrunis veido dublējumkopijas un kas tajās nonāk. Tas nevar mainīt paroles vai atslēgas un nevar dzēst dublējumkopijas.</string>
+    <string name="ui_plan_taken">Pēdējās izmaiņas no turienes: %1$s</string>
+    <string name="ui_plan_changed">Izmaiņas no turienes tika izlaistas, jo tu šeit kaut ko mainīji agrāk (%1$s).</string>
+    <string name="ui_plan_refused">Izmaiņas no turienes šim tālrunim nederēja un tika izlaistas (%1$s).</string>
     <string name="ui_server_none_sub">Sapāro tālruni ar BombVault savā serverī vai NAS, un vari to vadīt no šejienes.</string>
     <string name="ui_pair_intro">Ievadi savas instances divpadsmit vārdus vai noskenē tās QR kodu. Abus atradīsi BombVault savā serverī vai NAS sadaļā Iestatījumi, Pārošana.</string>
     <string name="ui_pair_phrase">Savienošanas frāze</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Paziņo, kad plānots dublējums kavējas vairāk nekā divas dienas.</string>
     <string name="ui_notice_damaged_tip">Paziņo, kad pārbaudē atrasti bojāti dublējumi.</string>
     <string name="ui_notice_comeback_tip">Paziņo, kad instalē lietotni, kuras datus BombVault joprojām glabā.</string>
+    <string name="ui_notice_changed_tip">Klusi paziņo, kad sapārots serveris maina grafiku vai dublējamo saturu.</string>
     <string name="ui_look_quiet">Klusi paziņojumi</string>
     <string name="ui_look_quiet_tip">Slēpj veiksmes paziņojumus, piemēram, saglabāšanas un kopēšanas apstiprinājumus. Kļūdas un viss cits, kam vajag tevi, joprojām tiek rādīts.</string>
     <string name="ui_look_hidden">Paslēptās piezīmes</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Akumulatora optimizācija naktī var apturēt dublēšanu</string>
     <string name="ui_need_storage">Glabāšanas vieta ir gandrīz pilna</string>
     <string name="ui_need_card">Kartes vai zibatmiņas ar tavām dublējumkopijām nav tālrunī</string>
+    <string name="ui_need_allow">Vēl vajadzīga tava atļauja: %1$s</string>
     <string name="ui_stor_full">Aizpildīta par %1$d procentiem, atlicis %2$s</string>
     <string name="ui_clean">Atbrīvot vietu</string>
     <string name="ui_clean_tip">Pieskaries dublējumiem, kurus var dzēst. Aizsargātie dublējumi un jaunākais vienmēr paliek.</string>

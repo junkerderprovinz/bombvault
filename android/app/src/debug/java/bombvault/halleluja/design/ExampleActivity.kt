@@ -100,6 +100,8 @@ class ExampleActivity : ComponentActivity(), Host {
     override fun cancelJoin() = Unit
     override fun leave() = Unit
     override fun unpair(server: Server) = Unit
+    override fun letPlan(server: Server, on: Boolean) = Unit
+    override suspend fun visitPlan(server: Server) = Unit
     override fun copy(text: String) = Unit
     override fun saveReport() = Unit
     override fun exportSettings(password: String) = Unit

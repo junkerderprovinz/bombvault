@@ -206,6 +206,11 @@
     <string name="ui_unpair">Hủy ghép nối</string>
     <string name="ui_unpair_ask">Thật sự hủy ghép nối?</string>
     <string name="ui_unpaired">Đã hủy ghép nối %1$s</string>
+    <string name="ui_plan_switch">Được đổi lịch trình và lựa chọn</string>
+    <string name="ui_plan_switch_tip">Khi đó máy chủ này thấy các ứng dụng và thư mục của bạn, và có thể đặt thời điểm điện thoại sao lưu cùng những gì được đưa vào. Nó không thể đổi mật khẩu hay khóa, cũng không thể xóa bản sao lưu.</string>
+    <string name="ui_plan_taken">Thay đổi gần nhất từ đó: %1$s</string>
+    <string name="ui_plan_changed">Một thay đổi từ đó bị bỏ qua vì bạn đã thay đổi ở đây trước (%1$s).</string>
+    <string name="ui_plan_refused">Một thay đổi từ đó không phù hợp với điện thoại này và bị bỏ qua (%1$s).</string>
     <string name="ui_server_none_sub">Ghép nối điện thoại với BombVault trên máy chủ hoặc NAS của bạn rồi điều khiển nó từ đây.</string>
     <string name="ui_pair_intro">Nhập mười hai từ của bản cài đặt hoặc quét mã QR của nó. Bạn sẽ thấy cả hai trong BombVault trên máy chủ hoặc NAS của bạn, ở Cài đặt, Ghép nối.</string>
     <string name="ui_pair_phrase">Cụm từ ghép nối</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Báo cho bạn khi bản sao lưu theo lịch trễ hơn hai ngày.</string>
     <string name="ui_notice_damaged_tip">Báo cho bạn khi việc kiểm tra phát hiện bản sao lưu bị hỏng.</string>
     <string name="ui_notice_comeback_tip">Báo cho bạn khi bạn cài ứng dụng mà BombVault vẫn còn dữ liệu.</string>
+    <string name="ui_notice_changed_tip">Lặng lẽ báo cho bạn khi máy chủ đã ghép nối đổi lịch trình hoặc nội dung sao lưu.</string>
     <string name="ui_look_quiet">Thông báo im lặng</string>
     <string name="ui_look_quiet_tip">Ẩn thông báo khi thành công, như xác nhận lưu và sao chép. Lỗi và mọi thứ khác cần đến bạn vẫn hiển thị.</string>
     <string name="ui_look_hidden">Lưu ý đã ẩn</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Tối ưu hóa pin có thể dừng sao lưu vào ban đêm</string>
     <string name="ui_need_storage">Nơi lưu trữ gần đầy</string>
     <string name="ui_need_card">Thẻ nhớ hoặc USB chứa bản sao lưu của bạn không có trong điện thoại</string>
+    <string name="ui_need_allow">Vẫn cần bạn cho phép: %1$s</string>
     <string name="ui_stor_full">Đầy %1$d phần trăm, còn %2$s</string>
     <string name="ui_clean">Dọn chỗ trống</string>
     <string name="ui_clean_tip">Chạm vào các bản sao lưu có thể xóa. Bản được bảo vệ và bản mới nhất luôn ở lại.</string>

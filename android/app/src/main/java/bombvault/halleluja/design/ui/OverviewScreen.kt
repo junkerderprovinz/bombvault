@@ -32,6 +32,7 @@ import bombvault.halleluja.design.engine.PlaceRoom
 import bombvault.halleluja.design.model.BackupUi
 import bombvault.halleluja.design.model.Hero
 import bombvault.halleluja.design.model.OpenPoint
+import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.ScheduleModel
 import bombvault.halleluja.design.model.ServerUi
 import bombvault.halleluja.design.model.justBackedUp
@@ -225,6 +226,10 @@ private fun NeedsCard(c: AppController, servers: List<Server>) {
             OpenPoint.KeyNotWritten -> Need(stringResource(R.string.ui_need_key), false, open, GlimGlyphs.forward) { c.go(AppController.KEY) }
             OpenPoint.BatteryOptimised -> Need(stringResource(R.string.ui_need_battery), false, open, GlimGlyphs.forward) { c.go(AppController.ACCESS) }
             is OpenPoint.StorageFull -> Need(stringResource(R.string.ui_need_storage), false, stringResource(R.string.ui_clean), GlimGlyphs.prune) { c.window = Window.Cleanup }
+            is OpenPoint.NotAllowed -> {
+                val names = PhoneRecord.entries.filter { it in point.records }.map { stringResource(it.label) } + listOfNotNull(if (point.files) stringResource(R.string.ui_card_folders) else null)
+                Need(stringResource(R.string.ui_need_allow, names.joinToString(", ")), false, stringResource(R.string.ui_allow), GlimGlyphs.check, c::allowAsked)
+            }
             is OpenPoint.ServerJobFailed -> Need(stringResource(R.string.ui_need_job, point.server), true, open, GlimGlyphs.forward) {
                 if (c.phoneMode) c.go(AppController.HISTORY) else toServer(point.serverId)
             }

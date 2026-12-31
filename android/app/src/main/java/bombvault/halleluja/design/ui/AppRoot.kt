@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.EngineState
+import bombvault.halleluja.design.PlanKeeper
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.Hero
 import bombvault.halleluja.design.model.MoveStep
@@ -35,6 +36,7 @@ import io.github.junkerderprovinz.glimstone.GlimTourState
 import io.github.junkerderprovinz.glimstone.GlimTourStep
 import io.github.junkerderprovinz.glimstone.rememberGlimTourState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 
 @Composable
 fun AppRoot(c: AppController) {
@@ -132,6 +134,9 @@ private fun KeepFresh(c: AppController, host: HostState, route: String) {
     // An app that was just removed can come back from a backup right away.
     LaunchedEffect(phone, past, backup.lastEnd, backup.apps.map { it.packageName to it.versionCode }) { if (phone && past) c.restore.refresh() }
     val remote = route in listOf(AppController.OVERVIEW, AppController.HISTORY, AppController.SERVER, AppController.SERVERS, AppController.RECEIVER)
+    LaunchedEffect(phone) {
+        if (phone) PlanKeeper.visits.drop(1).collect { c.planVisited() }
+    }
     LaunchedEffect(host.servers.map { it.id }, remote) {
         while (remote) {
             host.servers.forEach { c.loadServer(it) }

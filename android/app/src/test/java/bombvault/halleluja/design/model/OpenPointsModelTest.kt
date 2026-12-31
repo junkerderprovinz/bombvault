@@ -55,6 +55,34 @@ class OpenPointsModelTest {
     }
 
     @Test
+    fun whatAServerAddedLeavesTheBackupAgainWhenItMayNotChangeItAnyMore() {
+        val store = phoneStore().also {
+            it.records = setOf(PhoneRecord.Contacts, PhoneRecord.Messages)
+            it.askedRecords = setOf(PhoneRecord.Messages)
+            it.askedFolders = setOf("Music")
+        }
+        store.dropAsked()
+        assertEquals(setOf(PhoneRecord.Contacts), store.records)
+        assertEquals(emptySet<PhoneRecord>() to emptySet<String>(), store.askedRecords to store.askedFolders)
+    }
+
+    @Test
+    fun whatAServerAddedIsOpenUntilThePersonHasAnswered() {
+        val store = phoneStore().also {
+            it.keyWritten = true
+            it.askedRecords = setOf(PhoneRecord.Messages)
+            it.askedFolders = setOf("Music")
+        }
+        val m = OpenPointsModel(store, battery, room)
+        assertEquals(listOf(OpenPoint.NotAllowed(setOf(PhoneRecord.Messages), files = true)), m.current())
+
+        store.answered(setOf(PhoneRecord.Messages), emptySet())
+        store.askedFolders = emptySet()
+        m.refresh()
+        assertEquals(emptyList<OpenPoint>(), m.current())
+    }
+
+    @Test
     fun aPlaceCountsAsFullFromNinetyPercentAndNeverWhenItCannotSay() {
         assertFalse(PlaceRoom(used = 89, free = 11).full)
         assertTrue(PlaceRoom(used = 90, free = 10).full)

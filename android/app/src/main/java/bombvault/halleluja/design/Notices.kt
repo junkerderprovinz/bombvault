@@ -21,6 +21,7 @@ val NoticeKind.title: Int
         NoticeKind.Overdue -> R.string.notice_kind_overdue
         NoticeKind.Damaged -> R.string.notice_kind_damaged
         NoticeKind.Comeback -> R.string.notice_kind_comeback
+        NoticeKind.Changed -> R.string.notice_kind_changed
     }
 
 /** The notifications about the backups, most of them with a button. A [tag] tells several with the same id apart. */

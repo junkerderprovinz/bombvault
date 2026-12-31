@@ -2,8 +2,14 @@ package bombvault.halleluja.design.model
 
 import android.app.NotificationManager
 
-/** What the phone sends notifications about, each kind through a [channel] of its own. */
-enum class NoticeKind(val channel: String) { Failed("failed"), Overdue("overdue"), Damaged("damaged"), Comeback("comeback") }
+/** What the phone sends notifications about, each kind through a [channel] of its own that starts out as loud as [importance]. */
+enum class NoticeKind(val channel: String, val importance: Int = NotificationManager.IMPORTANCE_DEFAULT) {
+    Failed("failed"),
+    Overdue("overdue"),
+    Damaged("damaged"),
+    Comeback("comeback"),
+    Changed("changed", NotificationManager.IMPORTANCE_LOW),
+}
 
 /** What Android holds about the app's notifications, where a person can block all of them or a single channel. */
 interface NoticeChannels {
@@ -24,7 +30,7 @@ class NoticeSwitches(private val store: PhoneStore, private val channels: Notice
     fun prepare() {
         val shared = channels.importance(SHARED)
         for (kind in NoticeKind.entries) {
-            channels.create(kind, NotificationManager.IMPORTANCE_DEFAULT)
+            channels.create(kind, kind.importance)
             // Android switches a channel back on at the importance it was first created with, so lowering it is a second step.
             if (shared != null) channels.create(kind, shared)
         }

@@ -206,6 +206,11 @@
     <string name="ui_unpair">Ontkoppelen</string>
     <string name="ui_unpair_ask">Echt ontkoppelen?</string>
     <string name="ui_unpaired">%1$s is ontkoppeld</string>
+    <string name="ui_plan_switch">Mag planning en selectie wijzigen</string>
+    <string name="ui_plan_switch_tip">Deze server ziet dan je apps en mappen en kan instellen wanneer je telefoon een back-up maakt en wat erin komt. Wachtwoorden of sleutels wijzigen en back-ups verwijderen kan hij niet.</string>
+    <string name="ui_plan_taken">Laatst van daar gewijzigd: %1$s</string>
+    <string name="ui_plan_changed">Een wijziging van daar bleef achterwege omdat je hier eerst iets had gewijzigd (%1$s).</string>
+    <string name="ui_plan_refused">Een wijziging van daar paste niet bij deze telefoon en bleef achterwege (%1$s).</string>
     <string name="ui_server_none_sub">Koppel de telefoon aan BombVault op je server of NAS, dan bedien je het vanaf hier.</string>
     <string name="ui_pair_intro">Voer de twaalf woorden van je instantie in of scan de QR-code ervan. Je vindt allebei in BombVault op je server of NAS onder Instellingen, Koppeling.</string>
     <string name="ui_pair_phrase">Koppelzin</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Laat het je weten als een geplande back-up meer dan twee dagen te laat is.</string>
     <string name="ui_notice_damaged_tip">Laat het je weten als een controle beschadigde back-ups vindt.</string>
     <string name="ui_notice_comeback_tip">Laat het je weten als je een app installeert waarvan BombVault nog gegevens heeft.</string>
+    <string name="ui_notice_changed_tip">Laat het je stil weten als een gekoppelde server de planning of de inhoud van de back-up wijzigt.</string>
     <string name="ui_look_quiet">Stille meldingen</string>
     <string name="ui_look_quiet_tip">Verbergt meldingen bij succes, zoals bevestigingen van opslaan en kopiëren. Fouten, en al het andere dat jou nodig heeft, komen nog steeds door.</string>
     <string name="ui_look_hidden">Verborgen mededelingen</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Accu-optimalisatie kan de back-up \'s nachts stoppen</string>
     <string name="ui_need_storage">De opslaglocatie is bijna vol</string>
     <string name="ui_need_card">De kaart of stick met je back-ups zit niet in de telefoon</string>
+    <string name="ui_need_allow">Heeft nog je toestemming nodig: %1$s</string>
     <string name="ui_stor_full">%1$d procent vol, nog %2$s vrij</string>
     <string name="ui_clean">Ruimte maken</string>
     <string name="ui_clean_tip">Tik op de back-ups die weg mogen. Beschermde back-ups en de nieuwste blijven altijd.</string>

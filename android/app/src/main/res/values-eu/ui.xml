@@ -206,6 +206,11 @@
     <string name="ui_unpair">Deskonektatu</string>
     <string name="ui_unpair_ask">Benetan deskonektatu?</string>
     <string name="ui_unpaired">%1$s deskonektatuta dago</string>
+    <string name="ui_plan_switch">Egutegia eta hautaketa alda ditzake</string>
+    <string name="ui_plan_switch_tip">Orduan zerbitzari honek zure aplikazioak eta karpetak ikusten ditu, eta telefonoak babeskopiak noiz egiten dituen eta zer sartzen den zehaztu dezake. Ezin ditu pasahitzak edo gakoak aldatu, ezta babeskopiak ezabatu ere.</string>
+    <string name="ui_plan_taken">Handik egindako azken aldaketa: %1$s</string>
+    <string name="ui_plan_changed">Handik etorritako aldaketa bat kanpoan geratu da, hemen lehenago zerbait aldatu zenuelako (%1$s).</string>
+    <string name="ui_plan_refused">Handik etorritako aldaketa bat ez zen telefono honetarako egokia eta kanpoan geratu da (%1$s).</string>
     <string name="ui_server_none_sub">Parekatu telefonoa zure zerbitzari edo NASeko BombVault-ekin eta hemendik kontrolatuko duzu.</string>
     <string name="ui_pair_intro">Sartu zure instantziaren hamabi hitzak edo eskaneatu haren QR kodea. Biak zure zerbitzari edo NASeko BombVault-en aurkituko dituzu, Ezarpenak, Parekatzea atalean.</string>
     <string name="ui_pair_phrase">Parekatze-esaldia</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Programatutako babeskopia bat bi egun baino gehiago atzeratzen denean abisatzen dizu.</string>
     <string name="ui_notice_damaged_tip">Egiaztapen batek hondatutako babeskopiak aurkitzen dituenean abisatzen dizu.</string>
     <string name="ui_notice_comeback_tip">BombVaultek oraindik datuak dituen aplikazio bat instalatzen duzunean abisatzen dizu.</string>
+    <string name="ui_notice_changed_tip">Isilean abisatzen dizu parekatutako zerbitzari batek egutegia edo babesten dena aldatzen duenean.</string>
     <string name="ui_look_quiet">Jakinarazpen isilak</string>
     <string name="ui_look_quiet_tip">Arrakasta-mezuak ezkutatzen ditu, gorde eta kopiatze-baieztapenak adibidez. Erroreak, eta zure beharra duen beste edozer, agertzen jarraitzen dute.</string>
     <string name="ui_look_hidden">Ezkutatutako oharrak</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Bateriaren optimizazioak babeskopia gelditu dezake gauez</string>
     <string name="ui_need_storage">Biltegiratze lekua ia beteta dago</string>
     <string name="ui_need_card">Zure babeskopiak dituen txartela edo memoria ez dago telefonoan</string>
+    <string name="ui_need_allow">Zure baimena behar du oraindik: %1$s</string>
     <string name="ui_stor_full">Ehuneko %1$d beteta, %2$s libre</string>
     <string name="ui_clean">Egin lekua</string>
     <string name="ui_clean_tip">Sakatu joan daitezkeen babeskopiak. Babestutakoak eta berriena beti geratzen dira.</string>

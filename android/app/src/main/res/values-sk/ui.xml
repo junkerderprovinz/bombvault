@@ -206,6 +206,11 @@
     <string name="ui_unpair">Odpojiť</string>
     <string name="ui_unpair_ask">Naozaj odpojiť?</string>
     <string name="ui_unpaired">Odpojené: %1$s</string>
+    <string name="ui_plan_switch">Smie meniť plán a výber</string>
+    <string name="ui_plan_switch_tip">Tento server potom vidí tvoje aplikácie a priečinky a môže nastaviť, kedy telefón zálohuje a čo do zálohy patrí. Nemôže meniť heslá ani kľúče a nemôže mazať zálohy.</string>
+    <string name="ui_plan_taken">Naposledy zmenené odtiaľ: %1$s</string>
+    <string name="ui_plan_changed">Zmena odtiaľ sa nepoužila, lebo sa tu niečo zmenilo skôr (%1$s).</string>
+    <string name="ui_plan_refused">Zmena odtiaľ sa k tomuto telefónu nehodila a nepoužila sa (%1$s).</string>
     <string name="ui_server_none_sub">Spáruj telefón s BombVault na svojom serveri alebo NAS a môžeš ho odtiaľto ovládať.</string>
     <string name="ui_pair_intro">Zadaj dvanásť slov svojej inštancie alebo naskenuj jej QR kód. Oboje nájdeš v BombVault na svojom serveri alebo NAS v Nastaveniach, Párovanie.</string>
     <string name="ui_pair_phrase">Párovacia fráza</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Dá ti vedieť, keď plánovaná záloha mešká viac ako dva dni.</string>
     <string name="ui_notice_damaged_tip">Dá ti vedieť, keď kontrola nájde poškodené zálohy.</string>
     <string name="ui_notice_comeback_tip">Dá ti vedieť, keď nainštaluješ aplikáciu, ktorej údaje má BombVault stále uložené.</string>
+    <string name="ui_notice_changed_tip">Potichu ti dá vedieť, keď spárovaný server zmení plán alebo to, čo sa zálohuje.</string>
     <string name="ui_look_quiet">Tiché oznámenia</string>
     <string name="ui_look_quiet_tip">Skryje hlásenia o úspechu, napríklad potvrdenia uloženia a kopírovania. Chyby a všetko ostatné, čo ťa potrebuje, sa zobrazujú ďalej.</string>
     <string name="ui_look_hidden">Skryté upozornenia</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Optimalizácia batérie môže v noci zastaviť zálohu</string>
     <string name="ui_need_storage">Úložisko je takmer plné</string>
     <string name="ui_need_card">Karta alebo kľúč s tvojimi zálohami nie je v telefóne</string>
+    <string name="ui_need_allow">Ešte potrebuje tvoje povolenie: %1$s</string>
     <string name="ui_stor_full">Zaplnené na %1$d percent, zostáva %2$s</string>
     <string name="ui_clean">Uvoľniť miesto</string>
     <string name="ui_clean_tip">Ťukni na zálohy, ktoré môžu preč. Chránené zálohy a najnovšia vždy zostanú.</string>

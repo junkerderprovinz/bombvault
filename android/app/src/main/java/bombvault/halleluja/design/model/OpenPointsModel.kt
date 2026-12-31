@@ -17,6 +17,9 @@ sealed interface OpenPoint {
     data object KeyNotWritten : OpenPoint
     data object BatteryOptimised : OpenPoint
     data class StorageFull(val percent: Int) : OpenPoint
+
+    /** A server put [records] or, with [files], folders into the backup that Android has not let the app read. */
+    data class NotAllowed(val records: Set<PhoneRecord>, val files: Boolean) : OpenPoint
     data class ServerJobFailed(val serverId: String, val server: String, val job: ServerJob) : OpenPoint
 }
 
@@ -26,7 +29,7 @@ class OpenPointsModel(
     private val battery: StateFlow<BatteryState>,
     private val room: StateFlow<PlaceRoom>,
 ) {
-    private class Own(val place: Storage?, val keyWritten: Boolean)
+    private class Own(val place: Storage?, val keyWritten: Boolean, val asked: OpenPoint.NotAllowed?)
 
     private val own = MutableStateFlow(readOwn())
     private val failed = MutableStateFlow<Map<String, OpenPoint.ServerJobFailed>>(emptyMap())
@@ -55,7 +58,11 @@ class OpenPointsModel(
     /** Drops the points of a server that was removed from the app. */
     fun forgetServer(id: String) = failed.update { it - id }
 
-    private fun readOwn() = Own(place = store.storage.takeIf { store.phoneMode }, keyWritten = store.keyWritten)
+    private fun readOwn() = Own(
+        place = store.storage.takeIf { store.phoneMode },
+        keyWritten = store.keyWritten,
+        asked = OpenPoint.NotAllowed(store.askedRecords, store.askedFolders.isNotEmpty()).takeIf { it.files || it.records.isNotEmpty() },
+    )
 
     private fun pointsOf(own: Own, battery: BatteryState, room: PlaceRoom, failed: Map<String, OpenPoint.ServerJobFailed>): List<OpenPoint> =
         buildList {
@@ -63,6 +70,7 @@ class OpenPointsModel(
                 if (room.signedOut) add(OpenPoint.SignedOut(own.place))
                 if (room.cardMissing) add(OpenPoint.CardMissing)
                 if (!own.keyWritten) add(OpenPoint.KeyNotWritten)
+                own.asked?.let(::add)
                 if (battery == BatteryState.Optimised) add(OpenPoint.BatteryOptimised)
                 room.percent?.takeIf { room.full }?.let { add(OpenPoint.StorageFull(it)) }
             }

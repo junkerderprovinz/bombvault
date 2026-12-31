@@ -206,6 +206,11 @@
     <string name="ui_unpair">قطع جفت‌سازی</string>
     <string name="ui_unpair_ask">واقعاً قطع بشه؟</string>
     <string name="ui_unpaired">جفت‌سازی با %1$s قطع شد</string>
+    <string name="ui_plan_switch">اجازهٔ تغییر زمان‌بندی و انتخاب</string>
+    <string name="ui_plan_switch_tip">این سرور آن وقت برنامه‌ها و پوشه‌هایت را می‌بیند و می‌تواند تعیین کند گوشی‌ات کی پشتیبان بگیرد و چه چیزهایی در آن باشد. نمی‌تواند رمزها یا کلیدها را عوض کند یا پشتیبان‌ها را پاک کند.</string>
+    <string name="ui_plan_taken">آخرین تغییر از آنجا: %1$s</string>
+    <string name="ui_plan_changed">یک تغییر از آنجا کنار گذاشته شد، چون پیش از آن اینجا چیزی را عوض کرده بودی (%1$s).</string>
+    <string name="ui_plan_refused">یک تغییر از آنجا با این گوشی جور نبود و کنار گذاشته شد (%1$s).</string>
     <string name="ui_server_none_sub">گوشی را با BombVault روی سرور یا NAS خودت جفت کن تا از اینجا کنترلش کنی.</string>
     <string name="ui_pair_intro">دوازده کلمهٔ نمونه‌ات را وارد کن یا کد QR آن را اسکن کن. هر دو را در BombVault روی سرور یا NAS خودت، در تنظیمات، جفت‌سازی پیدا می‌کنی.</string>
     <string name="ui_pair_phrase">عبارت جفت‌سازی</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">وقتی یک پشتیبان‌گیری برنامه‌ریزی‌شده بیش از دو روز عقب بیفته، بهت خبر می‌ده.</string>
     <string name="ui_notice_damaged_tip">وقتی بررسی پشتیبان خراب پیدا کنه، بهت خبر می‌ده.</string>
     <string name="ui_notice_comeback_tip">وقتی برنامه‌ای نصب کنی که BombVault هنوز داده‌هاش رو داره، بهت خبر می‌ده.</string>
+    <string name="ui_notice_changed_tip">وقتی سرور جفت‌شده زمان‌بندی یا چیزهای پشتیبان‌گیری را عوض کند، بی‌صدا خبرت می‌کند.</string>
     <string name="ui_look_quiet">اعلان‌های بی‌صدا</string>
     <string name="ui_look_quiet_tip">پیام‌های موفقیت، مثل تأیید ذخیره و کپی، را پنهان می‌کند. خطاها و هر چیز دیگری که به تو نیاز دارد، همچنان نشان داده می‌شوند.</string>
     <string name="ui_look_hidden">هشدارهای پنهان</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">بهینه‌سازی باتری ممکنه شب‌ها پشتیبان‌گیری رو متوقف کنه</string>
     <string name="ui_need_storage">محل ذخیره تقریباً پر شده</string>
     <string name="ui_need_card">کارت یا فلشی که پشتیبان‌هایت رویش است در گوشی نیست</string>
+    <string name="ui_need_allow">هنوز اجازهٔ تو را لازم دارد: %1$s</string>
     <string name="ui_stor_full">%1$d درصد پر، %2$s باقی مونده</string>
     <string name="ui_clean">جا باز کن</string>
     <string name="ui_clean_tip">روی پشتیبان‌هایی که می‌تونن حذف بشن بزن. پشتیبان‌های محافظت‌شده و جدیدترین پشتیبان همیشه می‌مونن.</string>

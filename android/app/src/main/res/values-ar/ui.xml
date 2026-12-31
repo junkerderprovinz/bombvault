@@ -206,6 +206,11 @@
     <string name="ui_unpair">إلغاء الاقتران</string>
     <string name="ui_unpair_ask">هل تريد إلغاء الاقتران فعلًا؟</string>
     <string name="ui_unpaired">تم إلغاء اقتران %1$s</string>
+    <string name="ui_plan_switch">يمكنه تغيير الجدول والاختيار</string>
+    <string name="ui_plan_switch_tip">عندها يرى هذا الخادم تطبيقاتك ومجلداتك، ويمكنه تحديد متى ينسخ هاتفك بياناته وما الذي يشمله ذلك. لا يمكنه تغيير كلمات المرور أو المفاتيح، ولا حذف النسخ الاحتياطية.</string>
+    <string name="ui_plan_taken">آخر تغيير من هناك: %1$s</string>
+    <string name="ui_plan_changed">تُرك تغيير من هناك لأنك غيّرت شيئًا هنا أولًا (%1$s).</string>
+    <string name="ui_plan_refused">تُرك تغيير من هناك لأنه لا يناسب هذا الهاتف (%1$s).</string>
     <string name="ui_server_none_sub">اقرن الهاتف مع BombVault على خادمك أو جهاز NAS وتحكم به من هنا.</string>
     <string name="ui_pair_intro">أدخل الكلمات الاثنتي عشرة لمثيلك أو امسح رمز QR الخاص به. تجدهما في BombVault على خادمك أو جهاز NAS ضمن الإعدادات، الاقتران.</string>
     <string name="ui_pair_phrase">عبارة الاقتران</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">يخبرك عندما تتأخر نسخة مجدولة أكثر من يومين.</string>
     <string name="ui_notice_damaged_tip">يخبرك عندما يجد الفحص نسخًا تالفة.</string>
     <string name="ui_notice_comeback_tip">يخبرك عندما تثبّت تطبيقًا ما زال BombVault يحتفظ ببياناته.</string>
+    <string name="ui_notice_changed_tip">يخبرك بهدوء عندما يغيّر خادم مقترن الجدول الزمني أو ما يُنسخ احتياطيًا.</string>
     <string name="ui_look_quiet">إشعارات هادئة</string>
     <string name="ui_look_quiet_tip">يُخفي رسائل النجاح، مثل تأكيدات الحفظ والنسخ. الأخطاء وكل ما يحتاج إليك يظل يظهر.</string>
     <string name="ui_look_hidden">التنبيهات المخفية</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">قد يوقف تحسين البطارية النسخ الاحتياطي ليلًا</string>
     <string name="ui_need_storage">مكان التخزين شبه ممتلئ</string>
     <string name="ui_need_card">البطاقة أو الذاكرة التي عليها نسخك الاحتياطية ليست في الهاتف</string>
+    <string name="ui_need_allow">ما زال يحتاج إلى إذنك: %1$s</string>
     <string name="ui_stor_full">ممتلئ بنسبة %1$d بالمئة، يتبقى %2$s</string>
     <string name="ui_clean">توفير مساحة</string>
     <string name="ui_clean_tip">اضغط على النسخ التي يمكن حذفها. النسخ المحمية وأحدث نسخة تبقى دائمًا.</string>

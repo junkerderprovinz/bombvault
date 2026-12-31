@@ -206,6 +206,11 @@
     <string name="ui_unpair">Atsieti</string>
     <string name="ui_unpair_ask">Tikrai atsieti?</string>
     <string name="ui_unpaired">Atsieta: %1$s</string>
+    <string name="ui_plan_switch">Gali keisti tvarkaraštį ir pasirinkimą</string>
+    <string name="ui_plan_switch_tip">Tada šis serveris mato tavo programas ir aplankus ir gali nustatyti, kada telefonas daro atsargines kopijas ir kas į jas patenka. Jis negali keisti slaptažodžių ar raktų ir negali trinti atsarginių kopijų.</string>
+    <string name="ui_plan_taken">Paskutinis pakeitimas iš ten: %1$s</string>
+    <string name="ui_plan_changed">Pakeitimas iš ten praleistas, nes anksčiau kažką pakeitei čia (%1$s).</string>
+    <string name="ui_plan_refused">Pakeitimas iš ten netiko šiam telefonui ir buvo praleistas (%1$s).</string>
     <string name="ui_server_none_sub">Susiek telefoną su BombVault savo serveryje arba NAS ir valdyk jį iš čia.</string>
     <string name="ui_pair_intro">Įvesk dvylika savo egzemplioriaus žodžių arba nuskaityk jo QR kodą. Abu rasi BombVault savo serveryje arba NAS, skiltyje Nustatymai, Susiejimas.</string>
     <string name="ui_pair_phrase">Susiejimo frazė</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Praneša, kai suplanuota kopija vėluoja daugiau nei dvi dienas.</string>
     <string name="ui_notice_damaged_tip">Praneša, kai patikra randa sugadintų kopijų.</string>
     <string name="ui_notice_comeback_tip">Praneša, kai įdiegi programą, kurios duomenis BombVault dar turi.</string>
+    <string name="ui_notice_changed_tip">Tyliai praneša, kai susietas serveris pakeičia tvarkaraštį arba tai, kas kopijuojama.</string>
     <string name="ui_look_quiet">Tylūs pranešimai</string>
     <string name="ui_look_quiet_tip">Slepia pranešimus apie sėkmę, pavyzdžiui, išsaugojimo ir kopijavimo patvirtinimus. Klaidos ir visa kita, kam reikia tavęs, vis tiek rodoma.</string>
     <string name="ui_look_hidden">Paslėptos pastabos</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Baterijos optimizavimas naktį gali sustabdyti kopijavimą</string>
     <string name="ui_need_storage">Saugojimo vieta beveik pilna</string>
     <string name="ui_need_card">Kortelės ar atmintuko su tavo atsarginėmis kopijomis nėra telefone</string>
+    <string name="ui_need_allow">Dar reikia tavo leidimo: %1$s</string>
     <string name="ui_stor_full">Užpildyta %1$d procentų, liko %2$s</string>
     <string name="ui_clean">Atlaisvinti vietos</string>
     <string name="ui_clean_tip">Bakstelėk kopijas, kurias galima ištrinti. Apsaugotos kopijos ir naujausia visada lieka.</string>

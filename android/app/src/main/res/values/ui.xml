@@ -206,6 +206,11 @@
     <string name="ui_unpair">Unpair</string>
     <string name="ui_unpair_ask">Really unpair?</string>
     <string name="ui_unpaired">%1$s is unpaired</string>
+    <string name="ui_plan_switch">May change schedule and selection</string>
+    <string name="ui_plan_switch_tip">This server then sees your apps and folders and can set when your phone backs up and what goes in. It can\'t change passwords or keys, and it can\'t delete backups.</string>
+    <string name="ui_plan_taken">Last changed from there: %1$s</string>
+    <string name="ui_plan_changed">A change from there was left out because you changed something here first (%1$s).</string>
+    <string name="ui_plan_refused">A change from there didn\'t fit this phone and was left out (%1$s).</string>
     <string name="ui_server_none_sub">Pair the phone with BombVault on your server or NAS and you control it from here.</string>
     <string name="ui_pair_intro">Enter the twelve words of your instance or scan its QR code. You find both in BombVault on your server or NAS under Settings, Pairing.</string>
     <string name="ui_pair_phrase">Pairing phrase</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Tells you when a planned backup is more than two days late.</string>
     <string name="ui_notice_damaged_tip">Tells you when a check finds damaged backups.</string>
     <string name="ui_notice_comeback_tip">Tells you when you install an app that BombVault still has data for.</string>
+    <string name="ui_notice_changed_tip">Tells you quietly when a paired server changes the schedule or what gets backed up.</string>
     <string name="ui_look_quiet">Quiet notifications</string>
     <string name="ui_look_quiet_tip">Hides success notices like save and copy confirmations. Errors, and anything else that needs you, still come through.</string>
     <string name="ui_look_hidden">Hidden notices</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Battery optimisation can stop the backup at night</string>
     <string name="ui_need_storage">The storage place is almost full</string>
     <string name="ui_need_card">The card or stick with your backups isn\'t in the phone</string>
+    <string name="ui_need_allow">Still needs your permission: %1$s</string>
     <string name="ui_stor_full">%1$d percent full, %2$s left</string>
     <string name="ui_clean">Make room</string>
     <string name="ui_clean_tip">Tap the backups that can go. Protected backups and the newest one always stay.</string>

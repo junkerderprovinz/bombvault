@@ -129,7 +129,10 @@ class PhoneStore(private val v: Values) {
     /** Which records of the phone go into the backup. */
     var records: Set<PhoneRecord>
         get() = PhoneRecord.entries.filter { v.flag("records.${it.engine}", true) }.toSet()
-        set(chosen) = PhoneRecord.entries.forEach { v.put("records.${it.engine}", it in chosen) }
+        set(chosen) {
+            PhoneRecord.entries.forEach { v.put("records.${it.engine}", it in chosen) }
+            askedRecords = askedRecords intersect chosen
+        }
 
     /** Which records also go into the backup when an account holds them. */
     var accounts: Set<PhoneRecord>
@@ -146,10 +149,27 @@ class PhoneStore(private val v: Values) {
         get() = recordsOf("refused")
         private set(s) = v.put("refused", s.joinToString("\n") { it.engine })
 
-    /** Notes which of the [asked] records Android [granted]. */
+    /** Notes which of the [asked] records Android [granted]. Either way the person has answered a server that wants them. */
     fun answered(asked: Set<PhoneRecord>, granted: Set<PhoneRecord>) {
         allowed = allowed - asked + granted
         refused = refused + asked - granted
+        askedRecords = askedRecords - asked
+    }
+
+    /** The records a server put into the backup that wait for the person to allow them. */
+    var askedRecords: Set<PhoneRecord>
+        get() = recordsOf("asked.records")
+        set(s) = v.put("asked.records", s.joinToString("\n") { it.engine })
+
+    /** The folders a server put into the backup that wait until the app may read files. */
+    var askedFolders: Set<String>
+        get() = packages("asked.folders")
+        set(s) = v.put("asked.folders", s.joinToString("\n"))
+
+    /** Takes out again what a server put into the backup and still waits, once that server may not change anything any more. */
+    fun dropAsked() {
+        records = records - askedRecords
+        askedFolders = emptySet()
     }
 
     /** The records a backup takes along on an engine that says [status]. */

@@ -3,6 +3,7 @@ package bombvault.halleluja.design.ui
 import android.content.Context
 import android.os.Build
 import android.os.Environment
+import android.os.SystemClock
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
@@ -814,7 +815,41 @@ class AppController(
     suspend fun loadServer(server: Server) {
         val ui = servers.look(server)
         asked = asked + (server.id to ui)
-        if (ui is ServerUi.Ready) openPoints.server(server.id, server.name, ui.report.view)
+        if (ui !is ServerUi.Ready) return
+        openPoints.server(server.id, server.name, ui.report.view)
+        val now = SystemClock.elapsedRealtime()
+        if (ui.report.changesPhones && now - (visited[server.id] ?: -VISIT_AGAIN_MS) >= VISIT_AGAIN_MS) {
+            visited[server.id] = now
+            host.visitPlan(server)
+        }
+    }
+
+    /** When each server last saw this phone's plan, so an open page does not carry it there with every look. */
+    private val visited = mutableMapOf<String, Long>()
+
+    fun letPlan(server: Server, on: Boolean) {
+        host.letPlan(server, on)
+        changed()
+    }
+
+    /** Shows what a visit to a server brought along. */
+    suspend fun planVisited() {
+        changed()
+        loadPlans()
+        backup.loadFolders()
+    }
+
+    /** Asks for what a server put into the backup and Android has not let the app read. */
+    fun allowAsked() {
+        val records = store.askedRecords
+        if (records.isEmpty()) {
+            host.openFilesAccess()
+            return
+        }
+        scope.launch {
+            askRecords(records)
+            saveSchedule()
+        }
     }
 
     /** Asks [server] for a login on its receiver and returns the address of this phone's folder there, or null. */
@@ -860,6 +895,7 @@ class AppController(
     }
 
     companion object {
+        private const val VISIT_AGAIN_MS = 60_000L
         const val WELCOME = "willkommen"
         const val MOVE = "umzug"
         const val OVERVIEW = "uebersicht"

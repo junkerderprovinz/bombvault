@@ -206,6 +206,11 @@
     <string name="ui_unpair">Dissocia</string>
     <string name="ui_unpair_ask">Dissociare davvero?</string>
     <string name="ui_unpaired">%1$s è dissociato</string>
+    <string name="ui_plan_switch">Può cambiare pianificazione e selezione</string>
+    <string name="ui_plan_switch_tip">Questo server vede allora le tue app e cartelle e può scegliere quando il telefono fa il backup e che cosa contiene. Non può cambiare password o chiavi, né eliminare backup.</string>
+    <string name="ui_plan_taken">Ultima modifica da lì: %1$s</string>
+    <string name="ui_plan_changed">Una modifica da lì è stata scartata perché prima avevi cambiato qualcosa qui (%1$s).</string>
+    <string name="ui_plan_refused">Una modifica da lì non era adatta a questo telefono ed è stata scartata (%1$s).</string>
     <string name="ui_server_none_sub">Associa il telefono a BombVault sul tuo server o NAS e lo controlli da qui.</string>
     <string name="ui_pair_intro">Inserisci le dodici parole della tua istanza o scansiona il suo codice QR. Trovi entrambi in BombVault sul tuo server o NAS in Impostazioni, Associazione.</string>
     <string name="ui_pair_phrase">Frase di abbinamento</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Ti avvisa quando un backup pianificato è in ritardo di più di due giorni.</string>
     <string name="ui_notice_damaged_tip">Ti avvisa quando un controllo trova backup danneggiati.</string>
     <string name="ui_notice_comeback_tip">Ti avvisa quando installi un\'app di cui BombVault ha ancora i dati.</string>
+    <string name="ui_notice_changed_tip">Ti avvisa in silenzio quando un server associato cambia la pianificazione o il contenuto del backup.</string>
     <string name="ui_look_quiet">Notifiche silenziose</string>
     <string name="ui_look_quiet_tip">Nasconde gli avvisi di successo, come le conferme di salvataggio e copia. Gli errori e tutto ciò che ha bisogno di te arrivano comunque.</string>
     <string name="ui_look_hidden">Avvisi nascosti</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">L\'ottimizzazione della batteria può fermare il backup di notte</string>
     <string name="ui_need_storage">La posizione di archiviazione è quasi piena</string>
     <string name="ui_need_card">La scheda o la chiavetta con i tuoi backup non è nel telefono</string>
+    <string name="ui_need_allow">Richiede ancora la tua autorizzazione: %1$s</string>
     <string name="ui_stor_full">Piena al %1$d per cento, restano %2$s</string>
     <string name="ui_clean">Fai spazio</string>
     <string name="ui_clean_tip">Tocca i backup che possono andare via. Quelli protetti e il più recente restano sempre.</string>

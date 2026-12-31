@@ -206,6 +206,11 @@
     <string name="ui_unpair">Αποσύνδεση</string>
     <string name="ui_unpair_ask">Επιβεβαίωσε την αποσύνδεση</string>
     <string name="ui_unpaired">Το %1$s αποσυνδέθηκε</string>
+    <string name="ui_plan_switch">Μπορεί να αλλάζει χρονοδιάγραμμα και επιλογή</string>
+    <string name="ui_plan_switch_tip">Τότε αυτός ο διακομιστής βλέπει τις εφαρμογές και τους φακέλους σου και μπορεί να ορίζει πότε παίρνει αντίγραφα το κινητό σου και τι περιλαμβάνουν. Δεν μπορεί να αλλάξει κωδικούς ή κλειδιά ούτε να διαγράψει αντίγραφα.</string>
+    <string name="ui_plan_taken">Τελευταία αλλαγή από εκεί: %1$s</string>
+    <string name="ui_plan_changed">Μια αλλαγή από εκεί έμεινε έξω, γιατί άλλαξες πρώτα κάτι εδώ (%1$s).</string>
+    <string name="ui_plan_refused">Μια αλλαγή από εκεί δεν ταίριαζε σε αυτό το κινητό και έμεινε έξω (%1$s).</string>
     <string name="ui_server_none_sub">Κάνε σύζευξη του κινητού με το BombVault στον διακομιστή ή στο NAS σου και το ελέγχεις από εδώ.</string>
     <string name="ui_pair_intro">Γράψε τις δώδεκα λέξεις της παρουσίας σου ή σάρωσε τον κωδικό QR της. Θα βρεις και τα δύο στο BombVault στον διακομιστή ή στο NAS σου, στις Ρυθμίσεις, Σύζευξη.</string>
     <string name="ui_pair_phrase">Φράση σύζευξης</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Σε ενημερώνει όταν ένα προγραμματισμένο αντίγραφο καθυστερεί πάνω από δύο μέρες.</string>
     <string name="ui_notice_damaged_tip">Σε ενημερώνει όταν ένας έλεγχος βρει κατεστραμμένα αντίγραφα.</string>
     <string name="ui_notice_comeback_tip">Σε ενημερώνει όταν εγκαθιστάς μια εφαρμογή που το BombVault έχει ακόμα τα δεδομένα της.</string>
+    <string name="ui_notice_changed_tip">Σε ενημερώνει διακριτικά όταν ένας συζευγμένος διακομιστής αλλάζει το χρονοδιάγραμμα ή το τι μπαίνει στα αντίγραφα.</string>
     <string name="ui_look_quiet">Σιωπηλές ειδοποιήσεις</string>
     <string name="ui_look_quiet_tip">Κρύβει τα μηνύματα επιτυχίας, όπως επιβεβαιώσεις αποθήκευσης και αντιγραφής. Τα σφάλματα και ό,τι άλλο σε χρειάζεται εμφανίζονται κανονικά.</string>
     <string name="ui_look_hidden">Κρυμμένες υποδείξεις</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Η βελτιστοποίηση μπαταρίας μπορεί να σταματήσει το αντίγραφο τη νύχτα</string>
     <string name="ui_need_storage">Η θέση αποθήκευσης είναι σχεδόν γεμάτη</string>
     <string name="ui_need_card">Η κάρτα ή το στικ με τα αντίγραφά σου δεν είναι στο τηλέφωνο</string>
+    <string name="ui_need_allow">Χρειάζεται ακόμη την άδειά σου: %1$s</string>
     <string name="ui_stor_full">Γεμάτο κατά %1$d τοις εκατό, μένουν %2$s</string>
     <string name="ui_clean">Κάνε χώρο</string>
     <string name="ui_clean_tip">Πάτησε τα αντίγραφα που μπορούν να φύγουν. Τα προστατευμένα και το νεότερο μένουν πάντα.</string>

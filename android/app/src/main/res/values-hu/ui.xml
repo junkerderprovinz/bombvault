@@ -206,6 +206,11 @@
     <string name="ui_unpair">Leválasztás</string>
     <string name="ui_unpair_ask">Tényleg leválasztod?</string>
     <string name="ui_unpaired">%1$s leválasztva</string>
+    <string name="ui_plan_switch">Módosíthatja az ütemezést és a kijelölést</string>
+    <string name="ui_plan_switch_tip">Ez a szerver ekkor látja az appjaidat és mappáidat, és beállíthatja, mikor mentsen a telefonod, és mi kerüljön bele. Jelszavakat és kulcsokat nem módosíthat, és mentéseket sem törölhet.</string>
+    <string name="ui_plan_taken">Utolsó módosítás onnan: %1$s</string>
+    <string name="ui_plan_changed">Egy onnan érkező módosítás kimaradt, mert előbb itt változtattál valamit (%1$s).</string>
+    <string name="ui_plan_refused">Egy onnan érkező módosítás nem illett ehhez a telefonhoz, és kimaradt (%1$s).</string>
     <string name="ui_server_none_sub">Párosítsd a telefont a szervereden vagy NAS-odon futó BombVaulttal, és innen vezérelheted.</string>
     <string name="ui_pair_intro">Add meg a példányod tizenkét szavát, vagy olvasd be a QR-kódját. Mindkettőt a szervereden vagy NAS-odon futó BombVaultban találod a Beállítások, Párosítás alatt.</string>
     <string name="ui_pair_phrase">Párosítási jelmondat</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Szól, ha egy tervezett mentés több mint két napot késik.</string>
     <string name="ui_notice_damaged_tip">Szól, ha egy ellenőrzés sérült mentéseket talál.</string>
     <string name="ui_notice_comeback_tip">Szól, ha olyan appot telepítesz, amelynek az adatait a BombVault még őrzi.</string>
+    <string name="ui_notice_changed_tip">Csendben szól, ha egy párosított szerver módosítja az ütemezést vagy a mentés tartalmát.</string>
     <string name="ui_look_quiet">Csendes értesítések</string>
     <string name="ui_look_quiet_tip">Elrejti a sikeres műveletekről szóló üzeneteket, például a mentési és másolási visszaigazolásokat. A hibák és minden, amihez rád van szükség, továbbra is megjelennek.</string>
     <string name="ui_look_hidden">Elrejtett figyelmeztetések</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Az akkumulátor-optimalizálás éjjel leállíthatja a mentést</string>
     <string name="ui_need_storage">A tárhely majdnem megtelt</string>
     <string name="ui_need_card">A mentéseidet tartalmazó kártya vagy pendrive nincs a telefonban</string>
+    <string name="ui_need_allow">Még kell az engedélyed: %1$s</string>
     <string name="ui_stor_full">%1$d százalékig tele, %2$s szabad</string>
     <string name="ui_clean">Hely felszabadítása</string>
     <string name="ui_clean_tip">Koppints azokra a mentésekre, amelyek mehetnek. A védett mentések és a legújabb mindig megmaradnak.</string>

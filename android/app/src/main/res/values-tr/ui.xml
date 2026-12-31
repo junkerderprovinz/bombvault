@@ -206,6 +206,11 @@
     <string name="ui_unpair">Eşleşmeyi kaldır</string>
     <string name="ui_unpair_ask">Eşleşme gerçekten kaldırılsın mı?</string>
     <string name="ui_unpaired">%1$s eşleşmesi kaldırıldı</string>
+    <string name="ui_plan_switch">Zamanlamayı ve seçimi değiştirebilir</string>
+    <string name="ui_plan_switch_tip">Bu sunucu o zaman uygulamalarını ve klasörlerini görür, telefonunun ne zaman yedekleneceğini ve yedeğe nelerin gireceğini ayarlayabilir. Parolaları veya anahtarları değiştiremez, yedekleri silemez.</string>
+    <string name="ui_plan_taken">Oradan son değişiklik: %1$s</string>
+    <string name="ui_plan_changed">Oradan gelen bir değişiklik atlandı, çünkü önce burada bir şey değiştirdin (%1$s).</string>
+    <string name="ui_plan_refused">Oradan gelen bir değişiklik bu telefona uymadı ve atlandı (%1$s).</string>
     <string name="ui_server_none_sub">Telefonu sunucundaki ya da NAS\'ındaki BombVault ile eşleştir, onu buradan yönet.</string>
     <string name="ui_pair_intro">Kurulumunun on iki kelimesini gir veya QR kodunu tara. İkisini de sunucundaki ya da NAS\'ındaki BombVault\'ta Ayarlar, Eşleştirme altında bulursun.</string>
     <string name="ui_pair_phrase">Eşleştirme ifadesi</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Planlı bir yedekleme iki günden fazla gecikince haber verir.</string>
     <string name="ui_notice_damaged_tip">Bir kontrol hasarlı yedek bulunca haber verir.</string>
     <string name="ui_notice_comeback_tip">BombVault\'ta verileri hâlâ duran bir uygulamayı yükleyince haber verir.</string>
+    <string name="ui_notice_changed_tip">Eşleştirilmiş bir sunucu zamanlamayı veya yedeklenenleri değiştirdiğinde sessizce haber verir.</string>
     <string name="ui_look_quiet">Sessiz bildirimler</string>
     <string name="ui_look_quiet_tip">Kaydetme ve kopyalama onayları gibi başarı bildirimlerini gizler. Hatalar ve senin ilgilenmen gereken diğer her şey yine gösterilir.</string>
     <string name="ui_look_hidden">Gizlenen uyarılar</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Pil optimizasyonu geceleri yedeklemeyi durdurabilir</string>
     <string name="ui_need_storage">Depolama yeri neredeyse dolu</string>
     <string name="ui_need_card">Yedeklerinin olduğu kart ya da bellek telefonda değil</string>
+    <string name="ui_need_allow">Hâlâ iznin gerekiyor: %1$s</string>
     <string name="ui_stor_full">Yüzde %1$d dolu, %2$s kaldı</string>
     <string name="ui_clean">Yer aç</string>
     <string name="ui_clean_tip">Gidebilecek yedeklere dokun. Korunan yedekler ve en yenisi her zaman kalır.</string>

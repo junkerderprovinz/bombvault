@@ -206,6 +206,11 @@
     <string name="ui_unpair">Rozłącz</string>
     <string name="ui_unpair_ask">Na pewno rozłączyć?</string>
     <string name="ui_unpaired">Rozłączono: %1$s</string>
+    <string name="ui_plan_switch">Może zmieniać harmonogram i wybór</string>
+    <string name="ui_plan_switch_tip">Ten serwer widzi wtedy twoje aplikacje i foldery i może ustawić, kiedy telefon robi kopię i co do niej trafia. Nie może zmieniać haseł ani kluczy i nie może usuwać kopii.</string>
+    <string name="ui_plan_taken">Ostatnia zmiana stamtąd: %1$s</string>
+    <string name="ui_plan_changed">Zmiana stamtąd została pominięta, bo wcześniej coś tu zmieniono (%1$s).</string>
+    <string name="ui_plan_refused">Zmiana stamtąd nie pasowała do tego telefonu i została pominięta (%1$s).</string>
     <string name="ui_server_none_sub">Sparuj telefon z BombVault na swoim serwerze lub NAS, a stąd nim pokierujesz.</string>
     <string name="ui_pair_intro">Wpisz dwanaście słów swojej instancji albo zeskanuj jej kod QR. Jedno i drugie znajdziesz w BombVault na swoim serwerze lub NAS w Ustawieniach, Parowanie.</string>
     <string name="ui_pair_phrase">Fraza parowania</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Daje znać, gdy zaplanowana kopia spóźnia się o więcej niż dwa dni.</string>
     <string name="ui_notice_damaged_tip">Daje znać, gdy sprawdzanie wykryje uszkodzone kopie.</string>
     <string name="ui_notice_comeback_tip">Daje znać, gdy instalujesz aplikację, której dane BombVault nadal ma.</string>
+    <string name="ui_notice_changed_tip">Po cichu daje znać, gdy sparowany serwer zmieni harmonogram albo to, co trafia do kopii.</string>
     <string name="ui_look_quiet">Ciche powiadomienia</string>
     <string name="ui_look_quiet_tip">Ukrywa komunikaty o powodzeniu, takie jak potwierdzenia zapisu i kopiowania. Błędy i wszystko inne, co wymaga twojej uwagi, nadal się pojawiają.</string>
     <string name="ui_look_hidden">Ukryte komunikaty</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Optymalizacja baterii może w nocy zatrzymać kopię</string>
     <string name="ui_need_storage">Miejsce zapisu jest prawie pełne</string>
     <string name="ui_need_card">Karty lub pendrive\'a z twoimi kopiami nie ma w telefonie</string>
+    <string name="ui_need_allow">Wymaga jeszcze twojej zgody: %1$s</string>
     <string name="ui_stor_full">Zajęte w %1$d procentach, zostało %2$s</string>
     <string name="ui_clean">Zrób miejsce</string>
     <string name="ui_clean_tip">Dotknij kopii, które mogą zniknąć. Chronione kopie i najnowsza zawsze zostają.</string>

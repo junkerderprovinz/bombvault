@@ -206,6 +206,11 @@
     <string name="ui_unpair">Eralda</string>
     <string name="ui_unpair_ask">Kas eraldad tõesti?</string>
     <string name="ui_unpaired">%1$s on eraldatud</string>
+    <string name="ui_plan_switch">Võib muuta ajakava ja valikut</string>
+    <string name="ui_plan_switch_tip">See server näeb siis sinu rakendusi ja kaustu ning saab määrata, millal telefon varundab ja mis varukoopiasse läheb. Paroole ega võtmeid see muuta ei saa, samuti ei saa see varukoopiaid kustutada.</string>
+    <string name="ui_plan_taken">Viimati sealt muudetud: %1$s</string>
+    <string name="ui_plan_changed">Sealt tulnud muudatus jäi välja, sest sa muutsid siin midagi varem (%1$s).</string>
+    <string name="ui_plan_refused">Sealt tulnud muudatus ei sobinud sellele telefonile ja jäi välja (%1$s).</string>
     <string name="ui_server_none_sub">Seo telefon BombVaultiga oma serveris või NAS-is ja juhid seda siit.</string>
     <string name="ui_pair_intro">Sisesta oma eksemplari kaksteist sõna või skanni selle QR-kood. Leiad mõlemad BombVaultist oma serveris või NAS-is: Seaded, Sidumine.</string>
     <string name="ui_pair_phrase">Sidumisfraas</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Annab teada, kui plaanitud varundus on üle kahe päeva hiljaks jäänud.</string>
     <string name="ui_notice_damaged_tip">Annab teada, kui kontroll leiab rikutud varukoopiaid.</string>
     <string name="ui_notice_comeback_tip">Annab teada, kui paigaldad rakenduse, mille andmed on BombVaultil veel alles.</string>
+    <string name="ui_notice_changed_tip">Annab vaikselt teada, kui seotud server muudab ajakava või varundatavate asjade valikut.</string>
     <string name="ui_look_quiet">Vaiksed teavitused</string>
     <string name="ui_look_quiet_tip">Peidab õnnestumise teated, nagu salvestamise ja kopeerimise kinnitused. Vead ja kõik muu, mis sind vajab, tulevad ikka läbi.</string>
     <string name="ui_look_hidden">Peidetud märkused</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Aku optimeerimine võib öösel varunduse peatada</string>
     <string name="ui_need_storage">Salvestuskoht on peaaegu täis</string>
     <string name="ui_need_card">Kaart või mälupulk sinu varukoopiatega pole telefonis</string>
+    <string name="ui_need_allow">Vajab veel sinu luba: %1$s</string>
     <string name="ui_stor_full">%1$d protsenti täis, vaba on %2$s</string>
     <string name="ui_clean">Tee ruumi</string>
     <string name="ui_clean_tip">Puuduta varundusi, mis võivad minna. Kaitstud varundused ja kõige uuem jäävad alati alles.</string>

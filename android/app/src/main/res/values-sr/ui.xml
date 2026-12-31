@@ -206,6 +206,11 @@
     <string name="ui_unpair">Поништи упаривање</string>
     <string name="ui_unpair_ask">Стварно поништити?</string>
     <string name="ui_unpaired">Упаривање је поништено: %1$s</string>
+    <string name="ui_plan_switch">Сме да мења распоред и избор</string>
+    <string name="ui_plan_switch_tip">Овај сервер тада види твоје апликације и фасцикле и може да одреди када телефон прави копије и шта улази у њих. Не може да мења лозинке ни кључеве и не може да брише копије.</string>
+    <string name="ui_plan_taken">Последња измена одатле: %1$s</string>
+    <string name="ui_plan_changed">Измена одатле је изостављена јер је овде нешто раније промењено (%1$s).</string>
+    <string name="ui_plan_refused">Измена одатле није одговарала овом телефону и изостављена је (%1$s).</string>
     <string name="ui_server_none_sub">Упари телефон са BombVault-ом на свом серверу или NAS уређају и управљај њиме одавде.</string>
     <string name="ui_pair_intro">Унеси дванаест речи своје инстанце или скенирај њен QR код. Оба ћеш наћи у BombVault-у на свом серверу или NAS уређају под Подешавања, Упаривање.</string>
     <string name="ui_pair_phrase">Фраза за упаривање</string>
@@ -467,6 +472,7 @@
     <string name="ui_notice_overdue_tip">Јавља ти кад планирани бекап касни више од два дана.</string>
     <string name="ui_notice_damaged_tip">Јавља ти кад провера нађе оштећене бекапе.</string>
     <string name="ui_notice_comeback_tip">Јавља ти кад инсталираш апликацију чије податке BombVault и даље има.</string>
+    <string name="ui_notice_changed_tip">Тихо ти јавља кад упарени сервер промени распоред или оно што улази у копију.</string>
     <string name="ui_look_quiet">Тиха обавештења</string>
     <string name="ui_look_quiet_tip">Сакрива поруке о успеху, попут потврда чувања и копирања. Грешке и све остало што тражи твоју пажњу и даље стижу.</string>
     <string name="ui_look_hidden">Скривене напомене</string>
@@ -507,6 +513,7 @@
     <string name="ui_need_battery">Оптимизација батерије може ноћу да заустави бекап</string>
     <string name="ui_need_storage">Место чувања је скоро пуно</string>
     <string name="ui_need_card">Картица или флеш са твојим копијама није у телефону</string>
+    <string name="ui_need_allow">Још тражи твоју дозволу: %1$s</string>
     <string name="ui_stor_full">Пуно %1$d одсто, преостало је %2$s</string>
     <string name="ui_clean">Ослободи место</string>
     <string name="ui_clean_tip">Додирни бекапе који могу да оду. Заштићени бекапи и најновији увек остају.</string>
