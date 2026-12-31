@@ -76,7 +76,7 @@ func (s *Service) prepareForeignExtract(ctx context.Context, sess foreignSession
 		return fileSetRestorePlan{}, err
 	}
 	if !isPlanOnly(ctx) {
-		if err := paths.EnsureDirReadable(target); err != nil {
+		if err := s.ensureFilesTarget(target); err != nil {
 			return fileSetRestorePlan{}, fmt.Errorf("create target folder: %w", err)
 		}
 	}

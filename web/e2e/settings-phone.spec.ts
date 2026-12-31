@@ -778,14 +778,13 @@ test("settings security on a phone: passkeys wrap", async ({ page }, testInfo) =
   }
 });
 
-// A tap that starts just before the bar comes in has to end on the same
-// control, so whatever the reader looks at keeps its place.
-test("settings on a phone: the search coming in on a scroll up leaves the cards where they were", async ({ page }, testInfo) => {
+// Reading back up must not push the cards down under a finger, so the search
+// waits for a pull at the very top.
+test("settings on a phone: a scroll up further down brings no search and leaves the cards where they were", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only");
   await openPage(page, 360, "storage", "Speicherorte");
   await page.locator("#bv-main").evaluate((main) => main.scrollTo({ top: main.scrollHeight }));
   await scrollRest(page);
-  await expect(page.locator("[data-settings-search]")).toHaveCount(0);
 
   const drift = await page.locator("#bv-main").evaluate(
     (main) =>
@@ -796,19 +795,11 @@ test("settings on a phone: the search coming in on a scroll up leaves the cards 
         const before = top();
         main.scrollTop = from - 200;
         const expected = before + (from - main.scrollTop);
-        let last = NaN;
-        let still = 0;
-        const tick = () => {
-          const now = top();
-          still = document.querySelector("[data-settings-search]") && now === last ? still + 1 : 0;
-          last = now;
-          if (still >= 5) done(now - expected);
-          else requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+        setTimeout(() => done(top() - expected), 500);
       }),
   );
-  expect(Math.abs(drift), "how far the cards moved when the search came in").toBeLessThanOrEqual(1);
+  await expect(page.locator("[data-settings-search]")).toHaveCount(0);
+  expect(Math.abs(drift), "how far the cards moved beside the scroll").toBeLessThanOrEqual(1);
 });
 
 test("settings integrations on a phone: the MCP confirmations fit the screen", async ({ page }, testInfo) => {

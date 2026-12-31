@@ -562,9 +562,9 @@ async function expectFits(page: Page, scope: string, { desktop = false } = {}): 
         .filter((el) => !el.closest("[role='combobox']"))
         .filter((el) => getComputedStyle(el).textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1)
         .map(name),
-      // The failed-check help quotes two restic commands in backticks; any
-      // other backtick is JSX that leaked into the page.
-      backtick: (root.textContent ?? "").replace(/`restic repair (index|snapshots)`/g, "").includes("`"),
+      // The failed-check help quotes restic commands in backticks; any other
+      // backtick is JSX that leaked into the page.
+      backtick: (root.textContent ?? "").replace(/`restic [^`]+`/g, "").includes("`"),
     };
   }, scope);
   expect(found, `${scope} is missing`).not.toBeNull();

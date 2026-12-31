@@ -2,12 +2,15 @@ package api
 
 import (
 	"context"
+	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/model"
+	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
@@ -165,5 +168,40 @@ func TestPickedFileSetFilesFromTwoFoldersKeepThePathBelowTheirSharedFolder(t *te
 	want := []string{"2024/urlaub/strand.jpg", "2025/garten.jpg"}
 	if got := filesBelow(t, filepath.Join(r.root, "restore/fotos")); !slices.Equal(got, want) {
 		t.Fatalf("the folder holds %v, want %v", got, want)
+	}
+}
+
+func TestAFilesRestoreKeepsAPrivateFolderPrivateOnADesktop(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no permission bits")
+	}
+	for name, c := range map[string]struct {
+		on   platform.Platform
+		want os.FileMode
+	}{
+		"desktop": {platform.Desktop{}, 0o700},
+		"server":  {platform.Generic{}, 0o755},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newRestoreRig(t)
+			set, snap := r.seedFotos(t)
+			r.svc.SetPlatform(c.on)
+			target := filepath.Join(r.root, "restore/fotos")
+			if err := os.MkdirAll(target, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			pick := []string{filepath.ToSlash(filepath.Join(r.root, "fotos/2025/garten.jpg"))}
+			if _, started, err := r.svc.StartRestoreFileSetFiles(context.Background(), set.ID, "local", snap, pick, "restore/fotos", true); err != nil || !started {
+				t.Fatalf("StartRestoreFileSetFiles: started=%v err=%v", started, err)
+			}
+			r.wait(t)
+			info, err := os.Stat(target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := info.Mode().Perm(); got != c.want {
+				t.Errorf("the folder has mode %o after the restore, want %o", got, c.want)
+			}
+		})
 	}
 }

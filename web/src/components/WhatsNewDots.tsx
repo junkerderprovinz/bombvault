@@ -124,7 +124,8 @@ function pressed(way: HTMLElement): HTMLElement {
 
 function find(unseen: PlacedChange[], absent: ReadonlySet<string>, pathname: string): Found {
   // A window over the page hides the marks of everything behind it.
-  const windows = document.querySelectorAll('[aria-modal="true"]');
+  // The copy of a closing window stays inert until it has gone.
+  const windows = [...document.querySelectorAll('[aria-modal="true"], .glim-column')].filter((w) => !w.closest("[inert]"));
   const front = windows[windows.length - 1];
   const rtl = document.documentElement.dir === "rtl";
 
@@ -196,6 +197,16 @@ function Dot({ spot }: { spot: Spot }) {
       {bubble.bubble}
     </>
   );
+}
+
+/** keepPressable takes back the inert an open window puts on everything beside
+ *  it, since the dots over that window stand beside it too. */
+function keepPressable(layer: HTMLDivElement): () => void {
+  const free = () => layer.removeAttribute("inert");
+  free();
+  const watch = new MutationObserver(free);
+  watch.observe(layer, { attributeFilter: ["inert"] });
+  return () => watch.disconnect();
 }
 
 /**
@@ -277,7 +288,7 @@ export function WhatsNewDots() {
 
   if (!active || spots.length === 0) return null;
   return createPortal(
-    <div data-new-layer className="glim-new-layer">
+    <div ref={keepPressable} data-new-layer className="glim-new-layer">
       {spots.map((spot) => (
         <Dot key={spot.key} spot={spot} />
       ))}

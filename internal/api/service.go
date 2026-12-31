@@ -17066,11 +17066,9 @@ func (s *Service) prepareRestoreFileSet(ctx context.Context, id, snapshotID, sou
 		return fileSetRestorePlan{}, err
 	}
 
-	// The target folder is created only once every check has passed, and
-	// readable (0o755): it lives on a share people see and sync, where the
-	// operator's non-root SMB user must read what root restored.
+	// The target folder is created only once every check has passed.
 	if plan.target != "" && !isPlanOnly(ctx) {
-		if err := makeRestoreFolder(ctx, hostfs.Native(plan.target), paths.EnsureDirReadable); err != nil {
+		if err := makeRestoreFolder(ctx, hostfs.Native(plan.target), s.ensureFilesTarget); err != nil {
 			return fileSetRestorePlan{}, fmt.Errorf("create target folder: %w", err)
 		}
 	}
@@ -17391,11 +17389,9 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 		}
 	}
 
-	// The target folder is created only once every check has passed, and
-	// readable (0o755), so the operator's non-root SMB user can read what
-	// root restored to the synced share.
+	// The target folder is created only once every check has passed.
 	if plan.target != "" && !isPlanOnly(ctx) {
-		if err := makeRestoreFolder(ctx, hostfs.Native(plan.target), paths.EnsureDirReadable); err != nil {
+		if err := makeRestoreFolder(ctx, hostfs.Native(plan.target), s.ensureFilesTarget); err != nil {
 			return fileSetFilesRestorePlan{}, fmt.Errorf("create target folder: %w", err)
 		}
 	}

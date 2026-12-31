@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 )
 
@@ -16,6 +17,16 @@ const desktopStartFile = "desktop-start-done"
 
 func (s *Service) onDesktop() bool {
 	return s.platformFn().Kind() == platform.KindDesktop
+}
+
+// ensureFilesTarget creates the folder a files restore writes into. A server's
+// lies on a share, where the operator's non-root SMB user has to read what root
+// restored, while a desktop's can be a private folder and keeps its mode.
+func (s *Service) ensureFilesTarget(dir string) error {
+	if s.onDesktop() {
+		return paths.EnsureDir(dir)
+	}
+	return paths.EnsureDirReadable(dir)
 }
 
 // handleDesktopStart says whether the desktop app's first start, set up or

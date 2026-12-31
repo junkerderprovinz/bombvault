@@ -22,14 +22,13 @@ func TestAServiceErrorReachesTheEventLog(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = s.RemoveEvents() })
 
-	s.ReportError(errors.New("the port is taken"))
-
-	// The event log takes a moment to make a new entry visible to a query,
-	// longer on a busy runner, so the test asks until it shows up.
+	// A busy runner makes a new entry visible late and now and then drops one,
+	// so the test reports and asks until an entry shows up.
 	script := fmt.Sprintf("Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='%s'} -MaxEvents 1 | ForEach-Object Message", s.Name)
 	var out []byte
 	var err error
 	for deadline := time.Now().Add(time.Minute); ; time.Sleep(500 * time.Millisecond) {
+		s.ReportError(errors.New("the port is taken"))
 		out, err = exec.Command("powershell", "-NoProfile", "-Command", script).CombinedOutput() //nolint:gosec // G204: a query built from the test's own source name
 		if err == nil && strings.Contains(string(out), "the port is taken") {
 			return

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // The dots of what is new: one on every changed element in view, one on what
 // leads to a change elsewhere, and none where nothing can be new.
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { ActionColumn } from "@glimstone/react/ActionColumn";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useContext, type ReactNode } from "react";
 import { MemoryRouter, Link, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -167,6 +168,26 @@ describe("a change on the page", () => {
     vi.stubGlobal("bombvaultApp", { postMessage: () => {}, addEventListener: () => {}, removeEventListener: () => {} });
     await renderAt("/dashboard", instances);
     expect(dotOf("overview-instances")).not.toBeNull();
+  });
+
+  it("can be pressed on the column of buttons a button opens, and hides behind it on the page", async () => {
+    localStorage.setItem("bv-platform", "desktop");
+    const column = (
+      <>
+        <span data-new="overview-head">ring</span>
+        <ActionColumn
+          label="Add"
+          entries={[{ id: "program", label: "One program", attrs: { "data-new": "nearly-all-programs" }, onSelect: () => {} }]}
+          anchor={null}
+          text={{ cancel: "Cancel" }}
+          onClose={() => {}}
+        />
+      </>
+    );
+    await renderAt("/backups", column);
+    expect(dotOf("overview-head")).toBeNull();
+    const dot = dotOf("nearly-all-programs")!;
+    await waitFor(() => expect(dot.closest("[inert]")).toBeNull());
   });
 
   it("has a dot for an element only the desktop app shows, in that app alone", async () => {

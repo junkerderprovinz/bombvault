@@ -1128,11 +1128,9 @@ func (s *Service) prepareForeignFileSetRestore(ctx context.Context, sess foreign
 		return fileSetRestorePlan{}, err
 	}
 
-	// Create the target dir once every validation passed. Readable (0o755) so
-	// the operator's non-root SMB user can read what root restored onto the
-	// user-visible share (see EnsureDirReadable).
+	// The target folder is created only once every check has passed.
 	if !isPlanOnly(ctx) {
-		if err := paths.EnsureDirReadable(target); err != nil {
+		if err := s.ensureFilesTarget(target); err != nil {
 			return fileSetRestorePlan{}, fmt.Errorf("create target folder: %w", err)
 		}
 	}
