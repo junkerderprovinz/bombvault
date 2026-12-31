@@ -4642,6 +4642,7 @@ const is: Partial<Translations> = {
   "overview.check.localNever": "Staðbundið: ekkert afrit enn",
   "overview.check.localNeverReplica": "Staðbundið: engin eftirmynd enn",
   "overview.check.localNoSchedule": "Staðbundið: engin tímaáætlun",
+  "overview.check.localDamaged": "Staðbundið: afrit eru skemmd",
   "overview.check.localFailed": "Staðbundið: síðasta keyrsla mistókst",
   "overview.check.localOverdue": "Staðbundið: afrit er á eftir áætlun",
   "overview.check.localPartly": "Staðbundið: ekki er allt varið",

@@ -4632,6 +4632,7 @@ const th: Partial<Translations> = {
   "overview.check.localNever": "ในเครื่อง: ยังไม่มีการสำรองข้อมูล",
   "overview.check.localNeverReplica": "ในเครื่อง: ยังไม่มีเรพลิกา",
   "overview.check.localNoSchedule": "ในเครื่อง: ไม่มีกำหนดการ",
+  "overview.check.localDamaged": "ในเครื่อง: ข้อมูลสำรองเสียหาย",
   "overview.check.localFailed": "ในเครื่อง: การรันล่าสุดล้มเหลว",
   "overview.check.localOverdue": "ในเครื่อง: การสำรองข้อมูลล่าช้า",
   "overview.check.localPartly": "ในเครื่อง: รายการบางอย่างยังไม่ได้รับการป้องกัน",

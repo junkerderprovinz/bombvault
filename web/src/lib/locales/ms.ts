@@ -4642,6 +4642,7 @@ const ms: Partial<Translations> = {
   "overview.check.localNever": "Setempat: belum ada sandaran",
   "overview.check.localNeverReplica": "Setempat: belum ada replika",
   "overview.check.localNoSchedule": "Setempat: tiada jadual",
+  "overview.check.localDamaged": "Setempat: sandaran rosak",
   "overview.check.localFailed": "Setempat: larian terakhir gagal",
   "overview.check.localOverdue": "Setempat: sandaran lewat",
   "overview.check.localPartly": "Setempat: tidak semua entri dilindungi",

@@ -4642,6 +4642,7 @@ const lv: Partial<Translations> = {
   "overview.check.localNever": "Lokāli: vēl nav rezerves kopijas",
   "overview.check.localNeverReplica": "Lokāli: vēl nav replikas",
   "overview.check.localNoSchedule": "Lokāli: nav grafika",
+  "overview.check.localDamaged": "Lokāli: rezerves kopijas ir bojātas",
   "overview.check.localFailed": "Lokāli: pēdējā izpilde neizdevās",
   "overview.check.localOverdue": "Lokāli: rezerves kopija kavējas",
   "overview.check.localPartly": "Lokāli: ne visi ieraksti ir aizsargāti",

@@ -4629,6 +4629,7 @@ const sl: Partial<Translations> = {
   "overview.check.localNever": "Lokalno: varnostne kopije še ni",
   "overview.check.localNeverReplica": "Lokalno: replike še ni",
   "overview.check.localNoSchedule": "Lokalno: brez urnika",
+  "overview.check.localDamaged": "Lokalno: varnostne kopije so poškodovane",
   "overview.check.localFailed": "Lokalno: zadnje izvajanje ni uspelo",
   "overview.check.localOverdue": "Lokalno: varnostna kopija zamuja",
   "overview.check.localPartly": "Lokalno: niso zaščiteni vsi vnosi",

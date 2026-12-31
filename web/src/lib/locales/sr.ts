@@ -4629,6 +4629,7 @@ const sr: Partial<Translations> = {
   "overview.check.localNever": "Локално: још нема резервне копије",
   "overview.check.localNeverReplica": "Локално: још нема реплике",
   "overview.check.localNoSchedule": "Локално: нема распореда",
+  "overview.check.localDamaged": "Локално: резервне копије су оштећене",
   "overview.check.localFailed": "Локално: последње извршавање није успело",
   "overview.check.localOverdue": "Локално: резервна копија касни",
   "overview.check.localPartly": "Локално: нису све ставке заштићене",

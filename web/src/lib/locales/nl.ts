@@ -4634,6 +4634,7 @@ const nl: Partial<Translations> = {
   "overview.check.localNever": "Lokaal: nog geen back-up",
   "overview.check.localNeverReplica": "Lokaal: nog geen replica",
   "overview.check.localNoSchedule": "Lokaal: geen schema",
+  "overview.check.localDamaged": "Lokaal: back-ups beschadigd",
   "overview.check.localFailed": "Lokaal: laatste run mislukt",
   "overview.check.localOverdue": "Lokaal: back-up te laat",
   "overview.check.localPartly": "Lokaal: niet elk item is beschermd",

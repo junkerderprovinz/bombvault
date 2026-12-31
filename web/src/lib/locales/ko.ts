@@ -4624,6 +4624,7 @@ const ko: Partial<Translations> = {
   "overview.check.localNever": "로컬: 아직 백업 없음",
   "overview.check.localNeverReplica": "로컬: 아직 복제본 없음",
   "overview.check.localNoSchedule": "로컬: 일정 없음",
+  "overview.check.localDamaged": "로컬: 백업이 손상됨",
   "overview.check.localFailed": "로컬: 마지막 실행 실패",
   "overview.check.localOverdue": "로컬: 백업 지연",
   "overview.check.localPartly": "로컬: 일부 항목이 보호되지 않음",

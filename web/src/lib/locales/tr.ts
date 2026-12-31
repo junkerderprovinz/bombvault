@@ -4633,6 +4633,7 @@ const tr: Partial<Translations> = {
   "overview.check.localNever": "Yerel: henüz yedek yok",
   "overview.check.localNeverReplica": "Yerel: henüz replika yok",
   "overview.check.localNoSchedule": "Yerel: zamanlama yok",
+  "overview.check.localDamaged": "Yerel: yedekler hasarlı",
   "overview.check.localFailed": "Yerel: son çalıştırma başarısız",
   "overview.check.localOverdue": "Yerel: yedek gecikti",
   "overview.check.localPartly": "Yerel: her öge korunmuyor",

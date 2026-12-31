@@ -44,6 +44,14 @@ describe("the local check", () => {
     expect(local({ status: "overdue" })).toEqual({ tone: "fail", say: "overview.check.localOverdue" });
   });
 
+  it("is red while the stored backups are damaged, however current they are", () => {
+    const damaged = { lastVerified: 1, lastVerifiedOK: false, verifiedCode: "repo-damaged" };
+    for (const status of ["ok", "overdue", "off"] as const) {
+      expect(local({ ...damaged, status })).toEqual({ tone: "fail", say: "overview.check.localDamaged" });
+    }
+    expect(local({ ...damaged, verifiedCode: "network" }).tone).toBe("ok");
+  });
+
   it("reads a failed run past its period as overdue, the worst case first", () => {
     const tally = tallyEntries([item({ lastRunStatus: "failed" })]);
     expect(local({ status: "overdue" }, tally)).toEqual({ tone: "fail", say: "overview.check.localOverdue" });

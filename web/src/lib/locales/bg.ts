@@ -4642,6 +4642,7 @@ const bg: Partial<Translations> = {
   "overview.check.localNever": "Локално: още няма архивиране",
   "overview.check.localNeverReplica": "Локално: още няма реплика",
   "overview.check.localNoSchedule": "Локално: няма график",
+  "overview.check.localDamaged": "Локално: архивите са повредени",
   "overview.check.localFailed": "Локално: последното изпълнение е неуспешно",
   "overview.check.localOverdue": "Локално: архивирането закъснява",
   "overview.check.localPartly": "Локално: не всеки запис е защитен",

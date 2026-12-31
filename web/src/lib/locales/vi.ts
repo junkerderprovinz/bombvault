@@ -4624,6 +4624,7 @@ const vi: Partial<Translations> = {
   "overview.check.localNever": "Cục bộ: chưa có bản sao lưu",
   "overview.check.localNeverReplica": "Cục bộ: chưa có bản nhân bản",
   "overview.check.localNoSchedule": "Cục bộ: chưa có lịch",
+  "overview.check.localDamaged": "Cục bộ: bản sao lưu bị hỏng",
   "overview.check.localFailed": "Cục bộ: lần chạy gần nhất thất bại",
   "overview.check.localOverdue": "Cục bộ: bản sao lưu bị trễ",
   "overview.check.localPartly": "Cục bộ: không phải mục nào cũng được bảo vệ",

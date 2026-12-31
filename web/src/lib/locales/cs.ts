@@ -4631,6 +4631,7 @@ const cs: Partial<Translations> = {
   "overview.check.localNever": "Místní: zatím žádná záloha",
   "overview.check.localNeverReplica": "Místní: zatím žádná replika",
   "overview.check.localNoSchedule": "Místní: žádný plán",
+  "overview.check.localDamaged": "Místní: zálohy jsou poškozené",
   "overview.check.localFailed": "Místní: poslední běh selhal",
   "overview.check.localOverdue": "Místní: záloha je opožděná",
   "overview.check.localPartly": "Místní: ne každá položka je chráněná",

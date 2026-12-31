@@ -4642,6 +4642,7 @@ const id: Partial<Translations> = {
   "overview.check.localNever": "Lokal: belum ada cadangan",
   "overview.check.localNeverReplica": "Lokal: belum ada replika",
   "overview.check.localNoSchedule": "Lokal: tanpa jadwal",
+  "overview.check.localDamaged": "Lokal: cadangan rusak",
   "overview.check.localFailed": "Lokal: proses terakhir gagal",
   "overview.check.localOverdue": "Lokal: cadangan terlambat",
   "overview.check.localPartly": "Lokal: tidak semua entri terlindungi",

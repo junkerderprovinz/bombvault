@@ -4633,6 +4633,7 @@ const he: Partial<Translations> = {
   "overview.check.localNever": "מקומי: עדיין אין גיבוי",
   "overview.check.localNeverReplica": "מקומי: עדיין אין רפליקה",
   "overview.check.localNoSchedule": "מקומי: אין תזמון",
+  "overview.check.localDamaged": "מקומי: גיבויים ניזוקו",
   "overview.check.localFailed": "מקומי: הריצה האחרונה נכשלה",
   "overview.check.localOverdue": "מקומי: הגיבוי מתעכב",
   "overview.check.localPartly": "מקומי: לא כל פריט מוגן",

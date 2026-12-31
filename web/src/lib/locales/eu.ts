@@ -4642,6 +4642,7 @@ const eu: Partial<Translations> = {
   "overview.check.localNever": "Lokala: oraindik ez dago babeskopiarik",
   "overview.check.localNeverReplica": "Lokala: oraindik ez dago erreplikarik",
   "overview.check.localNoSchedule": "Lokala: egutegirik ez",
+  "overview.check.localDamaged": "Lokala: babeskopiak hondatuta daude",
   "overview.check.localFailed": "Lokala: azken exekuzioak huts egin zuen",
   "overview.check.localOverdue": "Lokala: babeskopia atzeratuta dago",
   "overview.check.localPartly": "Lokala: elementu guztiak ez daude babestuta",

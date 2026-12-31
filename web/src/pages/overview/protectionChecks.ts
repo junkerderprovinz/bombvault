@@ -53,6 +53,7 @@ export function drilledText(t: (key: TranslationKey) => string, item: string | u
 // worst case and must not read milder than ones that merely stopped.
 function localCheck(d: DomainStatus, tally: Tally): Verdict {
   if (tally.total === 0) return ["neutral", "overview.check.localNothing"];
+  if (!d.lastVerifiedOK && d.verifiedCode === "repo-damaged") return ["fail", "overview.check.localDamaged", d.lastVerified];
   const failed = tally.entries.some((item) => item.lastRunStatus === "failed");
   if (d.status === "never" && !failed) {
     return ["neutral", tally.replicaPending === tally.total ? "overview.check.localNeverReplica" : "overview.check.localNever"];

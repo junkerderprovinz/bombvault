@@ -4642,6 +4642,7 @@ const et: Partial<Translations> = {
   "overview.check.localNever": "Kohalik: varundust pole veel",
   "overview.check.localNeverReplica": "Kohalik: replikat pole veel",
   "overview.check.localNoSchedule": "Kohalik: ajakava puudub",
+  "overview.check.localDamaged": "Kohalik: varundused on kahjustatud",
   "overview.check.localFailed": "Kohalik: viimane käivitus ebaõnnestus",
   "overview.check.localOverdue": "Kohalik: varundus hilineb",
   "overview.check.localPartly": "Kohalik: kõik kirjed pole kaitstud",

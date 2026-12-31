@@ -160,6 +160,13 @@ describe("ProtectionWindow", () => {
     expect(window.getByText(verifiedDetail).closest("details")?.open).toBe(false);
   });
 
+  it("says that a check failed instead of calling it verified", () => {
+    const window = renderWindow(domain({ lastVerified: NOW - HOUR, lastVerifiedOK: false, lastOffsiteSubsetAt: NOW - HOUR, lastOffsiteSubsetOK: false }));
+    const failed = en["verify.failed"];
+    expect(window.getByText((text) => text.startsWith(`${failed} ·`))).toBeTruthy();
+    expect(window.getByText((text) => text.startsWith(`${en["source.offsite"]}: ${failed} ·`))).toBeTruthy();
+  });
+
   it("explains nothing once a check passes again", () => {
     const window = renderWindow(domain({ lastVerified: NOW - HOUR, lastVerifiedOK: true }));
     expect(window.queryByText(en["errorCode.details"])).toBeNull();

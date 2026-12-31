@@ -4632,6 +4632,7 @@ const pl: Partial<Translations> = {
   "overview.check.localNever": "Lokalnie: jeszcze brak kopii",
   "overview.check.localNeverReplica": "Lokalnie: jeszcze brak repliki",
   "overview.check.localNoSchedule": "Lokalnie: brak harmonogramu",
+  "overview.check.localDamaged": "Lokalnie: kopie zapasowe są uszkodzone",
   "overview.check.localFailed": "Lokalnie: ostatni przebieg się nie powiódł",
   "overview.check.localOverdue": "Lokalnie: kopia jest opóźniona",
   "overview.check.localPartly": "Lokalnie: nie każda pozycja jest chroniona",

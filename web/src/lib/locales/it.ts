@@ -4633,6 +4633,7 @@ const it: Partial<Translations> = {
   "overview.check.localNever": "Locale: ancora nessun backup",
   "overview.check.localNeverReplica": "Locale: ancora nessuna replica",
   "overview.check.localNoSchedule": "Locale: nessuna pianificazione",
+  "overview.check.localDamaged": "Locale: backup danneggiati",
   "overview.check.localFailed": "Locale: l'ultima esecuzione è fallita",
   "overview.check.localOverdue": "Locale: backup in ritardo",
   "overview.check.localPartly": "Locale: non tutti gli elementi sono protetti",

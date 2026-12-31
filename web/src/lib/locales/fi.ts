@@ -4633,6 +4633,7 @@ const fi: Partial<Translations> = {
   "overview.check.localNever": "Paikallinen: ei vielä varmuuskopiota",
   "overview.check.localNeverReplica": "Paikallinen: ei vielä replikaa",
   "overview.check.localNoSchedule": "Paikallinen: ei aikataulua",
+  "overview.check.localDamaged": "Paikallinen: varmuuskopioita on vioittunut",
   "overview.check.localFailed": "Paikallinen: viimeisin ajo epäonnistui",
   "overview.check.localOverdue": "Paikallinen: varmuuskopio myöhässä",
   "overview.check.localPartly": "Paikallinen: kaikki merkinnät eivät ole suojattuja",

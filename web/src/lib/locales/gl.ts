@@ -4642,6 +4642,7 @@ const gl: Partial<Translations> = {
   "overview.check.localNever": "Local: aínda non hai copia",
   "overview.check.localNeverReplica": "Local: aínda non hai réplica",
   "overview.check.localNoSchedule": "Local: sen planificación",
+  "overview.check.localDamaged": "Local: copias danadas",
   "overview.check.localFailed": "Local: a última execución fallou",
   "overview.check.localOverdue": "Local: copia atrasada",
   "overview.check.localPartly": "Local: non todos os elementos están protexidos",

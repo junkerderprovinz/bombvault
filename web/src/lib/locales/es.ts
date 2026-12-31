@@ -4631,6 +4631,7 @@ const es: Partial<Translations> = {
   "overview.check.localNever": "Local: aún no hay copia",
   "overview.check.localNeverReplica": "Local: aún no hay réplica",
   "overview.check.localNoSchedule": "Local: sin programación",
+  "overview.check.localDamaged": "Local: copias dañadas",
   "overview.check.localFailed": "Local: la última ejecución falló",
   "overview.check.localOverdue": "Local: copia atrasada",
   "overview.check.localPartly": "Local: no todos los elementos están protegidos",

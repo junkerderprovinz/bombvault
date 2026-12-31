@@ -4632,6 +4632,7 @@ const ro: Partial<Translations> = {
   "overview.check.localNever": "Local: încă nu există copie de rezervă",
   "overview.check.localNeverReplica": "Local: încă nu există replică",
   "overview.check.localNoSchedule": "Local: fără programare",
+  "overview.check.localDamaged": "Local: copii de rezervă deteriorate",
   "overview.check.localFailed": "Local: ultima rulare a eșuat",
   "overview.check.localOverdue": "Local: copie de rezervă întârziată",
   "overview.check.localPartly": "Local: nu toate elementele sunt protejate",

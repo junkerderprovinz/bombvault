@@ -4642,6 +4642,7 @@ const ca: Partial<Translations> = {
   "overview.check.localNever": "Local: encara no hi ha còpia",
   "overview.check.localNeverReplica": "Local: encara no hi ha rèplica",
   "overview.check.localNoSchedule": "Local: sense planificació",
+  "overview.check.localDamaged": "Local: còpies malmeses",
   "overview.check.localFailed": "Local: l'última execució ha fallat",
   "overview.check.localOverdue": "Local: còpia endarrerida",
   "overview.check.localPartly": "Local: no tots els elements estan protegits",

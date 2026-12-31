@@ -3953,6 +3953,7 @@ func (s *Service) sectionStatus(domain string, settings store.Settings, now, las
 // rpoStatus's shape.
 type protInputs struct {
 	enabled           bool
+	damaged           bool // the last check of the local backups found damage
 	offsiteConfigured bool
 	offsiteImmutable  bool
 	hadTamper         bool
@@ -4073,11 +4074,11 @@ func replicationRank(state string) int {
 // goes green on configuration claims alone:
 //
 //   - ""    the domain is disabled, and the dashboard shows nothing for it.
-//   - red   the domain is enabled but has no off-site copy at all, or the
-//     off-site is flagged immutable and a check that runs has disproved the
-//     append-only guarantee or not yet proven it: the last tamper test failed,
-//     is stale (older than 2× its schedule period), or never ran although it
-//     is scheduled.
+//   - red   the domain is enabled but its local backups are damaged, it has
+//     no off-site copy at all, or the off-site is flagged immutable and a
+//     check that runs has disproved the append-only guarantee or not yet
+//     proven it: the last tamper test failed, is stale (older than 2× its
+//     schedule period), or never ran although it is scheduled.
 //   - amber protection exists but a check is behind: the off-site replication
 //     is overdue or paused (see replicationState), the scheduled off-site DR
 //     drill is overdue by the period-doubling rule backups use, or the latest
@@ -4095,6 +4096,9 @@ func replicationRank(state string) int {
 func protectionLevel(now int64, in protInputs) string {
 	if !in.enabled {
 		return "" // disabled domains carry no protection posture
+	}
+	if in.damaged {
+		return "red"
 	}
 	if !in.offsiteConfigured && !in.noOffsiteByChoice {
 		return "red" // enabled with no off-site copy and no choice to keep it here
@@ -4362,8 +4366,10 @@ func (s *Service) domainStatusFrom(settings store.Settings) ([]DomainStatusEntry
 			drillPeriod = cadencePeriodSeconds(settings.DrillsSchedule)
 		}
 
+		verifiedCode := errcode.Classify(verifiedDetail)
 		in := protInputs{
 			enabled:           d.enabled,
+			damaged:           verifiedCode == errcode.RepoDamaged,
 			offsiteConfigured: offsiteConfigured,
 			offsiteImmutable:  offsiteImmutable,
 			hadTamper:         hadTamper,
@@ -4440,7 +4446,7 @@ func (s *Service) domainStatusFrom(settings store.Settings) ([]DomainStatusEntry
 			LastVerified:          lastVerified,
 			LastVerifiedOK:        lastVerifiedOK,
 			VerifiedDetail:        verifiedDetail,
-			VerifiedCode:          errcode.Classify(verifiedDetail),
+			VerifiedCode:          verifiedCode,
 			OffsiteConfigured:     offsiteConfigured,
 			OffPremisesCovered:    offPremisesCovered,
 			OffsiteImmutable:      offsiteImmutable,

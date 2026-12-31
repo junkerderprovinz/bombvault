@@ -4632,6 +4632,7 @@ const ru: Partial<Translations> = {
   "overview.check.localNever": "Локально: копий пока нет",
   "overview.check.localNeverReplica": "Локально: реплик пока нет",
   "overview.check.localNoSchedule": "Локально: нет расписания",
+  "overview.check.localDamaged": "Локально: резервные копии повреждены",
   "overview.check.localFailed": "Локально: последний запуск не удался",
   "overview.check.localOverdue": "Локально: копия просрочена",
   "overview.check.localPartly": "Локально: защищены не все записи",

@@ -4633,6 +4633,7 @@ const da: Partial<Translations> = {
   "overview.check.localNever": "Lokalt: ingen sikkerhedskopi endnu",
   "overview.check.localNeverReplica": "Lokalt: ingen replika endnu",
   "overview.check.localNoSchedule": "Lokalt: ingen tidsplan",
+  "overview.check.localDamaged": "Lokalt: sikkerhedskopier er beskadiget",
   "overview.check.localFailed": "Lokalt: seneste kørsel fejlede",
   "overview.check.localOverdue": "Lokalt: sikkerhedskopi forsinket",
   "overview.check.localPartly": "Lokalt: ikke alle elementer er beskyttet",

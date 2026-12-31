@@ -4624,6 +4624,7 @@ const ja: Partial<Translations> = {
   "overview.check.localNever": "ローカル: バックアップはまだありません",
   "overview.check.localNeverReplica": "ローカル: レプリカはまだありません",
   "overview.check.localNoSchedule": "ローカル: スケジュールなし",
+  "overview.check.localDamaged": "ローカル: 壊れたバックアップあり",
   "overview.check.localFailed": "ローカル: 前回の実行は失敗",
   "overview.check.localOverdue": "ローカル: バックアップが遅延",
   "overview.check.localPartly": "ローカル: 保護されていない項目あり",

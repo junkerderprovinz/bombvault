@@ -4632,6 +4632,7 @@ const ar: Partial<Translations> = {
   "overview.check.localNever": "محلي: لا نسخة احتياطية بعد",
   "overview.check.localNeverReplica": "محلي: لا نسخة متماثلة بعد",
   "overview.check.localNoSchedule": "محلي: لا جدول زمني",
+  "overview.check.localDamaged": "محلي: النسخ الاحتياطية تالفة",
   "overview.check.localFailed": "محلي: فشل آخر تشغيل",
   "overview.check.localOverdue": "محلي: النسخة الاحتياطية متأخرة",
   "overview.check.localPartly": "محلي: ليس كل عنصر محميًا",

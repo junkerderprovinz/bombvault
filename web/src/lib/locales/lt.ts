@@ -4642,6 +4642,7 @@ const lt: Partial<Translations> = {
   "overview.check.localNever": "Vietinė: dar nėra kopijos",
   "overview.check.localNeverReplica": "Vietinė: dar nėra replikos",
   "overview.check.localNoSchedule": "Vietinė: nėra tvarkaraščio",
+  "overview.check.localDamaged": "Vietinė: atsarginės kopijos pažeistos",
   "overview.check.localFailed": "Vietinė: paskutinis vykdymas nepavyko",
   "overview.check.localOverdue": "Vietinė: kopija vėluoja",
   "overview.check.localPartly": "Vietinė: ne visi įrašai apsaugoti",

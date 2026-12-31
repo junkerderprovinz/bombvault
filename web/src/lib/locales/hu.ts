@@ -4632,6 +4632,7 @@ const hu: Partial<Translations> = {
   "overview.check.localNever": "Helyi: még nincs mentés",
   "overview.check.localNeverReplica": "Helyi: még nincs replika",
   "overview.check.localNoSchedule": "Helyi: nincs ütemezés",
+  "overview.check.localDamaged": "Helyi: sérült mentések",
   "overview.check.localFailed": "Helyi: az utolsó futás meghiúsult",
   "overview.check.localOverdue": "Helyi: a mentés késik",
   "overview.check.localPartly": "Helyi: nem minden elem védett",

@@ -4633,6 +4633,7 @@ const sv: Partial<Translations> = {
   "overview.check.localNever": "Lokalt: ingen säkerhetskopia än",
   "overview.check.localNeverReplica": "Lokalt: ingen replik än",
   "overview.check.localNoSchedule": "Lokalt: inget schema",
+  "overview.check.localDamaged": "Lokalt: säkerhetskopior är skadade",
   "overview.check.localFailed": "Lokalt: senaste körningen misslyckades",
   "overview.check.localOverdue": "Lokalt: säkerhetskopian är försenad",
   "overview.check.localPartly": "Lokalt: inte alla poster är skyddade",

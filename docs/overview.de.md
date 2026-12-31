@@ -37,7 +37,7 @@ Jeder Bereich hat eine Zeile mit vier Prüfungen:
 
 | Prüfung | Grün, wenn |
 |---|---|
-| **Lokal** | die letzte Sicherung aktuell ist |
+| **Lokal** | die letzte Sicherung aktuell ist und die letzte Prüfung keine Schäden gefunden hat |
 | **Off-site** | die letzte Kopie außer Haus aktuell ist |
 | **Löschschutz** | ein Test gezeigt hat, dass die Gegenseite Löschen verweigert |
 | **Probe-Wiederherstellung** | eine Wiederherstellung aus der Off-site-Kopie geklappt hat |

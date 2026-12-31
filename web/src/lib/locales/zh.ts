@@ -4624,6 +4624,7 @@ const zh: Partial<Translations> = {
   "overview.check.localNever": "本地：还没有备份",
   "overview.check.localNeverReplica": "本地：还没有副本",
   "overview.check.localNoSchedule": "本地：没有计划",
+  "overview.check.localDamaged": "本地：备份已损坏",
   "overview.check.localFailed": "本地：上次运行失败",
   "overview.check.localOverdue": "本地：备份已逾期",
   "overview.check.localPartly": "本地：并非每个条目都受保护",

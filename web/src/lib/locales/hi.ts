@@ -4642,6 +4642,7 @@ const hi: Partial<Translations> = {
   "overview.check.localNever": "स्थानीय: अभी तक बैकअप नहीं",
   "overview.check.localNeverReplica": "स्थानीय: अभी तक रेप्लिका नहीं",
   "overview.check.localNoSchedule": "स्थानीय: कोई शेड्यूल नहीं",
+  "overview.check.localDamaged": "स्थानीय: बैकअप ख़राब हैं",
   "overview.check.localFailed": "स्थानीय: आख़िरी रन विफल रहा",
   "overview.check.localOverdue": "स्थानीय: बैकअप में देरी",
   "overview.check.localPartly": "स्थानीय: हर प्रविष्टि सुरक्षित नहीं है",

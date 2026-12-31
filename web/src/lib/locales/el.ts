@@ -4633,6 +4633,7 @@ const el: Partial<Translations> = {
   "overview.check.localNever": "Τοπικά: δεν υπάρχει ακόμη αντίγραφο",
   "overview.check.localNeverReplica": "Τοπικά: δεν υπάρχει ακόμη ρεπλίκα",
   "overview.check.localNoSchedule": "Τοπικά: χωρίς χρονοδιάγραμμα",
+  "overview.check.localDamaged": "Τοπικά: κατεστραμμένα αντίγραφα ασφαλείας",
   "overview.check.localFailed": "Τοπικά: η τελευταία εκτέλεση απέτυχε",
   "overview.check.localOverdue": "Τοπικά: καθυστερημένο αντίγραφο",
   "overview.check.localPartly": "Τοπικά: δεν προστατεύεται κάθε στοιχείο",

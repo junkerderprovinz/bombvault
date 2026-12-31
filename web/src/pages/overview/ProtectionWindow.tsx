@@ -163,12 +163,13 @@ export function ProtectionWindow({
         <div className="flex flex-wrap gap-1.5">
           {status.lastVerified > 0 && (
             <Badge tone={status.lastVerifiedOK ? "ok" : "fail"} wrap title={status.verifiedDetail || undefined}>
-              {t("verify.shield")} · {relativeTime(t, status.lastVerified)}
+              {t(status.lastVerifiedOK ? "verify.shield" : "verify.failed")} · {relativeTime(t, status.lastVerified)}
             </Badge>
           )}
           {status.lastOffsiteSubsetAt > 0 && (
             <Badge tone={status.lastOffsiteSubsetOK ? "ok" : "fail"} wrap>
-              {t("drill.offsiteVerified")} · {relativeTime(t, status.lastOffsiteSubsetAt)}
+              {status.lastOffsiteSubsetOK ? t("drill.offsiteVerified") : `${t("source.offsite")}: ${t("verify.failed")}`} ·{" "}
+              {relativeTime(t, status.lastOffsiteSubsetAt)}
             </Badge>
           )}
           {drilled && (

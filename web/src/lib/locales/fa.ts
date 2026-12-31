@@ -4642,6 +4642,7 @@ const fa: Partial<Translations> = {
   "overview.check.localNever": "محلی: هنوز پشتیبانی نیست",
   "overview.check.localNeverReplica": "محلی: هنوز ریپلیکایی نیست",
   "overview.check.localNoSchedule": "محلی: بدون زمان‌بندی",
+  "overview.check.localDamaged": "محلی: پشتیبان‌ها آسیب دیده‌اند",
   "overview.check.localFailed": "محلی: آخرین اجرا شکست خورد",
   "overview.check.localOverdue": "محلی: پشتیبان‌گیری عقب افتاده",
   "overview.check.localPartly": "محلی: همه موارد محافظت نشده‌اند",

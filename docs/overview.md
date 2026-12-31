@@ -37,7 +37,7 @@ Every section has a row with four checks:
 
 | Check | Green when |
 |---|---|
-| **Local** | the last backup is current |
+| **Local** | the last backup is current and the last check found no damage |
 | **Off-site** | the last copy outside the house is current |
 | **Delete protection** | a test proved that the far side refuses deletes |
 | **Trial restore** | a restore from the off-site copy worked |

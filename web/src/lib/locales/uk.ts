@@ -4632,6 +4632,7 @@ const uk: Partial<Translations> = {
   "overview.check.localNever": "Локально: копій ще немає",
   "overview.check.localNeverReplica": "Локально: реплік ще немає",
   "overview.check.localNoSchedule": "Локально: немає розкладу",
+  "overview.check.localDamaged": "Локально: резервні копії пошкоджено",
   "overview.check.localFailed": "Локально: останній запуск не вдався",
   "overview.check.localOverdue": "Локально: копія прострочена",
   "overview.check.localPartly": "Локально: захищено не всі записи",
