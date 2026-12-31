@@ -2,6 +2,7 @@ package bombvault.halleluja.design.model
 
 import io.github.junkerderprovinz.glimstone.GlimMotion
 import io.github.junkerderprovinz.glimstone.GlimShape
+import io.github.junkerderprovinz.glimstone.GlimSignInScene
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -10,7 +11,7 @@ import org.junit.Test
 class LookTest {
     @Test
     fun theLookComesBackFromTheStoreAndFromASettingsFile() {
-        val look = Look(shape = GlimShape.Square, motion = GlimMotion.Wild, density = Density.Airy, accent = "#1D99F3", rainbow = true, palette = Look.PALETTE.reversed())
+        val look = Look(shape = GlimShape.Square, motion = GlimMotion.Wild, density = Density.Airy, lockScene = GlimSignInScene.Glass, accent = "#1D99F3", rainbow = true, palette = Look.PALETTE.reversed())
         val from = PhoneStore(MemoryValues()).also { it.look = look }
         assertEquals(look, from.look)
         val to = PhoneStore(MemoryValues())
@@ -23,6 +24,16 @@ class LookTest {
         val store = PhoneStore(MemoryValues())
         store.restore(mapOf("look.shape" to "Triangle", "look.accent" to "red", "look.palette" to "#FFFFFF"))
         assertEquals(Look(), store.look)
+    }
+
+    @Test
+    fun theLockScreenShowsTheParticlesUntilAnotherPictureIsPicked() {
+        val store = PhoneStore(MemoryValues())
+        assertEquals(GlimSignInScene.Grains, store.look.lockScene)
+        store.look = store.look.copy(lockScene = GlimSignInScene.Paper)
+        assertEquals(GlimSignInScene.Paper, store.look.lockScene)
+        store.restore(mapOf("look.lockScene" to "neon"))
+        assertEquals(GlimSignInScene.Grains, store.look.lockScene)
     }
 
     @Test

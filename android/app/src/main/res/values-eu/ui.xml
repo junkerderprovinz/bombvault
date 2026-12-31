@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Ikonoak forma bete gisa edo marra gisa marrazten ditu. Marken logotipoak dauden bezala geratzen dira.</string>
     <string name="ui_look_layout">Diseinua</string>
     <string name="ui_look_density">Dentsitatea</string>
+    <string name="ui_look_lock_tip">Aplikazioaren blokeo-pantailako irudia. Aplikazioaren blokeoa aktibatuta dagoenean agertzen da.</string>
     <string name="ui_look_notices">Jakinarazpenak</string>
     <string name="ui_notice_overdue_tip">Programatutako babeskopia bat bi egun baino gehiago atzeratzen denean abisatzen dizu.</string>
     <string name="ui_notice_damaged_tip">Egiaztapen batek hondatutako babeskopiak aurkitzen dituenean abisatzen dizu.</string>

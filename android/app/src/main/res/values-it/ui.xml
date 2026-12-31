@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Disegna le icone come forme piene o come linee. I loghi dei marchi restano come sono.</string>
     <string name="ui_look_layout">Layout</string>
     <string name="ui_look_density">Densità</string>
+    <string name="ui_look_lock_tip">L\'immagine della schermata di blocco dell\'app. Compare quando il blocco dell\'app è attivo.</string>
     <string name="ui_look_notices">Notifiche</string>
     <string name="ui_notice_overdue_tip">Ti avvisa quando un backup pianificato è in ritardo di più di due giorni.</string>
     <string name="ui_notice_damaged_tip">Ti avvisa quando un controllo trova backup danneggiati.</string>

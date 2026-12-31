@@ -2,6 +2,7 @@ package bombvault.halleluja.design.model
 
 import android.content.SharedPreferences
 import bombvault.halleluja.design.engine.AndroidStatus
+import io.github.junkerderprovinz.glimstone.GlimSignInScene
 import java.time.DayOfWeek
 
 /** A few typed values that outlive the process. */
@@ -275,6 +276,7 @@ class PhoneStore(private val v: Values) {
                 glyphs = v.one("look.glyphs", std.glyphs),
                 layout = v.one("look.layout", std.layout),
                 density = v.one("look.density", std.density),
+                lockScene = GlimSignInScene.of(v.text("look.lockScene")),
                 buttons = v.one("look.buttons", std.buttons),
                 tabs = v.one("look.tabs", std.tabs),
                 accent = colour("look.accent", std.accent),
@@ -294,6 +296,7 @@ class PhoneStore(private val v: Values) {
             v.put("look.glyphs", l.glyphs.name)
             v.put("look.layout", l.layout.name)
             v.put("look.density", l.density.name)
+            v.put("look.lockScene", l.lockScene.id)
             v.put("look.buttons", l.buttons.name)
             v.put("look.tabs", l.tabs.name)
             v.put("look.accent", l.accent)

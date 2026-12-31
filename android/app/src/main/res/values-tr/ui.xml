@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Simgeleri dolgulu şekiller ya da çizgiler olarak çizer. Marka logoları olduğu gibi kalır.</string>
     <string name="ui_look_layout">Düzen</string>
     <string name="ui_look_density">Yoğunluk</string>
+    <string name="ui_look_lock_tip">Uygulamanın kilit ekranındaki resim. Uygulama kilidi açıkken görünür.</string>
     <string name="ui_look_notices">Bildirimler</string>
     <string name="ui_notice_overdue_tip">Planlı bir yedekleme iki günden fazla gecikince haber verir.</string>
     <string name="ui_notice_damaged_tip">Bir kontrol hasarlı yedek bulunca haber verir.</string>

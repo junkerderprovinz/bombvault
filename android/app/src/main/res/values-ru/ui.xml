@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Рисует значки залитыми фигурами или линиями. Логотипы брендов остаются как есть.</string>
     <string name="ui_look_layout">Макет</string>
     <string name="ui_look_density">Плотность</string>
+    <string name="ui_look_lock_tip">Картинка на экране блокировки приложения. Она появляется, когда блокировка приложения включена.</string>
     <string name="ui_look_notices">Уведомления</string>
     <string name="ui_notice_overdue_tip">Сообщает, когда копия по расписанию запаздывает больше чем на два дня.</string>
     <string name="ui_notice_damaged_tip">Сообщает, когда проверка находит повреждённые копии.</string>

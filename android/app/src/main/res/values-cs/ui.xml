@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Ikony se kreslí jako vyplněné tvary nebo jako čáry. Loga značek zůstávají, jak jsou.</string>
     <string name="ui_look_layout">Rozvržení</string>
     <string name="ui_look_density">Hustota</string>
+    <string name="ui_look_lock_tip">Obrázek na zamykací obrazovce aplikace. Objeví se, jakmile je zámek aplikace zapnutý.</string>
     <string name="ui_look_notices">Oznámení</string>
     <string name="ui_notice_overdue_tip">Dá ti vědět, když má plánovaná záloha víc než dva dny zpoždění.</string>
     <string name="ui_notice_damaged_tip">Dá ti vědět, když kontrola najde poškozené zálohy.</string>

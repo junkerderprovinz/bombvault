@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Piktogramos piešiamos kaip užpildytos formos arba linijos. Prekių ženklų logotipai lieka tokie, kokie yra.</string>
     <string name="ui_look_layout">Išdėstymas</string>
     <string name="ui_look_density">Tankis</string>
+    <string name="ui_look_lock_tip">Programos užrakto ekrano paveikslėlis. Jis pasirodo, kai programos užraktas įjungtas.</string>
     <string name="ui_look_notices">Pranešimai</string>
     <string name="ui_notice_overdue_tip">Praneša, kai suplanuota kopija vėluoja daugiau nei dvi dienas.</string>
     <string name="ui_notice_damaged_tip">Praneša, kai patikra randa sugadintų kopijų.</string>

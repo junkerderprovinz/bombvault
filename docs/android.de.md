@@ -92,7 +92,7 @@ Wähle unter **Wiederherstellen** eine Sicherung und was zurückkommen soll, an 
 
 - **Aussehen** ändert Farben und Darstellung auf diesem Handy.
 - **Benachrichtigungen** legt fest, welche Meldungen die App dir schickt.
-- **App-Sperre** fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre.
+- **App-Sperre** fragt nach Fingerabdruck, Gesicht oder Bildschirmsperre. Welches Bild dabei erscheint, wählst du unter **Aussehen**.
 - Die **Kachel „Jetzt sichern“** legt einen Knopf in die Schnelleinstellungen.
 - **Einstellungssicherung** speichert die Einstellungen der App in eine Datei.
 - **Info** zeigt die Version und hat einen **Fehlerbericht**. Der Bericht enthält keine Passwörter und keine Schlüssel.

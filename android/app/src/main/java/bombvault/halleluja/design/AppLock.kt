@@ -16,15 +16,23 @@ internal var Context.lockOn: Boolean
 internal val Context.deviceSecure: Boolean get() = getSystemService(KeyguardManager::class.java)?.isDeviceSecure ?: false
 
 /**
+ * What the lock screen shows: whether the app is [locked], which of its [closings] this is, and how many [refusals] the phone gave since it was
+ * last asked.
+ */
+data class LockState(val locked: Boolean = false, val closings: Int = 0, val refusals: Int = 0)
+
+/**
  * AppLock decides when the app covers its content and asks for the phone's own
  * screen lock. A cold start locks, and so does a return after the time away the
  * person chose. A rotation or a theme switch in front does not, and
  * neither does a quick glance at another app.
  */
 class AppLock {
-    /** Whether the content stays covered until the phone's lock has been given. */
-    var locked = false
+    var state = LockState()
         private set
+
+    /** Whether the content stays covered until the phone's lock has been given. */
+    val locked get() = state.locked
 
     private var cold = true
     private var leftAt: Long? = null
@@ -32,22 +40,24 @@ class AppLock {
     /** Called whenever the app comes to the front, with the clock and the time [allowed] away in milliseconds. Returns whether it is locked. */
     fun entered(enabled: Boolean, secure: Boolean, now: Long, allowed: Long = MINUTE_MS): Boolean {
         val away = leftAt
-        if (!enabled || !secure) {
-            locked = false
-        } else if (cold || (away != null && now - away > allowed)) {
-            locked = true
-        }
+        val locks = enabled && secure && (locked || cold || (away != null && now - away > allowed))
+        state = LockState(locks, if (locks && !locked) state.closings + 1 else state.closings)
         cold = false
         leftAt = null
-        return locked
+        return locks
     }
 
     fun left(at: Long) {
         leftAt = at
     }
 
+    /** Notes that the phone turned somebody away, such as for a finger it does not know. */
+    fun refused() {
+        if (locked) state = state.copy(refusals = state.refusals + 1)
+    }
+
     fun unlocked() {
-        locked = false
+        state = LockState(closings = state.closings)
     }
 
     private companion object {

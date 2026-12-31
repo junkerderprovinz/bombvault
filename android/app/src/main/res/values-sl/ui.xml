@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Ikone riše kot zapolnjene oblike ali kot črte. Logotipi blagovnih znamk ostanejo, kot so.</string>
     <string name="ui_look_layout">Postavitev</string>
     <string name="ui_look_density">Gostota</string>
+    <string name="ui_look_lock_tip">Slika na zaklenjenem zaslonu aplikacije. Pokaže se, ko je zaklep aplikacije vklopljen.</string>
     <string name="ui_look_notices">Obvestila</string>
     <string name="ui_notice_overdue_tip">Sporoči ti, ko načrtovana varnostna kopija zamuja več kot dva dni.</string>
     <string name="ui_notice_damaged_tip">Sporoči ti, ko preverjanje najde poškodovane kopije.</string>

@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">วาดไอคอนเป็นรูปทรงทึบหรือเป็นเส้น โลโก้แบรนด์คงเดิม</string>
     <string name="ui_look_layout">เลย์เอาต์</string>
     <string name="ui_look_density">ความหนาแน่น</string>
+    <string name="ui_look_lock_tip">ภาพบนหน้าจอล็อกของแอป จะแสดงเมื่อเปิดล็อกแอปไว้</string>
     <string name="ui_look_notices">การแจ้งเตือน</string>
     <string name="ui_notice_overdue_tip">บอกให้รู้เมื่อการสำรองข้อมูลตามกำหนดช้าไปเกินสองวัน</string>
     <string name="ui_notice_damaged_tip">บอกให้รู้เมื่อการตรวจสอบพบข้อมูลสำรองที่เสียหาย</string>

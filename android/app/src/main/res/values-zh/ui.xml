@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">图标以填充形状或线条绘制。品牌标志保持原样。</string>
     <string name="ui_look_layout">布局</string>
     <string name="ui_look_density">疏密</string>
+    <string name="ui_look_lock_tip">应用锁定屏幕上的图片。应用锁开启时才会显示。</string>
     <string name="ui_look_notices">通知</string>
     <string name="ui_notice_overdue_tip">计划的备份晚了两天以上时告诉你。</string>
     <string name="ui_notice_damaged_tip">检查发现损坏的备份时告诉你。</string>

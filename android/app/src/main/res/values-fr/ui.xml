@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Dessine les icônes en formes pleines ou en traits. Les logos de marque restent tels quels.</string>
     <string name="ui_look_layout">Disposition</string>
     <string name="ui_look_density">Densité</string>
+    <string name="ui_look_lock_tip">L\'image de l\'écran de verrouillage de l\'application. Elle s\'affiche dès que le verrouillage de l\'appli est activé.</string>
     <string name="ui_look_notices">Notifications</string>
     <string name="ui_notice_overdue_tip">Te prévient quand une sauvegarde prévue a plus de deux jours de retard.</string>
     <string name="ui_notice_damaged_tip">Te prévient quand une vérification trouve des sauvegardes endommagées.</string>

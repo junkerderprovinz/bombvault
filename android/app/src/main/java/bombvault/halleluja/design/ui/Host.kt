@@ -2,6 +2,7 @@ package bombvault.halleluja.design.ui
 
 import bombvault.halleluja.design.Answer
 import bombvault.halleluja.design.EngineState
+import bombvault.halleluja.design.LockState
 import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.Server
 import bombvault.halleluja.design.ShizukuApps
@@ -46,6 +47,7 @@ data class HostState(
     /** The name of the SMS app, or of the one before while [standsIn] says that this app took its place. */
     val smsApp: String = "",
     val standsIn: Boolean = false,
+    val lock: LockState = LockState(),
     val lockOn: Boolean = false,
     val lockAvailable: Boolean = false,
     val oled: Boolean = false,

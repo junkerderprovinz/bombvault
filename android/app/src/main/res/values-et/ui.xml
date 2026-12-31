@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Joonistab ikoonid täidetud kujunditena või joontena. Kaubamärkide logod jäävad samaks.</string>
     <string name="ui_look_layout">Paigutus</string>
     <string name="ui_look_density">Tihedus</string>
+    <string name="ui_look_lock_tip">Pilt rakenduse lukustuskuval. See ilmub siis, kui rakenduse lukk on sees.</string>
     <string name="ui_look_notices">Teavitused</string>
     <string name="ui_notice_overdue_tip">Annab teada, kui plaanitud varundus on üle kahe päeva hiljaks jäänud.</string>
     <string name="ui_notice_damaged_tip">Annab teada, kui kontroll leiab rikutud varukoopiaid.</string>

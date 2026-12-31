@@ -5040,6 +5040,7 @@ const fr: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "L'application de bureau trouve presque tous les programmes installés sur votre ordinateur. Sous « Un programme », vous choisissez lequel sauvegarder.",
   "whatsNew.phonePlanFromServer": "Avec « Planning et sélection » sur la carte d'un téléphone, vous réglez quand il sauvegarde et ce qu'il inclut. Sur le téléphone, il faut l'autoriser une fois dans l'app.",
   "whatsNew.phoneCheckAmount": "Sur le téléphone, vous pouvez régler quelle part de ses sauvegardes lit chaque vérification.",
+  "whatsNew.phoneLockPicture": "Sur le téléphone, le verrouillage de l'application montre une image animée du logo. Sous « Apparence », vous choisissez laquelle.",
   "whatsNew.desktopApprovesServer": "La page Appairage de l'application de bureau montre un serveur qui attend l'approbation de cet ordinateur, avec un bouton Approuver.",
   "whatsNew.androidSettingsExport": "L'appli Android enregistre tes réglages dans un fichier et les restaure depuis celui-ci.",
   "whatsNew.backupPassword": "Un mot de passe des sauvegardes gardé sur le serveur scelle chaque export des réglages, mots de passe et identifiants compris.",

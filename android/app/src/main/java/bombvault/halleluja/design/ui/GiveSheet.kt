@@ -91,7 +91,7 @@ fun GiveSheet(c: AppController, give: Give, close: () -> Unit) {
 
 @Composable
 private fun GiveLogo(give: Give) = when (give) {
-    Give.Coffee -> GlimMark(GlimCoffeeMark, Modifier.size(192.dp, 56.dp), lit = true)
+    Give.Coffee -> GlimMark(GlimCoffeeMark, Modifier.height(56.dp), lit = true)
     Give.PayPal -> Image(painterResource(R.drawable.paypal_logo), null, Modifier.height(36.dp))
 }
 

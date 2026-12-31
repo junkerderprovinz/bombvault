@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Desenează pictogramele ca forme pline sau ca linii. Siglele mărcilor rămân cum sunt.</string>
     <string name="ui_look_layout">Aspect</string>
     <string name="ui_look_density">Densitate</string>
+    <string name="ui_look_lock_tip">Imaginea de pe ecranul de blocare al aplicației. Apare când blocarea aplicației este activată.</string>
     <string name="ui_look_notices">Notificări</string>
     <string name="ui_notice_overdue_tip">Îți spune când o copie programată întârzie mai mult de două zile.</string>
     <string name="ui_notice_damaged_tip">Îți spune când o verificare găsește copii deteriorate.</string>

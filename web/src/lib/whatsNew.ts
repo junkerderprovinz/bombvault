@@ -122,6 +122,7 @@ export const RELEASES: Release[] = [
         text: "whatsNew.phonePlanFromServer",
       },
       { id: "phone-check-amount", text: "whatsNew.phoneCheckAmount" },
+      { id: "phone-lock-picture", text: "whatsNew.phoneLockPicture" },
     ],
   },
   {

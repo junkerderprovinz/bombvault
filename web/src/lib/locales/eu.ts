@@ -5049,6 +5049,7 @@ const eu: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "Mahaigaineko aplikazioak zure ordenagailuan instalatutako ia programa guztiak aurkitzen ditu. «Programa bat» atalean aukeratzen duzu zeinen babeskopia egin.",
   "whatsNew.phonePlanFromServer": "Telefono baten txarteleko «Egutegia eta hautaketa» botoiarekin ezartzen duzu noiz egiten duen babeskopia eta zer sartzen den. Telefonoan behin baimendu behar duzu aplikazioan.",
   "whatsNew.phoneCheckAmount": "Telefonoan ezar dezakezu egiaztapen bakoitzak haren babeskopien zer zati irakurtzen duen.",
+  "whatsNew.phoneLockPicture": "Telefonoan, aplikazioaren blokeoak logotipoaren irudi mugikor bat erakusten du. «Itxura» atalean aukeratzen duzu zein.",
   "whatsNew.desktopApprovesServer": "Mahaigaineko aplikazioaren Parekatzea orriak ordenagailu honen onespenaren zain dagoen zerbitzari bat erakusten du, Onartu botoiarekin.",
   "whatsNew.androidSettingsExport": "Android aplikazioak zure ezarpenak fitxategi batean gordetzen ditu eta handik berreskuratzen ditu.",
   "whatsNew.backupPassword": "Zerbitzarian gordetako babeskopien pasahitzak ezarpenen esportazio bakoitza zigilatzen du, pasahitzak eta kredentzialak barne.",

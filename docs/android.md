@@ -92,7 +92,7 @@ On **Restore**, pick a backup and choose what comes back, to the original place 
 
 - **Appearance** changes colours and layout on this phone.
 - **Notifications** sets which messages the app sends you.
-- **App lock** asks for your fingerprint, face or screen lock.
+- **App lock** asks for your fingerprint, face or screen lock. You choose the picture it shows under **Appearance**.
 - **Back up now tile** adds a button to the quick settings.
 - **Settings backup** saves the app's settings to a file.
 - **Info** has the version and a **Bug report**. The report holds no passwords or keys.

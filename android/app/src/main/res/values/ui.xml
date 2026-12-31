@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Draws the icons as filled shapes or as lines. Brand logos stay as they are.</string>
     <string name="ui_look_layout">Layout</string>
     <string name="ui_look_density">Density</string>
+    <string name="ui_look_lock_tip">The picture on the app\'s lock screen. It appears once the app lock is on.</string>
     <string name="ui_look_notices">Notifications</string>
     <string name="ui_notice_overdue_tip">Tells you when a planned backup is more than two days late.</string>
     <string name="ui_notice_damaged_tip">Tells you when a check finds damaged backups.</string>

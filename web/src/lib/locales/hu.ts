@@ -5039,6 +5039,7 @@ const hu: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "Az asztali alkalmazás szinte minden programot megtalál, ami a számítógépeden telepítve van. Az „Egy program” alatt választod ki, melyik kerüljön mentésre.",
   "whatsNew.phonePlanFromServer": "Egy telefon kártyáján az „Ütemezés és kijelölés” gombbal állítod be, mikor mentsen és mi kerüljön bele. A telefonon ezt egyszer engedélyezned kell az appban.",
   "whatsNew.phoneCheckAmount": "A telefonon beállíthatod, hogy egy-egy ellenőrzés a mentései mekkora részét olvassa be.",
+  "whatsNew.phoneLockPicture": "A telefonon az appzár a logóból készült mozgó képet mutat. A „Megjelenés” alatt választod ki, melyiket.",
   "whatsNew.desktopApprovesServer": "Az asztali alkalmazás Párosítás oldala megmutatja azt a szervert, amely ennek a számítógépnek a jóváhagyására vár, Jóváhagyás gombbal.",
   "whatsNew.androidSettingsExport": "Az Android-alkalmazás fájlba menti a beállításaidat, és onnan vissza is hozza őket.",
   "whatsNew.backupPassword": "A kiszolgálón tárolt mentési jelszó lepecsétel minden beállításexportot, a jelszavakat és a hitelesítő adatokat is.",

@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
@@ -29,6 +30,7 @@ import io.github.junkerderprovinz.glimstone.GlimLight
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimMotion
 import io.github.junkerderprovinz.glimstone.GlimShape
+import io.github.junkerderprovinz.glimstone.GlimSignInSceneChoice
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimToneStrength
 import io.github.junkerderprovinz.glimstone.isLight
@@ -129,6 +131,9 @@ private fun DisplayRows(c: AppController, host: HostState) {
         ),
         look.density,
     ) { v -> c.setLook { it.copy(density = v) } }
+    FormRow(GlimTheme.words.signInScene.label, stringResource(R.string.ui_look_lock_tip)) {
+        GlimSignInSceneChoice(look.lockScene, { v -> c.setLook { it.copy(lockScene = v) } }, logoMark(LocalContext.current))
+    }
     FormRow(stringResource(R.string.ui_look_hidden), stringResource(R.string.ui_look_hidden_tip)) {
         Btn(stringResource(R.string.ui_show_again), GlimGlyphs.eye, if (c.dismissed.isEmpty()) null else c::showHints)
     }

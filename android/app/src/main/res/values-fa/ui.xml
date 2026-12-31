@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">نمادها را به شکل توپر یا خطی می‌کشد. نشان‌های تجاری همان‌طور که هستند می‌مانند.</string>
     <string name="ui_look_layout">چیدمان</string>
     <string name="ui_look_density">تراکم</string>
+    <string name="ui_look_lock_tip">تصویر صفحهٔ قفل برنامه. وقتی قفل برنامه روشن باشد، نمایش داده می‌شود.</string>
     <string name="ui_look_notices">اعلان‌ها</string>
     <string name="ui_notice_overdue_tip">وقتی یک پشتیبان‌گیری برنامه‌ریزی‌شده بیش از دو روز عقب بیفته، بهت خبر می‌ده.</string>
     <string name="ui_notice_damaged_tip">وقتی بررسی پشتیبان خراب پیدا کنه، بهت خبر می‌ده.</string>

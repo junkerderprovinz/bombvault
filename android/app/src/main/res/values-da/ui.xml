@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Tegner ikonerne som udfyldte former eller som streger. Varemærkelogoer forbliver, som de er.</string>
     <string name="ui_look_layout">Layout</string>
     <string name="ui_look_density">Tæthed</string>
+    <string name="ui_look_lock_tip">Billedet på appens låseskærm. Det vises, når applåsen er slået til.</string>
     <string name="ui_look_notices">Notifikationer</string>
     <string name="ui_notice_overdue_tip">Siger til, når en planlagt sikkerhedskopi er mere end to dage forsinket.</string>
     <string name="ui_notice_damaged_tip">Siger til, når et tjek finder beskadigede sikkerhedskopier.</string>

@@ -5036,6 +5036,7 @@ const sl: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "Namizna aplikacija najde skoraj vsak program, nameščen v tvojem računalniku. Pod »En program« izbereš, kateri se shrani.",
   "whatsNew.phonePlanFromServer": "Z »Urnik in izbor« na kartici telefona nastaviš, kdaj naredi varnostno kopijo in kaj gre vanjo. Na telefonu moraš to enkrat dovoliti v aplikaciji.",
   "whatsNew.phoneCheckAmount": "V telefonu lahko nastaviš, kolikšen del njegovih varnostnih kopij prebere vsako preverjanje.",
+  "whatsNew.phoneLockPicture": "V telefonu zaklep aplikacije kaže gibljivo sliko logotipa. Pod »Videz« izbereš, katero.",
   "whatsNew.desktopApprovesServer": "Stran Seznanjanje v namizni aplikaciji prikazuje strežnik, ki čaka na odobritev tega računalnika, z gumbom Odobri.",
   "whatsNew.androidSettingsExport": "Aplikacija za Android shrani tvoje nastavitve v datoteko in jih od tam tudi povrne.",
   "whatsNew.backupPassword": "Geslo varnostnih kopij, shranjeno na strežniku, zapečati vsak izvoz nastavitev, tudi gesla in poverilnice.",

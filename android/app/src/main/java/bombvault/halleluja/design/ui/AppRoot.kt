@@ -42,18 +42,23 @@ import kotlinx.coroutines.flow.drop
 fun AppRoot(c: AppController) {
     val host by c.host.state.collectAsState()
     LookTheme(c.look, c.theme.isDark(), host.oled) {
-        val ground = GlimTheme.colors.stoneGround
-        SideEffect { c.host.paintBars(ground.toArgb()) }
-        Box(Modifier.fillMaxSize().background(GlimTheme.colors.stoneGround)) {
-            if (c.route == AppController.WELCOME) {
-                WelcomeScreen(c)
-            } else {
-                val backup by c.backup.state.collectAsState()
-                CompositionLocalProvider(LocalInstalled provides backup.apps.map { it.packageName }.toSet()) { Shell(c, host) }
-            }
-        }
+        CompositionLocalProvider(LocalLocked provides host.lock.locked) { Screens(c, host) }
     }
     FollowMove(c, host)
+}
+
+@Composable
+private fun Screens(c: AppController, host: HostState) {
+    val ground = GlimTheme.colors.stoneGround
+    SideEffect { c.host.paintBars(ground.toArgb()) }
+    Box(Modifier.fillMaxSize().background(GlimTheme.colors.stoneGround)) {
+        if (c.route == AppController.WELCOME) {
+            WelcomeScreen(c)
+        } else {
+            val backup by c.backup.state.collectAsState()
+            CompositionLocalProvider(LocalInstalled provides backup.apps.map { it.packageName }.toSet()) { Shell(c, host) }
+        }
+    }
 }
 
 /** Brings the move back on screen when the app was closed before the person saw its end. */

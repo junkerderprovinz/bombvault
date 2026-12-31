@@ -1,5 +1,6 @@
 package bombvault.halleluja.design
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -98,5 +99,52 @@ class AppLockTest {
         assertFalse(lock.entered(enabled = true, secure = true, now = 299_000, allowed = 300_000))
         lock.left(at = 300_000)
         assertTrue(lock.entered(enabled = true, secure = true, now = 300_001, allowed = 0))
+    }
+
+    @Test
+    fun aRefusalCountsOnlyWhileTheAppIsLocked() {
+        val lock = AppLock()
+        lock.refused()
+        assertEquals(0, lock.state.refusals)
+        lock.entered(enabled = true, secure = true, now = 0)
+        lock.refused()
+        lock.refused()
+        assertEquals(2, lock.state.refusals)
+        assertTrue(lock.locked)
+    }
+
+    @Test
+    fun theNextQuestionStartsWithoutARefusal() {
+        val lock = AppLock()
+        lock.entered(enabled = true, secure = true, now = 0)
+        lock.refused()
+        lock.entered(enabled = true, secure = true, now = 0)
+        assertEquals(0, lock.state.refusals)
+        lock.refused()
+        lock.unlocked()
+        assertEquals(0, lock.state.refusals)
+    }
+
+    @Test
+    fun eachClosingGetsAScreenOfItsOwn() {
+        val lock = AppLock()
+        assertEquals(0, lock.state.closings)
+        lock.entered(enabled = true, secure = true, now = 0)
+        lock.left(at = 0)
+        lock.entered(enabled = true, secure = true, now = 61_000)
+        assertEquals("still the same closing", 1, lock.state.closings)
+        lock.unlocked()
+        assertEquals("the screen that opens is the one that was closed", 1, lock.state.closings)
+        lock.left(at = 61_000)
+        lock.entered(enabled = true, secure = true, now = 122_001)
+        assertEquals(2, lock.state.closings)
+    }
+
+    @Test
+    fun aNewProcessLocksAgain() {
+        val before = AppLock()
+        before.entered(enabled = true, secure = true, now = 0)
+        before.unlocked()
+        assertTrue(AppLock().entered(enabled = true, secure = true, now = 1))
     }
 }

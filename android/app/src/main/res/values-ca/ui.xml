@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Dibuixa les icones com a formes plenes o com a línies. Els logotips de marca es queden com són.</string>
     <string name="ui_look_layout">Disposició</string>
     <string name="ui_look_density">Densitat</string>
+    <string name="ui_look_lock_tip">La imatge de la pantalla de bloqueig de l\'aplicació. Apareix quan el bloqueig de l\'app està activat.</string>
     <string name="ui_look_notices">Notificacions</string>
     <string name="ui_notice_overdue_tip">T\'avisa quan una còpia planificada porta més de dos dies de retard.</string>
     <string name="ui_notice_damaged_tip">T\'avisa quan una comprovació troba còpies malmeses.</string>

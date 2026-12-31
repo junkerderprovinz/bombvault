@@ -5041,6 +5041,7 @@ const nl: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "De desktop-app vindt bijna elk programma dat op je computer is geïnstalleerd. Onder “Eén programma” kies je welk programma in de back-up komt.",
   "whatsNew.phonePlanFromServer": "Met “Planning en selectie” op de kaart van een telefoon stel je in wanneer die een back-up maakt en wat erin komt. Op de telefoon moet je dit één keer toestaan in de app.",
   "whatsNew.phoneCheckAmount": "Op de telefoon stel je in hoeveel van zijn back-ups elke controle leest.",
+  "whatsNew.phoneLockPicture": "Op de telefoon toont de appvergrendeling een bewegend beeld van het logo. Onder \"Uiterlijk\" kies je welk.",
   "whatsNew.desktopApprovesServer": "De pagina Koppeling van de desktopapp toont een server die wacht op de goedkeuring van deze computer, met een knop Goedkeuren.",
   "whatsNew.androidSettingsExport": "De Android-app bewaart je instellingen in een bestand en haalt ze daar weer uit.",
   "whatsNew.backupPassword": "Een back-upwachtwoord dat op de server bewaard wordt, verzegelt elke export van de instellingen, wachtwoorden en inloggegevens inbegrepen.",

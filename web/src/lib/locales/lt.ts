@@ -5049,6 +5049,7 @@ const lt: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "Kompiuterio programa randa beveik visas tavo kompiuteryje įdiegtas programas. Ties „Viena programa“ pasirenki, kurią kopijuoti.",
   "whatsNew.phonePlanFromServer": "Mygtuku „Tvarkaraštis ir pasirinkimas“ telefono kortelėje nustatai, kada jis daro atsarginę kopiją ir kas į ją patenka. Telefone tai reikia vieną kartą leisti programėlėje.",
   "whatsNew.phoneCheckAmount": "Telefone gali nustatyti, kokią jo atsarginių kopijų dalį perskaito kiekviena patikra.",
+  "whatsNew.phoneLockPicture": "Telefone programos užraktas rodo judantį logotipo paveikslėlį. Skiltyje „Išvaizda“ pasirenki, kurį.",
   "whatsNew.desktopApprovesServer": "Darbalaukio programos puslapis Susiejimas rodo serverį, laukiantį šio kompiuterio patvirtinimo, su mygtuku Patvirtinti.",
   "whatsNew.androidSettingsExport": "Android programėlė įrašo tavo nustatymus į failą ir juos grąžina.",
   "whatsNew.backupPassword": "Serveryje laikomas atsarginių kopijų slaptažodis užplombuoja kiekvieną nustatymų eksportą, įskaitant slaptažodžius ir prisijungimo duomenis.",

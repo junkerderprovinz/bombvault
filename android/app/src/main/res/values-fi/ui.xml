@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Piirtää kuvakkeet täytettyinä muotoina tai viivoina. Tuotemerkkien logot pysyvät ennallaan.</string>
     <string name="ui_look_layout">Asettelu</string>
     <string name="ui_look_density">Tiheys</string>
+    <string name="ui_look_lock_tip">Sovelluksen lukitusnäytön kuva. Se tulee näkyviin, kun sovelluslukko on päällä.</string>
     <string name="ui_look_notices">Ilmoitukset</string>
     <string name="ui_notice_overdue_tip">Kertoo, kun ajastettu varmuuskopio on yli kaksi päivää myöhässä.</string>
     <string name="ui_notice_damaged_tip">Kertoo, kun tarkistus löytää vioittuneita varmuuskopioita.</string>

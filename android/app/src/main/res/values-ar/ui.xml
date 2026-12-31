@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">ترسم الأيقونات أشكالًا مملوءة أو خطوطًا. تبقى شعارات العلامات التجارية كما هي.</string>
     <string name="ui_look_layout">التخطيط</string>
     <string name="ui_look_density">الكثافة</string>
+    <string name="ui_look_lock_tip">الصورة على شاشة قفل التطبيق. تظهر عندما يكون قفل التطبيق مفعّلًا.</string>
     <string name="ui_look_notices">الإشعارات</string>
     <string name="ui_notice_overdue_tip">يخبرك عندما تتأخر نسخة مجدولة أكثر من يومين.</string>
     <string name="ui_notice_damaged_tip">يخبرك عندما يجد الفحص نسخًا تالفة.</string>

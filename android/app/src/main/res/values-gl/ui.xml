@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Debuxa as iconas como formas cheas ou como liñas. Os logotipos de marca quedan como están.</string>
     <string name="ui_look_layout">Disposición</string>
     <string name="ui_look_density">Densidade</string>
+    <string name="ui_look_lock_tip">A imaxe da pantalla de bloqueo da aplicación. Aparece cando o bloqueo da app está activado.</string>
     <string name="ui_look_notices">Notificacións</string>
     <string name="ui_notice_overdue_tip">Avísate cando unha copia programada leva máis de dous días de atraso.</string>
     <string name="ui_notice_damaged_tip">Avísate cando unha comprobación atopa copias danadas.</string>

@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Zīmē ikonas kā aizpildītas formas vai kā līnijas. Zīmolu logotipi paliek tādi, kādi ir.</string>
     <string name="ui_look_layout">Izkārtojums</string>
     <string name="ui_look_density">Blīvums</string>
+    <string name="ui_look_lock_tip">Attēls lietotnes bloķēšanas ekrānā. Tas parādās, kad lietotnes slēgs ir ieslēgts.</string>
     <string name="ui_look_notices">Paziņojumi</string>
     <string name="ui_notice_overdue_tip">Paziņo, kad plānots dublējums kavējas vairāk nekā divas dienas.</string>
     <string name="ui_notice_damaged_tip">Paziņo, kad pārbaudē atrasti bojāti dublējumi.</string>

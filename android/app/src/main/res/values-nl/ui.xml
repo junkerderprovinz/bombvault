@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Tekent de pictogrammen als gevulde vormen of als lijnen. Merklogo\'s blijven zoals ze zijn.</string>
     <string name="ui_look_layout">Indeling</string>
     <string name="ui_look_density">Dichtheid</string>
+    <string name="ui_look_lock_tip">De afbeelding op het vergrendelscherm van de app. Je ziet haar zodra de appvergrendeling aanstaat.</string>
     <string name="ui_look_notices">Meldingen</string>
     <string name="ui_notice_overdue_tip">Laat het je weten als een geplande back-up meer dan twee dagen te laat is.</string>
     <string name="ui_notice_damaged_tip">Laat het je weten als een controle beschadigde back-ups vindt.</string>

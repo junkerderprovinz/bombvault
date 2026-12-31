@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Zeichnet die Symbole gefüllt oder als Linien. Markenlogos bleiben, wie sie sind.</string>
     <string name="ui_look_layout">Layout</string>
     <string name="ui_look_density">Dichte</string>
+    <string name="ui_look_lock_tip">Das Bild auf dem Sperrbildschirm der App. Du siehst es, sobald die App-Sperre an ist.</string>
     <string name="ui_look_notices">Benachrichtigungen</string>
     <string name="ui_notice_overdue_tip">Sagt dir Bescheid, wenn eine geplante Sicherung mehr als zwei Tage zu spät ist.</string>
     <string name="ui_notice_damaged_tip">Sagt dir Bescheid, wenn eine Prüfung beschädigte Sicherungen findet.</string>
