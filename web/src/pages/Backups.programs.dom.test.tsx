@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { I18nProvider, en } from "../lib/i18n";
 import type { BackupItem } from "../lib/api";
@@ -96,4 +96,13 @@ it("draws a program's row with its logo and a folder's with the folder", async (
   await show(folder("Documents"), folder("Firefox", "firefox"));
   expect(card(en["nav.programs"])!.querySelector("[data-logo] svg")).toBeTruthy();
   expect(card(en["nav.files"])!.querySelector("[data-logo]")).toBeNull();
+});
+
+it("draws a program without a logo of ours with its own icon, or a plain one when that fails", async () => {
+  await show(folder("Obsidian", "app:obsidian"));
+  const icon = card(en["nav.programs"])!.querySelector("[data-logo] img")!;
+  expect(icon.getAttribute("src")).toContain("/api/files/programs/icon?id=app%3Aobsidian");
+  fireEvent.error(icon);
+  expect(card(en["nav.programs"])!.querySelector("[data-logo] img")).toBeNull();
+  expect(card(en["nav.programs"])!.querySelector("[data-logo] svg")).toBeTruthy();
 });

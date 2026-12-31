@@ -291,6 +291,7 @@ type Service struct {
 	disks   diskState
 	// sandboxed is set in the Flatpak of the desktop app.
 	sandboxed bool
+	found     foundPrograms
 	// vault is what sets up the protected folder, on the desktop only.
 	vaultMu sync.Mutex
 	// vaultWindowOpen is set while an administrator holds a window in the
@@ -16396,6 +16397,8 @@ type FileSetView struct {
 	// interface that can drift.
 	EffectiveSchedule schedule.EffectiveSchedule `json:"effectiveSchedule"`
 	Placement         placementView              `json:"placement"`
+	// Program is the ID of the program whose folder the set holds.
+	Program string `json:"program,omitempty"`
 	// homeBackups is how many backups the listing found at the set's home, nil
 	// when the home was not listed.
 	homeBackups *int
@@ -16438,6 +16441,7 @@ func (s *Service) ListFileSetViews(ctx context.Context) ([]FileSetView, error) {
 			ScheduleCadence:   set.ScheduleCadence,
 			Repo:              set.Repo,
 			EffectiveSchedule: schedule.EffectiveFileSetSchedule(set, settings),
+			Program:           s.programOf(set),
 		}
 		// Resolved through the same helper the backup uses, so the card and the
 		// run can never disagree about where this set goes. An unresolvable
@@ -16894,9 +16898,9 @@ type fileSetRestorePlan struct {
 	// beside is set for a restore next to the set's folder: target then lies
 	// in the copy this names, which the restore creates.
 	beside *besideRoot
-	// program is set when the restore goes into the folder of Firefox or
-	// Thunderbird. aside is where the one that is there moves first, as a
-	// native path, empty when nothing has to.
+	// program is set when the restore goes into a program's folder. aside is
+	// where the one that is there moves first, as a native path, empty when
+	// nothing has to.
 	program *programs.Program
 	aside   string
 }
@@ -17203,6 +17207,9 @@ type fileSetFilesRestorePlan struct {
 	paths      []string // cleaned selection, containment-validated
 	subtree    string   // the snapshot's backed-up root every pick lies in; "" = path-less snapshot
 	target     string   // to-folder: the resolved alternate folder under the host mount ("" = in-place)
+	// program is set when the files go into the folder of a program that may be
+	// open without BombVault noticing.
+	program *programs.Program
 }
 
 // prepareRestoreFileSetFiles runs all of a selective file-set restore's
@@ -17336,8 +17343,14 @@ func (s *Service) buildFileSetFilesPlan(ctx context.Context, snaps []restic.Snap
 		if err := s.guardInPlaceRestore(cleaned); err != nil {
 			return fileSetFilesRestorePlan{}, err
 		}
-		if _, err := s.closedProgramAt(subtree); err != nil {
+		known, err := s.closedProgramAt(subtree)
+		if err != nil {
 			return fileSetFilesRestorePlan{}, err
+		}
+		if known == nil {
+			if plan.program, _, err = s.untriedProgramAt(plan.setID, subtree, true); err != nil {
+				return fileSetFilesRestorePlan{}, err
+			}
 		}
 	}
 

@@ -615,6 +615,7 @@ func (h *Handler) Router() http.Handler {
 	// value, so it never collides with the PATCH/DELETE
 	// /api/files/sets/{id} routes below.
 	mux.HandleFunc("GET /api/files/sets/preset", h.handleFileSetPreset)
+	mux.HandleFunc("GET /api/files/programs/icon", h.handleProgramIcon)
 	mux.HandleFunc("POST /api/files/sets", h.handleCreateFileSet)
 	mux.HandleFunc("PATCH /api/files/sets/{id}", h.handlePatchFileSet)
 	mux.HandleFunc("DELETE /api/files/sets/{id}", h.handleDeleteFileSet)

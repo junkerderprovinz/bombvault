@@ -6311,7 +6311,7 @@ func (h *Handler) handleListFileSets(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleCreateFileSet creates a file set. POST /api/files/sets
-// body {name, path, excludes, maxFileSize, enabled, repo, copies}. Without
+// body {name, path, excludes, maxFileSize, enabled, repo, copies, program}. Without
 // repo the set is open and takes the Folders default at its first backup; with
 // it, the empty string for the domain repository included, it stays where it
 // is put.
@@ -6325,6 +6325,8 @@ func (h *Handler) handleCreateFileSet(w http.ResponseWriter, r *http.Request) {
 		Enabled     *bool         `json:"enabled"`
 		Repo        *string       `json:"repo"`
 		Copies      *copiesChoice `json:"copies"`
+		// Program is the ID of the untried program the set is for.
+		Program string `json:"program"`
 	}
 	if !decodeBody(w, r, &body) {
 		return
@@ -6347,6 +6349,13 @@ func (h *Handler) handleCreateFileSet(w http.ResponseWriter, r *http.Request) {
 	if fs.Path == "" {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": "path is required"})
 		return
+	}
+	if body.Program != "" {
+		var err error
+		if fs.Program, err = h.svc.setProgram(body.Program); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
 	}
 	// A new set's path counts as changed, so it has to exist.
 	if err := h.svc.validateFileSet(fs, true); err != nil {

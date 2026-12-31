@@ -5184,6 +5184,8 @@ export interface FileSetView {
   /** Files above this many bytes stay out of the set's backups. 0 is no
    *  limit, and a node on an older version sends none. */
   maxFileSize?: number;
+  /** In the desktop app: the program whose folder it is. */
+  program?: string;
   /** Included in scheduled backups + "back up all". */
   enabled: boolean;
   /** Unix seconds of the last successful backup; 0 = never. */
@@ -5263,9 +5265,10 @@ export interface FileSetPresetResponse {
   error?: string;
 }
 
-export type ProgramGroup = "browser" | "mail";
+export type ProgramGroup = "browser" | "mail" | "other";
 
-/** A program whose data lies in one folder. */
+/** A program whose data lies in one folder. It has no path where BombVault did
+ *  not find the folder. */
 export interface ProgramFolder {
   /** Which program it is, however it was installed. */
   id: string;
@@ -5273,8 +5276,12 @@ export interface ProgramFolder {
   group: ProgramGroup;
   path: string;
   excludes: string[];
-  /** Profiles outside the folder, which a backup of it misses. */
+  /** Profiles and files outside the folder, which a backup of it misses. */
   elsewhere: string[];
+  /** Whether somebody brought it back from a backup by hand. */
+  tried: boolean;
+  /** Whether the server has an icon for it. */
+  icon: boolean;
   /** Whether it encrypts saved passwords with a key of this computer. */
   bound: boolean;
   /** Whether a backup made while it is open misses something. */
@@ -5299,6 +5306,8 @@ export function createFileSet(set: {
   repo?: string;
   /** Absent follows the default's copies. */
   copies?: CopiesChoice;
+  /** The id of the program the set is for, when nobody tried that one. */
+  program?: string;
 }): Promise<OkEnvelope & { id?: string }> {
   return fetchJSON("/api/files/sets", {
     method: "POST",

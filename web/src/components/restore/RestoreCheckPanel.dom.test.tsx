@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { countText, en } from "../../lib/i18n";
 import type { RestoreCheckResponse } from "../../lib/api";
-import { RestoreCheckPanel } from "./RestoreCheckPanel";
+import { checkLineText, RestoreCheckPanel } from "./RestoreCheckPanel";
 
 const t = ((k: string, n?: number) => countText(en[k as keyof typeof en] ?? k, "en", n)) as never;
 
@@ -205,6 +205,11 @@ describe("the restore plan", () => {
     expect(
       screen.getByText(en["restoreCheck.reason.networkGone"].replace("{name}", "ix-webpage_default")),
     ).toBeTruthy();
+  });
+
+  it("asks to close a program it cannot see running", () => {
+    const line = checkLineText({ id: "program", status: "skip", reason: "program-unseen", detail: "VLC" }, t);
+    expect(line).toBe(en["restoreCheck.reason.programUnseen"].replaceAll("{name}", "VLC"));
   });
 
   it("says which program has to be closed and what to click then", () => {

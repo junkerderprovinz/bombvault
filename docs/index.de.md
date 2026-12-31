@@ -61,6 +61,7 @@ Browser --HTTPS--> BombVault container
 
 - [VolumeVault](https://github.com/Darkdragon14/VolumeVault) von [@Darkdragon14](https://github.com/Darkdragon14) (Apache-2.0) gab BombVault die Ausgangsidee: Docker-Container mit einem Klick sichern und automatisch neu installieren.
 - [restic](https://restic.net/) ist die Sicherungs-Engine, und [rclone](https://rclone.org/) liefert die Cloud-Anbindungen.
+- Aus der Liste von [Mackup](https://github.com/lra/mackup) (GPL-3.0) weiß die Desktop-App, wo Programme unter Linux und macOS ihre Einstellungen speichern.
 - Die meisten Symbole auf den Knöpfen stammen aus dem freien Set Core Solid von [Streamline](https://streamlinehq.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Quelle](https://github.com/webalys-hq/streamline-vectors)). Die anderen kommen aus Font Awesome Free, Material Design Icons, Simple Icons und Tabler Icons oder wurden für das Projekt gezeichnet.
 
 ## Lizenz {#license}

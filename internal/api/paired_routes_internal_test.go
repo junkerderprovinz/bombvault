@@ -596,6 +596,7 @@ var pairedRefused = []string{
 	"DELETE /api/zfs/datasets/{id}/backups",
 	"DELETE /api/zfs/datasets/{id}/safety-snapshots",
 	"GET /api/containers/{name}/excludes/suggest",
+	"GET /api/files/programs/icon",
 	"GET /api/files/sets/preset",
 	"GET /api/items/{domain}/{name}/offsite/{target}/removal",
 	"GET /api/items/{domain}/{name}/removal",
