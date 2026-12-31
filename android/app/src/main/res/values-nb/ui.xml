@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Tegner ikonene som fylte former eller som streker. Merkelogoer forblir som de er.</string>
     <string name="ui_look_layout">Oppsett</string>
     <string name="ui_look_density">Tetthet</string>
+    <string name="ui_look_lock_tip">Bildet på låseskjermen til appen. Det vises når applåsen er på.</string>
     <string name="ui_look_notices">Varsler</string>
     <string name="ui_notice_overdue_tip">Sier fra når en planlagt sikkerhetskopi er mer enn to dager forsinket.</string>
     <string name="ui_notice_damaged_tip">Sier fra når en sjekk finner skadede sikkerhetskopier.</string>

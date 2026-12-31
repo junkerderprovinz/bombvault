@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">アイコンを塗りつぶしの形か線で描きます。ブランドのロゴはそのままです。</string>
     <string name="ui_look_layout">レイアウト</string>
     <string name="ui_look_density">行の間隔</string>
+    <string name="ui_look_lock_tip">アプリのロック画面に出る絵です。アプリロックがオンのときに表示されます。</string>
     <string name="ui_look_notices">通知</string>
     <string name="ui_notice_overdue_tip">予定のバックアップが2日を超えて遅れたときにお知らせします。</string>
     <string name="ui_notice_damaged_tip">確認で壊れたバックアップが見つかったときにお知らせします。</string>

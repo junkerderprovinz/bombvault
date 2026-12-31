@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Τα εικονίδια σχεδιάζονται ως γεμάτα σχήματα ή ως γραμμές. Τα λογότυπα των εμπορικών σημάτων μένουν όπως είναι.</string>
     <string name="ui_look_layout">Διάταξη</string>
     <string name="ui_look_density">Πυκνότητα</string>
+    <string name="ui_look_lock_tip">Η εικόνα στην οθόνη κλειδώματος της εφαρμογής. Εμφανίζεται μόλις ενεργοποιηθεί το κλείδωμα εφαρμογής.</string>
     <string name="ui_look_notices">Ειδοποιήσεις</string>
     <string name="ui_notice_overdue_tip">Σε ενημερώνει όταν ένα προγραμματισμένο αντίγραφο καθυστερεί πάνω από δύο μέρες.</string>
     <string name="ui_notice_damaged_tip">Σε ενημερώνει όταν ένας έλεγχος βρει κατεστραμμένα αντίγραφα.</string>

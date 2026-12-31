@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">아이콘을 채워진 모양이나 선으로 그립니다. 브랜드 로고는 그대로 유지됩니다.</string>
     <string name="ui_look_layout">레이아웃</string>
     <string name="ui_look_density">줄 간격</string>
+    <string name="ui_look_lock_tip">앱 잠금 화면에 나오는 그림입니다. 앱 잠금이 켜져 있으면 나타납니다.</string>
     <string name="ui_look_notices">알림</string>
     <string name="ui_notice_overdue_tip">예정된 백업이 이틀 넘게 늦어지면 알려 드려요.</string>
     <string name="ui_notice_damaged_tip">검사에서 손상된 백업을 발견하면 알려 드려요.</string>

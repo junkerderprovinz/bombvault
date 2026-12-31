@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Melukis ikon sebagai bentuk berisi atau garisan. Logo jenama kekal seperti asal.</string>
     <string name="ui_look_layout">Susun atur</string>
     <string name="ui_look_density">Kepadatan</string>
+    <string name="ui_look_lock_tip">Gambar pada skrin kunci aplikasi. Ia muncul apabila kunci apl dihidupkan.</string>
     <string name="ui_look_notices">Pemberitahuan</string>
     <string name="ui_notice_overdue_tip">Memberitahu anda apabila sandaran berjadual lewat lebih daripada dua hari.</string>
     <string name="ui_notice_damaged_tip">Memberitahu anda apabila pemeriksaan menemui sandaran yang rosak.</string>

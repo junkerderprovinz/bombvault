@@ -42,6 +42,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +94,9 @@ import kotlinx.coroutines.launch
 
 private const val FLING = 1200f
 
+/** Whether the app is locked. Its windows would stand over the lock screen. */
+val LocalLocked = compositionLocalOf { false }
+
 /**
  * A window that comes up from below, with a grip and a plain title. It is swiped down to close, from
  * its head at any time and from its body while that stands at the top. [actions] get a function that
@@ -115,6 +119,11 @@ fun BottomSheet(
     list: (LazyListScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // One that comes up by itself behind the lock screen waits for the lock to open.
+    val locked = LocalLocked.current
+    var called by remember { mutableStateOf(!locked) }
+    if (!locked) called = true
+    if (!called) return
     val motion = GlimTheme.motion
     val scope = rememberCoroutineScope()
     var height by remember { mutableIntStateOf(0) }

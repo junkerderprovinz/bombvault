@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Rysuje ikony jako wypełnione kształty lub jako linie. Logo marek zostają bez zmian.</string>
     <string name="ui_look_layout">Układ</string>
     <string name="ui_look_density">Gęstość</string>
+    <string name="ui_look_lock_tip">Obraz na ekranie blokady aplikacji. Pojawia się, gdy blokada aplikacji jest włączona.</string>
     <string name="ui_look_notices">Powiadomienia</string>
     <string name="ui_notice_overdue_tip">Daje znać, gdy zaplanowana kopia spóźnia się o więcej niż dwa dni.</string>
     <string name="ui_notice_damaged_tip">Daje znać, gdy sprawdzanie wykryje uszkodzone kopie.</string>

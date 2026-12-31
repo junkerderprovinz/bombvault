@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Ritar ikonerna som fyllda former eller som linjer. Varumärkens logotyper förblir som de är.</string>
     <string name="ui_look_layout">Layout</string>
     <string name="ui_look_density">Täthet</string>
+    <string name="ui_look_lock_tip">Bilden på appens låsskärm. Den visas när applåset är på.</string>
     <string name="ui_look_notices">Aviseringar</string>
     <string name="ui_notice_overdue_tip">Säger till när en planerad säkerhetskopia är mer än två dagar sen.</string>
     <string name="ui_notice_damaged_tip">Säger till när en kontroll hittar skadade säkerhetskopior.</string>

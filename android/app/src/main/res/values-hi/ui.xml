@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">आइकन भरे हुए आकार या रेखाओं के रूप में बनते हैं। ब्रांड लोगो जैसे हैं वैसे ही रहते हैं।</string>
     <string name="ui_look_layout">लेआउट</string>
     <string name="ui_look_density">घनत्व</string>
+    <string name="ui_look_lock_tip">ऐप की लॉक स्क्रीन की तस्वीर। यह तब दिखती है जब ऐप लॉक चालू हो।</string>
     <string name="ui_look_notices">सूचनाएँ</string>
     <string name="ui_notice_overdue_tip">जब तय बैकअप में दो दिन से ज़्यादा की देर हो, तो तुम्हें बताता है।</string>
     <string name="ui_notice_damaged_tip">जब जाँच में ख़राब बैकअप मिलें, तो तुम्हें बताता है।</string>

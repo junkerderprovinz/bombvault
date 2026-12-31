@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Az ikonokat kitöltött formákként vagy vonalakként rajzolja. A márkalogók változatlanok maradnak.</string>
     <string name="ui_look_layout">Elrendezés</string>
     <string name="ui_look_density">Sűrűség</string>
+    <string name="ui_look_lock_tip">Az alkalmazás zárolási képernyőjének képe. Akkor jelenik meg, ha az appzár be van kapcsolva.</string>
     <string name="ui_look_notices">Értesítések</string>
     <string name="ui_notice_overdue_tip">Szól, ha egy tervezett mentés több mint két napot késik.</string>
     <string name="ui_notice_damaged_tip">Szól, ha egy ellenőrzés sérült mentéseket talál.</string>

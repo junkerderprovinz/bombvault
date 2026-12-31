@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Teiknar táknin sem fyllt form eða sem línur. Vörumerki halda sinni eigin teikningu.</string>
     <string name="ui_look_layout">Uppsetning</string>
     <string name="ui_look_density">Þéttleiki</string>
+    <string name="ui_look_lock_tip">Myndin á lásskjá forritsins. Hún birtist þegar kveikt er á læsingu appsins.</string>
     <string name="ui_look_notices">Tilkynningar</string>
     <string name="ui_notice_overdue_tip">Lætur þig vita þegar áætluð afritun er meira en tveimur dögum of sein.</string>
     <string name="ui_notice_damaged_tip">Lætur þig vita þegar athugun finnur skemmd afrit.</string>

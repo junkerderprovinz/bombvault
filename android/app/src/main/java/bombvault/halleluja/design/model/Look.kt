@@ -6,6 +6,7 @@ import io.github.junkerderprovinz.glimstone.GlimLayout
 import io.github.junkerderprovinz.glimstone.GlimLight
 import io.github.junkerderprovinz.glimstone.GlimMotion
 import io.github.junkerderprovinz.glimstone.GlimShape
+import io.github.junkerderprovinz.glimstone.GlimSignInScene
 import io.github.junkerderprovinz.glimstone.GlimToneStrength
 
 /** How high the rows of a list stand, in dp. */
@@ -20,6 +21,7 @@ data class Look(
     val glyphs: GlimGlyphStyle = GlimGlyphStyle.Default,
     val layout: GlimLayout = GlimLayout.Default,
     val density: Density = Density.Normal,
+    val lockScene: GlimSignInScene = GlimSignInScene.Default,
     val buttons: GlimLabelMode = GlimLabelMode.TextGlyph,
     val tabs: GlimLabelMode = GlimLabelMode.TextGlyph,
     val accent: String = ACCENTS.first(),

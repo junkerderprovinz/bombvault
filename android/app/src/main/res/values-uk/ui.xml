@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Малює значки заповненими фігурами або лініями. Логотипи брендів лишаються як є.</string>
     <string name="ui_look_layout">Макет</string>
     <string name="ui_look_density">Щільність</string>
+    <string name="ui_look_lock_tip">Картинка на екрані блокування застосунку. Вона з\'являється, коли блокування застосунку ввімкнено.</string>
     <string name="ui_look_notices">Сповіщення</string>
     <string name="ui_notice_overdue_tip">Повідомляє, коли запланована копія запізнюється більш ніж на два дні.</string>
     <string name="ui_notice_damaged_tip">Повідомляє, коли перевірка знаходить пошкоджені копії.</string>

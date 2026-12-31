@@ -24,14 +24,11 @@ import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
-import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.view.inspector.WindowInspector
 import android.webkit.WebView
-import android.widget.Button
 import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,6 +36,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.view.ViewGroupCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
@@ -62,6 +60,7 @@ import bombvault.halleluja.design.ui.Group
 import bombvault.halleluja.design.ui.Host
 import bombvault.halleluja.design.ui.HostState
 import bombvault.halleluja.design.ui.Joining
+import bombvault.halleluja.design.ui.LockLayer
 import bombvault.halleluja.design.ui.Permission
 import bombvault.halleluja.design.ui.PhoneVolume
 import kotlinx.coroutines.CompletableDeferred
@@ -106,9 +105,8 @@ class MainActivity : ComponentActivity(), Host {
 
     private val noticeSwitches by lazy { Notices(this).switches }
 
-    /** Covers the screens while the phone's lock has not been given. */
-    private lateinit var cover: LinearLayout
-    private val coverTexts = mutableListOf<TextView>()
+    /** The app's sheets and lists that wait for the lock to open. */
+    private val hidden = mutableListOf<View>()
 
     /** Set while another screen is in front on the app's own errand, so leaving for it is no return trip. */
     private var handedOff = false
@@ -246,9 +244,12 @@ class MainActivity : ComponentActivity(), Host {
         }
         root = FrameLayout(this)
         root.addView(compose, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        cover = newCover()
-        root.addView(cover, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        setContentView(root)
+        val screen = FrameLayout(this)
+        screen.addView(root)
+        screen.addView(LockLayer(this, controller, ::unlock) { moveTaskToBack(true) })
+        // Up to Android 10 the insets that the root uses up would not reach the lock screen beside it.
+        ViewGroupCompat.installCompatInsetsDispatch(screen)
+        setContentView(screen)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // The bars take the screen's colour, with icons chosen to read on it, so
         // Android's own scrim over the button bar would only grey it.
@@ -324,43 +325,34 @@ class MainActivity : ComponentActivity(), Host {
         super.onDestroy()
     }
 
-    private fun newCover() = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER
-        isClickable = true
-        visibility = View.GONE
-        val pad = (24 * resources.displayMetrics.density).toInt()
-        setPadding(pad, pad, pad, pad)
-        addView(TextView(context).apply {
-            text = getString(R.string.lock_title)
-            textSize = 22f
-            gravity = Gravity.CENTER
-            coverTexts += this
-        })
-        addView(TextView(context).apply {
-            text = getString(R.string.lock_hint)
-            gravity = Gravity.CENTER
-            coverTexts += this
-            setPadding(0, pad / 2, 0, pad)
-        })
-        addView(Button(context).apply {
-            text = getString(R.string.lock_unlock)
-            isAllCaps = false
-            setOnClickListener { askUnlock() }
-        })
-    }
-
     /** Covers the screens when the lock calls for it, and asks for the phone's lock right away. */
     private fun checkLock() {
         val secure = deviceSecure
         val locked = AppParts.lock.entered(lockOn, secure, SystemClock.elapsedRealtime(), phoneStore.lockAfter.millis)
-        cover.visibility = if (locked) View.VISIBLE else View.GONE
-        compose.importantForAccessibility =
-            if (locked) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        hostState.update { it.copy(lock = AppParts.lock.state) }
+        showScreens(!locked)
         // Recents snapshots the screen before the lock closes over it.
         if (lockOn && secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         if (locked && !handedOff && !windowOpen) askUnlock()
     }
+
+    /**
+     * Takes the screens away until the lock opens, before the lock screen has drawn itself. Sheets and lists are windows of their own, which would
+     * stand over it.
+     */
+    private fun showScreens(shown: Boolean) {
+        compose.visibility = if (shown) View.VISIBLE else View.INVISIBLE
+        if (shown) {
+            hidden.forEach { it.visibility = View.VISIBLE }
+            hidden.clear()
+        } else {
+            hidden += WindowInspector.getGlobalWindowViews().filter { it !== window.decorView && it.visibility == View.VISIBLE }
+            hidden.forEach { it.visibility = View.INVISIBLE }
+        }
+    }
+
+    /** Asks again, or lets the person in when the phone has lost its screen lock in the meantime. */
+    private fun unlock() = if (deviceSecure) askUnlock() else checkLock()
 
     private fun askUnlock() = confirm(R.string.lock_title) {
         AppParts.lock.unlocked()
@@ -369,14 +361,20 @@ class MainActivity : ComponentActivity(), Host {
 
     /** Asks for the phone's own lock, by fingerprint too unless the person turned that off, and runs [then] once it is given. */
     private fun confirm(title: Int, then: () -> Unit) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !phoneStore.lockBiometrics) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val code = BiometricManager.Authenticators.DEVICE_CREDENTIAL
             BiometricPrompt.Builder(this)
                 .setTitle(getString(title))
                 .setDescription(getString(R.string.lock_hint))
-                .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                .setAllowedAuthenticators(if (phoneStore.lockBiometrics) code or BiometricManager.Authenticators.BIOMETRIC_WEAK else code)
                 .build()
                 .authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
                     override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = then()
+
+                    override fun onAuthenticationFailed() {
+                        AppParts.lock.refused()
+                        hostState.update { it.copy(lock = AppParts.lock.state) }
+                    }
                 })
             return
         }
@@ -555,6 +553,7 @@ class MainActivity : ComponentActivity(), Host {
             records = if (standsIn) hostState.value.records else allowedRecords(),
             smsApp = SmsRole.app(this)?.let(::nameOf).orEmpty(),
             standsIn = standsIn,
+            lock = AppParts.lock.state,
             lockOn = lockOn,
             lockAvailable = deviceSecure,
             oled = oled,
@@ -824,9 +823,7 @@ class MainActivity : ComponentActivity(), Host {
 
     override fun paintBars(color: Int) {
         root.setBackgroundColor(color)
-        cover.setBackgroundColor(color)
         val light = ColorUtils.calculateLuminance(color) > 0.5
-        coverTexts.forEach { it.setTextColor(if (light) Color.BLACK else Color.WHITE) }
         WindowCompat.getInsetsController(window, root).apply {
             isAppearanceLightStatusBars = light
             isAppearanceLightNavigationBars = light

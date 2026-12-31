@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">הסמלים מצוירים כצורות מלאות או כקווים. סמלי מותגים נשארים כפי שהם.</string>
     <string name="ui_look_layout">פריסה</string>
     <string name="ui_look_density">צפיפות</string>
+    <string name="ui_look_lock_tip">התמונה במסך הנעילה של האפליקציה. היא מופיעה כשנעילת האפליקציה מופעלת.</string>
     <string name="ui_look_notices">התראות</string>
     <string name="ui_notice_overdue_tip">מודיע לך כשגיבוי מתוזמן מאחר ביותר מיומיים.</string>
     <string name="ui_notice_damaged_tip">מודיע לך כשבדיקה מוצאת גיבויים פגומים.</string>

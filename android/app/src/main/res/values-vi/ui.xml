@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Vẽ biểu tượng dạng khối đặc hoặc dạng nét. Logo thương hiệu giữ nguyên.</string>
     <string name="ui_look_layout">Bố cục</string>
     <string name="ui_look_density">Mật độ</string>
+    <string name="ui_look_lock_tip">Hình trên màn hình khóa của ứng dụng. Hình hiện ra khi khóa ứng dụng đang bật.</string>
     <string name="ui_look_notices">Thông báo</string>
     <string name="ui_notice_overdue_tip">Báo cho bạn khi bản sao lưu theo lịch trễ hơn hai ngày.</string>
     <string name="ui_notice_damaged_tip">Báo cho bạn khi việc kiểm tra phát hiện bản sao lưu bị hỏng.</string>

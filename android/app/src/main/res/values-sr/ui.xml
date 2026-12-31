@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Иконе се цртају као попуњени облици или као линије. Логотипи брендова остају какви јесу.</string>
     <string name="ui_look_layout">Распоред</string>
     <string name="ui_look_density">Густина</string>
+    <string name="ui_look_lock_tip">Слика на закључаном екрану апликације. Појављује се када је закључавање апликације укључено.</string>
     <string name="ui_look_notices">Обавештења</string>
     <string name="ui_notice_overdue_tip">Јавља ти кад планирани бекап касни више од два дана.</string>
     <string name="ui_notice_damaged_tip">Јавља ти кад провера нађе оштећене бекапе.</string>

@@ -468,6 +468,7 @@
     <string name="ui_look_glyphs_tip">Иконите се рисуват като запълнени форми или като линии. Логата на марките остават както са.</string>
     <string name="ui_look_layout">Оформление</string>
     <string name="ui_look_density">Плътност</string>
+    <string name="ui_look_lock_tip">Картината на заключения екран на приложението. Появява се, щом заключването на приложението е включено.</string>
     <string name="ui_look_notices">Известия</string>
     <string name="ui_notice_overdue_tip">Казва ти, когато планиран архив закъснее с повече от два дни.</string>
     <string name="ui_notice_damaged_tip">Казва ти, когато проверка открие повредени архиви.</string>
