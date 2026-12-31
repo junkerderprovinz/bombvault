@@ -5031,6 +5031,7 @@ const zh: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "桌面应用几乎能找到你电脑上安装的所有程序。在“一个程序”中选择要备份哪一个。",
   "whatsNew.phonePlanFromServer": "通过手机卡片上的“计划与选择”，可以设置手机何时备份以及备份哪些内容。需要先在手机的应用中允许一次。",
   "whatsNew.phoneCheckAmount": "在手机上可以设置每次检查读取多少手机备份。",
+  "whatsNew.phoneLockPicture": "在手机上，应用锁会显示由徽标制成的动态图片。可在“外观”中选择哪一张。",
   "whatsNew.desktopApprovesServer": "桌面应用的配对页面会显示正在等待这台电脑批准的服务器，并带有批准按钮。",
   "whatsNew.androidSettingsExport": "Android 应用会把你的设置保存到文件，也能从文件中恢复。",
   "whatsNew.backupPassword": "保存在服务器上的备份密码会加密每一次设置导出，包括密码和凭据。",

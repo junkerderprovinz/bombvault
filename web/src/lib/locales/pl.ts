@@ -5039,6 +5039,7 @@ const pl: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "Aplikacja na komputer znajduje prawie każdy program zainstalowany na twoim komputerze. W sekcji „Jeden program” wybierasz, który ma trafić do kopii.",
   "whatsNew.phonePlanFromServer": "Przyciskiem „Harmonogram i wybór” na karcie telefonu ustawiasz, kiedy robi kopię i co do niej trafia. Na telefonie trzeba raz na to zezwolić w aplikacji.",
   "whatsNew.phoneCheckAmount": "W telefonie możesz ustawić, jaką część jego kopii zapasowych odczytuje każda kontrola.",
+  "whatsNew.phoneLockPicture": "W telefonie blokada aplikacji pokazuje ruchomy obraz z logo. W sekcji „Wygląd” wybierasz, który.",
   "whatsNew.desktopApprovesServer": "Strona Parowanie w aplikacji desktopowej pokazuje serwer czekający na zatwierdzenie przez ten komputer, z przyciskiem Zatwierdź.",
   "whatsNew.androidSettingsExport": "Aplikacja Android zapisuje twoje ustawienia w pliku i przywraca je stamtąd.",
   "whatsNew.backupPassword": "Hasło kopii zapasowych przechowywane na serwerze zabezpiecza każdy eksport ustawień, także hasła i dane logowania.",

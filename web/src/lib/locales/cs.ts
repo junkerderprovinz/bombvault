@@ -5038,6 +5038,7 @@ const cs: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "Aplikace pro počítač najde skoro každý program nainstalovaný na tvém počítači. Pod „Jeden program“ vybereš, který se má zálohovat.",
   "whatsNew.phonePlanFromServer": "Pomocí „Plán a výběr“ na kartě telefonu nastavíš, kdy se zálohuje a co se zálohuje. V telefonu to musíš jednou povolit v aplikaci.",
   "whatsNew.phoneCheckAmount": "V telefonu si nastavíš, jak velkou část jeho záloh každá kontrola přečte.",
+  "whatsNew.phoneLockPicture": "V telefonu ukazuje zámek aplikace pohyblivý obrázek z loga. V části „Vzhled“ si vybereš, který.",
   "whatsNew.desktopApprovesServer": "Stránka Párování v desktopové aplikaci ukazuje server, který čeká na schválení tímto počítačem, s tlačítkem Schválit.",
   "whatsNew.androidSettingsExport": "Aplikace pro Android ukládá tvé nastavení do souboru a zase ho načte zpět.",
   "whatsNew.backupPassword": "Heslo záloh uložené na serveru zapečetí každý export nastavení, včetně hesel a přihlašovacích údajů.",

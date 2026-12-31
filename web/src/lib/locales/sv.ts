@@ -5040,6 +5040,7 @@ const sv: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "Datorappen hittar nästan alla program som är installerade på din dator. Under ”Ett program” väljer du vilket som ska säkerhetskopieras.",
   "whatsNew.phonePlanFromServer": "Med ”Schema och urval” på en telefons kort ställer du in när den säkerhetskopierar och vad som följer med. På telefonen behöver du tillåta det en gång i appen.",
   "whatsNew.phoneCheckAmount": "På telefonen kan du ställa in hur stor del av dess säkerhetskopior varje kontroll läser.",
+  "whatsNew.phoneLockPicture": "På telefonen visar applåset en rörlig bild av loggan. Under ”Utseende” väljer du vilken.",
   "whatsNew.desktopApprovesServer": "Sidan Parkoppling i skrivbordsappen visar en server som väntar på den här datorns godkännande, med en knapp Godkänn.",
   "whatsNew.androidSettingsExport": "Android-appen sparar dina inställningar i en fil och hämtar tillbaka dem därifrån.",
   "whatsNew.backupPassword": "Ett lösenord för säkerhetskopiorna som ligger på servern förseglar varje export av inställningarna, lösenord och inloggningsuppgifter inräknade.",

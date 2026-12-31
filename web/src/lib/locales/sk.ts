@@ -5049,6 +5049,7 @@ const sk: Partial<Translations> = {
   "whatsNew.nearlyAllPrograms": "Aplikácia pre počítač nájde takmer každý program nainštalovaný v tvojom počítači. Pod „Jeden program“ vyberieš, ktorý sa má zálohovať.",
   "whatsNew.phonePlanFromServer": "Pomocou „Plán a výber“ na karte telefónu nastavíš, kedy sa zálohuje a čo sa zálohuje. V telefóne to musíš raz povoliť v aplikácii.",
   "whatsNew.phoneCheckAmount": "V telefóne si nastavíš, akú časť jeho záloh každá kontrola prečíta.",
+  "whatsNew.phoneLockPicture": "V telefóne ukazuje zámok aplikácie pohyblivý obrázok z loga. V časti „Vzhľad“ si vyberieš, ktorý.",
   "whatsNew.desktopApprovesServer": "Stránka Párovanie v desktopovej aplikácii zobrazuje server, ktorý čaká na schválenie týmto počítačom, s tlačidlom Schváliť.",
   "whatsNew.androidSettingsExport": "Aplikácia pre Android ukladá tvoje nastavenia do súboru a odtiaľ ich vráti.",
   "whatsNew.backupPassword": "Heslo záloh uložené na serveri zapečatí každý export nastavení, vrátane hesiel a prihlasovacích údajov.",
