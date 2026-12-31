@@ -145,14 +145,13 @@ function NavItem({ destination, hueIndex, count }: NavItem) {
 function SettingsSearchButton() {
   const { t } = useT();
   const shown = useSettingsSearchShown();
-  const label = t("settings.search.placeholder");
-  const tooltip = useTipBubble(label);
+  const tooltip = useTipBubble(t("backups.search"));
   return (
     <>
       <button
         type="button"
         ref={tooltip.ref}
-        aria-label={label}
+        aria-label={t("settings.search.placeholder")}
         aria-expanded={shown}
         {...tooltip.handlers}
         onClick={turnSettingsSearch}
