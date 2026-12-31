@@ -62,6 +62,21 @@ func TestParseProbe(t *testing.T) {
 			"bombvault-dbdump-db one,two\nbombvault-dbdump-db plain\n",
 			dbdump.Probe{Databases: []string{"plain"}, Dropped: 1},
 		},
+		{
+			"valkey, whose version stands before the one it stays compatible with",
+			"bombvault-dbdump-version valkey_version:8.0.1\nbombvault-dbdump-db db0\nbombvault-dbdump-items 12\n",
+			dbdump.Probe{Version: "8.0.1", Databases: []string{"db0"}},
+		},
+		{
+			"redis",
+			"bombvault-dbdump-version redis_version:7.4.1\n",
+			dbdump.Probe{Version: "7.4.1"},
+		},
+		{
+			"mongodb",
+			"bombvault-dbdump-version db version v8.0.4\nbombvault-dbdump-db rocketchat\n",
+			dbdump.Probe{Version: "8.0.4", Databases: []string{"rocketchat"}},
+		},
 		{"no output", "", dbdump.Probe{}},
 		{"version without a number", "bombvault-dbdump-version pg_dumpall (PostgreSQL) devel\n", dbdump.Probe{}},
 	}
@@ -85,6 +100,26 @@ func TestParseProbe(t *testing.T) {
 	}
 }
 
+func TestParseProbeReadsCountAndSettings(t *testing.T) {
+	p := dbdump.ParseProbe("bombvault-dbdump-items 3\n" +
+		"bombvault-dbdump-set dir /data/my redis\n" +
+		"bombvault-dbdump-set appendonly yes\n" +
+		"bombvault-dbdump-set dbfilename \n")
+	if p.Items == nil || *p.Items != 3 {
+		t.Errorf("Items = %v, want 3", p.Items)
+	}
+	for key, want := range map[string]string{"dir": "/data/my redis", "appendonly": "yes", "dbfilename": ""} {
+		if got := p.Settings[key]; got != want {
+			t.Errorf("Settings[%q] = %q, want %q", key, got, want)
+		}
+	}
+	for _, out := range []string{"", "bombvault-dbdump-items many\n", "bombvault-dbdump-items -1\n"} {
+		if p := dbdump.ParseProbe(out); p.Items != nil {
+			t.Errorf("ParseProbe(%q).Items = %d, want none", out, *p.Items)
+		}
+	}
+}
+
 func TestVersionMajorOK(t *testing.T) {
 	tests := []struct {
 		engine       dbdump.Engine
@@ -98,6 +133,11 @@ func TestVersionMajorOK(t *testing.T) {
 		{dbdump.EngineMariaDB, "11.4.5", "12.3.0", false},
 		{dbdump.EngineMySQL, "8.0.39", "8.4.0", true},
 		{dbdump.EngineMySQL, "8.0.39", "9.1.0", false},
+		{dbdump.EngineMongoDB, "4.4.29", "8.0.4", true},
+		{dbdump.EngineMongoDB, "8.0.4", "4.4.29", false},
+		{dbdump.EngineRedis, "7.4.1", "8.0.0", true},
+		{dbdump.EngineRedis, "8.0.0", "7.4.1", false},
+		{dbdump.EngineValkey, "8.0.1", "9.0.0", true},
 		{dbdump.EnginePostgres, "", "16.4", true},
 		{dbdump.EnginePostgres, "16.4", "", true},
 	}
@@ -137,6 +177,10 @@ ERROR:  database "immich_db" already exists
 	maria := "ERROR 1064 (42000) at line 12: You have an error in your SQL syntax\n"
 	if got := dbdump.CountImportErrors(dbdump.EngineMariaDB, maria, "root", "app"); got != 1 {
 		t.Errorf("CountImportErrors = %d, want 1", got)
+	}
+	mongo := "2026-01-02T03:04:05.678+0000\t120 document(s) restored successfully. 4 document(s) failed to restore.\n"
+	if got := dbdump.CountImportErrors(dbdump.EngineMongoDB, mongo, "", ""); got != 4 {
+		t.Errorf("CountImportErrors = %d, want 4", got)
 	}
 	if got := dbdump.CountImportErrors(dbdump.EnginePostgres, "", "", ""); got != 0 {
 		t.Errorf("CountImportErrors of empty stderr = %d, want 0", got)

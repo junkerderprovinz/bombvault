@@ -13,11 +13,12 @@ const kindDBDump = "dbdump"
 
 // DBDumpPlan is the service's decision to dump this container's database.
 type DBDumpPlan struct {
-	// Engine is "postgres", "mysql" or "mariadb".
+	// Engine is one of the ids dbdump.ParseEngine reads.
 	Engine string
 	// Identity is the snapshot's identity tag, "dbdump:<ref>".
 	Identity string
-	// StdinPath is the path the stream is stored under, "/dbdump/<ref>.sql".
+	// StdinPath is the path the stream is stored under, "/dbdump/<ref>" with the
+	// extension of the engine's dumps.
 	StdinPath string
 	// Image is the container's Config.Image at backup time, empty when it is not
 	// a valid tag value.

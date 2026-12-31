@@ -19,6 +19,9 @@ const (
 	ExitNoClient      = 64
 	ExitSecret        = 65
 	ExitNoCredentials = 66
+	// ExitLoading is the readiness check's word for a server that is up and
+	// still reading its data.
+	ExitLoading = 75
 )
 
 const (
@@ -214,7 +217,7 @@ exec "$client" $conn --user="$user" "$db"
 // parent costs the database. In practice the first signal is enough, because
 // pg_dumpall ends when its pg_dump does and timeout ends with the tool it
 // wraps.
-const orphanStopScript = `case "$(tr '\0' ' ' </proc/$1/cmdline 2>/dev/null)" in *dump*) ;; *) exit 0 ;; esac
+const orphanStopScript = `case "$(tr '\0' ' ' </proc/$1/cmdline 2>/dev/null)" in *dump*|*--rdb*) ;; *) exit 0 ;; esac
 bv_parent() {
   [ -r "/proc/$1/stat" ] || return 1
   read -r bv_stat <"/proc/$1/stat" || return 1
@@ -249,21 +252,33 @@ done
 exit 0
 `
 
-func buildScript(e Engine, head, postgresTail, mysqlTail string) (string, error) {
+// scripts are the parts of an engine's shell scripts. preamble settles the
+// client and the login, and each of the others builds on it.
+type scripts struct{ preamble, dump, probe, ready, load string }
+
+func scriptsOf(e Engine) (scripts, error) {
 	switch e {
 	case EnginePostgres:
-		return head + postgresPreamble + postgresTail, nil
+		return scripts{postgresPreamble, postgresDumpTail, postgresProbeTail, postgresReadyTail, postgresImportTail}, nil
 	case EngineMySQL, EngineMariaDB:
-		return head + mysqlPreamble + mysqlTail, nil
+		return scripts{mysqlPreamble, mysqlDumpTail, mysqlProbeTail, mysqlReadyTail, mysqlImportTail}, nil
+	case EngineMongoDB:
+		return scripts{mongoPreamble, mongoDumpTail, mongoProbeTail, mongoReadyTail, mongoImportTail}, nil
+	case EngineRedis, EngineValkey:
+		return scripts{preamble: redisPreamble, dump: redisDumpTail, probe: redisProbeTail, ready: redisReadyTail}, nil
 	}
-	return "", fmt.Errorf("dbdump: engine %q has no script", e)
+	return scripts{}, fmt.Errorf("dbdump: engine %q has no script", e)
 }
 
 // Script returns the dump script of an engine. It is a constant per engine:
 // container configuration reaches it only as the container shell's own
 // variable expansions.
 func Script(e Engine) (string, error) {
-	return buildScript(e, dumpHead, postgresDumpTail, mysqlDumpTail)
+	s, err := scriptsOf(e)
+	if err != nil {
+		return "", err
+	}
+	return dumpHead + s.preamble + s.dump, nil
 }
 
 // ExecArgv is the argv of a dump exec. maxSeconds is the in-container time
@@ -280,32 +295,36 @@ func ExecArgv(e Engine, maxSeconds int) ([]string, error) {
 }
 
 // ProbeArgv is the argv of the read-only exec that reports the server version
-// and the database names right before a dump.
+// and the database names right before a dump. For the engines an import has to
+// know more about, it reports that too.
 func ProbeArgv(e Engine) ([]string, error) {
-	script, err := buildScript(e, shellHead, postgresProbeTail, mysqlProbeTail)
+	s, err := scriptsOf(e)
 	if err != nil {
 		return nil, err
 	}
-	return []string{"sh", "-c", script, "bombvault-dbdump-probe"}, nil
+	return []string{"sh", "-c", shellHead + s.preamble + s.probe, "bombvault-dbdump-probe"}, nil
 }
 
 // ReadyArgv is the argv of the readiness check an import waits on.
 func ReadyArgv(e Engine) ([]string, error) {
-	script, err := buildScript(e, shellHead, postgresReadyTail, mysqlReadyTail)
+	s, err := scriptsOf(e)
 	if err != nil {
 		return nil, err
 	}
-	return []string{"sh", "-c", script, "bombvault-dbdump-ready"}, nil
+	return []string{"sh", "-c", shellHead + s.preamble + s.ready, "bombvault-dbdump-ready"}, nil
 }
 
 // ImportArgv is the argv of the exec that reads a dump from stdin into the
 // container's database.
 func ImportArgv(e Engine) ([]string, error) {
-	script, err := buildScript(e, shellHead, postgresImportTail, mysqlImportTail)
+	s, err := scriptsOf(e)
 	if err != nil {
 		return nil, err
 	}
-	return []string{"sh", "-c", script, "bombvault-dbdump-import"}, nil
+	if s.load == "" {
+		return nil, fmt.Errorf("dbdump: %s reads its dump from the data folder", e)
+	}
+	return []string{"sh", "-c", shellHead + s.preamble + s.load, "bombvault-dbdump-import"}, nil
 }
 
 // OrphanStopArgv signals the dump process a helper left behind.

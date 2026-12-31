@@ -9,7 +9,8 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/dbdump"
 )
 
-var dumpEngines = []dbdump.Engine{dbdump.EnginePostgres, dbdump.EngineMySQL, dbdump.EngineMariaDB}
+var dumpEngines = []dbdump.Engine{dbdump.EnginePostgres, dbdump.EngineMySQL, dbdump.EngineMariaDB,
+	dbdump.EngineMongoDB, dbdump.EngineRedis, dbdump.EngineValkey}
 
 func TestScriptIsConstant(t *testing.T) {
 	for _, e := range dumpEngines {
@@ -75,8 +76,11 @@ func TestMySQLScriptFlags(t *testing.T) {
 }
 
 func TestScriptsKeepPasswordsOffArgv(t *testing.T) {
-	builders := []func(dbdump.Engine) ([]string, error){dbdump.ProbeArgv, dbdump.ReadyArgv, dbdump.ImportArgv}
 	for _, e := range dumpEngines {
+		builders := []func(dbdump.Engine) ([]string, error){dbdump.ProbeArgv, dbdump.ReadyArgv}
+		if !e.LoadsAtStart() {
+			builders = append(builders, dbdump.ImportArgv)
+		}
 		scripts := map[string]string{}
 		script, err := dbdump.Script(e)
 		if err != nil {
@@ -91,15 +95,24 @@ func TestScriptsKeepPasswordsOffArgv(t *testing.T) {
 			scripts[strconv.Itoa(i)] = argv[2]
 		}
 		for name, s := range scripts {
-			for _, token := range []string{" -p", "--password", " -W"} {
+			tokens := []string{" -p", "--password", " -W"}
+			if e == dbdump.EngineRedis || e == dbdump.EngineValkey {
+				tokens = []string{" -a ", "--pass", "--askpass"}
+			}
+			for _, token := range tokens {
 				if strings.Contains(s, token) {
 					t.Errorf("%s script of %q passes %q on argv", name, e, token)
 				}
 			}
 		}
 		want := "export MYSQL_PWD"
-		if e == dbdump.EnginePostgres {
+		switch e {
+		case dbdump.EnginePostgres:
 			want = "export PGPASSWORD"
+		case dbdump.EngineRedis, dbdump.EngineValkey:
+			want = "export REDISCLI_AUTH"
+		case dbdump.EngineMongoDB:
+			want = "<<EOF"
 		}
 		if !strings.Contains(script, want) {
 			t.Errorf("%q dump script does not %s", e, want)
@@ -130,7 +143,7 @@ func TestExecArgvShapeAndBounds(t *testing.T) {
 			t.Errorf("ExecArgv rejected %d seconds: %v", seconds, err)
 		}
 	}
-	if _, err := dbdump.ExecArgv(dbdump.Engine("redis"), 3600); err == nil {
+	if _, err := dbdump.ExecArgv(dbdump.Engine("oracle"), 3600); err == nil {
 		t.Error("ExecArgv accepted an unknown engine")
 	}
 }
@@ -148,7 +161,7 @@ func TestOrphanStopArgvRejectsBadPid(t *testing.T) {
 	if len(argv) != 5 || argv[0] != "sh" || argv[1] != "-c" || argv[3] != "bv" || argv[4] != "42" {
 		t.Fatalf("OrphanStopArgv = %q", argv)
 	}
-	for _, want := range []string{"/proc/$1/cmdline", `kill -TERM "$pid"`, "*dump*"} {
+	for _, want := range []string{"/proc/$1/cmdline", `kill -TERM "$pid"`, "*dump*", "*--rdb*"} {
 		if !strings.Contains(argv[2], want) {
 			t.Errorf("orphan stop script lacks %q: %s", want, argv[2])
 		}

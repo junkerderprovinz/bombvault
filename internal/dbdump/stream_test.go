@@ -52,7 +52,7 @@ func (s *syncBuffer) String() string {
 }
 
 func postgresDump(size int) string {
-	marker := dbdump.EnginePostgres.CompletionMarker() + "\n"
+	const marker = "-- PostgreSQL database cluster dump complete\n"
 	return strings.Repeat("x", size-len(marker)) + marker
 }
 

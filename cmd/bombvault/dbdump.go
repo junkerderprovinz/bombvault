@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -17,16 +18,23 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/model"
 )
 
+// dumpServer is the container side of a dump: the execs, and the container's
+// own configuration, which says how its server was started.
+type dumpServer interface {
+	dbdump.Execer
+	Inspect(ctx context.Context, name string) (model.Inspect, error)
+}
+
 // dbdumpDeps is what the helper reaches outside itself for.
 type dbdumpDeps struct {
-	newExecer func() (dbdump.Execer, func(), error)
+	newExecer func() (dumpServer, func(), error)
 	exit      func(int)
 	signals   func(cancel context.CancelFunc) (stop func())
 }
 
 func defaultDBDumpDeps() dbdumpDeps {
 	return dbdumpDeps{
-		newExecer: func() (dbdump.Execer, func(), error) {
+		newExecer: func() (dumpServer, func(), error) {
 			dc, err := dockercli.New()
 			if err != nil {
 				return nil, nil, err
@@ -109,6 +117,8 @@ func runDBDumpStream(ctx context.Context, args []string, stdout, stderr io.Write
 	deadline := time.AfterFunc(dbdumpHelperDeadline(opts.max), func() { giveUp(dbdump.ReasonTimeout) })
 	defer deadline.Stop()
 
+	ctx = withServerEnv(ctx, ex, opts)
+
 	watched := &stallWatch{w: stdout}
 	stalled := make(chan struct{})
 	defer close(stalled)
@@ -137,11 +147,22 @@ func runDBDumpStream(ctx context.Context, args []string, stdout, stderr io.Write
 	return 0
 }
 
+// withServerEnv lets the dump script see how the server was started. A
+// container that cannot be inspected is dumped without, and the script then
+// says what it is missing.
+func withServerEnv(ctx context.Context, ex dumpServer, opts dbdumpStreamOptions) context.Context {
+	in, err := ex.Inspect(ctx, opts.container)
+	if err != nil {
+		return ctx
+	}
+	return dockercli.WithExecEnv(ctx, dbdump.ServerEnv(opts.engine, slices.Concat(in.Config.Entrypoint, in.Config.Cmd), in.Config.Env))
+}
+
 func parseDBDumpStreamFlags(args []string) (dbdumpStreamOptions, error) {
 	fs := flag.NewFlagSet("dbdump-stream", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	container := fs.String("container", "", "name or id of the database container")
-	engine := fs.String("engine", "", "postgres, mysql or mariadb")
+	engine := fs.String("engine", "", dbdump.EngineIDs)
 	maxSeconds := fs.Int("max-seconds", 0, "time limit for the dump inside the container")
 	if err := fs.Parse(args); err != nil {
 		return dbdumpStreamOptions{}, err
@@ -154,7 +175,7 @@ func parseDBDumpStreamFlags(args []string) (dbdumpStreamOptions, error) {
 	}
 	e, ok := dbdump.ParseEngine(*engine)
 	if !ok {
-		return dbdumpStreamOptions{}, fmt.Errorf("engine %q is not postgres, mysql or mariadb", *engine)
+		return dbdumpStreamOptions{}, fmt.Errorf("engine %q is not one of %s", *engine, dbdump.EngineIDs)
 	}
 	// The dump script owns the bounds of its time limit, so let it judge them.
 	if _, err := dbdump.ExecArgv(e, *maxSeconds); err != nil {

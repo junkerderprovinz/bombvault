@@ -85,7 +85,26 @@ func (c *Client) ExecStdin(ctx context.Context, name string, cmd []string, stdin
 	return tail.String(), code, err
 }
 
+type execEnvKey struct{}
+
+// WithExecEnv gives the execs run under the returned context variables of
+// their own beside the container's. A database script gets its password this
+// way, which as an argument would show in every process list.
+func WithExecEnv(ctx context.Context, env []string) context.Context {
+	if len(env) == 0 {
+		return ctx
+	}
+	return context.WithValue(ctx, execEnvKey{}, env)
+}
+
+// ExecEnv returns the variables WithExecEnv put on ctx.
+func ExecEnv(ctx context.Context) []string {
+	env, _ := ctx.Value(execEnvKey{}).([]string)
+	return env
+}
+
 func (c *Client) startExec(ctx context.Context, name string, opts client.ExecCreateOptions) (string, client.HijackedResponse, error) {
+	opts.Env = ExecEnv(ctx)
 	created, err := c.api.ExecCreate(ctx, name, opts)
 	if err != nil {
 		return "", client.HijackedResponse{}, fmt.Errorf("dockercli: exec create: %w", mapExecCreateErr(err))

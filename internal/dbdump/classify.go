@@ -59,21 +59,27 @@ func reasonFromStderr(tail string) string {
 	case strings.Contains(s, "(1558)"), strings.Contains(s, "error 1558"),
 		strings.Contains(s, "column count of mysql.") && strings.Contains(s, "upgrade"):
 		return ReasonNeedsUpgrade
+	case strings.Contains(s, "noauth"), strings.Contains(s, "requires authentication"):
+		return ReasonNoCredentials
 	case strings.Contains(s, "access denied for user"),
-		strings.Contains(s, "password authentication failed"),
-		strings.Contains(s, "peer authentication failed"),
 		strings.Contains(s, "no password supplied"),
 		strings.Contains(s, `role "`) && strings.Contains(s, "does not exist"),
 		strings.Contains(s, "error 1045"), strings.Contains(s, "error: 1045"),
-		strings.Contains(s, "error 1698"):
+		strings.Contains(s, "error 1698"),
+		strings.Contains(s, "wrongpass"), strings.Contains(s, "err invalid password"),
+		strings.Contains(s, "authentication failed"):
 		return ReasonAuth
 	case strings.Contains(s, "insufficient privileges"),
 		strings.Contains(s, "you need (at least one of)"),
-		strings.Contains(s, "access denied; you need"):
+		strings.Contains(s, "access denied; you need"),
+		strings.Contains(s, "noperm"), strings.Contains(s, "not authorized on"):
 		return ReasonPrivileges
 	case strings.Contains(s, "can't connect to local"),
 		strings.Contains(s, "could not connect to server"),
 		strings.Contains(s, "connection to server on socket"),
+		strings.Contains(s, "could not connect to redis"),
+		strings.Contains(s, "could not connect to valkey"),
+		strings.Contains(s, "server selection error"),
 		strings.Contains(s, "no such file or directory") && strings.Contains(s, "socket"):
 		return ReasonUnreachable
 	}

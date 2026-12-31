@@ -15,6 +15,9 @@ func TestParseEngine(t *testing.T) {
 		{"postgres", dbdump.EnginePostgres, true},
 		{"mysql", dbdump.EngineMySQL, true},
 		{"mariadb", dbdump.EngineMariaDB, true},
+		{"mongodb", dbdump.EngineMongoDB, true},
+		{"redis", dbdump.EngineRedis, true},
+		{"valkey", dbdump.EngineValkey, true},
 		{"Postgres", dbdump.EngineNone, false},
 		{" mysql", dbdump.EngineNone, false},
 		{"pg", dbdump.EngineNone, false},
@@ -30,22 +33,41 @@ func TestParseEngine(t *testing.T) {
 	}
 }
 
-func TestCompletionMarker(t *testing.T) {
+func TestComplete(t *testing.T) {
+	const pgEnd = "-- PostgreSQL database cluster dump complete\n"
 	tests := []struct {
+		name   string
 		engine dbdump.Engine
-		want   string
+		tail   string
+		want   bool
 	}{
-		{dbdump.EnginePostgres, "-- PostgreSQL database cluster dump complete"},
-		{dbdump.EngineMySQL, "-- Dump completed"},
-		{dbdump.EngineMariaDB, "-- Dump completed"},
-		{dbdump.EngineNone, ""},
+		{"postgres", dbdump.EnginePostgres, "...\n--\n" + pgEnd + "--\n", true},
+		{"postgres cut short", dbdump.EnginePostgres, "...\nCOPY public.assets", false},
+		{"mysql", dbdump.EngineMySQL, "...\n-- Dump completed on 2026-01-02  3:04:05\n", true},
+		{"mariadb", dbdump.EngineMariaDB, "...\n-- Dump completed\n", true},
+		{"mongodb", dbdump.EngineMongoDB, "...\xff\xff\xff\xff", true},
+		{"mongodb cut short", dbdump.EngineMongoDB, "\xff\xff\xff\xff...", false},
+		{"redis", dbdump.EngineRedis, "...\xff12345678", true},
+		{"valkey cut short", dbdump.EngineValkey, "...\xff1234567", false},
+		{"no engine", dbdump.EngineNone, pgEnd, false},
 	}
 	for _, tc := range tests {
-		t.Run(string(tc.engine), func(t *testing.T) {
-			if got := tc.engine.CompletionMarker(); got != tc.want {
-				t.Errorf("CompletionMarker() = %q, want %q", got, tc.want)
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.engine.Complete(tc.tail); got != tc.want {
+				t.Errorf("Complete(%q) = %v, want %v", tc.tail, got, tc.want)
 			}
 		})
+	}
+}
+
+func TestFileExt(t *testing.T) {
+	for engine, want := range map[dbdump.Engine]string{
+		dbdump.EnginePostgres: ".sql", dbdump.EngineMySQL: ".sql", dbdump.EngineMariaDB: ".sql",
+		dbdump.EngineMongoDB: ".archive", dbdump.EngineRedis: ".rdb", dbdump.EngineValkey: ".rdb",
+	} {
+		if got := engine.FileExt(); got != want {
+			t.Errorf("%q.FileExt() = %q, want %q", engine, got, want)
+		}
 	}
 }
 
@@ -103,6 +125,30 @@ func TestDataMountMatchesAncestor(t *testing.T) {
 			engine: dbdump.EngineMariaDB,
 			mounts: []dbdump.Mount{{Source: "/mnt/user/appdata/mariadb", Destination: "/config"}},
 			want:   "/mnt/user/appdata/mariadb",
+			wantOK: true,
+		},
+		{
+			name:   "mongodb data directory",
+			engine: dbdump.EngineMongoDB,
+			mounts: []dbdump.Mount{
+				{Source: "/mnt/user/appdata/mongo/config", Destination: "/data/configdb"},
+				{Source: "/mnt/user/appdata/mongo/db", Destination: "/data/db"},
+			},
+			want:   "/mnt/user/appdata/mongo/db",
+			wantOK: true,
+		},
+		{
+			name:   "redis data directory",
+			engine: dbdump.EngineRedis,
+			mounts: []dbdump.Mount{{Source: "/mnt/user/appdata/redis", Destination: "/data"}},
+			want:   "/mnt/user/appdata/redis",
+			wantOK: true,
+		},
+		{
+			name:   "valkey data directory",
+			engine: dbdump.EngineValkey,
+			mounts: []dbdump.Mount{{Source: "/mnt/user/appdata/valkey", Destination: "/data"}},
+			want:   "/mnt/user/appdata/valkey",
 			wantOK: true,
 		},
 		{
