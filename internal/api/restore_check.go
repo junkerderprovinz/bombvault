@@ -12,6 +12,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/model"
+	"github.com/junkerderprovinz/bombvault/internal/programs"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
@@ -110,6 +111,7 @@ const (
 	reasonGone          = "gone"
 	reasonEmpty         = "empty"
 	reasonProgramOpen   = "program-open"
+	reasonProgramUnseen = "program-unseen"
 )
 
 // CheckLine is one line of the pre-flight checklist. Detail carries the
@@ -183,7 +185,7 @@ type restoreScope struct {
 	leftOut []string
 	// program is the program whose folder the restore writes, and setAside
 	// where the folder that is there moves first.
-	program  string
+	program  *programs.Program
 	setAside string
 }
 
@@ -290,8 +292,12 @@ func (s *Service) CheckRestore(ctx context.Context, req RestoreCheckRequest) (Re
 		return RestoreCheck{}, err
 	}
 	out.Checks = append(out.Checks, s.spaceLine(scope, measured, plan.Zvols, plan.Partial || plan.Error != ""))
-	if scope.program != "" {
-		out.Checks = append(out.Checks, CheckLine{ID: lineProgram, Status: lineOK, Detail: scope.program})
+	if p := scope.program; p != nil {
+		line := CheckLine{ID: lineProgram, Status: lineOK, Detail: p.Name}
+		if !p.Tried() {
+			line.Status, line.Reason = lineSkip, reasonProgramUnseen
+		}
+		out.Checks = append(out.Checks, line)
 	}
 	if !scope.download {
 		s.definitionChanges(ctx, scope, &plan)
@@ -643,10 +649,7 @@ func vmScope(plan vmRestorePlan, name string) restoreScope {
 
 // fileSetScope mirrors runRestoreFileSet.
 func fileSetScope(plan fileSetRestorePlan) restoreScope {
-	sc := restoreScope{ref: repoRef{plan.repo, plan.mode}, snapshotID: plan.snapshotID, setAside: plan.aside}
-	if plan.program != nil {
-		sc.program = plan.program.Name
-	}
+	sc := restoreScope{ref: repoRef{plan.repo, plan.mode}, snapshotID: plan.snapshotID, program: plan.program, setAside: plan.aside}
 	switch {
 	case plan.inPlace != "":
 		sc.inPlace = true
@@ -662,7 +665,7 @@ func fileSetScope(plan fileSetRestorePlan) restoreScope {
 
 // fileSetFilesScope mirrors runRestoreFileSetFiles.
 func fileSetFilesScope(plan fileSetFilesRestorePlan) restoreScope {
-	sc := restoreScope{ref: repoRef{plan.repo, plan.mode}, snapshotID: plan.snapshotID, inPlace: plan.target == ""}
+	sc := restoreScope{ref: repoRef{plan.repo, plan.mode}, snapshotID: plan.snapshotID, inPlace: plan.target == "", program: plan.program}
 	target := plan.target
 	if sc.inPlace {
 		target = "/"

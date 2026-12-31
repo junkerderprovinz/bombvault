@@ -1,10 +1,13 @@
 package api
 
 import (
+	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"slices"
 	"strconv"
+	"sync"
 
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
@@ -17,17 +20,54 @@ import (
 // folder fills it in, with its path below the host mount.
 type programOffer struct {
 	// ID is the program without the way it was installed, which its logo goes by.
-	ID       string   `json:"id"`
-	Name     string   `json:"name"`
-	Group    string   `json:"group"`
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Group string `json:"group"`
+	// Path is empty for a program whose folder was not found.
 	Path     string   `json:"path"`
 	Excludes []string `json:"excludes"`
-	// Elsewhere are profiles outside the folder, which a backup of it misses.
+	// Elsewhere are profiles and files outside the folder, which a backup of it
+	// misses.
 	Elsewhere []string `json:"elsewhere"`
+	// Tried is set for a program somebody brought back by hand, and Icon where
+	// handleProgramIcon has a picture for one of the others.
+	Tried bool `json:"tried"`
+	Icon  bool `json:"icon"`
 	// Bound is set for a program whose saved passwords another computer cannot
 	// read, and CloseFirst for one that keeps files from being read while open.
 	Bound      bool `json:"bound"`
 	CloseFirst bool `json:"closeFirst"`
+}
+
+// findPrograms is a variable so tests can say what is installed.
+var findPrograms = programs.Find
+
+// foundPrograms are the programs of the last look at this computer. Their
+// icons are read from here, so a request names a program and never a file.
+type foundPrograms struct {
+	mu  sync.Mutex
+	all []programs.Program
+}
+
+func (f *foundPrograms) look() []programs.Program {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.all = findPrograms()
+	return f.all
+}
+
+// untried is the program of that ID which nobody has brought back by hand.
+func (f *foundPrograms) untried(id string) (programs.Program, bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.all == nil {
+		f.all = findPrograms()
+	}
+	i := slices.IndexFunc(f.all, func(p programs.Program) bool { return p.ID == id && !p.Tried() })
+	if i < 0 {
+		return programs.Program{}, false
+	}
+	return f.all[i], true
 }
 
 // programOffers lists the programs whose data can be backed up as one folder.
@@ -37,18 +77,57 @@ func (s *Service) programOffers() []programOffer {
 	if !s.onDesktop() {
 		return offers
 	}
-	for _, p := range programs.Find() {
+	for _, p := range s.found.look() {
 		rel, ok := below(hostfs.Virtual(p.Dir), s.cfg.HostMountRoot)
-		if !ok {
+		if !ok && p.Dir != "" {
 			continue
 		}
 		offers = append(offers, programOffer{
 			ID: p.ID, Name: p.Name, Group: p.Group, Path: rel,
-			Excludes: p.Excludes(), Elsewhere: append([]string{}, p.Elsewhere()...),
+			Excludes: append([]string{}, p.Excludes()...), Elsewhere: append([]string{}, p.Elsewhere()...),
+			Tried: p.Tried(), Icon: !p.Tried() && p.HasIcon(),
 			Bound: p.Bound(), CloseFirst: p.CloseFirst(),
 		})
 	}
 	return offers
+}
+
+// setProgram is what a new set keeps of the program it is made for.
+func (s *Service) setProgram(id string) (store.SetProgram, error) {
+	p, ok := programs.Program{}, false
+	if s.onDesktop() {
+		p, ok = s.found.untried(id)
+	}
+	if !ok {
+		return store.SetProgram{}, errors.New("this program was not found on this computer")
+	}
+	rel, _ := below(hostfs.Virtual(p.Dir), s.cfg.HostMountRoot)
+	return store.SetProgram{ID: p.ID, Name: p.Name, Path: rel}, nil
+}
+
+// handleProgramIcon serves the program's own icon, which comes from whoever
+// made the program. The headers keep it a picture when its address is opened
+// on its own.
+// GET /api/files/programs/icon?id=
+func (h *Handler) handleProgramIcon(w http.ResponseWriter, r *http.Request) {
+	if !h.svc.onDesktop() {
+		http.NotFound(w, r)
+		return
+	}
+	p, ok := h.svc.found.untried(r.URL.Query().Get("id"))
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	pic, err := p.Icon()
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", pic.Type)
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+	w.Header().Set("Cache-Control", "private, max-age=3600")
+	_, _ = w.Write(pic.Data)
 }
 
 // programOf is the ID of the program whose folder the set backs up, or empty
@@ -61,8 +140,10 @@ func (s *Service) programOf(set store.FileSet) string {
 	if err != nil {
 		return ""
 	}
-	p, _ := programs.At(hostfs.Native(dir))
-	return p.ID
+	if p, ok := programs.At(hostfs.Native(dir)); ok {
+		return p.ID
+	}
+	return set.Program.ID
 }
 
 // programOpenErr refuses a restore into the folder of a program that runs. It
@@ -89,6 +170,26 @@ func (s *Service) closedProgramAt(dir string) (*programs.Program, error) {
 	return &p, nil
 }
 
+// untriedProgramAt is the program the set was made for, where a restore writes
+// into its folder. found is false for a folder somebody chose, which may hold
+// more than the program's data.
+func (s *Service) untriedProgramAt(setID, dir string, inPlace bool) (p *programs.Program, found bool, err error) {
+	set, err := s.store.GetFileSet(setID)
+	if err != nil || set.Program.ID == "" || !s.onDesktop() {
+		return nil, false, err
+	}
+	at := programs.Untried(set.Program.ID, set.Program.Name, hostfs.Native(dir))
+	if own, err := paths.Resolve(s.cfg.HostMountRoot, set.Program.Path); err == nil && set.Program.Path != "" {
+		found = at.In(hostfs.Native(own))
+	}
+	// Another computer may keep it somewhere else.
+	found = found || slices.ContainsFunc(s.found.look(), func(p programs.Program) bool { return p.ID == at.ID && p.Dir != "" && at.In(p.Dir) })
+	if !found && !inPlace {
+		return nil, false, nil
+	}
+	return &at, found, nil
+}
+
 const programAsideSuffix = ".bombvault-before-restore"
 
 // planProgram has a restore of a program's whole folder move the one that is
@@ -98,11 +199,15 @@ const programAsideSuffix = ".bombvault-before-restore"
 func (s *Service) planProgram(plan *fileSetRestorePlan, snaps []restic.Snapshot) error {
 	dir := plan.folder()
 	p, err := s.closedProgramAt(dir)
+	found := p != nil
+	if p == nil && err == nil {
+		p, found, err = s.untriedProgramAt(plan.setID, dir, plan.inPlace != "")
+	}
 	if p == nil || err != nil {
 		return err
 	}
 	plan.program = p
-	whole := slices.Contains(chosenSnapshot(snaps, plan.snapshotID).Paths, plan.subtree) &&
+	whole := found && slices.Contains(chosenSnapshot(snaps, plan.snapshotID).Paths, plan.subtree) &&
 		(plan.inPlace == "" || plan.inPlace == plan.subtree)
 	if whole && !plan.file && !paths.EmptyOrMissing(dir) {
 		plan.aside = unusedName(p.Dir + programAsideSuffix)
