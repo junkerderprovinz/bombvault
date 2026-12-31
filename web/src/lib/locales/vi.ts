@@ -5403,7 +5403,7 @@ const vi: Partial<Translations> = {
   "verify.autoChecks": "Kiểm tra tự động",
   "verify.trialRestore": "Khôi phục thử",
   "verify.trialRestoreHint": "Định kỳ đọc một mẫu từ các bản sao lưu cục bộ của bạn và kiểm tra xem có bị hỏng không. “Tắt” sẽ tắt phần này.",
-  "verify.subsetPctHint": "Mỗi lần khôi phục thử đọc và kiểm tra bao nhiêu phần của các gói dữ liệu. Nhiều hơn thì kỹ hơn và mất nhiều thời gian hơn.",
+  "verify.subsetPctHint": "Mỗi lần khôi phục thử đọc và kiểm tra bao nhiêu phần của các gói dữ liệu. Mỗi lần chạy lấy phần tiếp theo, nên với 5% thì sau 20 lần chạy mọi phần đều đã được đọc một lần. Với tỷ lệ mà 100 không chia hết, như 30%, mỗi lần chạy chọn ngẫu nhiên các gói. Nhiều hơn thì kỹ hơn và mất nhiều thời gian hơn.",
   "verify.steps.title": "Một lần khôi phục thử làm gì",
   "verify.steps.read": "Đọc {n}% dữ liệu đã sao lưu",
   "verify.steps.damage": "Kiểm tra xem có hư hỏng không",

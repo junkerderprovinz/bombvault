@@ -5421,7 +5421,7 @@ const sk: Partial<Translations> = {
   "verify.autoChecks": "Automatické kontroly",
   "verify.trialRestore": "Skúšobná obnova",
   "verify.trialRestoreHint": "Pravidelne číta vzorku tvojich lokálnych záloh a kontroluje, či nie je poškodená. „Vypnuté“ ju vypne.",
-  "verify.subsetPctHint": "Koľko dátových balíkov každá skúšobná obnova prečíta a skontroluje. Viac znamená dôkladnejšie a dlhšie.",
+  "verify.subsetPctHint": "Koľko dátových balíkov každá skúšobná obnova prečíta a skontroluje. Každý beh vezme ďalšiu časť, takže pri 5 % je po 20 behoch každá časť raz prečítaná. Pri podiele, ktorým sa 100 nedá deliť bezo zvyšku, napríklad 30 %, vyberá každý beh balíky náhodne. Viac znamená dôkladnejšie a dlhšie.",
   "verify.steps.title": "Čo urobí jedna skúšobná obnova",
   "verify.steps.read": "Prečíta {n} % zálohovaných dát",
   "verify.steps.damage": "Skontroluje, či nie sú poškodené",

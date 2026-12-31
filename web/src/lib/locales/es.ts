@@ -5410,7 +5410,7 @@ const es: Partial<Translations> = {
   "verify.autoChecks": "Comprobaciones automáticas",
   "verify.trialRestore": "Restauración de prueba",
   "verify.trialRestoreHint": "Lee con regularidad una muestra de tus copias locales y comprueba si está dañada. «Desactivado» la apaga.",
-  "verify.subsetPctHint": "Cuántos de los paquetes de datos lee y comprueba cada restauración de prueba. Más es más a fondo y tarda más.",
+  "verify.subsetPctHint": "Cuántos de los paquetes de datos lee y comprueba cada restauración de prueba. Cada ejecución toma la parte siguiente, así que con un 5 % todas las partes se han leído una vez tras 20 ejecuciones. Con una proporción que no divide 100 de forma exacta, como el 30 %, cada ejecución elige los paquetes al azar. Más es más a fondo y tarda más.",
   "verify.steps.title": "Qué hace una restauración de prueba",
   "verify.steps.read": "Lee el {n} % de los datos copiados",
   "verify.steps.damage": "Comprueba si están dañados",

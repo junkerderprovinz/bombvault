@@ -5403,7 +5403,7 @@ const ja: Partial<Translations> = {
   "verify.autoChecks": "自動チェック",
   "verify.trialRestore": "試験復元",
   "verify.trialRestoreHint": "ローカルのバックアップの一部を定期的に読み取り、破損がないか確認します。「オフ」にすると無効になります。",
-  "verify.subsetPctHint": "試験復元のたびに、データパックのどれだけを読み取って検査するかを指定します。多いほど徹底的になり、時間もかかります。",
+  "verify.subsetPctHint": "試験復元のたびに、データパックのどれだけを読み取って検査するかを指定します。実行のたびに次の部分へ進むため、5% なら 20 回ですべての部分を一度ずつ読み取ります。30% のように 100 を割り切れない割合では、毎回ランダムにパックを選びます。多いほど徹底的になり、時間もかかります。",
   "verify.steps.title": "1回の試験復元で行うこと",
   "verify.steps.read": "バックアップ済みデータの {n}% を読み取る",
   "verify.steps.damage": "破損がないか調べる",

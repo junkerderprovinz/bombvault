@@ -5412,7 +5412,7 @@ const da: Partial<Translations> = {
   "verify.autoChecks": "Automatiske tjek",
   "verify.trialRestore": "Prøvegendannelse",
   "verify.trialRestoreHint": "Læser med jævne mellemrum en stikprøve af dine lokale sikkerhedskopier og tjekker den for skader. “Fra” slår det fra.",
-  "verify.subsetPctHint": "Hvor mange af datapakkerne hver prøvegendannelse læser og kontrollerer. Mere er grundigere og tager længere tid.",
+  "verify.subsetPctHint": "Hvor mange af datapakkerne hver prøvegendannelse læser og kontrollerer. Hver kørsel tager den næste del, så ved 5 % er hver del læst én gang efter 20 kørsler. Ved en andel, som 100 ikke kan deles ligeligt med, for eksempel 30 %, vælger hver kørsel pakker tilfældigt. Mere er grundigere og tager længere tid.",
   "verify.steps.title": "Det gør en prøvegendannelse",
   "verify.steps.read": "Læser {n} % af de sikkerhedskopierede data",
   "verify.steps.damage": "Kontrollerer dem for skader",

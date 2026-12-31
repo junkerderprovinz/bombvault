@@ -5421,7 +5421,7 @@ const is: Partial<Translations> = {
   "verify.autoChecks": "Sjálfvirkar athuganir",
   "verify.trialRestore": "Prófunarendurheimt",
   "verify.trialRestoreHint": "Les reglulega sýnishorn af staðbundnu afritunum þínum og athugar hvort það er skemmt. „Slökkt“ slekkur á því.",
-  "verify.subsetPctHint": "Hversu mikið af gagnapökkunum hver prófunarendurheimt les og athugar. Meira er ítarlegra og tekur lengri tíma.",
+  "verify.subsetPctHint": "Hversu mikið af gagnapökkunum hver prófunarendurheimt les og athugar. Hver keyrsla tekur næsta hluta, svo við 5% hefur hver hluti verið lesinn einu sinni eftir 20 keyrslur. Ef hlutfallið gengur ekki jafnt upp í 100, til dæmis 30%, velur hver keyrsla pakka af handahófi. Meira er ítarlegra og tekur lengri tíma.",
   "verify.steps.title": "Hvað ein prófunarendurheimt gerir",
   "verify.steps.read": "Les {n}% af afrituðu gögnunum",
   "verify.steps.damage": "Athugar hvort þau eru skemmd",

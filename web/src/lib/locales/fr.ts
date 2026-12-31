@@ -5412,7 +5412,7 @@ const fr: Partial<Translations> = {
   "verify.autoChecks": "Vérifications automatiques",
   "verify.trialRestore": "Restauration de test",
   "verify.trialRestoreHint": "Lit régulièrement un échantillon de vos sauvegardes locales et vérifie qu'il n'est pas endommagé. « Désactivé » le désactive.",
-  "verify.subsetPctHint": "La part des paquets de données que chaque restauration de test lit et vérifie. Plus c'est élevé, plus c'est approfondi, et plus c'est long.",
+  "verify.subsetPctHint": "La part des paquets de données que chaque restauration de test lit et vérifie. Chaque passage prend la partie suivante : à 5 %, chaque partie a donc été lue une fois après 20 passages. Avec une part qui ne divise pas 100 exactement, comme 30 %, chaque passage choisit les paquets au hasard. Plus c'est élevé, plus c'est approfondi, et plus c'est long.",
   "verify.steps.title": "Ce que fait une restauration de test",
   "verify.steps.read": "Lire {n} % des données sauvegardées",
   "verify.steps.damage": "Vérifier qu'elles ne sont pas endommagées",

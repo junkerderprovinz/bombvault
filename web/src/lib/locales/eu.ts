@@ -5421,7 +5421,7 @@ const eu: Partial<Translations> = {
   "verify.autoChecks": "Egiaztapen automatikoak",
   "verify.trialRestore": "Proba-leheneratzea",
   "verify.trialRestoreHint": "Aldizka zure babeskopia lokalen lagin bat irakurtzen du eta kalterik duen egiaztatzen du. «Itzalita» aukerak desaktibatu egiten du.",
-  "verify.subsetPctHint": "Proba-leheneratze bakoitzak datu-paketeen zer zati irakurtzen eta egiaztatzen duen. Zenbat eta gehiago, orduan eta zehatzagoa da eta denbora gehiago behar du.",
+  "verify.subsetPctHint": "Proba-leheneratze bakoitzak datu-paketeen zer zati irakurtzen eta egiaztatzen duen. Exekuzio bakoitzak hurrengo zatia hartzen du, beraz, % 5ekin zati guztiak behin irakurrita daude 20 exekuzioren ondoren. 100 zehazki zatitzen ez duen ehuneko batekin, % 30ekin adibidez, exekuzio bakoitzak ausaz aukeratzen ditu paketeak. Zenbat eta gehiago, orduan eta zehatzagoa da eta denbora gehiago behar du.",
   "verify.steps.title": "Zer egiten duen proba-leheneratze batek",
   "verify.steps.read": "Babeskopiatutako datuen % {n} irakurri",
   "verify.steps.damage": "Kalterik duten egiaztatu",

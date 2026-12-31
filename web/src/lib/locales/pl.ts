@@ -5411,7 +5411,7 @@ const pl: Partial<Translations> = {
   "verify.autoChecks": "Automatyczne kontrole",
   "verify.trialRestore": "Próbne przywracanie",
   "verify.trialRestoreHint": "Regularnie odczytuje próbkę twoich lokalnych kopii zapasowych i sprawdza, czy nie jest uszkodzona. „Wył.” wyłącza to.",
-  "verify.subsetPctHint": "Jaką część paczek danych odczytuje i sprawdza każde próbne przywracanie. Więcej oznacza dokładniej i dłużej.",
+  "verify.subsetPctHint": "Jaką część paczek danych odczytuje i sprawdza każde próbne przywracanie. Każde uruchomienie bierze kolejną część, więc przy 5% po 20 uruchomieniach każda część jest odczytana jeden raz. Przy udziale, przez który 100 nie dzieli się bez reszty, na przykład 30%, każde uruchomienie wybiera paczki losowo. Więcej oznacza dokładniej i dłużej.",
   "verify.steps.title": "Co robi jedno próbne przywracanie",
   "verify.steps.read": "Odczytuje {n}% danych z kopii",
   "verify.steps.damage": "Sprawdza, czy nie są uszkodzone",

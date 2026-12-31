@@ -5412,7 +5412,7 @@ const fi: Partial<Translations> = {
   "verify.autoChecks": "Automaattiset tarkistukset",
   "verify.trialRestore": "Koepalautus",
   "verify.trialRestoreHint": "Lukee säännöllisesti näytteen paikallisista varmuuskopioistasi ja tarkistaa sen vaurioiden varalta. ”Pois” kytkee sen pois päältä.",
-  "verify.subsetPctHint": "Kuinka suuren osan datapaketeista kukin koepalautus lukee ja tarkistaa. Suurempi osuus on perusteellisempi ja kestää kauemmin.",
+  "verify.subsetPctHint": "Kuinka suuren osan datapaketeista kukin koepalautus lukee ja tarkistaa. Jokainen ajo ottaa seuraavan osan, joten 5 %:lla jokainen osa on luettu kerran 20 ajon jälkeen. Jos 100 ei jakaudu osuudella tasan, kuten 30 %:lla, jokainen ajo valitsee paketit satunnaisesti. Suurempi osuus on perusteellisempi ja kestää kauemmin.",
   "verify.steps.title": "Mitä yksi koepalautus tekee",
   "verify.steps.read": "Lukee {n} % varmuuskopioiduista tiedoista",
   "verify.steps.damage": "Tarkistaa, ovatko ne vioittuneet",
