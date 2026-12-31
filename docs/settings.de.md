@@ -5,7 +5,7 @@ Die Einstellungen sind fünfzehn Kacheln. Änderungen speichern sich selbst. Das
 ![Die Einstellungen mit geöffneter Kachel Allgemein.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Die Einstellungen mit geöffneter Kachel Allgemein.](assets/screenshots/getting-started/settings-rail-light.png#only-light)
 
-Mit `/` durchsuchst du sie. Um die Reihenfolge zu ändern, halte eine Kachel gedrückt und ziehe sie an ihren Platz. **Aussehen > Reihenfolge der Einstellungsseiten** stellt die ursprüngliche wieder her.
+Zum Durchsuchen klickst du auf die Lupe neben **Einstellungen** in der Seitenleiste oder drückst `/`. Um die Reihenfolge zu ändern, halte eine Kachel gedrückt und ziehe sie an ihren Platz. **Aussehen > Reihenfolge der Einstellungsseiten** stellt die ursprüngliche wieder her.
 
 | Kachel | Was du dort einstellst |
 |---|---|
