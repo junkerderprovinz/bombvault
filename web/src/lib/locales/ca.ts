@@ -5421,7 +5421,7 @@ const ca: Partial<Translations> = {
   "verify.autoChecks": "Comprovacions automàtiques",
   "verify.trialRestore": "Restauració de prova",
   "verify.trialRestoreHint": "Llegeix periòdicament una mostra de les teves còpies locals i comprova si està malmesa. «Desactivat» ho atura.",
-  "verify.subsetPctHint": "Quant dels paquets de dades llegeix i comprova cada restauració de prova. Cada execució agafa la part següent, de manera que amb un 5 % totes les parts s'han llegit una vegada després de 20 execucions. Amb una proporció que no divideix 100 exactament, com ara el 30 %, cada execució tria els paquets a l'atzar. Més vol dir més a fons i més temps.",
+  "verify.subsetPctHint": "Quina part de les teves còpies llegeix cada comprovació. Amb 1, 2, 4, 5, 10, 20, 25 o 50 %, cada comprovació agafa la part següent, de manera que amb un 5 % tot s'ha llegit una vegada després de 20 comprovacions. Amb qualsevol altre valor per sota del 100 %, tria a l'atzar i pot deixar dades sense llegir durant molt de temps. Un valor més alt troba els danys abans, però triga més.",
   "verify.steps.title": "Què fa una restauració de prova",
   "verify.steps.read": "Llegir el {n} % de les dades copiades",
   "verify.steps.damage": "Comprovar que no estiguin malmeses",

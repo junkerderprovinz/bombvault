@@ -5421,7 +5421,7 @@ const id: Partial<Translations> = {
   "verify.autoChecks": "Pemeriksaan otomatis",
   "verify.trialRestore": "Uji pemulihan",
   "verify.trialRestoreHint": "Membaca sampel cadangan lokal Anda secara berkala dan memeriksa apakah ada kerusakan. “Mati” mematikannya.",
-  "verify.subsetPctHint": "Seberapa banyak paket data yang dibaca dan diperiksa setiap uji pemulihan. Setiap kali berjalan, bagian berikutnya yang diambil, jadi pada 5% setiap bagian sudah dibaca sekali setelah 20 kali. Dengan porsi yang tidak membagi habis 100, seperti 30%, paket dipilih secara acak setiap kali. Lebih banyak berarti lebih teliti dan lebih lama.",
+  "verify.subsetPctHint": "Seberapa banyak cadangan Anda yang dibaca setiap pemeriksaan. Dengan 1, 2, 4, 5, 10, 20, 25, atau 50%, setiap pemeriksaan mengambil bagian berikutnya, jadi pada 5% semuanya sudah dibaca sekali setelah 20 pemeriksaan. Dengan nilai lain di bawah 100%, pemeriksaan memilih secara acak dan bisa melewatkan sesuatu untuk waktu lama. Nilai yang lebih tinggi menemukan kerusakan lebih cepat, tetapi memakan waktu lebih lama.",
   "verify.steps.title": "Yang dilakukan satu uji pemulihan",
   "verify.steps.read": "Membaca {n}% data cadangan",
   "verify.steps.damage": "Memeriksa apakah ada kerusakan",

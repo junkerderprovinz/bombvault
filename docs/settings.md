@@ -40,9 +40,9 @@ Under **Verify > Check backups**, each section shows its last check. **More** ha
 
 A new installation reads 5% of your local backups once a week. If a repository is in the cloud, the weekly check only looks whether all its files are still there and downloads no backups. The off-site trial restore and **Start test** are off until you switch them on. Once the off-site trial restore is on, the weekly check reads its 5% from the cloud too.
 
-Each check that reads data takes the next part of a repository. At 5%, every part has been read once after 20 of these checks. If a check fails or finds damage, the next one reads the same part again. A backup you make in between can end up in a part that was already read and then waits for the next round.
+Each check that reads data takes the next part of a repository. At 5%, everything has been read once after 20 checks, and then it starts over. If a check fails or finds damage, the next one reads the same part again until it passes. A backup you make in between can end up in a part that was already read. Its turn then comes in the next round.
 
-You set the percentage under **Data sample**. If it does not divide 100 evenly, such as 30%, each check picks its data at random, and some of it can go unread for a long time. A check without findings means that the data it read is intact. It says nothing about the rest.
+You set the percentage under **Data sample**. 1, 2, 4, 5, 10, 20, 25 and 50% work this way. With any other value below 100%, each check picks its data at random and can miss some of it for a long time. A check without findings means that the data it read is intact. It says nothing about the rest.
 
 ## Performance {#performance}
 

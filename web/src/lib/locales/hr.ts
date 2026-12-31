@@ -5421,7 +5421,7 @@ const hr: Partial<Translations> = {
   "verify.autoChecks": "Automatske provjere",
   "verify.trialRestore": "Probno vraćanje",
   "verify.trialRestoreHint": "Redovito čita uzorak vaših lokalnih sigurnosnih kopija i provjerava je li oštećen. „Isključeno“ ga isključuje.",
-  "verify.subsetPctHint": "Koliki dio paketa podataka svako probno vraćanje čita i provjerava. Svako pokretanje uzima sljedeći dio, pa je uz 5 % nakon 20 pokretanja svaki dio jednom pročitan. Uz udio kojim 100 nije djeljivo bez ostatka, primjerice 30 %, svako pokretanje nasumično bira pakete. Više znači temeljitije i dulje.",
+  "verify.subsetPctHint": "Koliko vaših sigurnosnih kopija čita svaka provjera. Uz 1, 2, 4, 5, 10, 20, 25 ili 50 % svaka provjera uzima sljedeći dio, pa je uz 5 % nakon 20 provjera sve jednom pročitano. Uz bilo koju drugu vrijednost ispod 100 % bira nasumično i nešto može dugo propuštati. Viša vrijednost prije pronalazi oštećenja, ali traje dulje.",
   "verify.steps.title": "Što radi jedno probno vraćanje",
   "verify.steps.read": "Čita {n} % sigurnosno kopiranih podataka",
   "verify.steps.damage": "Provjerava jesu li oštećeni",

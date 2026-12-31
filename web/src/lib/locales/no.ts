@@ -5412,7 +5412,7 @@ const no: Partial<Translations> = {
   "verify.autoChecks": "Automatiske kontroller",
   "verify.trialRestore": "Prøvegjenoppretting",
   "verify.trialRestoreHint": "Leser jevnlig et utvalg av de lokale sikkerhetskopiene dine og kontrollerer det for skader. «Av» slår det av.",
-  "verify.subsetPctHint": "Hvor mye av datapakkene hver prøvegjenoppretting leser og kontrollerer. Hver kjøring tar den neste delen, så med 5 % er hver del lest én gang etter 20 kjøringer. Med en andel som ikke går opp i 100, for eksempel 30 %, velger hver kjøring pakker tilfeldig. Mer er grundigere og tar lengre tid.",
+  "verify.subsetPctHint": "Hvor mye av sikkerhetskopiene dine hver kontroll leser. Med 1, 2, 4, 5, 10, 20, 25 eller 50 % tar hver kontroll den neste delen, så med 5 % er alt lest én gang etter 20 kontroller. Med andre verdier under 100 % velger den tilfeldig og kan hoppe over noe lenge. En høyere verdi finner skader tidligere, men tar lengre tid.",
   "verify.steps.title": "Dette gjør én prøvegjenoppretting",
   "verify.steps.read": "Leser {n} % av de sikkerhetskopierte dataene",
   "verify.steps.damage": "Kontrollerer om de er skadet",

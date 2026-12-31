@@ -5411,7 +5411,7 @@ const hu: Partial<Translations> = {
   "verify.autoChecks": "Automatikus ellenőrzések",
   "verify.trialRestore": "Próbavisszaállítás",
   "verify.trialRestoreHint": "Rendszeresen beolvas egy mintát a helyi mentéseidből, és ellenőrzi, hogy nem sérült-e. A „Ki” kikapcsolja.",
-  "verify.subsetPctHint": "Az adatcsomagok mekkora részét olvassa be és ellenőrzi az egyes próba-visszaállítások. Minden futás a következő részt veszi, így 5%-nál 20 futás után minden rész egyszer be lett olvasva. Olyan aránynál, amellyel a 100 nem osztható maradék nélkül, például 30%-nál, minden futás véletlenszerűen választ csomagokat. Több alaposabb, de tovább tart.",
+  "verify.subsetPctHint": "A mentéseid mekkora részét olvassa be egy-egy ellenőrzés. 1, 2, 4, 5, 10, 20, 25 vagy 50% esetén minden ellenőrzés a következő részt veszi, így 5%-nál 20 ellenőrzés után minden egyszer be lett olvasva. Bármely más, 100% alatti értéknél véletlenszerűen választ, és egyes adatokat sokáig kihagyhat. A magasabb érték hamarabb megtalálja a sérülést, de tovább tart.",
   "verify.steps.title": "Mit csinál egy próbavisszaállítás",
   "verify.steps.read": "Beolvassa a mentett adatok {n}%-át",
   "verify.steps.damage": "Ellenőrzi, hogy sérültek-e",

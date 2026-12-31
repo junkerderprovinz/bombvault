@@ -5412,7 +5412,7 @@ const tr: Partial<Translations> = {
   "verify.autoChecks": "Otomatik denetimler",
   "verify.trialRestore": "Deneme geri yüklemesi",
   "verify.trialRestoreHint": "Düzenli aralıklarla yerel yedeklerinden bir örnek okur ve hasarlı olup olmadığını denetler. “Kapalı” bunu kapatır.",
-  "verify.subsetPctHint": "Her deneme geri yüklemesinin verinin ne kadarını okuyup denetlediği. Her çalıştırma sıradaki bölümü alır, yani %5 ile 20 çalıştırmadan sonra her bölüm bir kez okunmuş olur. 100'ü tam bölmeyen bir oranda, örneğin %30'da, her çalıştırma paketleri rastgele seçer. Daha fazlası daha kapsamlıdır ve daha uzun sürer.",
+  "verify.subsetPctHint": "Her denetimin yedeklerinin ne kadarını okuduğu. %1, 2, 4, 5, 10, 20, 25 veya 50 ile her denetim sıradaki bölümü alır, yani %5 ile 20 denetimden sonra her şey bir kez okunmuş olur. %100'ün altındaki diğer değerlerde rastgele seçer ve bazı verileri uzun süre atlayabilir. Daha yüksek bir değer hasarı daha erken bulur ama daha uzun sürer.",
   "verify.steps.title": "Bir deneme geri yüklemesi ne yapar",
   "verify.steps.read": "Yedeklenen verinin %{n} kadarını okur",
   "verify.steps.damage": "Hasar olup olmadığını denetler",

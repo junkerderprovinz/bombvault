@@ -40,9 +40,9 @@ Unter **Prüfung > Sicherungen prüfen** zeigt jeder Bereich seine letzte Prüfu
 
 Eine neue Installation liest einmal pro Woche 5 % deiner lokalen Sicherungen. Bei einem Repository in der Cloud sieht die wöchentliche Prüfung nur nach, ob die Dateien noch vollständig da sind, und lädt keine Sicherungen herunter. Die Off-site-Probe-Wiederherstellung und der **Start-Test** sind aus, bis du sie einschaltest. Sobald die Off-site-Probe-Wiederherstellung an ist, liest die wöchentliche Prüfung ihre 5 % auch aus der Cloud.
 
-Jede Prüfung, die Daten liest, nimmt sich den nächsten Teil eines Repositorys vor. Bei 5 % ist nach 20 solchen Prüfungen jeder Teil einmal gelesen. Schlägt eine Prüfung fehl oder findet sie Schäden, liest die nächste denselben Teil noch einmal. Eine Sicherung, die du zwischendurch machst, kann in einem schon gelesenen Teil landen und ist dann erst in der nächsten Runde dran.
+Jede Prüfung, die Daten liest, nimmt sich den nächsten Teil eines Repositorys vor. Bei 5 % ist nach 20 Prüfungen alles einmal gelesen, danach geht es von vorn los. Schlägt eine Prüfung fehl oder findet sie Schäden, liest die nächste denselben Teil noch einmal, bis er in Ordnung ist. Eine Sicherung, die du zwischendurch machst, kann in einem schon gelesenen Teil landen. Sie ist dann in der nächsten Runde dran.
 
-Den Anteil stellst du unter **Datenstichprobe** ein. Geht er nicht glatt in 100 auf, etwa bei 30 %, wählt jede Prüfung ihre Daten zufällig aus, und manches bleibt dann lange ungelesen. Findet eine Prüfung nichts, sind die gelesenen Daten in Ordnung. Über den Rest sagt sie nichts.
+Den Anteil stellst du unter **Datenstichprobe** ein. So reihum geht es bei 1, 2, 4, 5, 10, 20, 25 und 50 %. Bei anderen Werten unter 100 % wählt jede Prüfung ihre Daten zufällig aus und kann manches lange auslassen. Findet eine Prüfung nichts, sind die gelesenen Daten in Ordnung. Über den Rest sagt sie nichts.
 
 ## Leistung {#performance}
 

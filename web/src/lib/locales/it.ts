@@ -5412,7 +5412,7 @@ const it: Partial<Translations> = {
   "verify.autoChecks": "Controlli automatici",
   "verify.trialRestore": "Ripristino di prova",
   "verify.trialRestoreHint": "Legge periodicamente un campione dei tuoi backup locali e controlla che non sia danneggiato. «Disattivato» lo spegne.",
-  "verify.subsetPctHint": "Quanta parte dei pacchetti di dati legge e controlla ogni ripristino di prova. Ogni esecuzione prende la parte successiva, quindi con il 5% ogni parte è stata letta una volta dopo 20 esecuzioni. Con una quota che non divide 100 esattamente, come il 30%, ogni esecuzione sceglie i pacchetti a caso. Di più significa più accurato e più lento.",
+  "verify.subsetPctHint": "Quanta parte dei tuoi backup legge ogni controllo. Con 1, 2, 4, 5, 10, 20, 25 o 50%, ogni controllo prende la parte successiva, quindi con il 5% tutto è stato letto una volta dopo 20 controlli. Con qualsiasi altro valore sotto il 100%, sceglie a caso e può tralasciare qualcosa per molto tempo. Un valore più alto trova prima i danni, ma richiede più tempo.",
   "verify.steps.title": "Che cosa fa un ripristino di prova",
   "verify.steps.read": "Legge il {n}% dei dati salvati",
   "verify.steps.damage": "Controlla se sono danneggiati",
