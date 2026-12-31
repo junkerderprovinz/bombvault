@@ -26,7 +26,7 @@ internal fun reasonText(code: String): Int? = when (code) {
     "cancelled", "interrupted" -> R.string.why_interrupted
     "repo-locked" -> R.string.why_locked
     "repo-missing", "bucket-missing" -> R.string.why_no_backups
-    "snapshot-damaged" -> R.string.notice_damaged
+    "snapshot-damaged", "repo-damaged" -> R.string.notice_damaged
     "certificate", "ssh-host-key" -> R.string.why_unknown_place
     "attachments-missing" -> R.string.why_attachments
     PHONE_FULL -> R.string.why_phone_full

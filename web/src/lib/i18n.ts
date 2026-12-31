@@ -1234,7 +1234,7 @@ export const en = {
   // Integrity (restic check)
   "integrity.title": "Integrity & maintenance",
   "integrity.checkTitle": "Check backups",
-  "integrity.checkHint": "Reads the backups and reports anything damaged. One dot per place and check; point at it for the result. You only need Unlock and Prune when a check advises it.",
+  "integrity.checkHint": "Checks the backups and reports any damage it finds. One dot per place and check, point at it for the result. “Unlock” removes an old lock when a place stays locked, and “Prune” frees space by your keep rules. Neither of them repairs damage.",
   "integrity.checkReadable": "Check readability",
   "integrity.checkOffsite": "Check the off-site copy",
   "integrity.passed": "Check passed: {section}",
@@ -2195,7 +2195,7 @@ export const en = {
   "receiver.checkFailed": "Check failed",
   "receiver.checkNever": "Not checked yet",
   "receiver.checkFailedHelp":
-    "BombVault only ever reads a received repository, so it will not repair this one for you. To repair it yourself, run restic against the location above with the restic password from the sending instance's recovery kit, not from this server's. Try `restic repair index` first, then `restic repair snapshots` if snapshots stay unreadable.",
+    "BombVault only reads a received repository, but you can repair it with restic in a few steps. Run restic on the location above, with the restic password from the sending instance's recovery kit. Start with `restic repair index`, then `restic check --read-data`. If that prints a `restic repair packs` line, run it. It saves what is still readable and deletes the damaged files. `restic repair snapshots --forget` then cuts what is lost out of the old backups, and the next copy from the sending instance brings them back whole. The manual shows every step under “A check found damage”.",
   "receiver.lastChecked": "Last checked {time}",
   "receiver.server.title": "Receiving server",
   "receiver.server.tip": "A rest-server in append-only mode on this box. The other instances in your group can copy their off-site backups to it, and even someone holding their login cannot delete what has arrived.",
@@ -6771,6 +6771,8 @@ export const en = {
   "errorCode.db-dump-failed.next": "The files backup is not affected. The details show what the database said.",
   "errorCode.snapshot-damaged.what": "A backup in the repository is damaged.",
   "errorCode.snapshot-damaged.next": "Run a check and remove the damaged backup. The other backups stay usable.",
+  "errorCode.repo-damaged.what": "Part of the stored backups is damaged, often by a failing disk or an interrupted transfer. Your own files are not affected.",
+  "errorCode.repo-damaged.next": "Check the disk of this storage location first. The manual then shows the repair step by step under “A check found damage”.",
   "errorCode.source-unreachable.what": "The folders to back up cannot be reached.",
   "errorCode.source-unreachable.next": "Check that the share is mounted and the path is right.",
   "errorCode.storage-gone.what": "The storage location went away during the job.",
@@ -8080,7 +8082,7 @@ export const de: Translations = {
   // Integrity (restic check)
   "integrity.title": "Integrität & Wartung",
   "integrity.checkTitle": "Sicherungen prüfen",
-  "integrity.checkHint": "Liest die Sicherungen und meldet, wenn etwas beschädigt ist. Ein Punkt pro Ort und Prüfung, zeig darauf für das Ergebnis. Entsperren und Aufräumen brauchst du nur, wenn eine Prüfung dazu rät.",
+  "integrity.checkHint": "Prüft die Sicherungen und meldet gefundene Schäden. Ein Punkt pro Ort und Prüfung, zeig darauf für das Ergebnis. „Entsperren“ entfernt eine alte Sperre, wenn ein Ort gesperrt bleibt, „Aufräumen“ gibt nach deinen Aufbewahrungsregeln Platz frei. Schäden reparieren beide nicht.",
   "integrity.checkReadable": "Lesbarkeit prüfen",
   "integrity.checkOffsite": "Off-site-Kopie prüfen",
   "integrity.passed": "Prüfung bestanden: {section}",
@@ -8962,7 +8964,7 @@ export const de: Translations = {
   "receiver.checkFailed": "Prüfung fehlgeschlagen",
   "receiver.checkNever": "Noch nicht geprüft",
   "receiver.checkFailedHelp":
-    "BombVault liest ein empfangenes Repository nur, es repariert dieses hier also nicht für dich. Willst du selbst reparieren, lass restic auf den Ort oben laufen, mit dem Restic-Passwort aus dem Recovery-Kit der sendenden Instanz, nicht aus dem dieses Servers. Versuch zuerst `restic repair index`, danach `restic repair snapshots`, falls Snapshots weiter unlesbar bleiben.",
+    "BombVault liest ein empfangenes Repository nur, mit restic kannst du es aber in ein paar Schritten reparieren. Führe restic für den Ort oben aus, mit dem Restic-Passwort aus dem Recovery-Kit der sendenden Instanz. Beginne mit `restic repair index`, dann `restic check --read-data`. Gibt das eine Zeile mit `restic repair packs` aus, führe sie aus. Sie rettet, was noch lesbar ist, und löscht die beschädigten Dateien. `restic repair snapshots --forget` schneidet danach das Verlorene aus den alten Sicherungen heraus, und die nächste Kopie der sendenden Instanz bringt sie ganz zurück. Das Handbuch zeigt jeden Schritt unter „Eine Prüfung hat Schäden gefunden“.",
   "receiver.lastChecked": "Zuletzt geprüft {time}",
   "receiver.server.title": "Empfangsserver",
   "receiver.server.tip": "Ein rest-server im Append-only-Modus auf diesem Server. Die anderen Instanzen deiner Gruppe können ihre Off-site-Sicherungen hierher kopieren, und selbst wer ihre Anmeldedaten kennt, kann nichts löschen, was schon angekommen ist.",
@@ -13516,6 +13518,8 @@ export const de: Translations = {
   "errorCode.db-dump-failed.next": "Die Dateisicherung ist davon nicht betroffen. Die Details zeigen, was die Datenbank gemeldet hat.",
   "errorCode.snapshot-damaged.what": "Eine Sicherung im Repository ist beschädigt.",
   "errorCode.snapshot-damaged.next": "Starte eine Prüfung und entferne die beschädigte Sicherung. Die anderen bleiben nutzbar.",
+  "errorCode.repo-damaged.what": "Ein Teil der gespeicherten Sicherungen ist beschädigt, oft durch eine defekte Festplatte oder eine abgebrochene Übertragung. Deine eigenen Dateien sind nicht betroffen.",
+  "errorCode.repo-damaged.next": "Prüfe zuerst die Festplatte dieses Speicherorts. Das Handbuch zeigt dann die Reparatur Schritt für Schritt unter „Eine Prüfung hat Schäden gefunden“.",
   "errorCode.source-unreachable.what": "Die zu sichernden Ordner sind nicht erreichbar.",
   "errorCode.source-unreachable.next": "Prüfe, ob die Freigabe eingebunden und der Pfad richtig ist.",
   "errorCode.storage-gone.what": "Der Speicherort ist während des Auftrags verschwunden.",

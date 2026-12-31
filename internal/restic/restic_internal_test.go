@@ -719,6 +719,44 @@ func TestCallWatcherBracketsCommandsThatPrintStatus(t *testing.T) {
 	})
 }
 
+const (
+	brokenPack = "1cd2b202534ba5d17a2f469825195d10580ed5e4c19bc38a99a51cd8dc451b7a"
+	lostPack   = "a7ad0d9fd123d1a1e8bf428fad5048c9bdb911fd313ac55513fcee3ae770ab7c"
+)
+
+func TestAFailedCheckSaysWhatIsWrong(t *testing.T) {
+	end := "\nFatal: repository contains errors\n"
+	missing := func(id string) string { return "pack " + id + ": does not exist\n" }
+	for name, tc := range map[string]struct{ stderr, want string }{
+		"broken and lost packs": {
+			missing(lostPack) + "pack " + brokenPack + " contains 2 errors: [ciphertext verification failed]\n\nrestic repair packs " + brokenPack + " " + lostPack + end,
+			"Fatal: repository contains errors (damaged packs: " + lostPack + ", " + brokenPack + ")",
+		},
+		"more packs than fit": {
+			missing(lostPack) + missing(brokenPack) + missing(strings.Repeat("3", 64)) + missing(strings.Repeat("4", 64)) + missing(strings.Repeat("5", 64)) + end,
+			"Fatal: repository contains errors (damaged packs: " + lostPack + ", " + brokenPack + ", " + strings.Repeat("3", 64) + ", +2 more)",
+		},
+		"a damaged index": {
+			"error: error loading index d6f9: invalid data returned" + end,
+			"Fatal: repository contains errors",
+		},
+		"a damaged snapshot": {
+			"snapshot error 6b7b8b90fa: failed to load snapshot 6b7b8b90: invalid data returned" + end,
+			"snapshot error 6b7b8b90fa: failed to load snapshot 6b7b8b90: invalid data returned",
+		},
+		"a server that went away": {
+			"Load(<index/1234>) failed: dial tcp 10.0.0.9:443: i/o timeout" + end,
+			"Load(<index/1234>) failed: dial tcp 10.0.0.9:443: i/o timeout",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got, want := stderrError([]string{"-r", "/repo", "check"}, tc.stderr).Error(), "restic check failed: "+tc.want; got != want {
+				t.Errorf("got  %q\nwant %q", got, want)
+			}
+		})
+	}
+}
+
 func TestOnlyDamageMakesACheckSayTheRepositoryIsDamaged(t *testing.T) {
 	check := []string{"-r", "/repo", "check", "--read-data-subset=5%"}
 	end := "\nFatal: repository contains errors"
@@ -727,14 +765,17 @@ func TestOnlyDamageMakesACheckSayTheRepositoryIsDamaged(t *testing.T) {
 		stderr  string
 		damaged bool
 	}{
-		"a damaged pack":          {check, "Pack ID does not match, want 1234, got 5678" + end, true},
-		"a lost pack":             {check, "pack 1234: does not exist" + end, true},
-		"a damaged key":           {check, "Fatal: config or key 1234 is damaged: ciphertext verification failed", true},
-		"a pack that never came":  {check, `error for pack 1234: download error: Get "https://box/1234": EOF` + end, false},
-		"a lost connection":       {check, "Load(<index/1234>) failed: dial tcp 10.0.0.9:443: i/o timeout" + end, false},
-		"a second attempt":        {check, "check successful on second attempt, original error pack 1234" + end, false},
-		"a locked repository":     {check, "Fatal: repository is already locked", false},
-		"another command than it": {[]string{"-r", "/repo", "prune"}, "repository contains errors", false},
+		"a damaged pack":            {check, "Pack ID does not match, want 1234, got 5678" + end, true},
+		"a lost pack":               {check, "pack 1234: does not exist" + end, true},
+		"a damaged key":             {check, "Fatal: config or key 1234 is damaged: ciphertext verification failed", true},
+		"a pack that never came":    {check, `error for pack 1234: download error: Get "https://box/1234": EOF` + end, false},
+		"a lost pack read twice":    {check, "pack " + brokenPack + ": does not exist\ndownload error: open /repo/data/1c: no such file or directory" + end, true},
+		"a pack beside a timeout":   {check, "pack " + brokenPack + " contains 2 errors: [ciphertext verification failed]\nLoad(<index/1234>) failed: i/o timeout" + end, true},
+		"a pack cut off on its way": {check, "pack " + brokenPack + " contains 1 errors: [partial download error: unexpected EOF]" + end, false},
+		"a lost connection":         {check, "Load(<index/1234>) failed: dial tcp 10.0.0.9:443: i/o timeout" + end, false},
+		"a second attempt":          {check, "check successful on second attempt, original error pack 1234" + end, false},
+		"a locked repository":       {check, "Fatal: repository is already locked", false},
+		"another command than it":   {[]string{"-r", "/repo", "prune"}, "repository contains errors", false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if got := errors.Is(stderrError(tc.args, tc.stderr), ErrRepoDamaged); got != tc.damaged {

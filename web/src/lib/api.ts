@@ -641,6 +641,7 @@ export interface DomainStatus {
   lastVerified: number; // unix seconds of the last restore-verification drill; 0 = never
   lastVerifiedOK: boolean; // whether that last drill passed
   verifiedDetail: string; // scrubbed reason of the last LOCAL subset drill; "" on success
+  verifiedCode?: string; // the kind of failure behind verifiedDetail when the server knows it
   drillDetail: string; // scrubbed reason of the last OFF-SITE DR drill; "" on success
   /** The newest start test of any container, on the containers row only. */
   lastStartTest?: StartTest;

@@ -38,6 +38,7 @@ export const ERROR_CODES = {
   "db-dump-login": undefined,
   "db-dump-failed": undefined,
   "snapshot-damaged": VERIFY,
+  "repo-damaged": undefined,
   "source-unreachable": undefined,
   "storage-gone": STORAGE,
   interrupted: undefined,

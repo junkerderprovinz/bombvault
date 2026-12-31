@@ -38,6 +38,7 @@ const (
 	DBDumpLogin         = "db-dump-login"
 	DBDumpFailed        = "db-dump-failed"
 	SnapshotDamaged     = "snapshot-damaged"
+	RepoDamaged         = "repo-damaged"
 	SourceUnreachable   = "source-unreachable"
 	StorageGone         = "storage-gone"
 	Interrupted         = "interrupted"
@@ -57,6 +58,7 @@ var rules = []rule{
 	{Interrupted, []string{"interrupted (bombvault restarted", "aborted: bombvault was shut down"}},
 	{WrongPassword, []string{"wrong password or no key found", "wrong password"}},
 	{RepoLocked, []string{"repository is already locked", "unable to create lock in backend", "repository is locked"}},
+	{RepoDamaged, []string{"repository contains errors", "config or key"}},
 	{SnapshotDamaged, []string{"failed to load snapshot", "a snapshot in the repository is damaged", "ciphertext verification failed"}},
 	{BucketMissing, []string{"specified bucket does not exist", "nosuchbucket", "bucket does not exist"}},
 	{StorageGone, []string{"the storage location went away", "the storage location disappeared", "the storage location is not on this computer"}},
@@ -109,6 +111,7 @@ var typed = []struct {
 	{restic.ErrRepoLocked, RepoLocked},
 	{restic.ErrBucketMissing, BucketMissing},
 	{restic.ErrSnapshotDamaged, SnapshotDamaged},
+	{restic.ErrRepoDamaged, RepoDamaged},
 	{restic.ErrRepositoryNotExist, RepoMissing},
 	{sshconn.ErrHostKeyChanged, SSHHostKey},
 	{sshconn.ErrPasswordRefused, SSHAuth},

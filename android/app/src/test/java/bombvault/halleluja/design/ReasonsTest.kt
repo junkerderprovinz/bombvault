@@ -18,6 +18,8 @@ class ReasonsTest {
             "card-missing" to R.string.ui_need_card,
             "run-going" to R.string.ui_busy,
             "interrupted" to R.string.why_interrupted,
+            "snapshot-damaged" to R.string.notice_damaged,
+            "repo-damaged" to R.string.notice_damaged,
             "attachments-missing" to R.string.why_attachments,
             "phone-full" to R.string.why_phone_full,
         )
