@@ -227,7 +227,7 @@ function numberOf(details: AnomalyView["details"], key: string): number {
 
 function fill(text: string, params: Record<string, string>): string {
   let out = text;
-  for (const [name, value] of Object.entries(params)) out = out.replace(`{${name}}`, value);
+  for (const [name, value] of Object.entries(params)) out = out.replace(`{${name}}`, () => value);
   return out;
 }
 
@@ -253,6 +253,10 @@ function durationParams(a: AnomalyView): Record<string, string> {
     current: isolateLtr(formatMillis(a.observed)),
     typical: isolateLtr(formatMillis(a.expected)),
   };
+}
+
+function sqliteParams(a: AnomalyView): Record<string, string> {
+  return { file: isolateLtr(String(a.details.file ?? "")), count: count(a.observed) };
 }
 
 function shrinkKey(details: AnomalyView["details"], collapse: TranslationKey, drain: TranslationKey,
@@ -344,6 +348,11 @@ export function anomalySentence(a: AnomalyView, t: TranslateAnomaly, locale = "e
             target: a.targetName,
           })
         : fill(t("anomaly.sentence.drillDr"), { domain: anomalyDomainsLabel(a.domain, t) });
+    case "sqlite_damaged":
+      return fill(t(a.observed > 1 ? "anomaly.sentence.sqliteDamagedMany" : "anomaly.sentence.sqliteDamaged"), {
+        name,
+        ...sqliteParams(a),
+      });
     case "capacity_eta":
       return fill(t("anomaly.sentence.capacityEta"), {
         domains: anomalyDomainsLabel(a.domain, t),
@@ -412,6 +421,8 @@ export function anomalyShortLine(
       return line("anomaly.short.drill");
     case "drill_dr":
       return line("anomaly.short.drillDr");
+    case "sqlite_damaged":
+      return line(a.observed > 1 ? "anomaly.short.sqliteDamagedMany" : "anomaly.short.sqliteDamaged", sqliteParams(a));
     case "capacity_eta":
       return line("anomaly.short.capacityEta", { time: anomalyTimeSpan(a.observed, t, locale) });
     case "capacity_low":
@@ -527,7 +538,7 @@ export function anomalyFigures(
   const more: AnomalyFigure[] = [];
   if (DRILL_METRICS.has(a.metric)) {
     main.push([t("anomaly.detail.checksCompared"), count(a.samples)]);
-  } else {
+  } else if (a.metric !== "sqlite_damaged") {
     main.push([t("anomaly.detail.observed"), metricValue(a, a.observed, t, locale)]);
     if (a.expected > 0) main.push([t("anomaly.detail.expected"), metricValue(a, a.expected, t, locale)]);
     if (a.threshold > 0) more.push([t("anomaly.detail.threshold"), metricValue(a, a.threshold, t, locale)]);
