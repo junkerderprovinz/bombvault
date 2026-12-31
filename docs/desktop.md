@@ -70,7 +70,7 @@ Open **Restore**, click the folder, then pick the backup and the files. They lan
 
 ## Browsers and mail programs {#programs}
 
-Click **Add** on the **Backup** page and choose **One program**. BombVault shows the browsers and mail programs it found on this computer. Pick one, and BombVault fills in its folder and skips what the program makes again by itself, such as its cache. Then click **Create**. BombVault knows these:
+Click **Add** on the **Backup** page and choose **One program**. BombVault shows the browsers and mail programs it found on this computer. Pick one, and BombVault fills in its folder and skips what the program makes again by itself, such as its cache. Then click **Create**. On the **Backup** page your programs have a card of their own, **Programs**. BombVault knows these browsers and mail programs:
 
 - Browsers: Firefox, LibreWolf, Waterfox, Floorp, Zen, Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera and Opera GX.
 - Mail programs: Thunderbird, Betterbird and Mailspring.

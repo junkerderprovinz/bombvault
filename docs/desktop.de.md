@@ -70,7 +70,7 @@ Schließt du das Fenster, bleibt BombVault im Infobereich, wo du **Jetzt sichern
 
 ## Browser und Mailprogramme {#programs}
 
-Klick auf der Seite **Sicherung** auf **Hinzufügen** und wähle **Ein Programm**. BombVault zeigt dir die Browser und Mailprogramme, die es auf diesem Computer gefunden hat. Wähl eins aus, dann trägt BombVault den Ordner ein und lässt weg, was das Programm von selbst neu anlegt, zum Beispiel den Zwischenspeicher. Klick danach auf **Anlegen**. Diese kennt BombVault:
+Klick auf der Seite **Sicherung** auf **Hinzufügen** und wähle **Ein Programm**. BombVault zeigt dir die Browser und Mailprogramme, die es auf diesem Computer gefunden hat. Wähl eins aus, dann trägt BombVault den Ordner ein und lässt weg, was das Programm von selbst neu anlegt, zum Beispiel den Zwischenspeicher. Klick danach auf **Anlegen**. Auf der Seite **Sicherung** haben deine Programme eine eigene Karte, **Programme**. BombVault kennt diese Browser und Mailprogramme:
 
 - Browser: Firefox, LibreWolf, Waterfox, Floorp, Zen, Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera und Opera GX.
 - Mailprogramme: Thunderbird, Betterbird und Mailspring.

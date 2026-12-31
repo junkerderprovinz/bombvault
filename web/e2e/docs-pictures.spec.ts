@@ -610,7 +610,7 @@ picture("zfs/add", { width: 1440, height: 800 }, async (page) => {
   await stagePools(page);
   await backups(page);
   await page.getByRole("button", { name: t("folders.add"), exact: true }).click();
-  await dialog(page).getByRole("button", { name: new RegExp(`^${t("backups.add.dataset")}`) }).click();
+  await page.getByRole("menuitem", { name: t("backups.add.dataset") }).click();
   const win = dialog(page);
   await win.getByRole("switch", { name: `${t("zfs.add.asItem")} tank/projects`, exact: true }).click();
   await win.getByRole("switch", { name: "tank/projects/renders", exact: true }).click();

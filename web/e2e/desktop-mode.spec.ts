@@ -277,18 +277,17 @@ test("every step of the first start has the welcome's size and keeps its buttons
 test("adding offers a folder or the whole disk and nothing a server has", async ({ page }) => {
   await open(page, "/backups");
   await page.getByRole("button", { name: t("folders.add") }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.folder")}`) })).toBeVisible();
-  await expect(dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) })).toBeVisible();
-  await expect(dialog).not.toContainText("ZFS");
-  await expect(dialog).not.toContainText("/mnt");
+  const column = page.getByRole("menu", { name: t("backups.add.title") });
+  await expect(column.getByRole("menuitem", { name: t("backups.add.folder") })).toBeVisible();
+  await expect(column.getByRole("menuitem", { name: t("backups.add.disk") })).toBeVisible();
+  await expect(column).not.toContainText("ZFS");
 });
 
 test("adding offers the whole disk in a build with disk images", async ({ page }) => {
   test.skip(process.env.VITE_DISK_IMAGES !== "on", "a build without disk images opens the folder form straight away");
   await open(page, "/backups");
   await page.getByRole("button", { name: t("folders.add") }).click();
-  await page.getByRole("dialog").getByRole("button", { name: new RegExp(`^${t("backups.add.disk")}`) }).click();
+  await page.getByRole("menuitem", { name: t("backups.add.disk") }).click();
   await expect(page).toHaveURL(/\/disks\/sets\/new$/);
 });
 
@@ -370,8 +369,8 @@ test("the welcome stands in the middle of the window under the window's own bar"
 test("adding a folder offers its storage locations as plain buttons, without lines between the rows", async ({ page }) => {
   await open(page, "/backups");
   await page.getByRole("button", { name: t("folders.add"), exact: true }).click();
+  await page.getByRole("menuitem", { name: t("backups.add.folder") }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: new RegExp(`^${t("backups.add.folder")}`) }).click();
   const places = dialog.locator("[data-location-buttons]");
   await expect(places).toBeVisible();
   await expect(places.getByRole("button")).not.toHaveCount(0);
@@ -399,8 +398,9 @@ test("adding a folder offers its storage locations as plain buttons, without lin
   await expect(b2).not.toHaveAttribute("aria-current", "true");
 
   // A computer has no Synology index and no Unraid recycle bin.
-  for (const line of ["@eaDir", ".Recycle.Bin"]) await expect(dialog.getByText(line, { exact: true })).toHaveCount(0);
-  for (const line of [".DS_Store", "Thumbs.db", "desktop.ini"]) await expect(dialog.getByText(line, { exact: true })).toBeVisible();
+  const excluded = (await dialog.locator("textarea").inputValue()).split("\n");
+  expect(excluded).toEqual(expect.arrayContaining([".DS_Store", "Thumbs.db", "desktop.ini"]));
+  for (const line of ["@eaDir", ".Recycle.Bin"]) expect(excluded).not.toContain(line);
 });
 
 test("a computer past its first start opens straight into the app", async ({ page }) => {

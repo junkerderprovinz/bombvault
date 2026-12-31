@@ -652,17 +652,17 @@ test("the database dumps are explained once", async ({ page }, testInfo) => {
   await expect(note).toBeHidden();
 });
 
-test("Add opens one window for a folder or a ZFS dataset", async ({ page }, testInfo) => {
+test("Add opens a column with a folder and a ZFS dataset", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1280", "the desktop window");
   const { posts } = await stage(page);
   await openList(page);
 
   await page.getByTestId("page-actions").getByRole("button", { name: "Hinzufügen" }).click();
-  const win = page.getByRole("dialog", { name: "Was soll BombVault zusätzlich sichern?" });
-  await expect(win.getByRole("button", { name: /Einen Ordner/ })).toContainText("3 Freigaben gefunden, 1 davon sicherst du schon");
-  await expect(win.getByRole("button", { name: /Ein ZFS-Dataset/ })).toContainText("4 Datasets auf dem Host sind in keinem Eintrag");
+  const column = page.getByRole("menu", { name: "Was soll BombVault zusätzlich sichern?" });
+  await expect(column.getByRole("menuitem")).toHaveText(["Ein ZFS-Dataset", "Einen Ordner"]);
 
-  await win.getByRole("button", { name: /Einen Ordner/ }).click();
+  await column.getByRole("menuitem", { name: "Einen Ordner" }).click();
+  const win = page.getByRole("dialog", { name: "Was soll BombVault zusätzlich sichern?" });
   const found = win.getByTestId("found-folders");
   await expect(found.getByRole("button", { name: /dokumente/ })).toBeDisabled();
   await found.getByRole("button", { name: /media/ }).click();
@@ -678,7 +678,7 @@ test("Add opens one window for a folder or a ZFS dataset", async ({ page }, test
   const zfs = page.getByRole("dialog", { name: "ZFS-Datasets hinzufügen" });
   await expect(zfs.getByRole("tree")).toContainText("tank/media");
   await zfs.getByRole("button", { name: "Andere Auswahl" }).click();
-  await expect(page.getByRole("dialog", { name: "Was soll BombVault zusätzlich sichern?" })).toBeVisible();
+  await expect(column).toBeVisible();
 });
 
 test("a ZFS connection that is down stands above the ZFS entries", async ({ page }, testInfo) => {
@@ -1089,11 +1089,11 @@ test("pictures of the page", async ({ page }, testInfo) => {
     await page.getByTestId("page-actions").getByRole("button", { name: "Hinzufügen" }).click();
     await settle(page);
     await shot("add-pick");
-    await page.getByRole("dialog").getByRole("button", { name: /Einen Ordner/ }).click();
+    await page.getByRole("menuitem", { name: "Einen Ordner" }).click();
     await page.getByTestId("found-folders").getByRole("button", { name: /media/ }).click();
     await shot("add-folder-picked");
     await page.getByRole("dialog").getByRole("button", { name: "Andere Auswahl" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: /Ein ZFS-Dataset/ }).click();
+    await page.getByRole("menuitem", { name: "Ein ZFS-Dataset" }).click();
     await expect(page.getByRole("tree")).toBeVisible();
     await settle(page);
     await shot("add-zfs");

@@ -474,12 +474,11 @@ test("Add leads over the choice of a folder into the folder form, where the syst
   const toForm = wayTo(page, JUNK_NEWS);
   await expectOn(toForm, page.locator('[data-new-way="add-entry"]'));
   await toForm.click();
-  const win = page.getByRole("dialog");
-  await expectOn(toForm, win.locator('[data-new-way="add-folder"]'));
+  await expectOn(toForm, page.getByRole("menu").locator('[data-new-way="add-folder"]'));
   await picture(page, `add-choice-${testInfo.project.name}`);
 
   await toForm.click();
-  const junk = win.locator('[data-new="files-junk"]');
+  const junk = page.getByRole("dialog").locator('[data-new="files-junk"]');
   await junk.scrollIntoViewIfNeeded();
   await expectOn(dotOf(page, "files-junk"), junk);
   await expect(toForm).toHaveCount(0);
