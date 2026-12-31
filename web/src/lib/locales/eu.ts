@@ -4302,7 +4302,7 @@ const eu: Partial<Translations> = {
   "backups.add.programUntried": "BombVault-ek izenagatik edo programa ezagunen zerrenda bati esker ezagutu du karpeta hau. Oraindik inork ez du probatu {name} hemendik leheneratu daitekeen.",
   "backups.add.programUntriedHint": "Egiaztatu karpeta {name} programarena dela. Itxi {name} babeskopia bakoitzaren aurretik. BombVault-ek ezin du jakin irekita dagoen, eta erabiltzen ari diren fitxategiak falta daitezke edo osatu gabe egon.",
   "backups.add.programNoFolder": "BombVault-ek ez du {name} programaren karpetarik aurkitu. Aukeratu behean “{browse}” erabiliz. Oraindik inork ez du probatu programa hau leheneratzen.",
-  "backups.add.programNoFolderHint": "Windows-en, programa gehienek zure erabiltzaile-karpetan gordetzen dituzte ezarpenak, AppData\\Roaming edo AppData\\Local barruan. Bilatu han {name} edo haren egilearen izena duen karpeta bat.",
+  "backups.add.programNoFolderHint": "Programa gehienek zure erabiltzaile-karpetan gordetzen dituzte ezarpenak, {first} edo {second} barruan. Bilatu han {name} edo haren egilearen izena duen karpeta bat.",
   "backups.add.programAlso": "{name} programak gehiago gordetzen du hemen: {folders}. Horren babeskopia ere nahi baduzu, gehitu gero aparteko elementu gisa “{folder}” erabiliz.",
   "backups.add.programSearch": "Bilatu programak",
   "backups.add.programNoMatch": "Ez dago {query} bilaketarekin bat datorren programarik.",

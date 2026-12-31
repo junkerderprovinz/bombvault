@@ -4292,7 +4292,7 @@ const ro: Partial<Translations> = {
   "backups.add.programUntried": "BombVault a recunoscut acest folder după nume sau dintr-o listă de programe cunoscute. Nimeni nu a încercat încă dacă {name} poate fi restaurat din el.",
   "backups.add.programUntriedHint": "Verifică dacă folderul aparține programului {name}. Închide {name} înainte de fiecare copie de rezervă. BombVault nu poate ști dacă este deschis, iar fișierele în uz pot lipsi sau pot fi incomplete.",
   "backups.add.programNoFolder": "BombVault nu a găsit un folder pentru {name}. Alege-l mai jos cu „{browse}”. Nimeni nu a încercat încă să restaureze acest program.",
-  "backups.add.programNoFolderHint": "În Windows, majoritatea programelor își păstrează setările în folderul tău de utilizator, în AppData\\Roaming sau AppData\\Local. Caută acolo un folder cu numele {name} sau al producătorului.",
+  "backups.add.programNoFolderHint": "Majoritatea programelor își păstrează setările în folderul tău de utilizator, în {first} sau {second}. Caută acolo un folder cu numele {name} sau al producătorului.",
   "backups.add.programAlso": "{name} păstrează și alte date aici: {folders}. Dacă vrei o copie de rezervă și pentru ele, adaugă-le după aceea ca element separat cu „{folder}”.",
   "backups.add.programSearch": "Caută programe",
   "backups.add.programNoMatch": "Niciun program nu se potrivește cu {query}.",

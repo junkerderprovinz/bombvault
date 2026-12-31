@@ -4292,7 +4292,7 @@ const ar: Partial<Translations> = {
   "backups.add.programUntried": "تعرّف BombVault على هذا المجلد من اسمه أو من قائمة بالبرامج المعروفة. لم يجرّب أحد بعد ما إذا كان يمكن استعادة {name} منه.",
   "backups.add.programUntriedHint": "تأكد من أن المجلد يخص {name}. أغلق {name} قبل كل نسخ احتياطي. لا يمكن لـ BombVault معرفة ما إذا كان مفتوحًا، وقد تكون الملفات قيد الاستخدام ناقصة أو غير مكتملة.",
   "backups.add.programNoFolder": "لم يعثر BombVault على مجلد {name}. اختره في الأسفل عبر “{browse}”. لم يجرّب أحد بعد استعادة هذا البرنامج.",
-  "backups.add.programNoFolderHint": "في Windows تحفظ معظم البرامج إعداداتها في مجلد المستخدم، ضمن AppData\\Roaming أو AppData\\Local. ابحث هناك عن مجلد يحمل اسم {name} أو اسم الشركة المطوّرة.",
+  "backups.add.programNoFolderHint": "تحفظ معظم البرامج إعداداتها في مجلد المستخدم، ضمن {first} أو {second}. ابحث هناك عن مجلد يحمل اسم {name} أو اسم الشركة المطوّرة.",
   "backups.add.programAlso": "يحفظ {name} المزيد هنا: {folders}. لنسخه احتياطيًا أيضًا، أضفه بعد ذلك كعنصر مستقل عبر “{folder}”.",
   "backups.add.programSearch": "البحث عن البرامج",
   "backups.add.programNoMatch": "لا يوجد برنامج يطابق {query}.",

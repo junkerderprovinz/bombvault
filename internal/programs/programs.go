@@ -106,6 +106,8 @@ type system struct {
 	config string
 	// local is %LOCALAPPDATA% on Windows.
 	local string
+	// share is the XDG data folder on Linux.
+	share string
 
 	// data are the folders a Linux desktop reads its launchers and icons from.
 	data []string
@@ -135,7 +137,8 @@ func thisSystem() (system, error) {
 		return s, nil
 	}
 	s.config = xdgHome("CONFIG", filepath.Join(home, ".config"))
-	s.data = launcherFolders(home)
+	s.share = xdgHome("DATA", filepath.Join(home, ".local", "share"))
+	s.data = launcherFolders(s.share)
 	s.bundles = []string{"/Applications", "/Applications/Utilities", "/Applications/Setapp", filepath.Join(home, "Applications")}
 	return s, nil
 }

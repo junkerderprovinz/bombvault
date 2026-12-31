@@ -4293,7 +4293,7 @@ const fi: Partial<Translations> = {
   "backups.add.programUntried": "BombVault tunnisti tämän kansion nimestä tai tunnettujen ohjelmien luettelosta. Kukaan ei ole vielä kokeillut, voiko ohjelman {name} palauttaa siitä.",
   "backups.add.programUntriedHint": "Tarkista, että kansio kuuluu ohjelmalle {name}. Sulje {name} ennen jokaista varmuuskopiointia. BombVault ei tiedä, onko se auki, ja käytössä olevat tiedostot voivat puuttua tai jäädä vajaiksi.",
   "backups.add.programNoFolder": "BombVault ei löytänyt kansiota ohjelmalle {name}. Valitse se alta painikkeella “{browse}”. Kukaan ei ole vielä kokeillut palauttaa tätä ohjelmaa.",
-  "backups.add.programNoFolderHint": "Windowsissa useimmat ohjelmat säilyttävät asetuksensa käyttäjäkansiossasi, kohdassa AppData\\Roaming tai AppData\\Local. Etsi sieltä kansio, jonka nimi on {name} tai ohjelman valmistajan nimi.",
+  "backups.add.programNoFolderHint": "Useimmat ohjelmat säilyttävät asetuksensa käyttäjäkansiossasi, kohdassa {first} tai {second}. Etsi sieltä kansio, jonka nimi on {name} tai ohjelman valmistajan nimi.",
   "backups.add.programAlso": "{name} säilyttää lisää täällä: {folders}. Jos haluat varmuuskopioida senkin, lisää se jälkeenpäin omana merkintänään valinnalla “{folder}”.",
   "backups.add.programSearch": "Hae ohjelmia",
   "backups.add.programNoMatch": "Mikään ohjelma ei vastaa hakua {query}.",

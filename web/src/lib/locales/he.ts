@@ -4293,7 +4293,7 @@ const he: Partial<Translations> = {
   "backups.add.programUntried": "BombVault זיהה את התיקייה הזאת לפי השם שלה או לפי רשימה של תוכנות מוכרות. עדיין אף אחד לא ניסה אם אפשר לשחזר ממנה את {name}.",
   "backups.add.programUntriedHint": "כדאי לבדוק שהתיקייה שייכת ל-{name}. יש לסגור את {name} לפני כל גיבוי. BombVault לא יכול לדעת אם הוא פתוח, וקבצים שנמצאים בשימוש עלולים להיות חסרים או לא שלמים.",
   "backups.add.programNoFolder": "BombVault לא מצא תיקייה עבור {name}. יש לבחור אותה למטה דרך ”{browse}“. עדיין אף אחד לא ניסה לשחזר את התוכנה הזאת.",
-  "backups.add.programNoFolderHint": "ב-Windows רוב התוכנות שומרות את ההגדרות בתיקיית המשתמש שלך, תחת AppData\\Roaming או AppData\\Local. כדאי לחפש שם תיקייה בשם {name} או בשם היצרן.",
+  "backups.add.programNoFolderHint": "רוב התוכנות שומרות את ההגדרות בתיקיית המשתמש שלך, תחת {first} או {second}. כדאי לחפש שם תיקייה בשם {name} או בשם היצרן.",
   "backups.add.programAlso": "{name} שומר עוד דברים כאן: {folders}. כדי לגבות גם אותם, יש להוסיף אותם אחר כך כפריט נפרד דרך ”{folder}“.",
   "backups.add.programSearch": "חיפוש תוכנות",
   "backups.add.programNoMatch": "אין תוכנה שמתאימה ל-{query}.",

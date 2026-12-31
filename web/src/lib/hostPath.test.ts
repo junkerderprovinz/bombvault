@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { folderExample, hostPath } from "./hostPath";
+import { folderExample, hostPath, programFolders } from "./hostPath";
 
 describe("hostPath", () => {
   it("puts a folder below the host mount on a server", () => {
@@ -32,5 +32,13 @@ describe("folderExample", () => {
 
   it("shows nothing until the system is known", () => {
     expect(folderExample("")).toBe("");
+  });
+});
+
+describe("programFolders", () => {
+  it("names where the system has its programs keep their settings", () => {
+    expect(programFolders("Windows 11")).toEqual(["AppData\\Roaming", "AppData\\Local"]);
+    expect(programFolders("darwin")).toEqual(["Library/Application Support", "Library/Preferences"]);
+    expect(programFolders("Debian GNU/Linux 12 (bookworm)")).toEqual([".config", ".local/share"]);
   });
 });

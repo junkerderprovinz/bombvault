@@ -361,8 +361,7 @@ func existing(file string) IconFile {
 	return IconFile{Path: file}
 }
 
-// bundleIcon is the icon in the app of that name. Which file it is stands in
-// the app's Info.plist, often in a binary form, so the name decides.
+// bundleIcon is the icon in the app of that name.
 func (s system) bundleIcon(name string) IconFile {
 	for _, dir := range s.bundles {
 		for _, app := range folderNames(dir) {
@@ -370,26 +369,35 @@ func (s system) bundleIcon(name string) IconFile {
 			if !ok || fold(called) != fold(name) {
 				continue
 			}
-			inside := filepath.Join(dir, app, "Contents", "Resources")
-			entries, err := os.ReadDir(inside)
-			if err != nil {
-				continue
-			}
-			var icons []string
-			for _, e := range entries {
-				own, ok := strings.CutSuffix(e.Name(), ".icns")
-				if !ok {
-					continue
-				}
-				if fold(own) == fold(name) || slices.Contains([]string{"appicon", "icon", "app", "electron"}, fold(own)) {
-					return existing(filepath.Join(inside, e.Name()))
-				}
-				icons = append(icons, e.Name())
-			}
-			if len(icons) == 1 {
-				return existing(filepath.Join(inside, icons[0]))
+			if icon := iconIn(filepath.Join(dir, app), name); icon.Path != "" {
+				return icon
 			}
 		}
+	}
+	return IconFile{}
+}
+
+// iconIn is the icon in an app. Its Info.plist may leave out which file that
+// is, so the name decides.
+func iconIn(bundle, name string) IconFile {
+	inside := filepath.Join(bundle, "Contents", "Resources")
+	entries, err := os.ReadDir(inside)
+	if err != nil {
+		return IconFile{}
+	}
+	var icons []string
+	for _, e := range entries {
+		own, ok := strings.CutSuffix(e.Name(), ".icns")
+		if !ok {
+			continue
+		}
+		if fold(own) == fold(name) || slices.Contains([]string{"appicon", "icon", "app", "electron"}, fold(own)) {
+			return existing(filepath.Join(inside, e.Name()))
+		}
+		icons = append(icons, e.Name())
+	}
+	if len(icons) == 1 {
+		return existing(filepath.Join(inside, icons[0]))
 	}
 	return IconFile{}
 }

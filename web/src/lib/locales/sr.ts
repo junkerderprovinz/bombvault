@@ -4289,7 +4289,7 @@ const sr: Partial<Translations> = {
   "backups.add.programUntried": "BombVault је ову фасциклу препознао по имену или са списка познатих програма. Још нико није пробао да ли {name} може да се врати из ње.",
   "backups.add.programUntriedHint": "Провери да ли фасцикла припада програму {name}. Затвори {name} пре сваке резервне копије. BombVault не може да зна да ли је отворен, а датотеке у употреби могу да недостају или да буду непотпуне.",
   "backups.add.programNoFolder": "BombVault није пронашао фасциклу за {name}. Изабери је испод преко „{browse}“. Још нико није пробао да врати овај програм.",
-  "backups.add.programNoFolderHint": "У Windows-у већина програма чува подешавања у твојој корисничкој фасцикли, у AppData\\Roaming или AppData\\Local. Тамо потражи фасциклу која се зове {name} или као произвођач.",
+  "backups.add.programNoFolderHint": "Већина програма чува подешавања у твојој корисничкој фасцикли, у {first} или {second}. Тамо потражи фасциклу која се зове {name} или као произвођач.",
   "backups.add.programAlso": "{name} чува још података овде: {folders}. Ако желиш резервну копију и тога, додај то после као засебну ставку преко „{folder}“.",
   "backups.add.programSearch": "Претражи програме",
   "backups.add.programNoMatch": "Ниједан програм не одговара упиту {query}.",

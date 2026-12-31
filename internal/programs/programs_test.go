@@ -26,7 +26,7 @@ func computer(t *testing.T, goos string) system {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := system{goos: goos, home: home, config: filepath.Join(home, ".config")}
+	s := system{goos: goos, home: home, config: filepath.Join(home, ".config"), share: filepath.Join(home, ".local", "share")}
 	if goos == "windows" {
 		s.config, s.local = filepath.Join(home, "AppData", "Roaming"), filepath.Join(home, "AppData", "Local")
 	}

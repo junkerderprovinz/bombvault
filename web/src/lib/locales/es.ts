@@ -4291,7 +4291,7 @@ const es: Partial<Translations> = {
   "backups.add.programUntried": "BombVault ha reconocido esta carpeta por su nombre o por una lista de programas conocidos. Todavía nadie ha probado si {name} se puede restaurar desde ella.",
   "backups.add.programUntriedHint": "Comprueba que la carpeta sea de {name}. Cierra {name} antes de cada copia de seguridad. BombVault no puede saber si está abierto, y los archivos en uso pueden faltar o quedar incompletos.",
   "backups.add.programNoFolder": "BombVault no ha encontrado ninguna carpeta para {name}. Elígela abajo con «{browse}». Todavía nadie ha probado a restaurar este programa.",
-  "backups.add.programNoFolderHint": "En Windows, la mayoría de los programas guardan sus ajustes en tu carpeta de usuario, en AppData\\Roaming o AppData\\Local. Busca allí una carpeta con el nombre de {name} o de su fabricante.",
+  "backups.add.programNoFolderHint": "La mayoría de los programas guardan sus ajustes en tu carpeta de usuario, en {first} o {second}. Busca allí una carpeta con el nombre de {name} o de su fabricante.",
   "backups.add.programAlso": "{name} guarda más aquí: {folders}. Si también quieres una copia de eso, añádelo después como elemento propio con «{folder}».",
   "backups.add.programSearch": "Buscar programas",
   "backups.add.programNoMatch": "Ningún programa coincide con {query}.",

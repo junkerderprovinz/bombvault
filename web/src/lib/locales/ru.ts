@@ -4292,7 +4292,7 @@ const ru: Partial<Translations> = {
   "backups.add.programUntried": "BombVault узнал эту папку по названию или по списку известных программ. Можно ли восстановить из неё {name}, ещё никто не пробовал.",
   "backups.add.programUntriedHint": "Проверьте, относится ли папка к {name}. Закрывайте {name} перед каждым резервным копированием. BombVault не видит, открыта ли программа, а используемые файлы могут отсутствовать или оказаться неполными.",
   "backups.add.programNoFolder": "BombVault не нашёл папку для {name}. Выберите её ниже через «{browse}». Восстановить эту программу ещё никто не пробовал.",
-  "backups.add.programNoFolderHint": "В Windows большинство программ хранит настройки в вашей папке пользователя, в AppData\\Roaming или AppData\\Local. Поищите там папку с названием {name} или именем разработчика.",
+  "backups.add.programNoFolderHint": "Большинство программ хранит настройки в вашей папке пользователя, в {first} или {second}. Поищите там папку с названием {name} или именем разработчика.",
   "backups.add.programAlso": "{name} хранит ещё данные здесь: {folders}. Чтобы копировать и их, добавьте их потом отдельной записью через «{folder}».",
   "backups.add.programSearch": "Поиск программ",
   "backups.add.programNoMatch": "Ни одна программа не подходит под {query}.",

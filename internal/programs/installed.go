@@ -40,7 +40,7 @@ func plainName(name string) string {
 }
 
 // editions stand behind the name of a tried browser and keep its folder.
-var editions = []string{"browser", "stable", "esr", "developer", "edition", "nightly"}
+var editions = []string{"browser", "web", "mail", "stable", "esr", "developer", "edition", "nightly"}
 
 // triedName reports whether the name is that of a tried program. Those have
 // their places, and one without a folder was never started.
@@ -77,9 +77,11 @@ type candidate struct {
 	plain, full string
 	// short is full without the maker in front, empty where none is.
 	short string
-	// hints are the names of its .exe and of its folder below Program Files
-	// that are part of the full name.
-	hints []string
+	// hints are the other names it goes by, such as that of its .exe.
+	hints   []string
+	picture IconFile
+	// quiet is set for a program only worth showing with a folder.
+	quiet bool
 }
 
 func candidateOf(e uninstallEntry) candidate {
@@ -177,19 +179,23 @@ func (s system) holds(dir string, c candidate) bool {
 	return s.within(dir, unquoted(c.location)) || s.within(dir, exeOf(c.icon)) || s.within(dir, exeOf(c.uninstall))
 }
 
+// searched is a place where programs keep their folders, with the names of
+// those that count.
+type searched struct {
+	root  string
+	names []string
+}
+
 // match is a folder a program answers to.
 type match struct {
 	dir  string
 	sure bool
 }
 
-// matches are the program's folders, at most one in Roaming and one in Local.
-func (s system) matches(c candidate, roaming, local []string) []match {
+// matches are the program's folders, at most one in each place.
+func (s system) matches(c candidate, places []searched) []match {
 	var out []match
-	for _, in := range []struct {
-		root  string
-		names []string
-	}{{s.config, roaming}, {s.local, local}} {
+	for _, in := range places {
 		var here []match
 		for _, name := range in.names {
 			yes, sure := c.answersTo(name)
@@ -233,7 +239,23 @@ func (s system) installed() []Program {
 	if s.uninstall == nil {
 		return nil
 	}
-	roaming, local, menu := folderNames(s.config), folderNames(s.local), s.menuNames()
+	var programs []candidate
+	for _, e := range s.uninstall() {
+		c := candidateOf(e)
+		if e.part || noProgram.MatchString(e.name) || s.triedName(c.plain) {
+			continue
+		}
+		c.picture = entryIcon(e.icon)
+		programs = append(programs, c)
+	}
+	menu := s.menuNames()
+	places := []searched{{s.config, folderNames(s.config)}, {s.local, folderNames(s.local)}}
+	return s.withFolders(programs, places, func(c candidate) bool { return c.inMenu(menu) })
+}
+
+// withFolders gives each program the folders that belong to it. One without
+// stays when alone says so, and of two with one name the first.
+func (s system) withFolders(programs []candidate, places []searched, alone func(candidate) bool) []Program {
 	type hit struct {
 		candidate
 		folders []match
@@ -241,13 +263,12 @@ func (s system) installed() []Program {
 	var hits []hit
 	claims := map[string][]match{}
 	seen := map[string]bool{"": true, "bombvault": true}
-	for _, e := range s.uninstall() {
-		c := candidateOf(e)
-		if e.part || seen[c.full] || noProgram.MatchString(e.name) || s.triedName(c.plain) {
+	for _, c := range programs {
+		if seen[c.full] {
 			continue
 		}
-		folders := s.matches(c, roaming, local)
-		if len(folders) == 0 && !c.inMenu(menu) {
+		folders := s.matches(c, places)
+		if len(folders) == 0 && !alone(c) {
 			continue
 		}
 		seen[c.full] = true
@@ -258,7 +279,7 @@ func (s system) installed() []Program {
 	}
 	var out []Program
 	for _, h := range hits {
-		p := Program{ID: "app:" + h.full, Name: h.plain, IconFile: entryIcon(h.icon)}
+		p := Program{ID: "app:" + h.full, Name: h.plain, IconFile: h.picture}
 		for _, m := range h.folders {
 			if !belongs(m, claims[m.dir]) {
 				continue
@@ -269,7 +290,9 @@ func (s system) installed() []Program {
 				p.also = append(p.also, m.dir)
 			}
 		}
-		out = append(out, p)
+		if p.Dir != "" || alone(h.candidate) {
+			out = append(out, p)
+		}
 	}
 	return out
 }

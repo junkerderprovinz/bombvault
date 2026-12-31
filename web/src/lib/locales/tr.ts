@@ -4293,7 +4293,7 @@ const tr: Partial<Translations> = {
   "backups.add.programUntried": "BombVault bu klasörü adından ya da bilinen programlar listesinden tanıdı. {name} programının buradan geri yüklenip yüklenemediğini henüz kimse denemedi.",
   "backups.add.programUntriedHint": "Klasörün {name} programına ait olduğuna bak. Her yedeklemeden önce {name} programını kapat. BombVault açık olup olmadığını anlayamaz ve kullanımdaki dosyalar eksik ya da yarım kalabilir.",
   "backups.add.programNoFolder": "BombVault {name} için bir klasör bulamadı. Aşağıdan “{browse}” ile seç. Bu programı geri yüklemeyi henüz kimse denemedi.",
-  "backups.add.programNoFolderHint": "Windows'ta çoğu program ayarlarını kullanıcı klasöründe, AppData\\Roaming veya AppData\\Local altında tutar. Orada {name} ya da üreticisinin adını taşıyan bir klasör ara.",
+  "backups.add.programNoFolderHint": "Çoğu program ayarlarını kullanıcı klasöründe, {first} veya {second} altında tutar. Orada {name} ya da üreticisinin adını taşıyan bir klasör ara.",
   "backups.add.programAlso": "{name} burada daha fazlasını tutuyor: {folders}. Onu da yedeklemek istersen sonradan “{folder}” ile ayrı bir öge olarak ekle.",
   "backups.add.programSearch": "Program ara",
   "backups.add.programNoMatch": "{query} ile eşleşen program yok.",

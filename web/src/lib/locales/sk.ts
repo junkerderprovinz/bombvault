@@ -4302,7 +4302,7 @@ const sk: Partial<Translations> = {
   "backups.add.programUntried": "BombVault spoznal tento priečinok podľa názvu alebo podľa zoznamu známych programov. Či sa z neho dá {name} obnoviť, zatiaľ nikto nevyskúšal.",
   "backups.add.programUntriedHint": "Skontroluj, či priečinok patrí k {name}. Pred každou zálohou {name} zatvor. BombVault nevie zistiť, či je otvorený, a používané súbory môžu chýbať alebo byť neúplné.",
   "backups.add.programNoFolder": "BombVault nenašiel priečinok pre {name}. Vyber ho nižšie cez „{browse}“. Obnovenie tohto programu zatiaľ nikto nevyskúšal.",
-  "backups.add.programNoFolderHint": "Vo Windowse má väčšina programov nastavenia v tvojom používateľskom priečinku, v AppData\\Roaming alebo AppData\\Local. Hľadaj tam priečinok s názvom ako {name} alebo jeho výrobca.",
+  "backups.add.programNoFolderHint": "Väčšina programov má nastavenia v tvojom používateľskom priečinku, v {first} alebo {second}. Hľadaj tam priečinok s názvom ako {name} alebo jeho výrobca.",
   "backups.add.programAlso": "{name} má ďalšie údaje tu: {folders}. Ak ich chceš tiež zálohovať, pridaj ich potom ako samostatnú položku cez „{folder}“.",
   "backups.add.programSearch": "Hľadať programy",
   "backups.add.programNoMatch": "Hľadaniu {query} nezodpovedá žiadny program.",

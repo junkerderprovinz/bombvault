@@ -4302,7 +4302,7 @@ const et: Partial<Translations> = {
   "backups.add.programUntried": "BombVault tundis selle kausta ära nime või tuntud programmide loendi järgi. Keegi pole veel proovinud, kas programmi {name} saab sellest taastada.",
   "backups.add.programUntriedHint": "Vaata üle, kas kaust kuulub programmile {name}. Sulge {name} enne iga varundamist. BombVault ei tea, kas see on avatud, ja kasutusel olevad failid võivad puududa või olla poolikud.",
   "backups.add.programNoFolder": "BombVault ei leidnud programmi {name} kausta. Vali see allpool nupuga „{browse}“. Keegi pole veel proovinud seda programmi taastada.",
-  "backups.add.programNoFolderHint": "Windowsis hoiab enamik programme oma seadeid sinu kasutajakaustas, kohas AppData\\Roaming või AppData\\Local. Otsi sealt kausta, mille nimi on {name} või selle tootja nimi.",
+  "backups.add.programNoFolderHint": "Enamik programme hoiab oma seadeid sinu kasutajakaustas, kohas {first} või {second}. Otsi sealt kausta, mille nimi on {name} või selle tootja nimi.",
   "backups.add.programAlso": "{name} hoiab veel midagi siin: {folders}. Kui soovid ka seda varundada, lisa see pärast eraldi kirjena valikuga „{folder}“.",
   "backups.add.programSearch": "Otsi programme",
   "backups.add.programNoMatch": "Otsingule {query} ei vasta ükski programm.",

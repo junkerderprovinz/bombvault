@@ -4302,7 +4302,7 @@ const ca: Partial<Translations> = {
   "backups.add.programUntried": "BombVault ha reconegut aquesta carpeta pel nom o per una llista de programes coneguts. Encara ningú no ha provat si {name} es pot restaurar des d'aquí.",
   "backups.add.programUntriedHint": "Comprova que la carpeta sigui de {name}. Tanca {name} abans de cada còpia de seguretat. BombVault no pot saber si és obert, i els fitxers en ús poden faltar o quedar incomplets.",
   "backups.add.programNoFolder": "BombVault no ha trobat cap carpeta per a {name}. Tria-la a sota amb «{browse}». Encara ningú no ha provat de restaurar aquest programa.",
-  "backups.add.programNoFolderHint": "A Windows, la majoria de programes desen la configuració a la teva carpeta d'usuari, a AppData\\Roaming o AppData\\Local. Busca-hi una carpeta amb el nom de {name} o del fabricant.",
+  "backups.add.programNoFolderHint": "La majoria de programes desen la configuració a la teva carpeta d'usuari, a {first} o {second}. Busca-hi una carpeta amb el nom de {name} o del fabricant.",
   "backups.add.programAlso": "{name} desa més coses aquí: {folders}. Si també en vols una còpia de seguretat, afegeix-ho després com a element propi amb «{folder}».",
   "backups.add.programSearch": "Cerca programes",
   "backups.add.programNoMatch": "Cap programa coincideix amb {query}.",

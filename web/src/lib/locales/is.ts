@@ -4302,7 +4302,7 @@ const is: Partial<Translations> = {
   "backups.add.programUntried": "BombVault þekkti þessa möppu af nafninu eða af lista yfir þekkt forrit. Enginn hefur enn prófað hvort hægt sé að endurheimta {name} úr henni.",
   "backups.add.programUntriedHint": "Athugaðu hvort mappan tilheyri {name}. Lokaðu {name} fyrir hverja öryggisafritun. BombVault veit ekki hvort það er opið og skrár í notkun gætu vantað eða verið ófullkomnar.",
   "backups.add.programNoFolder": "BombVault fann enga möppu fyrir {name}. Veldu hana hér fyrir neðan með „{browse}“. Enginn hefur enn prófað að endurheimta þetta forrit.",
-  "backups.add.programNoFolderHint": "Í Windows geyma flest forrit stillingarnar í notandamöppunni þinni, undir AppData\\Roaming eða AppData\\Local. Leitaðu þar að möppu sem heitir {name} eða eftir framleiðandanum.",
+  "backups.add.programNoFolderHint": "Flest forrit geyma stillingarnar í notandamöppunni þinni, undir {first} eða {second}. Leitaðu þar að möppu sem heitir {name} eða eftir framleiðandanum.",
   "backups.add.programAlso": "{name} geymir meira hér: {folders}. Ef þú vilt líka taka öryggisafrit af því skaltu bæta því við á eftir sem sérstakri færslu með „{folder}“.",
   "backups.add.programSearch": "Leita að forritum",
   "backups.add.programNoMatch": "Ekkert forrit passar við {query}.",

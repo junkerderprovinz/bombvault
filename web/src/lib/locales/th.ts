@@ -4292,7 +4292,7 @@ const th: Partial<Translations> = {
   "backups.add.programUntried": "BombVault จำโฟลเดอร์นี้ได้จากชื่อหรือจากรายการโปรแกรมที่รู้จัก ยังไม่มีใครลองว่ากู้คืน {name} จากโฟลเดอร์นี้ได้หรือไม่",
   "backups.add.programUntriedHint": "ตรวจดูว่าโฟลเดอร์นี้เป็นของ {name} และปิด {name} ก่อนสำรองข้อมูลทุกครั้ง BombVault ไม่รู้ว่าโปรแกรมเปิดอยู่หรือไม่ และไฟล์ที่กำลังใช้งานอาจขาดหายหรือไม่สมบูรณ์",
   "backups.add.programNoFolder": "BombVault ไม่พบโฟลเดอร์ของ {name} เลือกโฟลเดอร์ด้านล่างด้วยปุ่ม “{browse}” ยังไม่มีใครลองกู้คืนโปรแกรมนี้",
-  "backups.add.programNoFolderHint": "ใน Windows โปรแกรมส่วนใหญ่เก็บการตั้งค่าไว้ในโฟลเดอร์ผู้ใช้ของคุณ ใต้ AppData\\Roaming หรือ AppData\\Local ลองหาโฟลเดอร์ที่มีชื่อ {name} หรือชื่อผู้พัฒนาที่นั่น",
+  "backups.add.programNoFolderHint": "โปรแกรมส่วนใหญ่เก็บการตั้งค่าไว้ในโฟลเดอร์ผู้ใช้ของคุณ ใต้ {first} หรือ {second} ลองหาโฟลเดอร์ที่มีชื่อ {name} หรือชื่อผู้พัฒนาที่นั่น",
   "backups.add.programAlso": "{name} เก็บข้อมูลเพิ่มเติมไว้ที่นี่: {folders} หากต้องการสำรองข้อมูลส่วนนี้ด้วย ให้เพิ่มภายหลังเป็นรายการแยกด้วย “{folder}”",
   "backups.add.programSearch": "ค้นหาโปรแกรม",
   "backups.add.programNoMatch": "ไม่มีโปรแกรมที่ตรงกับ {query}",

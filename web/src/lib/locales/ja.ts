@@ -4284,7 +4284,7 @@ const ja: Partial<Translations> = {
   "backups.add.programUntried": "BombVault はこのフォルダーを名前または既知のプログラムのリストから認識しました。ここから {name} を復元できるかどうかは、まだ誰も試していません。",
   "backups.add.programUntriedHint": "このフォルダーが {name} のものか確認してください。バックアップの前に毎回 {name} を閉じてください。BombVault は開いているかどうかを判別できず、使用中のファイルは抜けたり不完全になったりすることがあります。",
   "backups.add.programNoFolder": "{name} のフォルダーが見つかりませんでした。下の「{browse}」で選んでください。このプログラムの復元は、まだ誰も試していません。",
-  "backups.add.programNoFolderHint": "Windows では、ほとんどのプログラムがユーザーフォルダーの AppData\\Roaming または AppData\\Local に設定を保存しています。そこで {name} または開発元の名前が付いたフォルダーを探してください。",
+  "backups.add.programNoFolderHint": "ほとんどのプログラムがユーザーフォルダーの {first} または {second} に設定を保存しています。そこで {name} または開発元の名前が付いたフォルダーを探してください。",
   "backups.add.programAlso": "{name} はここにもデータを保存しています: {folders}。これもバックアップするには、あとで「{folder}」から別の項目として追加してください。",
   "backups.add.programSearch": "プログラムを検索",
   "backups.add.programNoMatch": "{query} に一致するプログラムはありません。",

@@ -4302,7 +4302,7 @@ const gl: Partial<Translations> = {
   "backups.add.programUntried": "BombVault recoñeceu este cartafol polo seu nome ou por unha lista de programas coñecidos. Aínda ninguén probou se {name} se pode restaurar desde el.",
   "backups.add.programUntriedHint": "Comproba que o cartafol sexa de {name}. Pecha {name} antes de cada copia de seguranza. BombVault non pode saber se está aberto, e os ficheiros en uso poden faltar ou quedar incompletos.",
   "backups.add.programNoFolder": "BombVault non atopou ningún cartafol para {name}. Escólleo abaixo con «{browse}». Aínda ninguén probou a restaurar este programa.",
-  "backups.add.programNoFolderHint": "En Windows, a maioría dos programas gardan os seus axustes no teu cartafol de usuario, en AppData\\Roaming ou AppData\\Local. Busca alí un cartafol co nome de {name} ou do seu fabricante.",
+  "backups.add.programNoFolderHint": "A maioría dos programas gardan os seus axustes no teu cartafol de usuario, en {first} ou {second}. Busca alí un cartafol co nome de {name} ou do seu fabricante.",
   "backups.add.programAlso": "{name} garda máis aquí: {folders}. Se tamén queres unha copia diso, engádeo despois como elemento propio con «{folder}».",
   "backups.add.programSearch": "Buscar programas",
   "backups.add.programNoMatch": "Ningún programa coincide con {query}.",

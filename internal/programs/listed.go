@@ -35,12 +35,18 @@ var mackup = sync.OnceValue(func() []listEntry {
 	return list.Programs
 })
 
-// notAlone are the folders of the list more than one program works with, or
-// the system itself.
+// notAlone are the folders more than one program works with, or the system
+// itself.
 var notAlone = []string{
 	".aws", ".azure", ".fonts", ".mackup", ".macosx", ".ssh", ".gnupg", ".config", ".local", ".cache", ".var",
+	".dbus", ".docker", ".gnome", ".icons", ".java", ".kde", ".kube", ".pki", ".themes",
+	"applications", "autostart", "backgrounds", "dconf", "flatpak", "fonts", "gnome", "icons", "kde", "keyrings", "mime", "pulse", "sounds",
+	"systemd", "themes", "trash", "wallpapers",
 	"containers", "deepin", "fontconfig", "cameraraw", "premiumsoft cybertech", "many tricks", "developer",
 }
+
+// listID starts the ID of a program of the list.
+const listID = "list:"
 
 // vendors are the folders a company keeps one folder per program in.
 var vendors = []string{"adobe", "bravesoftware", "google", "jesseduffield", "jetbrains", "linotype", "microsoft", "mysql", "the omni group", "vandyke"}
@@ -66,7 +72,7 @@ func (s system) folderOf(root, file string) (place, bool) {
 	case s.goos == "darwin" && under(parts, "Library", "Preferences"):
 		root, parts, whole = filepath.Join(root, "Library", "Preferences"), parts[2:], true
 	case under(parts, ".local", "share"):
-		root, parts = filepath.Join(root, ".local", "share"), parts[2:]
+		root, parts = s.share, parts[2:]
 	case under(parts, ".config"):
 		root, parts = s.config, parts[1:]
 	case strings.HasPrefix(parts[0], "."):
@@ -135,7 +141,7 @@ func (s system) fromList(list []listEntry, launchers []launcher) []Program {
 		// The list goes from the older to the newer folder of a program.
 		dir := dirs[len(dirs)-1]
 		found = append(found, Program{
-			ID: "list:" + e.ID, Name: shown(e.Name), Dir: dir,
+			ID: listID + e.ID, Name: shown(e.Name), Dir: dir,
 			also:     s.listedElsewhere(e, dir),
 			IconFile: s.listedIcon(e, filepath.Base(dir), launchers),
 		})

@@ -4302,7 +4302,7 @@ const id: Partial<Translations> = {
   "backups.add.programUntried": "BombVault mengenali folder ini dari namanya atau dari daftar program yang dikenal. Belum ada yang mencoba apakah {name} bisa dipulihkan dari folder ini.",
   "backups.add.programUntriedHint": "Pastikan folder ini milik {name}. Tutup {name} sebelum setiap pencadangan. BombVault tidak bisa tahu apakah program itu terbuka, dan file yang sedang dipakai bisa hilang atau tidak lengkap.",
   "backups.add.programNoFolder": "BombVault tidak menemukan folder untuk {name}. Pilih di bawah lewat “{browse}”. Belum ada yang mencoba memulihkan program ini.",
-  "backups.add.programNoFolderHint": "Di Windows, kebanyakan program menyimpan pengaturannya di folder pengguna Anda, di AppData\\Roaming atau AppData\\Local. Cari folder dengan nama {name} atau pembuatnya di sana.",
+  "backups.add.programNoFolderHint": "Kebanyakan program menyimpan pengaturannya di folder pengguna Anda, di {first} atau {second}. Cari folder dengan nama {name} atau pembuatnya di sana.",
   "backups.add.programAlso": "{name} menyimpan data lain di sini: {folders}. Untuk mencadangkannya juga, tambahkan setelah ini sebagai entri tersendiri lewat “{folder}”.",
   "backups.add.programSearch": "Cari program",
   "backups.add.programNoMatch": "Tidak ada program yang cocok dengan {query}.",
