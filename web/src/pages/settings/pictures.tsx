@@ -1,32 +1,9 @@
 // The pictures on the Verify and Security pages. Each is drawn as its last
 // frame and set in motion by the stylesheet, so it stands still wherever
 // motion is off.
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ART, Kit, Lit, Part } from "../../components/art";
-import { InfoBubble } from "../../components/InfoBubble";
 import { useT } from "../../lib/i18n";
-
-const PACKS = 100;
-const COLUMNS = 20;
-
-// A fixed shuffle of the packs. Raising the sample marks more squares and
-// moves none.
-const PACK_RANK = (() => {
-  const order = Array.from({ length: PACKS }, (_, i) => i);
-  const rank: number[] = [];
-  let seed = 7;
-  for (let i = PACKS - 1; i > 0; i--) {
-    seed = (seed * 9301 + 49297) % 233280;
-    const j = Math.floor((seed / 233280) * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  order.forEach((pack, k) => {
-    rank[pack] = k;
-  });
-  return rank;
-})();
-
-const ROWS = Array.from({ length: PACKS / COLUMNS }, (_, row) => row);
 
 function Tick({ x, y, size }: { x: number; y: number; size: number }) {
   const u = size / 8;
@@ -40,112 +17,124 @@ function Tick({ x, y, size }: { x: number; y: number; size: number }) {
   );
 }
 
-/** PackGrid draws a backup as a hundred data packs and marks the share a
- *  check reads. */
-export function PackGrid({ percent }: { percent: number }) {
-  const { t } = useT();
-  const sample = Math.max(0, Math.min(PACKS, Math.round(percent)));
-  return (
-    <figure className="glim-pic glim-scene flex min-w-0 flex-1 basis-64 flex-col gap-2">
-      <svg viewBox="-2 -4 204 58" role="img" aria-label={t("tile.verify.packsAlt")} className={ART}>
-        {ROWS.map((row) => (
-          <Part key={row} name={`row-${row + 1}`} layer={row + 1}>
-            {PACK_RANK.slice(row * COLUMNS, (row + 1) * COLUMNS).map((rank, k) => {
-              const x = k * 10 + 1;
-              const y = row * 10 + 1;
-              return (
-                <g key={k}>
-                  <rect data-pack={k} className="glim-art-fill-stone" x={x} y={y} width="8" height="8" rx="1.5" />
-                  {rank < sample && (
-                    <g className="glim-pack-hit" style={{ "--pack-at": (x / 200).toFixed(3) } as CSSProperties}>
-                      <Lit tone="accent" shape={{ x, y, width: 8, height: 8, rx: 1.5 }} />
-                      <Tick x={x} y={y} size={8} />
-                    </g>
-                  )}
-                </g>
-              );
-            })}
-          </Part>
-        ))}
-        <Part name="scan" layer={6}>
+type StepKind = "read" | "damage" | "start" | "offsite" | "delete";
+
+const STEP_ART: Record<StepKind, ReactNode> = {
+  read: (
+    <>
+      <Part name="vault" layer={1}>
+        <Kit name="vault" x={46} y={45} width={66} />
+      </Part>
+      <Part name="sheet" layer={2}>
+        <Kit name="sheet" x={82} y={50} width={36} />
+      </Part>
+      <Part name="lens" layer={3}>
+        <g className="glim-art-pop">
+          <g transform="rotate(45 90 54)">
+            <Lit tone="accent" shape={{ x: 102, y: 51, width: 18, height: 6, rx: 3 }} />
+          </g>
+          <Lit tone="accent" shape={{ cx: 90, cy: 54, r: 15 }} />
+          <circle className="glim-art-fill-detail" cx="90" cy="54" r="10" />
+        </g>
+      </Part>
+    </>
+  ),
+  damage: (
+    <>
+      <Part name="back" layer={1}>
+        <Kit name="sheet" x={44} y={42} width={46} />
+      </Part>
+      <Part name="front" layer={2}>
+        <Kit name="sheet" x={64} y={50} width={46} />
+      </Part>
+      <Part name="tick" layer={3}>
+        <g className="glim-art-pop">
+          <Lit tone="ok" shape={{ cx: 86, cy: 68, r: 15 }} />
+          <Tick x={74} y={56} size={24} />
+        </g>
+      </Part>
+    </>
+  ),
+  start: (
+    <>
+      <Part name="server" layer={1}>
+        <Kit name="server" x={60} y={50} width={62} />
+      </Part>
+      <Part name="copy" layer={2}>
+        <Kit name="container" x={60} y={34} width={76} />
+      </Part>
+      <Part name="play" layer={3}>
+        <g className="glim-art-pop">
+          <Kit name="play" x={92} y={62} width={34} />
+        </g>
+      </Part>
+    </>
+  ),
+  offsite: (
+    <>
+      <Part name="cloud" layer={1}>
+        <Kit name="cloud" x={48} y={34} width={76} />
+      </Part>
+      <Part name="folder" layer={2}>
+        <Kit name="folder" x={76} y={64} width={62} />
+      </Part>
+      <Part name="way" layer={3}>
+        <g className="glim-art-pop">
+          <path className="glim-scene-arrow" d="M76 42v26M66 59l10 10 10-10" />
+        </g>
+      </Part>
+    </>
+  ),
+  delete: (
+    <>
+      <Part name="copy" layer={1}>
+        <Kit name="sheet" x={60} y={32} width={36} />
+      </Part>
+      <Part name="bin" layer={2}>
+        <Kit name="bin" x={60} y={52} width={58} only={["bin-body"]} />
+      </Part>
+      <Part name="lid" layer={3}>
+        <g transform="rotate(-14 34 22)">
           <g className="glim-art-pop">
-            <rect className="glim-pack-scan" x="200" y="-3" width="3" height="56" rx="1.5" />
+            <Kit name="bin" x={60} y={48} width={58} only={["bin-lid"]} />
           </g>
-        </Part>
-      </svg>
-      <figcaption className="flex items-center justify-center gap-1.5 text-xs text-stone-textSub">
-        <span className="tabular-nums">{t("tile.verify.packs").replace("{n}", String(sample))}</span>
-        <InfoBubble tip={t("tile.verify.packsHint")} />
-      </figcaption>
-    </figure>
-  );
-}
+        </g>
+      </Part>
+    </>
+  ),
+};
 
-const PICKED: [number, number][] = [
-  [6, 40],
-  [18, 40],
-  [6, 52],
-  [18, 52],
-];
-
-function FileIcon({ x, turn }: { x: number; turn: number }) {
-  return (
-    <g className="glim-sandbox-file" style={{ "--file-turn": turn } as CSSProperties}>
-      <Kit name="sheet" x={x + 8} y={55} width={17} />
-    </g>
-  );
-}
-
-/** SandboxPicture shows where a trial restore lands: in a sealed-off folder,
- *  and with the start test, a container started there once. */
-export function SandboxPicture({ startTest }: { startTest: boolean }) {
+/** CheckSteps lists what one run of the trial restore does, in its order. The
+ *  switches above it add their steps. */
+export function CheckSteps({ percent, startTest, offsite }: { percent: number; startTest: boolean; offsite: boolean }) {
   const { t } = useT();
+  const steps: [StepKind, string][] = [
+    ["read", t("verify.steps.read").replace("{n}", String(percent))],
+    ["damage", t("verify.steps.damage")],
+  ];
+  if (startTest) steps.push(["start", t("verify.steps.start")]);
+  if (offsite) steps.push(["offsite", t("verify.steps.offsite")]);
+  if (startTest || offsite) steps.push(["delete", t("verify.steps.delete")]);
   return (
-    <figure className="glim-pic glim-scene flex min-w-0 flex-1 basis-64 flex-col gap-2">
-      <svg viewBox="0 0 240 100" role="img" aria-label={t("tile.verify.sandboxAlt")} className={ART}>
-        <Part name="sandbox" layer={1}>
-          <text className="glim-sandbox-word" x="88" y="24">
-            {t("tile.verify.sandboxWord")}
-          </text>
-        </Part>
-        <Part name="packs" layer={2}>
-          {PICKED.map(([x, y]) => (
-            <g key={`${x}:${y}`}>
-              <Lit tone="accent" shape={{ x, y, width: 10, height: 10, rx: 2 }} />
-              <Tick x={x} y={y} size={10} />
-            </g>
-          ))}
-          <path className="glim-scene-flow" d="M34 51H70" />
-          <path className="glim-scene-arrow" d="M66 46.5l5 4.5-5 4.5" />
-        </Part>
-        <Part name="files" layer={3}>
-          <FileIcon x={90} turn={0} />
-          <FileIcon x={114} turn={1} />
-          <FileIcon x={138} turn={2} />
-        </Part>
-        <Part name="start" layer={4}>
-          <g transform="translate(196 55)">
-            <g className="glim-art-pop">
-              {startTest && <circle className="glim-scene-ring glim-sandbox-pulse" r="15" />}
-              {startTest ? (
-                <Kit name="play" x={0} y={0} width={30} />
-              ) : (
-                <>
-                  <circle className="glim-sandbox-idle" r="15" />
-                  <path className="glim-sandbox-idle-mark" d="M-4.5 -7.5v15l12-7.5Z" />
-                </>
-              )}
-            </g>
-          </g>
-          <text className="glim-sandbox-caption" x="196" y="86" textAnchor="middle">
-            {startTest ? t("settings.startTest") : t("tile.verify.startTestOff")}
-          </text>
-        </Part>
-      </svg>
-      <figcaption className="flex items-center justify-center gap-1.5 text-xs text-stone-textSub">
-        <span>{t("tile.verify.sandbox")}</span>
-        <InfoBubble tip={t("tile.verify.sandboxHint")} />
-      </figcaption>
+    <figure className="glim-pic glim-scene flex flex-col gap-3">
+      <figcaption className="text-sm font-semibold text-stone-text">{t("verify.steps.title")}</figcaption>
+      <ol className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-1">
+        {steps.map(([kind, words], i) => (
+          <li key={kind} className="flex min-w-0 items-center gap-1 sm:max-w-48 sm:flex-1 sm:items-start">
+            {i > 0 && (
+              <svg viewBox="0 0 24 90" aria-hidden="true" className="hidden h-[72px] w-5 flex-none sm:block rtl:-scale-x-100">
+                <path className="glim-scene-arrow" d="M3 45h17M13 38l7 7-7 7" />
+              </svg>
+            )}
+            <span className="flex min-w-0 flex-1 items-center gap-3 sm:flex-col sm:gap-1.5">
+              <svg viewBox="0 0 120 90" aria-hidden="true" className={`h-[72px] w-24 flex-none ${ART}`}>
+                {STEP_ART[kind]}
+              </svg>
+              <span className="min-w-0 text-sm text-stone-textSub wrap-break-word sm:text-center">{words}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
     </figure>
   );
 }

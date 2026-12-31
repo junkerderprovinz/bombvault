@@ -68,23 +68,36 @@ Schließt du das Fenster, bleibt BombVault im Infobereich, wo du **Jetzt sichern
 
 **Der Computer ist verloren?** Installiere BombVault auf dem neuen, öffne **Wiederherstellung** und folge **Computer verloren oder neu aufgesetzt?** Dafür brauchst du das Recovery-Kit. Lade es gleich nach dem Einrichten unter **Einstellungen > Wiederherstellung** herunter und bewahre es nicht auf diesem Computer auf. Ein Passwort ist dafür nicht nötig.
 
-## Firefox und Thunderbird {#programs}
+## Browser und Mailprogramme {#programs}
 
-Zum Sichern klickst du auf der Seite **Sicherung** auf **Hinzufügen** und wählst einen Ordner. Im Fenster stehen die Programme unter **Auf diesem Computer gefunden**, klick das gewünschte an. Es kann während der Sicherung offen bleiben, und Passwörter, Lesezeichen und E-Mails sind dabei. Liegt ein Profil in einem anderen Ordner, sagt dir BombVault das, und du fügst ihn ebenfalls hinzu. Genauso machst du es, wenn du deine Post in Thunderbird selbst an einen anderen Ort gelegt hast, sonst fehlt sie in der Sicherung.
+Klick auf der Seite **Sicherung** auf **Hinzufügen** und wähle **Ein Programm**. BombVault zeigt dir die Browser und Mailprogramme, die es auf diesem Computer gefunden hat. Wähl eins aus, dann trägt BombVault den Ordner ein und lässt weg, was das Programm von selbst neu anlegt, zum Beispiel den Zwischenspeicher. Klick danach auf **Anlegen**. Diese kennt BombVault:
 
-Zum Zurückholen schließt du das Programm und öffnest **Wiederherstellung**. Klick auf den Eintrag des Programms, wähle eine Sicherung und dann **Original ersetzen**. BombVault benennt den Ordner, den du jetzt hast, vorher um und zeigt dir den neuen Namen, der auf `.bombvault-before-restore` endet. Läuft alles, kannst du den umbenannten Ordner löschen. Willst du doch zu ihm zurück, schließ das Programm, lösch den wiederhergestellten Ordner und nimm die Endung wieder weg.
+- Browser: Firefox, LibreWolf, Waterfox, Floorp, Zen, Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera und Opera GX.
+- Mailprogramme: Thunderbird, Betterbird und Mailspring.
 
-Auf einem neuen Computer legt **Original ersetzen** den Ordner an, wenn dein Benutzername derselbe ist wie vorher. Heißt du dort anders, starte Firefox oder Thunderbird dort einmal und schließ es wieder, damit es seinen eigenen Ordner anlegt. Stell dann wie oben wieder her, nimm aber **In einen Ordner** und wähle den neuen Ordner. Auch den benennt BombVault vorher um. Unter Linux nimmst du den der beiden, den es gibt:
+Ein Programm legt die Daten jedes Benutzers in einem Profil ab. Liegt eins der Profile in einem anderen Ordner, sagt dir BombVault das. Klick dann noch einmal auf **Hinzufügen** und wähle dafür **Einen Ordner**. Genauso machst du es, wenn du deine Post in Thunderbird selbst an einen anderen Ort gelegt hast, sonst fehlt sie in der Sicherung.
 
-| | Firefox | Thunderbird |
-|---|---|---|
-| Windows | `%APPDATA%\Mozilla\Firefox` | `%APPDATA%\Thunderbird` |
-| macOS | `~/Library/Application Support/Firefox` | `~/Library/Thunderbird` |
-| Linux | `~/.mozilla/firefox` oder `~/.config/mozilla/firefox` | `~/.thunderbird` oder `~/.config/thunderbird` |
+### Was zurückkommt {#programs-limits}
 
-Unter Linux sieht das Flatpak von BombVault kein Firefox oder Thunderbird, das ebenfalls als Flatpak installiert ist. Nimm dafür das AppImage von BombVault.
+Firefox, LibreWolf, Waterfox, Floorp, Zen, Thunderbird und Betterbird kommen vollständig zurück, auch auf einem anderen Computer. Gespeicherte Passwörter, Lesezeichen und E-Mails sind dabei. Nur Kartennummern, die du im Browser gespeichert hast, musst du dort vielleicht neu eingeben. Während der Sicherung können diese Programme offen bleiben.
 
-Chrome und Edge stehen nicht in der Liste, weil sie gespeicherte Passwörter unter Windows an dein Windows-Konto binden und ein anderer Computer sie nicht lesen kann. Ihren Ordner kannst du trotzdem selbst hinzufügen, zum Beispiel wegen der Lesezeichen.
+Chrome, Chromium, Edge, Brave, Vivaldi, Opera und Opera GX binden gespeicherte Passwörter an den Computer, auf dem du sie gespeichert hast. Dasselbe gilt für das, was dich auf Webseiten angemeldet hält. Auf demselben Computer kommt alles zurück. Auf einem anderen bekommst du Lesezeichen und den Browserverlauf, meldest dich aber auf Webseiten neu an und musst vielleicht deine Erweiterungen wieder einschalten. Ziehst du auf einen neuen Computer um, exportier vorher die Passwörter in den Passworteinstellungen des alten Browsers und importier die Datei im neuen.
+
+Unter Windows schließt du diese Browser vor jeder Sicherung, auch vor einer geplanten. Solange einer offen ist, kann BombVault deine offenen Tabs nicht lesen und auch nicht das, was dich angemeldet hält. Die Sicherung läuft trotzdem, und bei ihrem Eintrag in BombVault steht, dass Dateien fehlen.
+
+Mailspring fragt auf einem anderen Computer noch einmal nach den Passwörtern deiner Mailkonten.
+
+### Zurückholen {#programs-restore}
+
+Schließ das Programm und öffne **Wiederherstellung**. Klick auf den Eintrag des Programms, wähle eine Sicherung und dann **Original ersetzen**. Der Ordner, den du jetzt hast, geht dabei nicht verloren: BombVault benennt ihn vorher um und zeigt dir, wo er liegt. Sein neuer Name endet auf `.bombvault-before-restore`. Läuft alles, kannst du ihn löschen. Willst du doch zu ihm zurück, schließ das Programm, lösch im Dateimanager den wiederhergestellten Ordner und entfern beim anderen `.bombvault-before-restore` aus dem Namen.
+
+Auf einem neuen Computer legt **Original ersetzen** den Ordner an, wenn dein Benutzername derselbe ist wie vorher. Heißt du dort anders:
+
+1. Starte das Programm auf dem neuen Computer einmal und schließ es wieder, damit es seinen eigenen Ordner anlegt.
+2. Klick in BombVault auf **Hinzufügen**, wähle **Ein Programm** und dann das Programm. Merk dir, was im Feld **Ordner** steht, und schließ das Fenster.
+3. Öffne **Wiederherstellung**, klick auf den Eintrag des Programms und wähle eine Sicherung. Nimm diesmal **In einen Ordner** und dann den Ordner, den du dir gemerkt hast. Den Ordner, der dort schon liegt, benennt BombVault wie oben vorher um.
+
+Unter Linux sieht das Flatpak von BombVault keine Programme, die ebenfalls als Flatpak installiert sind. Nimm dafür das AppImage von BombVault.
 
 ## Mit deinem Server verbinden {#join}
 

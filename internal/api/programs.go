@@ -15,11 +15,18 @@ import (
 // programOffer is a program found on this computer as the form for a new
 // folder fills it in, with its path below the host mount.
 type programOffer struct {
+	// ID is the program without the way it was installed, which its logo goes by.
+	ID       string   `json:"id"`
 	Name     string   `json:"name"`
+	Group    string   `json:"group"`
 	Path     string   `json:"path"`
 	Excludes []string `json:"excludes"`
 	// Elsewhere are profiles outside the folder, which a backup of it misses.
 	Elsewhere []string `json:"elsewhere"`
+	// Bound is set for a program whose saved passwords another computer cannot
+	// read, and CloseFirst for one that keeps files from being read while open.
+	Bound      bool `json:"bound"`
+	CloseFirst bool `json:"closeFirst"`
 }
 
 // programOffers lists the programs whose data can be backed up as one folder.
@@ -34,7 +41,11 @@ func (s *Service) programOffers() []programOffer {
 		if !ok {
 			continue
 		}
-		offers = append(offers, programOffer{p.Name, rel, p.Excludes(), append([]string{}, p.Elsewhere()...)})
+		offers = append(offers, programOffer{
+			ID: p.ID, Name: p.Name, Group: p.Group, Path: rel,
+			Excludes: p.Excludes(), Elsewhere: append([]string{}, p.Elsewhere()...),
+			Bound: p.Bound(), CloseFirst: p.CloseFirst(),
+		})
 	}
 	return offers
 }

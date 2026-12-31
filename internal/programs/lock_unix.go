@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+
+	"github.com/junkerderprovinz/bombvault/internal/flatpak"
 )
 
 // locked reports whether a running program uses the profile. It holds an
@@ -35,9 +37,28 @@ func linkLocked(link string) bool {
 	}
 	_, pid, _ := strings.Cut(target, ":")
 	n, err := strconv.Atoi(pid)
-	if err != nil || n <= 0 || strings.HasPrefix(pid, "+") {
+	return err == nil && n > 0 && !strings.HasPrefix(pid, "+") && alive(n)
+}
+
+func alive(pid int) bool {
+	err := syscall.Kill(pid, 0)
+	return err == nil || errors.Is(err, syscall.EPERM)
+}
+
+// chromiumHeld reads the link <host>-<pid> a running browser leaves and takes
+// away when it is closed. After a crash it stays, so a process of this
+// computer that is gone lets the folder go. A sandbox has process numbers of
+// its own, which say nothing out here.
+func chromiumHeld(dir string, sandboxed bool) bool {
+	target, err := os.Readlink(filepath.Join(dir, "SingletonLock"))
+	if err != nil {
 		return false
 	}
-	err = syscall.Kill(n, 0)
-	return err == nil || errors.Is(err, syscall.EPERM)
+	dash := strings.LastIndex(target, "-")
+	pid, err := strconv.Atoi(target[dash+1:])
+	host, hostErr := os.Hostname()
+	if sandboxed || flatpak.ID() != "" || dash < 0 || err != nil || pid <= 0 || hostErr != nil || target[:dash] != host {
+		return true
+	}
+	return alive(pid)
 }

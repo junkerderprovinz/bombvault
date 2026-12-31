@@ -68,23 +68,36 @@ Open **Restore**, click the folder, then pick the backup and the files. They lan
 
 **The computer is lost?** Install BombVault on the new one, open **Restore** and follow **Computer lost or set up again?** For that you need the recovery kit. Download it right after setup under **Settings > Restore** and keep it somewhere other than this computer. No password is needed for it.
 
-## Firefox and Thunderbird {#programs}
+## Browsers and mail programs {#programs}
 
-To back one of them up, click **Add** on the **Backup** page and choose a folder. The window lists the programs under **Found on this computer**, so click the one you want. It can stay open during the backup, and your passwords, bookmarks and mail are included. If a profile is in another folder, BombVault tells you, and you add that folder as well. Do the same if you moved your Thunderbird mail somewhere else yourself, otherwise it is missing from the backup.
+Click **Add** on the **Backup** page and choose **One program**. BombVault shows the browsers and mail programs it found on this computer. Pick one, and BombVault fills in its folder and skips what the program makes again by itself, such as its cache. Then click **Create**. BombVault knows these:
 
-To get everything back, close the program and open **Restore**. Click the program's entry, pick a backup and choose **Replace original**. BombVault first renames the folder you have now and shows you its new name, which ends in `.bombvault-before-restore`. Delete the renamed folder once everything works. To go back to it instead, close the program, delete the restored folder and take the ending off again.
+- Browsers: Firefox, LibreWolf, Waterfox, Floorp, Zen, Google Chrome, Chromium, Microsoft Edge, Brave, Vivaldi, Opera and Opera GX.
+- Mail programs: Thunderbird, Betterbird and Mailspring.
 
-On a new computer, **Replace original** creates the folder if your user name is the same as before. With a different user name, start Firefox or Thunderbird there once and close it, so it creates its own folder. Then restore as described above, but choose **To a folder** and pick the new folder. BombVault renames that one first too. On Linux, take whichever of the two is there:
+A program keeps each user's data in a profile. If one of its profiles is in another folder, BombVault tells you. Then click **Add** again and choose **One folder** for it. Do the same if you moved your Thunderbird mail somewhere else yourself, otherwise it is missing from the backup.
 
-| | Firefox | Thunderbird |
-|---|---|---|
-| Windows | `%APPDATA%\Mozilla\Firefox` | `%APPDATA%\Thunderbird` |
-| macOS | `~/Library/Application Support/Firefox` | `~/Library/Thunderbird` |
-| Linux | `~/.mozilla/firefox` or `~/.config/mozilla/firefox` | `~/.thunderbird` or `~/.config/thunderbird` |
+### What comes back {#programs-limits}
 
-On Linux, the Flatpak of BombVault cannot see a Firefox or Thunderbird that was installed as a Flatpak as well. Use the BombVault AppImage for those.
+Firefox, LibreWolf, Waterfox, Floorp, Zen, Thunderbird and Betterbird come back complete, on another computer too, with saved passwords, bookmarks and mail. Only card numbers saved in a browser may have to be entered again there. These programs can stay open during the backup.
 
-Chrome and Edge are not on the list, because on Windows they tie saved passwords to your Windows account and another computer cannot read them. You can still add their folder yourself, for example to keep the bookmarks.
+Chrome, Chromium, Edge, Brave, Vivaldi, Opera and Opera GX lock saved passwords to the computer they were saved on, and also what keeps you signed in to websites. On the same computer everything comes back. On another one you get your bookmarks and browsing history, but you sign in to websites again, and you may have to turn your extensions back on. If you are moving to a new computer, export the passwords in the old browser's password settings first and import that file in the new one.
+
+On Windows, close these browsers before each backup, scheduled ones included. While one is open, BombVault cannot read your open tabs or what keeps you signed in. The backup still runs, and its entry in BombVault says that files are missing.
+
+Mailspring asks for the passwords of your mail accounts again on another computer.
+
+### Bring it back {#programs-restore}
+
+Close the program and open **Restore**. Click the program's entry, pick a backup and choose **Replace original**. The folder you have now is not lost: BombVault renames it first and shows you where it is. Its new name ends in `.bombvault-before-restore`. Delete it once everything works. To go back to it instead, close the program, delete the restored folder in your file manager and remove `.bombvault-before-restore` from the name of the other one.
+
+On a new computer, **Replace original** creates the folder if your user name is the same as before. If it is different:
+
+1. Start the program on the new computer once and close it, so it creates its own folder.
+2. In BombVault, click **Add**, choose **One program** and pick it. Note what the **Folder** field says, then close the window.
+3. Open **Restore**, click the program's entry and pick a backup. This time choose **To a folder** and pick the folder you noted. BombVault renames the folder that is there first, just like above.
+
+On Linux, the Flatpak of BombVault cannot see programs that were installed as a Flatpak as well. Use the BombVault AppImage for those.
 
 ## Connect it to your server {#join}
 

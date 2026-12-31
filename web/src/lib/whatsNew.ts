@@ -100,7 +100,7 @@ export const RELEASES: Release[] = [
         id: "browser-mail",
         page: "/backups",
         where: ["backups.title"],
-        way: ["/backups", "add-entry", "add-folder"],
+        way: ["/backups", "add-entry"],
         desktop: true,
         text: "whatsNew.browserMail",
       },

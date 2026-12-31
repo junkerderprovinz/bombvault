@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
-import type { FileSetPresetResponse } from "../../lib/api";
+import type { FileSetPresetResponse, ProgramFolder } from "../../lib/api";
 import { folderSetError } from "../../lib/folderSetError";
 import { folderExample } from "../../lib/hostPath";
-import { useT } from "../../lib/i18n";
+import { useT, type TranslationKey } from "../../lib/i18n";
 import { isolateLtr } from "../../lib/ltrFragments";
 import { placementErrorText } from "../../lib/placementCodes";
 import { sizeLimitBytes, sizeLimitParts } from "../../lib/sizeLimit";
@@ -13,6 +13,7 @@ import { useAndroid, useDesktopApp, useHostOs } from "../../lib/usePlatform";
 import { ToggleRow } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { Note } from "../entry/Note";
 import { ExcludesEverythingNote } from "../ExcludesEverythingNote";
 import { knownEntries, PresetRows, presetPicks } from "../ExcludePresetPanel";
 import { createPlacedFileSet } from "../files/createPlacedFileSet";
@@ -30,8 +31,6 @@ export interface FoundFolder {
   /** Why the folder is offered, where its name does not say it. */
   hint?: string;
   excludes?: string[];
-  /** Set for a program such as Firefox: its profiles outside the folder. */
-  elsewhere?: string[];
 }
 
 /** What FolderAddForm hands to the window it stands in. */
@@ -62,6 +61,7 @@ export function FolderAddForm({
   foundUnder,
   taken,
   preset,
+  program,
   hostMountRoot,
   hostRoot,
   onClose,
@@ -75,6 +75,8 @@ export function FolderAddForm({
   taken: ReadonlySet<string>;
   /** The system configuration, where the platform has one to suggest. */
   preset: FileSetPresetResponse | null;
+  /** The program the form is filled in for, in place of what was found. */
+  program?: ProgramFolder;
   hostMountRoot: string;
   /** What the host calls the folder mounted at hostMountRoot. */
   hostRoot: string;
@@ -87,9 +89,9 @@ export function FolderAddForm({
   const desktopApp = useDesktopApp();
   const phone = useAndroid();
   const hostOs = useHostOs(desktopApp);
-  const [name, setName] = useState("");
-  const [path, setPath] = useState("");
-  const [excludes, setExcludes] = useState("");
+  const [name, setName] = useState(program ? setNameFor(program.name) : "");
+  const [path, setPath] = useState(program?.path ?? "");
+  const [excludes, setExcludes] = useState(program?.excludes.join("\n") ?? "");
   // The lines the last choice put there, which go when another is made.
   const [filled, setFilled] = useState("");
   const [sizeLimit, setSizeLimit] = useState(() => sizeLimitParts(0));
@@ -104,11 +106,12 @@ export function FolderAddForm({
   const junkEntries = junk ? knownEntries(junk, desktopApp) : [];
   const junkPicked = { ...(junk ? presetPicks(junk) : {}), ...junkFlipped };
 
-  const offered: FoundFolder[] = [
-    ...(preset?.programs ?? []).map((p) => ({ ...p, hint: t("backups.add.programHint").replaceAll("{name}", p.name) })),
-    ...found,
-    ...(preset?.offered ? [{ name: t("backups.add.systemConfig"), path: preset.path, excludes: preset.excludes, hint: t("files.addPresetHint") }] : []),
-  ];
+  const offered: FoundFolder[] = program
+    ? []
+    : [
+        ...found,
+        ...(preset?.offered ? [{ name: t("backups.add.systemConfig"), path: preset.path, excludes: preset.excludes, hint: t("files.addPresetHint") }] : []),
+      ];
 
   function choose(folder: FoundFolder) {
     const fromPreset = preset?.offered && folder.path === preset.path;
@@ -151,8 +154,22 @@ export function FolderAddForm({
     }
   }
 
+  const named = (key: TranslationKey) => t(key).replaceAll("{name}", program?.name ?? "");
+
   const body = (
     <>
+      {program && (
+        <div className="flex flex-col gap-2">
+          <Note hint={program.closeFirst ? named("backups.add.programHint") : `${named("backups.add.programHint")} ${named("backups.add.programOpen")}`}>
+            {named("backups.add.programSet")}
+          </Note>
+          {program.closeFirst && <Note tone="warn">{named("backups.add.programCloseFirst")}</Note>}
+          {program.bound && <Note tone="warn">{named(program.group === "mail" ? "backups.add.programBoundMail" : "backups.add.programBound")}</Note>}
+          {program.elsewhere.length > 0 && (
+            <Note tone="warn">{t("backups.add.programElsewhere").replace("{folders}", program.elsewhere.map(isolateLtr).join(", "))}</Note>
+          )}
+        </div>
+      )}
       {offered.length > 0 && (
         <section className="flex flex-col gap-2">
           <div className="flex items-center gap-1.5 text-sm font-semibold text-stone-text">
@@ -193,19 +210,7 @@ export function FolderAddForm({
                       )
                     )}
                   </button>
-                  {folder.hint &&
-                    (folder.elsewhere ? (
-                      <span data-new="browser-mail">
-                        <InfoBubble tip={folder.hint} />
-                      </span>
-                    ) : (
-                      <InfoBubble tip={folder.hint} />
-                    ))}
-                  {folder.elsewhere && folder.elsewhere.length > 0 && (
-                    <p className="basis-full px-1.5 pb-1.5 text-xs text-statusWarn wrap-anywhere">
-                      {t("backups.add.programElsewhere").replace("{folders}", folder.elsewhere.map(isolateLtr).join(", "))}
-                    </p>
-                  )}
+                  {folder.hint && <InfoBubble tip={folder.hint} />}
                 </li>
               );
             })}

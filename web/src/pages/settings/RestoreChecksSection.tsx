@@ -6,7 +6,7 @@ import { PlanButton } from "../../components/PlanButton";
 import { SelectField } from "../../components/SelectField";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { useT } from "../../lib/i18n";
-import { PackGrid, SandboxPicture } from "./pictures";
+import { CheckSteps } from "./pictures";
 
 const TARGET_FIELD = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
 
@@ -74,15 +74,17 @@ export function RestoreChecksSection({
               shakeNonce={shake?.offsiteDrillsEnabled}
               pulseNonce={pulse?.offsiteDrillsEnabled}
             />
-            <ToggleRow
-              label={t("settings.startTest")}
-              hint={t("settings.startTestHelp")}
-              checked={settings.startTestEnabled}
-              disabled={busy?.startTestEnabled}
-              onChange={(v) => update({ startTestEnabled: v })}
-              shakeNonce={shake?.startTestEnabled}
-              pulseNonce={pulse?.startTestEnabled}
-            />
+            {settings.containersEnabled && (
+              <ToggleRow
+                label={t("settings.startTest")}
+                hint={t("settings.startTestHelp")}
+                checked={settings.startTestEnabled}
+                disabled={busy?.startTestEnabled}
+                onChange={(v) => update({ startTestEnabled: v })}
+                shakeNonce={shake?.startTestEnabled}
+                pulseNonce={pulse?.startTestEnabled}
+              />
+            )}
             <SettingRow label={t("verify.subsetPct")} hint={t("verify.subsetPctHint")} compact>
               <UnitInput
                 unit="%"
@@ -98,10 +100,11 @@ export function RestoreChecksSection({
                 className="rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               />
             </SettingRow>
-            <div className="flex flex-wrap gap-x-6 gap-y-4">
-              <PackGrid percent={settings.drillsSubsetPct} />
-              <SandboxPicture startTest={settings.startTestEnabled} />
-            </div>
+            <CheckSteps
+              percent={settings.drillsSubsetPct}
+              startTest={settings.startTestEnabled && settings.containersEnabled}
+              offsite={settings.offsiteDrillsEnabled}
+            />
             {settings.containersEnabled && (
               <SettingRow label={t("verify.testTarget")} hint={t("verify.testTargetHint")}>
                 <SelectField

@@ -14,7 +14,7 @@ vi.mock("../../lib/api", async (importOriginal) => ({
   ...api,
 }));
 
-const { CryptScene, PackGrid, SandboxPicture } = await import("./pictures");
+const { CryptScene, CheckSteps } = await import("./pictures");
 const { WeekCard, plansOf } = await import("./WeekCard");
 
 function settings(over: Partial<Settings> = {}): Settings {
@@ -180,43 +180,27 @@ describe("the week of planned runs", () => {
 describe("the pictures", () => {
   const show = (node: React.ReactNode) => render(<I18nProvider>{node}</I18nProvider>);
 
-  it("draws a backup as a hundred packs and marks as many as the sample says", () => {
-    show(<PackGrid percent={5} />);
-    expect(document.querySelectorAll("[data-pack]")).toHaveLength(100);
-    expect(document.querySelectorAll(".glim-pack-hit")).toHaveLength(5);
-    expect(screen.getByText("5 of 100 data packs")).toBeTruthy();
-    expect(screen.getByRole("img", { name: en["tile.verify.packsAlt"] })).toBeTruthy();
+  const steps = () => screen.getAllByRole("listitem").map((li) => li.textContent);
+
+  it("names what a check does, one step after the other", () => {
+    show(<CheckSteps percent={5} startTest={false} offsite={false} />);
+    expect(steps()).toEqual(["Read 5% of the backed-up data", en["verify.steps.damage"]]);
   });
 
-  it("adds marks for a larger sample and keeps the ones it had", () => {
-    const marked = () =>
-      [...document.querySelectorAll(".glim-pack-hit rect:first-child")].map((r) => `${r.getAttribute("x")}:${r.getAttribute("y")}`);
-    show(<PackGrid percent={5} />);
-    const five = marked();
-    cleanup();
-    show(<PackGrid percent={20} />);
-    const twenty = marked();
-    expect(twenty).toHaveLength(20);
-    expect(twenty).toEqual(expect.arrayContaining(five));
+  it("adds the start of a copy and the off-site restore with their switches", () => {
+    show(<CheckSteps percent={20} startTest offsite />);
+    expect(steps()).toEqual([
+      "Read 20% of the backed-up data",
+      en["verify.steps.damage"],
+      en["verify.steps.start"],
+      en["verify.steps.offsite"],
+      en["verify.steps.delete"],
+    ]);
   });
 
-  it("keeps the sample between none and all of the packs", () => {
-    show(<PackGrid percent={250} />);
-    expect(document.querySelectorAll(".glim-pack-hit")).toHaveLength(100);
-    cleanup();
-    show(<PackGrid percent={-4} />);
-    expect(document.querySelectorAll(".glim-pack-hit")).toHaveLength(0);
-  });
-
-  it("shows the sandbox with the start test as it is set", () => {
-    show(<SandboxPicture startTest={false} />);
-    expect(screen.getByRole("img", { name: en["tile.verify.sandboxAlt"] })).toBeTruthy();
-    expect(screen.getByText(en["tile.verify.startTestOff"])).toBeTruthy();
-    expect(document.querySelector(".glim-sandbox-pulse")).toBeNull();
-    cleanup();
-    show(<SandboxPicture startTest />);
-    expect(screen.getByText(en["settings.startTest"])).toBeTruthy();
-    expect(document.querySelector(".glim-sandbox-pulse")).not.toBeNull();
+  it("deletes what either of the two has restored", () => {
+    show(<CheckSteps percent={5} startTest={false} offsite />);
+    expect(steps()?.slice(2)).toEqual([en["verify.steps.offsite"], en["verify.steps.delete"]]);
   });
 
   it("leaves three sealed packs at the storage location and the key beside the vault", () => {

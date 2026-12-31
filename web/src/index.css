@@ -6013,29 +6013,6 @@ a.glim-version-number {
     animation: glim-rail-pulse calc(var(--motion-ring-dur, 500ms) * 3) ease-out var(--motion-ring-dur, 500ms) 1;
   }
 
-  /* The pictures in the settings. A marked pack lights up as the scan passes
-     it, and the files drop into the sandbox one after the other. */
-  :root:not([data-motion="off"]) .glim-pack-hit {
-    animation: glim-pack-hit var(--motion-scene-dur, 6s) linear infinite backwards;
-    animation-delay: calc(var(--motion-scene-dur, 6s) * var(--pack-at, 0) * .7);
-  }
-  :root:not([data-motion="off"]) .glim-pack-scan {
-    transform-box: fill-box;
-    transform-origin: center;
-    rotate: 1deg;
-    animation: glim-pack-scan var(--motion-scene-dur, 6s) linear infinite;
-  }
-  :root:not([data-motion="off"]) .glim-sandbox-file {
-    transform-box: fill-box;
-    transform-origin: center;
-    rotate: 1deg;
-    animation: glim-sandbox-drop var(--motion-scene-dur, 6s) linear infinite backwards;
-    animation-delay: calc(var(--motion-scene-dur, 6s) * var(--file-turn, 0) * .08);
-  }
-  :root:not([data-motion="off"]) .glim-sandbox-pulse {
-    rotate: 1deg;
-    animation: glim-sandbox-pulse var(--motion-scene-dur, 6s) linear infinite;
-  }
   :root:not([data-motion="off"]) .glim-week-now::before {
     rotate: 1deg;
     animation: glim-week-now calc(var(--motion-scene-dur, 6s) / 2.5) ease-in-out infinite;
@@ -10598,41 +10575,7 @@ a.glim-version-number {
   opacity: 0;
 }
 
-/* The pictures in the settings: a backup as a hundred packs, the sandbox of a
-   trial restore, and what encryption leaves at a storage location. */
-.glim-pack {
-  rx: calc(var(--radius-control) / 5);
-  fill: var(--stone-surface3);
-}
-.glim-pack.glim-scene-seal { fill: var(--pic); }
-.glim-pack-scan {
-  fill: var(--pic);
-  opacity: 0;
-}
-.glim-sandbox-sheet {
-  fill: var(--stone-surface3);
-  stroke: var(--stone-text-muted);
-  stroke-width: 1;
-  stroke-linejoin: round;
-}
-.glim-sandbox-line {
-  fill: none;
-  stroke: var(--stone-text-muted);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.glim-sandbox-word {
-  font-size: 10.5px;
-  font-weight: 600;
-  fill: var(--stone-text-sub);
-}
-.glim-sandbox-caption {
-  font-size: 10px;
-  fill: var(--stone-text-sub);
-}
-.glim-sandbox-idle { fill: var(--stone-surface3); }
-.glim-sandbox-idle-mark { fill: var(--stone-text-muted); }
+/* The picture of what encryption leaves at a storage location. */
 .glim-crypt-caption {
   font-size: 10px;
   fill: var(--stone-text-sub);
@@ -10830,28 +10773,6 @@ a.glim-version-number {
   background: var(--week);
 }
 
-@keyframes glim-pack-hit {
-  0%        { opacity: 0; }
-  2%, 80%   { opacity: 1; }
-  86%, 100% { opacity: 0; }
-}
-/* The bar crosses in the time the packs take to light up and is gone until
-   the next pass. */
-@keyframes glim-pack-scan {
-  0%        { opacity: 1; transform: translateX(-204px); }
-  70%       { opacity: 1; transform: none; }
-  72%, 100% { opacity: 0; transform: none; }
-}
-@keyframes glim-sandbox-drop {
-  0%, 8%    { opacity: 0; transform: translateY(-24px); animation-timing-function: ease-out; }
-  16%, 86%  { opacity: 1; transform: none; }
-  92%, 100% { opacity: 0; transform: none; }
-}
-@keyframes glim-sandbox-pulse {
-  0%, 45%   { opacity: 0; transform: none; }
-  45.1%     { opacity: .7; transform: none; }
-  70%, 100% { opacity: 0; transform: scale(1.8); }
-}
 @keyframes glim-week-now {
   50% { scale: 1.35; }
 }

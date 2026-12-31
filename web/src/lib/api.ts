@@ -5260,13 +5260,22 @@ export interface FileSetPresetResponse {
   error?: string;
 }
 
-/** A program whose data lies in one folder. elsewhere are profiles outside
- *  it, which a backup of the folder misses. */
+export type ProgramGroup = "browser" | "mail";
+
+/** A program whose data lies in one folder. */
 export interface ProgramFolder {
+  /** Which program it is, however it was installed. */
+  id: string;
   name: string;
+  group: ProgramGroup;
   path: string;
   excludes: string[];
+  /** Profiles outside the folder, which a backup of it misses. */
   elsewhere: string[];
+  /** Whether it encrypts saved passwords with a key of this computer. */
+  bound: boolean;
+  /** Whether a backup made while it is open misses something. */
+  closeFirst: boolean;
 }
 
 /** GET /api/files/sets/preset */

@@ -1,5 +1,5 @@
 // Package programs finds the programs on this computer whose data BombVault
-// can back up and bring back as one folder: Firefox and Thunderbird.
+// can back up and bring back as one folder: browsers and mail programs.
 package programs
 
 import (
@@ -17,10 +17,47 @@ import (
 // them. Without it the program does not find them again.
 const profilesFile = "profiles.ini"
 
+// family is the program a browser or mail program was built from. It decides
+// how the folder is laid out.
+type family int
+
+const (
+	mozilla family = iota
+	chromium
+	// electron is an app in a Chromium of its own.
+	electron
+)
+
+// marker is the file that proves the folder belongs to a program of the family.
+func (f family) marker() string {
+	switch f {
+	case chromium:
+		return "Local State"
+	case electron:
+		return "config.json"
+	}
+	return profilesFile
+}
+
+// The groups the programs are offered in.
+const (
+	Browser = "browser"
+	Mail    = "mail"
+)
+
 // Program is an installed program and the folder with all its profiles.
 type Program struct {
-	Name string
-	Dir  string
+	// ID is the program without the way it was installed, "firefox" for its
+	// Flatpak too.
+	ID    string
+	Name  string
+	Group string
+	Dir   string
+
+	goos   string
+	family family
+	// sandboxed is set where the program counts its processes on its own.
+	sandboxed bool
 }
 
 // Find lists the programs that have profiles in the signed-in user's home.
@@ -74,35 +111,126 @@ func thisSystem() (system, error) {
 	return s, nil
 }
 
-// places are the folders the programs keep profiles.ini in. Where a program
-// has two, the first is the one it reads when both are there.
+// brand is a program before it is known where it keeps its data.
+type brand struct {
+	id, name, group string
+	family          family
+}
+
+var (
+	firefox     = brand{"firefox", "Firefox", Browser, mozilla}
+	librewolf   = brand{"librewolf", "LibreWolf", Browser, mozilla}
+	waterfox    = brand{"waterfox", "Waterfox", Browser, mozilla}
+	floorp      = brand{"floorp", "Floorp", Browser, mozilla}
+	zen         = brand{"zen", "Zen", Browser, mozilla}
+	thunderbird = brand{"thunderbird", "Thunderbird", Mail, mozilla}
+	betterbird  = brand{"betterbird", "Betterbird", Mail, mozilla}
+	mailspring  = brand{"mailspring", "Mailspring", Mail, electron}
+	gchrome     = brand{"chrome", "Google Chrome", Browser, chromium}
+	chromiumOwn = brand{"chromium", "Chromium", Browser, chromium}
+	edge        = brand{"edge", "Microsoft Edge", Browser, chromium}
+	brave       = brand{"brave", "Brave", Browser, chromium}
+	vivaldi     = brand{"vivaldi", "Vivaldi", Browser, chromium}
+	opera       = brand{"opera", "Opera", Browser, chromium}
+	operaGX     = brand{"operagx", "Opera GX", Browser, chromium}
+)
+
+// in is the program with its data in the folder dir leads to.
+func (b brand) in(dir ...string) Program {
+	return Program{ID: b.id, Name: b.name, Group: b.group, Dir: filepath.Join(dir...), family: b.family}
+}
+
+func (p Program) from(store string) Program {
+	p.Name += " " + store
+	p.sandboxed = store == "Flatpak"
+	return p
+}
+
+// places are the folders the programs keep their data in. Where a program has
+// two, the first is the one it reads when both are there. The snaps that keep
+// it in a folder of their revision are missing, since a backup would stay with
+// the revision it was set up for.
 func (s system) places() []Program {
 	switch s.goos {
 	case "windows":
+		const user = "User Data"
 		return []Program{
-			{"Firefox", filepath.Join(s.config, "Mozilla", "Firefox")},
-			{"Firefox Store", filepath.Join(s.local, "Packages", "Mozilla.Firefox_n80bbvh6b1yt2", "LocalCache", "Roaming", "Mozilla", "Firefox")},
-			{"Thunderbird", filepath.Join(s.config, "Thunderbird")},
+			firefox.in(s.config, "Mozilla", "Firefox"),
+			firefox.in(s.local, "Packages", "Mozilla.Firefox_n80bbvh6b1yt2", "LocalCache", "Roaming", "Mozilla", "Firefox").from("Store"),
+			librewolf.in(s.config, "librewolf"),
+			waterfox.in(s.config, "Waterfox"),
+			floorp.in(s.config, "Floorp"),
+			zen.in(s.config, "zen"),
+			thunderbird.in(s.config, "Thunderbird"),
+			mailspring.in(s.config, "Mailspring"),
+			gchrome.in(s.local, "Google", "Chrome", user),
+			chromiumOwn.in(s.local, "Chromium", user),
+			edge.in(s.local, "Microsoft", "Edge", user),
+			brave.in(s.local, "BraveSoftware", "Brave-Browser", user),
+			vivaldi.in(s.local, "Vivaldi", user),
+			opera.in(s.config, "Opera Software", "Opera Stable"),
+			operaGX.in(s.config, "Opera Software", "Opera GX Stable"),
 		}
 	case "darwin":
+		support := filepath.Join(s.home, "Library", "Application Support")
 		return []Program{
-			{"Firefox", filepath.Join(s.home, "Library", "Application Support", "Firefox")},
-			{"Thunderbird", filepath.Join(s.home, "Library", "Thunderbird")},
+			firefox.in(support, "Firefox"),
+			librewolf.in(support, "librewolf"),
+			waterfox.in(support, "Waterfox"),
+			floorp.in(support, "Floorp"),
+			zen.in(support, "zen"),
+			thunderbird.in(s.home, "Library", "Thunderbird"),
+			mailspring.in(support, "Mailspring"),
+			gchrome.in(support, "Google", "Chrome"),
+			chromiumOwn.in(support, "Chromium"),
+			edge.in(support, "Microsoft Edge"),
+			brave.in(support, "BraveSoftware", "Brave-Browser"),
+			vivaldi.in(support, "Vivaldi"),
+			opera.in(support, "com.operasoftware.Opera"),
+			operaGX.in(support, "com.operasoftware.OperaGX"),
 		}
 	}
 	snap := filepath.Join(s.home, "snap")
 	flat := filepath.Join(s.home, ".var", "app")
 	return []Program{
-		{"Firefox", filepath.Join(s.home, ".mozilla", "firefox")},
-		{"Firefox", filepath.Join(s.config, "mozilla", "firefox")},
-		{"Firefox Snap", filepath.Join(snap, "firefox", "common", ".mozilla", "firefox")},
-		{"Firefox Flatpak", filepath.Join(flat, "org.mozilla.firefox", ".mozilla", "firefox")},
-		{"Firefox Flatpak", filepath.Join(flat, "org.mozilla.firefox", "config", "mozilla", "firefox")},
-		{"Thunderbird", filepath.Join(s.home, ".thunderbird")},
-		{"Thunderbird", filepath.Join(s.config, "thunderbird")},
-		{"Thunderbird Snap", filepath.Join(snap, "thunderbird", "common", ".thunderbird")},
-		{"Thunderbird Flatpak", filepath.Join(flat, "org.mozilla.Thunderbird", ".thunderbird")},
-		{"Thunderbird Flatpak", filepath.Join(flat, "org.mozilla.thunderbird", ".thunderbird")},
+		firefox.in(s.home, ".mozilla", "firefox"),
+		firefox.in(s.config, "mozilla", "firefox"),
+		firefox.in(snap, "firefox", "common", ".mozilla", "firefox").from("Snap"),
+		firefox.in(flat, "org.mozilla.firefox", ".mozilla", "firefox").from("Flatpak"),
+		firefox.in(flat, "org.mozilla.firefox", "config", "mozilla", "firefox").from("Flatpak"),
+		librewolf.in(s.home, ".librewolf"),
+		librewolf.in(s.config, "librewolf", "librewolf"),
+		librewolf.in(flat, "io.gitlab.librewolf-community", ".librewolf").from("Flatpak"),
+		librewolf.in(flat, "io.gitlab.librewolf-community", "config", "librewolf", "librewolf").from("Flatpak"),
+		waterfox.in(s.home, ".waterfox"),
+		waterfox.in(flat, "net.waterfox.waterfox", ".waterfox").from("Flatpak"),
+		floorp.in(s.home, ".floorp"),
+		floorp.in(s.config, "floorp"),
+		floorp.in(flat, "one.ablaze.floorp", ".floorp").from("Flatpak"),
+		zen.in(s.home, ".zen"),
+		zen.in(s.config, "zen"),
+		zen.in(flat, "app.zen_browser.zen", ".zen").from("Flatpak"),
+		thunderbird.in(s.home, ".thunderbird"),
+		thunderbird.in(s.config, "thunderbird"),
+		thunderbird.in(snap, "thunderbird", "common", ".thunderbird").from("Snap"),
+		thunderbird.in(flat, "org.mozilla.Thunderbird", ".thunderbird").from("Flatpak"),
+		thunderbird.in(flat, "org.mozilla.thunderbird", ".thunderbird").from("Flatpak"),
+		betterbird.in(flat, "eu.betterbird.Betterbird", ".thunderbird").from("Flatpak"),
+		mailspring.in(s.config, "Mailspring"),
+		mailspring.in(flat, "com.getmailspring.Mailspring", "config", "Mailspring").from("Flatpak"),
+		gchrome.in(s.config, "google-chrome"),
+		gchrome.in(flat, "com.google.Chrome", "config", "google-chrome").from("Flatpak"),
+		chromiumOwn.in(s.config, "chromium"),
+		chromiumOwn.in(snap, "chromium", "common", "chromium").from("Snap"),
+		chromiumOwn.in(flat, "org.chromium.Chromium", "config", "chromium").from("Flatpak"),
+		edge.in(s.config, "microsoft-edge"),
+		edge.in(flat, "com.microsoft.Edge", "config", "microsoft-edge").from("Flatpak"),
+		brave.in(s.config, "BraveSoftware", "Brave-Browser"),
+		brave.in(flat, "com.brave.Browser", "config", "BraveSoftware", "Brave-Browser").from("Flatpak"),
+		vivaldi.in(s.config, "vivaldi"),
+		vivaldi.in(flat, "com.vivaldi.Vivaldi", "config", "vivaldi").from("Flatpak"),
+		opera.in(s.config, "opera"),
+		opera.in(flat, "com.opera.Opera", "config", "opera").from("Flatpak"),
 	}
 }
 
@@ -112,7 +240,7 @@ func (s system) find() []Program {
 		if slices.ContainsFunc(found, func(f Program) bool { return f.Name == p.Name }) {
 			continue
 		}
-		if info, err := os.Stat(filepath.Join(p.Dir, profilesFile)); err != nil || !info.Mode().IsRegular() {
+		if info, err := os.Stat(filepath.Join(p.Dir, p.family.marker())); err != nil || !info.Mode().IsRegular() {
 			continue
 		}
 		// A restore refuses to write through a link, so the folder behind it is
@@ -121,7 +249,8 @@ func (s system) find() []Program {
 		if err != nil {
 			continue
 		}
-		found = append(found, Program{p.Name, dir})
+		p.Dir, p.goos = dir, s.goos
+		found = append(found, p)
 	}
 	return found
 }
@@ -130,7 +259,8 @@ func (s system) at(dir string) (Program, bool) {
 	for _, p := range s.places() {
 		behind, err := filepath.EvalSymlinks(p.Dir)
 		if s.sameFolder(dir, p.Dir) || (err == nil && s.sameFolder(dir, behind)) {
-			return Program{p.Name, dir}, true
+			p.Dir, p.goos = dir, s.goos
+			return p, true
 		}
 	}
 	return Program{}, false
@@ -141,9 +271,21 @@ func (s system) sameFolder(a, b string) bool {
 	return a == b || (s.goos == "windows" && strings.EqualFold(a, b))
 }
 
+// Bound reports whether the program encrypts saved passwords and sign-ins with
+// a key of this computer, so that another one cannot read them.
+func (p Program) Bound() bool { return p.family != mozilla }
+
+// CloseFirst reports whether a backup made while the program runs misses
+// something: on Windows Chromium lets nobody read its cookies, which hold the
+// sign-ins.
+func (p Program) CloseFirst() bool { return p.family != mozilla && p.goos == "windows" }
+
 // Elsewhere names the profiles that lie outside the program's folder, by
 // their folder or, where profiles.ini does not spell it out, by their name.
 func (p Program) Elsewhere() []string {
+	if p.family != mozilla {
+		return nil
+	}
 	_, outside := p.profiles()
 	return outside
 }
@@ -193,6 +335,10 @@ var disposable = []string{
 // backing up. Those with a plain name reach exactly one level into the
 // profiles, since a mail folder may well be called "lock" or "crashes".
 func (p Program) Excludes() []string {
+	base := filepath.Base(p.Dir)
+	if p.family != mozilla {
+		return chromiumExcludes(base)
+	}
 	inside, _ := p.profiles()
 	var parents []string
 	for _, profile := range inside {
@@ -200,7 +346,6 @@ func (p Program) Excludes() []string {
 			parents = append(parents, parent)
 		}
 	}
-	base := filepath.Base(p.Dir)
 	// SQLite makes the -shm file of a database again. On Windows it cannot be
 	// read while the program runs.
 	lines := []string{path.Join(base, "Crash Reports"), path.Join(base, "**", "*.sqlite-shm"), path.Join(base, "**", "*.db-shm")}
@@ -215,6 +360,9 @@ func (p Program) Excludes() []string {
 // Open reports whether the program runs, which it shows by the lock on the
 // profile it uses.
 func (p Program) Open() bool {
+	if p.family != mozilla {
+		return p.chromiumOpen()
+	}
 	inside, folders := p.profiles()
 	for _, profile := range inside {
 		folders = append(folders, filepath.Join(p.Dir, filepath.FromSlash(profile)))

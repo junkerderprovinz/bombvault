@@ -18,7 +18,7 @@ import { CopyScene, LockScene } from "./storage/scenes";
 import { NetPicture } from "../pages/instances/NetPicture";
 import { PlacementPicture } from "../pages/instances/placementArt";
 import { PhrasePicture, RouteDiagram, StepPicture } from "../pages/settings/pairing/pairingArt";
-import { CryptScene, PackGrid, SandboxPicture } from "../pages/settings/pictures";
+import { CryptScene, CheckSteps } from "../pages/settings/pictures";
 import { Kit, Lit, TOP_LAYER } from "./art";
 import { AskArt } from "./askArt";
 import { EmptyArt } from "./emptyArt";
@@ -62,8 +62,7 @@ const PICTURES: [string, ReactNode][] = [
   ["the third pairing step", <Steps step={3} />],
   ["the picture of making a phrase", <PhrasePicture kind="create" />],
   ["the picture of entering a phrase", <PhrasePicture kind="enter" />],
-  ["the pack grid", <PackGrid percent={30} />],
-  ["the sandbox", <SandboxPicture startTest />],
+  ["the steps of a check", <CheckSteps percent={30} startTest offsite />],
   ["the encryption scene", <CryptScene sealed />],
   ...(["calendar", "yard", "screens", "runs", "clear", "dumps", "plugins", "snapshots", "keys", "log", "signin", "switch", "unreadable"] as const).map((name): [string, ReactNode] => [`the empty picture ${name}`, <EmptyArt name={name} />]),
   ...(["delete", "everywhere", "offsite", "move", "upload", "restore"] as const).map((name): [string, ReactNode] => [`the question picture ${name}`, <AskArt name={name} />]),

@@ -78,3 +78,46 @@ func TestTheLockLinkCountsOnlyWhereTheFileLockIsMissing(t *testing.T) {
 		}
 	}
 }
+
+func holdChromium(t *testing.T, dir string) (release func()) {
+	t.Helper()
+	host, err := os.Hostname()
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "SingletonLock")
+	if err := os.Symlink(host+"-"+strconv.Itoa(os.Getpid()), link); err != nil {
+		t.Fatal(err)
+	}
+	return func() { _ = os.Remove(link) }
+}
+
+func TestAChromiumLockCountsUnlessItsProcessIsSurelyGone(t *testing.T) {
+	host, err := os.Hostname()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const gone = "2147483646"
+	for name, c := range map[string]struct {
+		target    string
+		sandboxed bool
+		open      bool
+	}{
+		"running":                 {host + "-" + strconv.Itoa(os.Getpid()), false, true},
+		"left behind by a crash":  {host + "-" + gone, false, false},
+		"held by another host":    {"far-away-" + gone, false, true},
+		"numbered by its sandbox": {host + "-" + gone, true, true},
+		"unreadable":              {"nonsense", false, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			p := chrome(t)
+			p.sandboxed = c.sandboxed
+			if err := os.Symlink(c.target, filepath.Join(p.Dir, "SingletonLock")); err != nil {
+				t.Fatal(err)
+			}
+			if got := p.Open(); got != c.open {
+				t.Errorf("open = %v, want %v", got, c.open)
+			}
+		})
+	}
+}
