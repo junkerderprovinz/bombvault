@@ -4,6 +4,7 @@ import (
 	"compress/gzip"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -42,12 +43,13 @@ const (
 	dbDumpImageTagPrefix   = "dbimage:"
 	dbDumpVersionTagPrefix = "dbversion:"
 	dbDumpNameTagPrefix    = "dbname:"
+	dbDumpItemsTagPrefix   = "dbitems:"
 	dbDumpRunTagPrefix     = "bvrun:"
 )
 
 // dbDumpStdinPath is the path the dump stream is stored under inside the
 // snapshot. A restore reads the file back by exactly this name.
-func dbDumpStdinPath(name string) string { return "/dbdump/" + name + ".sql" }
+func dbDumpStdinPath(name string, e dbdump.Engine) string { return "/dbdump/" + name + e.FileExt() }
 
 const (
 	dbDumpDefaultMaxRuntime = 6 * time.Hour
@@ -103,10 +105,24 @@ func (s *Service) dbDumpPlanFor(settings store.Settings, tg store.Target, name s
 	return &backup.DBDumpPlan{
 		Engine:     string(rec.Engine),
 		Identity:   dbDumpIdentity(name),
-		StdinPath:  dbDumpStdinPath(name),
+		StdinPath:  dbDumpStdinPath(name, rec.Engine),
 		Image:      dbDumpImageTagValue(name, in.Config.Image),
 		MaxRuntime: dbDumpMaxRuntime(),
 	}
+}
+
+// dumpEngineOf is the engine a container is dumped with, by the recipe its last
+// backup kept, "" for one that is not a database.
+func (s *Service) dumpEngineOf(targetID string) dbdump.Engine {
+	tg, err := s.store.GetTargetByID(targetID)
+	if err != nil {
+		return ""
+	}
+	var def containerDefinition
+	_ = json.Unmarshal([]byte(tg.Definition), &def)
+	chosen, _ := dbdump.ParseEngine(tg.DBDumpEngine)
+	config := def.Inspect.Config
+	return dbdump.Resolve(config.Image, envNames(config.Env), config.Labels, chosen).Engine
 }
 
 // maxTagValue is how long a tag value may be before restic and the listings
@@ -196,7 +212,7 @@ type dbDumpRow struct {
 
 // dumpToolRe finds a dump tool in a stored pre-hook, so the card can say that
 // this container would be dumped twice.
-var dumpToolRe = regexp.MustCompile(`\b(pg_dump|pg_dumpall|mysqldump|mariadb-dump)\b`)
+var dumpToolRe = regexp.MustCompile(`\b(pg_dump|pg_dumpall|mysqldump|mariadb-dump|mongodump)\b|\b(redis|valkey)-cli\b.*(--rdb\b|\b(BG)?SAVE\b)`)
 
 // dbDumpRows describes the database containers among the listed rows, keyed by
 // name. Only a row that can be a database at all is inspected: a host runs
@@ -254,7 +270,7 @@ func (s *Service) dbDumpRows(ctx context.Context, infos []dockercli.ContainerInf
 
 // dbDumpRepoWords are the words a repository path carries when an image might
 // be a database server.
-var dbDumpRepoWords = []string{"postgres", "mysql", "mariadb"}
+var dbDumpRepoWords = []string{"postgres", "mysql", "mariadb", "mongo", "redis", "valkey"}
 
 // mayHoldADatabase decides from the list row alone whether a container is worth
 // an inspect. An image that is a bare digest, which is what a container carries
@@ -327,7 +343,7 @@ func (s *Service) SetDBDumpOff(_ context.Context, name string, off bool) error {
 }
 
 // errUnknownDBDumpEngine is the refusal the PATCH route answers with 400: an
-// engine outside the three the dump scripts speak is a client mistake, not a
+// engine outside those the dump scripts speak is a client mistake, not a
 // state this instance could reach.
 var errUnknownDBDumpEngine = errors.New("unknown database engine")
 
@@ -401,6 +417,8 @@ type dbDumpAdapter struct {
 	containerID string
 	progressKey string
 	startedAt   int64
+	// serverEnv is what dbdump.ServerEnv read from the container's command.
+	serverEnv []string
 	// extraTags go on the dump's snapshot after its own, as on the volume
 	// backup it belongs to.
 	extraTags []string
@@ -537,7 +555,7 @@ func (a *dbDumpAdapter) probeTags(ctx context.Context, engine dbdump.Engine) []s
 		log.Printf("api: database dump of %q: %v", a.container, err) //nolint:gosec // G706: name is %q-quoted
 		return nil
 	}
-	probeCtx, cancel := context.WithTimeout(ctx, dbDumpProbeTimeout)
+	probeCtx, cancel := context.WithTimeout(dockercli.WithExecEnv(ctx, a.serverEnv), dbDumpProbeTimeout)
 	defer cancel()
 	out, _, err := a.docker.ExecOutput(probeCtx, a.container, argv, 16<<10)
 	if err != nil {
@@ -554,6 +572,9 @@ func (a *dbDumpAdapter) probeTags(ctx context.Context, engine dbdump.Engine) []s
 	}
 	for _, db := range p.Databases {
 		tags = append(tags, dbDumpNameTagPrefix+db)
+	}
+	if p.Items != nil {
+		tags = append(tags, dbDumpItemsTagPrefix+strconv.FormatInt(*p.Items, 10))
 	}
 	return tags
 }
@@ -999,6 +1020,14 @@ type dbDumpSnapshot struct {
 	view  DBDumpView
 	paths []string
 	runID string
+	// items is how many tables, collections or keys the server held when the
+	// dump was taken, nil when it did not say.
+	items *int64
+}
+
+// path is where the snapshot of a dump of name keeps the stream.
+func (d dbDumpSnapshot) path(name string) string {
+	return dbDumpStdinPath(name, dbdump.Engine(d.view.Engine))
 }
 
 // dbDumpSource is the repository a container's dumps were resolved to, carried
@@ -1053,7 +1082,7 @@ func (s *Service) dbDumpsOf(ctx context.Context, settings store.Settings, name, 
 		sn := snaps[i]
 		view, runID := dbDumpViewOf(sn)
 		view.Damaged = damaged[sn.ID] || (sn.Original != "" && damaged[sn.Original])
-		dumps = append(dumps, dbDumpSnapshot{view: view, paths: sn.Paths, runID: runID})
+		dumps = append(dumps, dbDumpSnapshot{view: view, paths: sn.Paths, runID: runID, items: dbDumpItemsOf(sn.Tags)})
 		if runID != "" {
 			runIDs = append(runIDs, runID)
 		}
@@ -1092,6 +1121,18 @@ func dbDumpViewOf(sn restic.Snapshot) (DBDumpView, string) {
 		}
 	}
 	return v, runID
+}
+
+// dbDumpItemsOf reads how much a dump holds from its snapshot's tags.
+func dbDumpItemsOf(tags []string) *int64 {
+	for _, t := range tags {
+		if v, ok := strings.CutPrefix(t, dbDumpItemsTagPrefix); ok {
+			if n, err := strconv.ParseInt(v, 10, 64); err == nil {
+				return &n
+			}
+		}
+	}
+	return nil
 }
 
 // damagedDBDumpSnapshots are the snapshots this container's failed dumps left
@@ -1133,7 +1174,7 @@ func (s *Service) dbDumpFor(ctx context.Context, settings store.Settings, name, 
 		switch {
 		case d.view.Damaged:
 			return dbDumpSnapshot{}, dbDumpSource{}, fmt.Errorf("snapshot %s is %w", shortID(snapshotID), errDBDumpDamaged)
-		case !slices.Contains(d.paths, dbDumpStdinPath(name)):
+		case !slices.Contains(d.paths, d.path(name)):
 			return dbDumpSnapshot{}, dbDumpSource{}, fmt.Errorf("snapshot %s %w", shortID(snapshotID), errDBDumpPath)
 		}
 		return d, src, nil
@@ -1148,7 +1189,7 @@ func DBDumpDownloadName(name string, v DBDumpView, gz bool) string {
 	if at, err := time.Parse(time.RFC3339, v.Time); err == nil {
 		out += "-" + at.Format("20060102-150405")
 	}
-	out += "-" + shortID(v.ID) + ".sql"
+	out += "-" + shortID(v.ID) + dbdump.Engine(v.Engine).FileExt()
 	if gz {
 		out += ".gz"
 	}
@@ -1196,9 +1237,12 @@ func (s *Service) DownloadDBDump(ctx context.Context, name, source, snapshotID s
 	}
 	file := DBDumpDownloadName(name, dump.view, gz)
 	if onResolved != nil {
-		contentType := "application/sql"
-		if gz {
+		contentType := "application/octet-stream"
+		switch {
+		case gz:
 			contentType = "application/gzip"
+		case dbdump.Engine(dump.view.Engine).FileExt() == ".sql":
+			contentType = "application/sql"
 		}
 		onResolved(seal.attachment(file, contentType))
 	}
@@ -1212,7 +1256,7 @@ func (s *Service) DownloadDBDump(ctx context.Context, name, source, snapshotID s
 	}
 
 	log.Printf("api: database dump of %q: streaming snapshot %s to a download", name, shortID(snapshotID)) //nolint:gosec // G706: name is %q-quoted
-	if err := s.engine.DumpRaw(ctx, src.repo, snapshotID, dbDumpStdinPath(name), dst, src.mode); err != nil {
+	if err := s.engine.DumpRaw(ctx, src.repo, snapshotID, dump.path(name), dst, src.mode); err != nil {
 		return err
 	}
 	if gzW != nil {
@@ -1384,7 +1428,7 @@ func (s *Service) prepareSaveDBDump(ctx context.Context, name, source, snapshotI
 	if _, err := os.Stat(final); err == nil {
 		return dbDumpSavePlan{}, fmt.Errorf("%s already exists in that folder", filepath.Base(final))
 	}
-	return dbDumpSavePlan{src: src, dump: dump.view, path: dbDumpStdinPath(name), final: final, gz: gz}, nil
+	return dbDumpSavePlan{src: src, dump: dump.view, path: dump.path(name), final: final, gz: gz}, nil
 }
 
 // saveDBDump writes the dump beside its final name and publishes it with a

@@ -326,6 +326,30 @@ func TestDumpRunsNeverEnterTheContainerSeries(t *testing.T) {
 	}
 }
 
+// A cache empties itself every day, so a Redis dump that came out small is not
+// data loss.
+func TestKeyValueDumpsMayShrink(t *testing.T) {
+	f := newEngineFixture(t)
+	id := f.container(t, "cache")
+	tg, err := f.svc.store.GetTargetByID(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tg.Definition = `{"inspect":{"config":{"image":"redis:8"}}}`
+	if _, err := f.svc.store.UpsertTarget(tg); err != nil {
+		t.Fatal(err)
+	}
+	for i := 12; i >= 1; i-- {
+		f.run(t, id, "dbdump", f.now-int64(i)*86400, 300*mib)
+	}
+	f.run(t, id, "dbdump", f.now-600, 100<<10)
+
+	f.pass(t)
+	if rows := f.openRows(t); len(rows) != 0 {
+		t.Fatalf("an emptied cache raised %+v", rows)
+	}
+}
+
 // Runs the engine cannot attribute to a series raise nothing: an id with no
 // item row, the "Backup Everything" id, and the maintenance kinds recorded on a
 // domain's literal target id.

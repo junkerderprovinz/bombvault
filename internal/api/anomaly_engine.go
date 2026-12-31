@@ -852,7 +852,8 @@ func (e *anomalyEngine) readSeries(sc anomalyScope, ref anomalyItemRef, p *anoma
 	}
 	return itemInput{
 		Kind: series, Domain: ref.Domain, Series: rows, NewData: window,
-		Open: openByMetric(state.Open), Expectations: byFamily(expectations),
+		Cache: series == seriesDump && e.svc.dumpEngineOf(ref.TargetID).LoadsAtStart(),
+		Open:  openByMetric(state.Open), Expectations: byFamily(expectations),
 		Sens:         resolveSensitivity(p.prefs[ref.TargetID].Sensitivity, p.settings.AnomalySensitivity),
 		ChangedAt:    changedAt,
 		EvaluateFrom: from,

@@ -39,6 +39,7 @@ import (
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/dbdump"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/errcode"
@@ -7576,6 +7577,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		dumper = &dbDumpAdapter{
 			svc: s, engine: step.engine, docker: s.docker, mode: mode,
 			container: name, containerID: in.ID, progressKey: pkey, startedAt: startedAt,
+			serverEnv: serverEnvOf(dbdump.Engine(dumpPlan.Engine), in),
 			extraTags: withTags(s.directTags(settings, "containers", repo), beforeRestoreTags(ctx)),
 		}
 	}
@@ -12057,7 +12059,7 @@ func vmrunGroupSnapshot(group []restic.Snapshot, tag string) (restic.Snapshot, b
 // refuses them.
 var reservedTagPrefixes = []string{
 	"container:", "vm:", "fileset:", "stack:", "vmrun:", "formerly:",
-	dbDumpIdentityPrefix, "dbengine:", "dbimage:", "dbversion:", "dbname:", "bvrun:", "zfs:",
+	dbDumpIdentityPrefix, "dbengine:", "dbimage:", "dbversion:", "dbname:", dbDumpItemsTagPrefix, "bvrun:", "zfs:",
 	appdataImportTagPrefix, "blocks-partial:", "bv:",
 	appExportTagPrefix, appTagPrefix, appNameTagPrefix, imageIdentityPrefix,
 }
@@ -21115,7 +21117,9 @@ const dbDumpKitSection = `
 
 Recognised database containers are dumped before each backup into the containers
 repository as snapshots of their own, tagged dbdump:<container>. Each holds one
-file, /dbdump/<container>.sql.
+file: /dbdump/<container>.sql for PostgreSQL, MySQL and MariaDB,
+/dbdump/<container>.archive for MongoDB and /dbdump/<container>.rdb for Redis and
+Valkey. The commands below name the .sql file, so put your extension in.
 
 1. List the dumps of one container (the tags dbversion:<version> and
    dbname:<database> show the server version and the databases each dump holds):
@@ -21123,7 +21127,7 @@ file, /dbdump/<container>.sql.
        restic -r <repo> snapshots {hosts} --tag dbdump:<container>
 
 2. Write the newest dump to a file (or replace "latest" with a snapshot id). A
-   complete file ends with "-- PostgreSQL database cluster dump complete" or
+   complete .sql file ends with "-- PostgreSQL database cluster dump complete" or
    "-- Dump completed":
 
        restic -r <repo> dump {hosts} --tag dbdump:<container> latest /dbdump/<container>.sql > <container>.sql
@@ -21144,6 +21148,14 @@ file, /dbdump/<container>.sql.
          docker exec -i <container> sh -c 'exec mariadb -uroot -p"$MARIADB_ROOT_PASSWORD"' < <container>.sql
        MySQL (and MariaDB images before 11):
          docker exec -i <container> sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < <container>.sql
+
+       MongoDB (leave out -u, -p and --authenticationDatabase without a password):
+         docker exec -i <container> sh -c 'exec mongorestore --archive -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin' < <container>.archive
+
+   Redis and Valkey read their file when they start, so there is nothing to run.
+   Stop the container, empty its data folder, copy the file there as dump.rdb and
+   start it. With "appendonly yes" name it appendonly.aof instead: the server then
+   ignores dump.rdb.
 
    A dump taken with an app user instead of root (it holds one database) is
    imported the same way with that user and its password variable.

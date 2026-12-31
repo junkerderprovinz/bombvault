@@ -104,7 +104,7 @@ func (e exportSeal) attachment(name, plain string) (attachment, contentType stri
 	switch {
 	case len(e.keyFiles) > 0:
 		stem := name
-		for slices.Contains([]string{".gz", ".sql", ".zip"}, path.Ext(stem)) {
+		for slices.Contains([]string{".gz", ".sql", ".archive", ".rdb", ".zip"}, path.Ext(stem)) {
 			stem = strings.TrimSuffix(stem, path.Ext(stem))
 		}
 		return stem + "-locked.zip", "application/zip"

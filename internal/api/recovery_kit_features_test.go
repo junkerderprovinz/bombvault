@@ -27,6 +27,10 @@ func TestRecoveryKitCoversDumpsZFSAnomaliesAndMCP(t *testing.T) {
 	kit := recoveryKitText(t)
 	for _, want := range []string{
 		"## Database dumps without BombVault",
+		"/dbdump/<container>.archive",
+		"/dbdump/<container>.rdb",
+		"mongorestore",
+		"appendonly.aof",
 		"## ZFS datasets",
 		"- zfs (local):",
 		"Anomalies page",

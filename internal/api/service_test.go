@@ -9726,7 +9726,7 @@ func TestTagSnapshotRefusesReservedPrefixes(t *testing.T) {
 
 	reserved := []string{
 		"dbdump:x", "bvrun:1", "dbengine:postgres", "dbimage:postgres:16", "dbversion:1",
-		"dbname:x", "container:y", "vm:y", "fileset:y", "stack:z", "vmrun:1",
+		"dbname:x", "dbitems:3", "container:y", "vm:y", "fileset:y", "stack:z", "vmrun:1",
 	}
 	for _, tag := range reserved {
 		err := svc.TagBackup(context.Background(), "containers", "plex", "local", "aaaa1111", []string{tag}, nil)

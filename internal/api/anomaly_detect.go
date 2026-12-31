@@ -232,6 +232,9 @@ type itemInput struct {
 	// Expectations are what a user marked as expected, by family.
 	Expectations map[string]store.AnomalyExpectation
 	Sens         Sensitivity
+	// Cache marks the dumps of a key-value server. Its keys expire and it is
+	// emptied in normal use, so their size says nothing about data loss.
+	Cache bool
 	// ChangedAt is when BombVault itself last changed what the series backs
 	// up, 0 when it never did.
 	ChangedAt int64
@@ -586,6 +589,9 @@ func detectSource(in itemInput, p sensParams) ([]finding, []absence, []baseline)
 		found = append(found, ruleFound...)
 		absent = append(absent, ruleAbsent...)
 		measured = append(measured, base)
+	}
+	if in.Cache {
+		return nil, nil, measured
 	}
 	return found, absent, measured
 }
