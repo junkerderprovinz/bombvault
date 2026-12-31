@@ -4,7 +4,10 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const host = vi.hoisted(() => ({ answer: (_: unknown) => {} }));
+const host = vi.hoisted(() => ({
+  answer: (_: unknown) => {},
+  auth: { ok: true, enabled: false, authed: true } as Record<string, unknown>,
+}));
 
 vi.mock("../lib/api", async (importOriginal) => {
   const settings = new Promise((resolve) => {
@@ -12,7 +15,7 @@ vi.mock("../lib/api", async (importOriginal) => {
   });
   return {
     ...(await importOriginal<typeof import("../lib/api")>()),
-    getAuth: async () => ({ ok: true, enabled: false, authed: true }),
+    getAuth: async () => host.auth,
     getSettings: () => settings,
     getHealth: async () => ({ ok: true, version: "v10.10.1" }),
     getDesktopStart: async () => ({ ok: true, done: true }),
@@ -26,6 +29,8 @@ vi.mock("../lib/useMediaQuery", async (importOriginal) => ({
 }));
 vi.mock("../components/Sidebar", () => ({ Sidebar: () => <nav /> }));
 vi.mock("../components/AppWindowBar", () => ({ AppWindowBar: () => <p>window bar</p> }));
+vi.mock("../pages/Login", () => ({ LoginPage: () => <p>sign-in</p> }));
+vi.mock("../pages/StartUnlock", () => ({ StartUnlock: () => <p>unlock</p> }));
 vi.mock("../pages/settings/WhatsNew", () => ({ WhatsNewHost: () => null }));
 
 import { Layout } from "./Layout";
@@ -33,6 +38,7 @@ import { Layout } from "./Layout";
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  host.auth = { ok: true, enabled: false, authed: true };
 });
 afterEach(cleanup);
 
@@ -55,4 +61,22 @@ it("leaves the bar out when the redirect drops the query before the platform is 
   await act(async () => host.answer({ ok: true, settings: null, platform: "desktop" }));
   expect(await screen.findByText("folders")).toBeTruthy();
   expect(screen.queryByText("window bar")).toBeNull();
+});
+
+// The settings that name the platform stay shut until someone signs in.
+it.each([
+  ["sign-in", { ok: true, enabled: true, authed: false }],
+  ["unlock", { ok: true, enabled: true, authed: false, waitsForKey: true }],
+])("keeps the bar over the %s screen of its own window", async (screenText, auth) => {
+  host.auth = auth;
+  window.history.replaceState(null, "", "/backups");
+  render(
+    <BrowserRouter>
+      <Routes>
+        <Route path="*" element={<Layout />} />
+      </Routes>
+    </BrowserRouter>,
+  );
+  expect(await screen.findByText(screenText)).toBeTruthy();
+  expect(screen.getByText("window bar")).toBeTruthy();
 });
