@@ -63,6 +63,9 @@ export function Layout() {
   const platform = usePlatform();
   const desktopApp = platform === DESKTOP;
   const phone = platform === ANDROID;
+  // Asked from the first render on, since the redirect from / drops the query
+  // it reads.
+  const ownFrame = drawsOwnFrame();
   // The page wrapper remounts per section, so moving between Settings pages
   // keeps the page and its loaded settings.
   const section = location.pathname.split("/")[1];
@@ -324,9 +327,9 @@ export function Layout() {
     return <StartUnlock onOpen={checkAuth} />;
   }
 
-  // The desktop app's window has no native frame, so the page draws its title
-  // bar on every screen, the first start included.
-  const windowBar = desktopApp && drawsOwnFrame() ? <AppWindowBar /> : null;
+  // Where the desktop app's window has no native frame, the page draws its
+  // title bar on every screen, the first start included.
+  const windowBar = desktopApp && ownFrame ? <AppWindowBar /> : null;
   if (desktopApp && started === null) return windowBar;
   if (desktopApp && !started)
     return (

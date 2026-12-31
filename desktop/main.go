@@ -136,15 +136,22 @@ func showRunning(paths config.NativePaths, uniqueID string, inTray bool) {
 		log.Printf("starting in the tray: the instance at %s backs up this computer already", addr)
 		return
 	}
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	settleTitleBars()
+	app.Window.NewWithOptions(runningWindow(addr))
+	if err := app.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// runningWindow shows the instance at addr. Wails takes no calls from a page
+// it does not serve itself, so the system's title bar moves and closes it.
+func runningWindow(addr string) application.WebviewWindowOptions {
+	return application.WebviewWindowOptions{
 		Name:   "main",
 		Title:  "BombVault",
 		Width:  mainWidth,
 		Height: mainHeight,
-		URL:    addr,
-	})
-	if err := app.Run(); err != nil {
-		log.Fatal(err)
+		URL:    addr + framedPage,
 	}
 }
 

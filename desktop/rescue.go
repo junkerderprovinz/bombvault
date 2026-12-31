@@ -87,6 +87,7 @@ func runRescue(onLAN bool) {
 		Linux:      application.LinuxOptions{ProgramName: "BombVault"},
 		OnShutdown: r.Close,
 	})
+	settleTitleBars()
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "rescue",
 		Title:            "BombVault Rescue",
