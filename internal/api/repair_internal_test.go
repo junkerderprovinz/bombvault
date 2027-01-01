@@ -280,6 +280,24 @@ func TestARepairAsksAgainWhenMoreWouldBeLost(t *testing.T) {
 	}
 }
 
+func TestARepairNamesLostFilesAsTheServerKnowsThem(t *testing.T) {
+	f := newResticFixture(t)
+	f.svc.cfg.HostMountRoot, f.svc.cfg.HostSourceRoot = "/host/user", "/mnt"
+	if err := f.st.SaveRepair(store.Repair{
+		Domain: "files", Source: "local", Stage: repairAskTrim,
+		State: store.RepairState{Places: []store.RepairPlace{{Lost: []string{"/host/user/user/photos/a.jpg", "/boot/config"}}}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	reps, err := f.svc.Repairs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"/mnt/user/photos/a.jpg", "/boot/config"}; !slices.Equal(reps[0].Lost, want) {
+		t.Errorf("lost = %q, want %q", reps[0].Lost, want)
+	}
+}
+
 func TestStoppingARepairThatWaitsForTheSection(t *testing.T) {
 	r := newRepairRig(t)
 	r.start()

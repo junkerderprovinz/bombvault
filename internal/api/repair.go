@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/errcode"
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -766,7 +767,9 @@ func (s *Service) Repairs() ([]repairView, error) {
 			v.Snapshots += len(p.Snapshots)
 			v.Shortened += p.Shortened
 			v.Gone += p.Gone
-			v.Lost = append(v.Lost, p.Lost...)
+			for _, file := range p.Lost {
+				v.Lost = append(v.Lost, hostfs.Native(s.toHostPath(file)))
+			}
 			v.LostMore += p.LostMore
 		}
 		out = append(out, v)
