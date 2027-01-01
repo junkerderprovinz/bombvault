@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"sync/atomic"
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/desktop"
@@ -11,8 +12,10 @@ import (
 
 // The main window opens at the width the app's sidebar layout starts at.
 const (
-	mainWidth  = 1280
-	mainHeight = 860
+	mainWidth     = 1280
+	mainHeight    = 860
+	mainMinWidth  = 360
+	mainMinHeight = 480
 )
 
 // tipPoll is how often the tray icon's tooltip asks whether a backup runs.
@@ -22,10 +25,14 @@ type tray struct {
 	words    words
 	instance *desktop.Instance
 	inTray   bool
+	place    *placeFile
 
 	app  *application.App
 	icon *application.SystemTray
 	main *application.WebviewWindow
+
+	opening     placement
+	broughtBack atomic.Bool
 }
 
 func (t *tray) attach(app *application.App) {
@@ -37,8 +44,14 @@ func (t *tray) attach(app *application.App) {
 	window := mainWindow(settleTitleBars())
 	window.Hidden = showOnLoad || t.inTray
 	window.BackgroundColour = ground
+	t.opening = t.place.opening()
+	t.opening.apply(&window)
 	t.main = app.Window.NewWithOptions(window)
 	hideOnClose(app, t.main)
+	t.followWindow()
+	if !window.Hidden {
+		t.placeWhenRunning()
+	}
 	if showOnLoad && !t.inTray {
 		whenLoaded(t.main, t.showMain)
 	}
@@ -71,8 +84,8 @@ func mainWindow(systemBar bool) application.WebviewWindowOptions {
 		Title:     "BombVault",
 		Width:     mainWidth,
 		Height:    mainHeight,
-		MinWidth:  360,
-		MinHeight: 480,
+		MinWidth:  mainMinWidth,
+		MinHeight: mainMinHeight,
 		URL:       page,
 		Frameless: !systemBar,
 		Windows:   application.WindowsWindow{Theme: application.SystemDefault},
@@ -81,6 +94,7 @@ func mainWindow(systemBar bool) application.WebviewWindowOptions {
 
 // showMain brings the app's main window to the front.
 func (t *tray) showMain() {
+	t.bringBack()
 	if t.main.IsMinimised() {
 		t.main.UnMinimise()
 	}

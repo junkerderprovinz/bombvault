@@ -88,7 +88,12 @@ func main() {
 		log.Fatalf("starting the instance: %v", err)
 	}
 
-	t := &tray{words: wordsFor(uiLanguage()), instance: in, inTray: inTray}
+	t := &tray{
+		words:    wordsFor(uiLanguage()),
+		instance: in,
+		inTray:   inTray,
+		place:    openPlaceFile(filepath.Join(paths.DataDir, "window.json")),
+	}
 	app := application.New(application.Options{
 		Name:   "BombVault",
 		Icon:   appIcon,
