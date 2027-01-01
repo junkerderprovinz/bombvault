@@ -71,7 +71,19 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 export const RELEASES: Release[] = [
   {
     version: "11.0.1",
-    changes: [{ id: "repair", text: "whatsNew.repair" }],
+    changes: [
+      // The button stands at a damaged section only, so a dot on it would
+      // hardly ever show.
+      { id: "repair", text: "whatsNew.repair" },
+      {
+        id: "short-cloud-address",
+        page: "/storage",
+        where: ["storage.title"],
+        way: [...TO_STORAGE, "add-location"],
+        text: "whatsNew.shortCloudAddress",
+      },
+      { id: "window-place", text: "whatsNew.windowPlace" },
+    ],
   },
   {
     version: "11.0.0",

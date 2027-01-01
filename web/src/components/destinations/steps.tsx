@@ -151,13 +151,16 @@ export function DraftField({
   // The TLS choice above sets it along with tls.
   if (picked?.backend === "ftp" && o.name === "explicit_tls") return null;
   const ownTip = picked && OWN_TIPS[`${picked.id}:${o.name}`];
+  const webdavUrl = picked?.backend === "webdav" && o.name === "url";
   const tip = ownTip
     ? t(ownTip)
     : o.name === "pass" && picked?.auth === "apppassword"
       ? t("dest.appPassword.tip")
       : o.name === "pass" && picked?.auth === "sshkey"
         ? t("dest.sshPass.tip")
-        : o.help;
+        : webdavUrl
+          ? t("dest.webdavUrl.tip")
+          : o.help;
   if (o.type === "bool") {
     return (
       <SettingRow label={label} hint={tip || undefined} newId="dest-switches">
@@ -182,7 +185,7 @@ export function DraftField({
           .filter((e) => (s3Provider ? !!e.provider && e.provider.split(",").includes(s3Provider) : !e.provider))
           .slice(0, 12);
   return (
-    <SettingRow label={label} hint={tip || undefined} htmlFor={id}>
+    <SettingRow label={label} hint={tip || undefined} htmlFor={id} newId={webdavUrl ? "short-cloud-address" : undefined}>
       <input
         id={id}
         type={masked(o) ? "password" : "text"}
