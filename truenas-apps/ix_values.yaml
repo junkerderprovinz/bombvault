@@ -1,7 +1,7 @@
 images:
   image:
     repository: ghcr.io/junkerderprovinz/bombvault
-    tag: 11.0.0
+    tag: 11.0.1
 
 consts:
   bombvault_container_name: bombvault

@@ -72,6 +72,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="11.0.1" date="2027-01-01">
+      <description>
+        <p>If a check finds damaged backups, BombVault repairs them at the press of a button. For a Nextcloud, the address of its server is enough, and the window opens where you left it.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/bombvault/releases/tag/v11.0.1</url>
+    </release>
     <release version="11.0.0" date="2026-12-31">
       <description>
         <p>If your computer is ever gone, your password is enough to get your backups back. BombVault finds nearly every program on your computer and can check your local backups by itself every week.</p>

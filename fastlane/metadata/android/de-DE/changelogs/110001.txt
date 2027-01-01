@@ -1,0 +1,1 @@
+Schon mal remote.php/dav/files/anna am Handy getippt, während die Autokorrektur mithilft? Das kannst du dir mit BombVault 11.0.1 sparen. Für Nextcloud, ownCloud, OpenCloud und andere WebDAV-Clouds gibst du cloud.example.com ein, und den Rest findet die App selbst. Auch das https darfst du vergessen. Deine Daumen haben heute Nachmittag frei.
