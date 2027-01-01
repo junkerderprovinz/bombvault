@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -170,7 +169,7 @@ func TestARepairAsksBeforeItShortensOldBackups(t *testing.T) {
 	r.answer(repairRemove)
 
 	asks := r.reaches(repairAskTrim, repairDone, repairStuck, repairFailed)
-	if asks.Stage != repairAskTrim || asks.Shortened != 1 || len(asks.Lost) != 1 || !strings.HasSuffix(asks.Lost[0], "/kept.bin") {
+	if asks.Stage != repairAskTrim || asks.Shortened != 1 || len(asks.Lost) != 1 || filepath.Base(asks.Lost[0]) != "kept.bin" {
 		t.Fatalf("before shortening: %+v, want one backup that loses kept.bin", asks)
 	}
 	if err := r.svc.AnswerRepair("files", "local", repairRemove); !errors.Is(err, errRepairNotAsked) {

@@ -83,7 +83,10 @@ function RunRow({
             <RunAnomalyBadge findings={anomalies} t={t} />
           </span>
         </span>
-        <RunReasonLine t={t} run={run} />
+        {/* The reason's link and details have to stay above the stretched button. */}
+        <span className="[&_a]:relative [&_a]:z-10 [&_details]:relative [&_details]:z-10">
+          <RunReasonLine t={t} run={run} />
+        </span>
         {run.copyWaits && (
           <span className="relative z-10 flex flex-wrap items-baseline gap-x-2 text-statusWarn">
             {t("copyDecision.runNote")}
