@@ -107,7 +107,7 @@ var hints = []struct {
 }{
 	{"unable to authenticate", "the server did not accept BombVault's SSH key. Add the public key the form shows to the authorized keys of this user on the server, then test again", true},
 	{"Non-anonymous sessions must use encryption", "the server only takes encrypted logins. Set Encryption to Explicit TLS, or to Implicit TLS for a server that expects FTPS on port 990", true},
-	{"the remote url looks incorrect", "BombVault found no Nextcloud files under this address. Enter the server address alone, such as https://cloud.example.com. If Nextcloud runs in a folder of that server, enter https://cloud.example.com/FOLDER/remote.php/dav/files/USER/ with your own folder and user name", false},
+	{"the remote url looks incorrect", "BombVault found no Nextcloud files under this address. Enter the server address alone, such as https://cloud.example.com, or with http:// if the server has no HTTPS. If Nextcloud runs in a folder of that server, enter https://cloud.example.com/FOLDER/remote.php/dav/files/USER/ with your own folder and user name", false},
 	{"AuthorizationHeaderMalformed", "the server signs for another region than the form names, and an empty region means us-east-1. Fill in the region the server is set up with: for Garage it is s3_region in garage.toml, garage unless it was changed", true},
 }
 

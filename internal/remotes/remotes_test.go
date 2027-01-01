@@ -152,7 +152,7 @@ func TestAFailureSaysWhatToChangeWithoutTheDraftsName(t *testing.T) {
 		},
 		{
 			`Failed to create file system for "BVDRAFT:": the remote url looks incorrect. Note that nextcloud chunked uploads require you to use the /dav/files/USER endpoint instead of /webdav. Please check 'rclone config show remotename' to verify that the url field ends in /dav/files/USER`,
-			"BombVault found no Nextcloud files under this address. Enter the server address alone, such as https://cloud.example.com. If Nextcloud runs in a folder of that server, enter https://cloud.example.com/FOLDER/remote.php/dav/files/USER/ with your own folder and user name",
+			"BombVault found no Nextcloud files under this address. Enter the server address alone, such as https://cloud.example.com, or with http:// if the server has no HTTPS. If Nextcloud runs in a folder of that server, enter https://cloud.example.com/FOLDER/remote.php/dav/files/USER/ with your own folder and user name",
 		},
 		{
 			"NewFs: 530 Non-anonymous sessions must use encryption.",
