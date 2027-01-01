@@ -24,6 +24,7 @@ func deleteRoutes(f *placementFixture, b2ID string) []deleteRoute {
 		{http.MethodDelete, "/api/items/containers/nginx/timeline/a1a1a1a1", map[string]any{"places": []map[string]any{{"place": "offsite:" + b2ID, "label": "B2", "snapshotIds": []string{"b1b1b1b1"}}}}},
 		{http.MethodDelete, "/api/snapshots/containers/b1b1b1b1?source=" + b2, nil},
 		{http.MethodPost, "/api/prune/containers", nil},
+		{http.MethodPost, "/api/repair/containers", map[string]any{"answer": "trim"}},
 		{http.MethodDelete, "/api/containers/nginx/backups?source=" + b2, nil},
 		{http.MethodDelete, "/api/vms/win11/backups", nil},
 		{http.MethodDelete, "/api/files/sets/" + files.ID + "/backups", nil},

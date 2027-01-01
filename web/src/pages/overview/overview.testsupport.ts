@@ -8,6 +8,7 @@ import type {
   AnomalySummary,
   AnomalyView,
   BackupItem,
+  DamagedPlace,
   DomainStatus,
   NodeView,
   Run,
@@ -188,6 +189,7 @@ export const server = {
   locations: [] as Answer<StorageLocation[]>,
   findings: [] as AnomalyView[],
   nodes: [] as NodeView[],
+  damaged: [] as DamagedPlace[],
   /** Whether anomaly detection is on. */
   detection: false,
   /** Encryption is on and the recovery kit is not confirmed. */
@@ -217,6 +219,7 @@ export function resetServer(): void {
     locations: [],
     findings: [],
     nodes: [],
+    damaged: [],
     detection: false,
     kitDue: false,
     checksOpen: false,
@@ -287,6 +290,7 @@ export function stagedApi<M extends object>(actual: M): M {
     listRuns: vi.fn(() => answer(server.runs, (runs) => ({ ok: true, runs }))),
     listStorageLocations: vi.fn(() => answer(server.locations, (locations) => ({ ok: true, locations }))),
     getCoverage: () => Promise.resolve({ ok: true, coverage: { total: 0, protected: 0, domains: [] } }),
+    listRepairs: () => Promise.resolve({ ok: true, repairs: [], damaged: server.damaged }),
     getScheduleNext: () => Promise.resolve([]),
     listNodes: () => Promise.resolve({ ok: true, nodes: server.nodes }),
     getSettings: () =>

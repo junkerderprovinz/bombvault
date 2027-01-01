@@ -166,6 +166,7 @@ NAV = [
     "IconTabSecurity",
     "IconTabApps",
     "IconTabSystem",
+    "IconTabAdvanced",
     "IconDiagnostics",
     # What a file in a snapshot holds, before its name is read.
     "IconFile",

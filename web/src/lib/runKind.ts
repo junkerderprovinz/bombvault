@@ -29,6 +29,8 @@ export function runKindLabel(t: T, kind: string): string {
       return t("activityLog.typePrune");
     case "verify":
       return t("activityLog.typeVerify");
+    case "repair":
+      return t("run.kindRepair");
     case "offsite":
       return t("activityLog.typeOffsite");
     case "drill":

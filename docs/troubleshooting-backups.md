@@ -28,9 +28,17 @@ BombVault removes a lock left by a restart by itself after ten minutes, and trie
 
 Part of the stored backups is damaged, often by a failing disk or an interrupted transfer. Your own files are not affected, and most damage can be repaired. Take your time.
 
-**Look at the disk first.** Check its cable and its SMART values, which show the health of a drive. On Unraid, click the disk on the **Main** page to see them. A repair on a failing disk only adds damage. In that case copy the storage location, the folder with your backups, to a good disk first and keep its path the same, so BombVault still finds it. On Unraid, a path such as `/mnt/user/backups` stays the same whichever disk of the array holds the folder. If the disk is fine, make a spare copy of the folder anyway if you have room, because some steps below delete data.
+**Look at the disk first.** Check its cable and its SMART values, which show the health of a drive. On Unraid, click the disk on the **Main** page to see them. A repair on a failing disk only adds damage. In that case copy the storage location, the folder with your backups, to a good disk first and keep its path the same, so BombVault still finds it. On Unraid, a path such as `/mnt/user/backups` stays the same whichever disk of the array holds the folder. If the disk is fine, make a spare copy of the folder anyway if you have room, because a repair deletes what can no longer be read.
 
-**Then open restic**, the program behind the backups. Pick a time when no scheduled backup is due, and type this in your server's terminal:
+**Then click Repair** at the section under **Settings > Verify > Check backups**. BombVault reads everything, saves what is still readable and backs everything up again. That brings back whatever is still on your server. It can take hours, and you can close the window meanwhile. Before BombVault deletes anything, it shows you what goes and waits for your answer. The red mark disappears once the last check is clean.
+
+If one of the new backups failed, the window names it. Look up the reason in the log, fix it and click **Back up again** before you remove anything.
+
+### Repair by hand {#repair-by-hand}
+
+The **Repair** button is missing where BombVault may not repair: at a storage location that allows no deleting, at one that other servers write to as well, and for a received repository. There you do it yourself.
+
+Open restic, the program behind the backups. Pick a time when no scheduled backup is due, and type this in your server's terminal:
 
 ```sh
 docker exec -it BombVault bash

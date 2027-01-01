@@ -3,15 +3,17 @@
 // menu of what can be run by hand, offering only what the section has.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { DomainStatus } from "../../lib/api";
+import type { DamagedPlace, DomainStatus } from "../../lib/api";
 import { domain, item } from "../overview/overview.testsupport";
 
 const push = vi.fn();
 const checkDomain = vi.fn();
 const runDrill = vi.fn();
 let domains: DomainStatus[] = [];
+let damaged: DamagedPlace[] = [];
 
 vi.mock("../../lib/api", () => ({
+  listRepairs: () => Promise.resolve({ ok: true, repairs: [], damaged }),
   checkDomain: (...a: unknown[]) => checkDomain(...a),
   unlockDomain: vi.fn().mockResolvedValue({ ok: true }),
   pruneDomain: vi.fn().mockResolvedValue({ ok: true }),
@@ -57,6 +59,7 @@ async function openMenu(domainName: string): Promise<HTMLElement> {
 }
 
 beforeEach(() => {
+  damaged = [];
   domains = [
     domain({ domain: "containers" }),
     domain({ domain: "vms", offsiteConfigured: false, offsiteImmutable: false }),
@@ -129,4 +132,15 @@ it("asks in the menu before a trial restore and fetches it from off site", async
     fireEvent.click(within(menu).getByRole("menuitem", { name: new RegExp(en["verify.trialAsk"].replace("?", "\\?")) }));
   });
   expect(runDrill).toHaveBeenCalledWith("containers", "offsite", "dr");
+});
+
+it("offers the repair at the section whose backups are damaged", async () => {
+  damaged = [{ domain: "vms", source: "local", name: "" }];
+  await renderCard();
+  const repairButton = (name: string) => within(row(name)).queryByRole("button", { name: en["repair.button"] });
+  expect(repairButton("containers")).toBeNull();
+  await act(async () => {
+    fireEvent.click(repairButton("vms")!);
+  });
+  expect(screen.getByRole("dialog").textContent).toContain(en["repair.disk"]);
 });

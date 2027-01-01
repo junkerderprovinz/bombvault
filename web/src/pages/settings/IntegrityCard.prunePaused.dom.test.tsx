@@ -18,6 +18,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
   ApiError,
   answerLost,
   pruneDomain: (...a: unknown[]) => pruneDomain(...a),
+  listRepairs: vi.fn().mockResolvedValue({ ok: true, repairs: [], damaged: [] }),
   unlockDomain: vi.fn().mockResolvedValue({ ok: true }),
   checkDomain: vi.fn().mockResolvedValue({ ok: true }),
   runDrill: vi.fn().mockResolvedValue({ ok: true }),

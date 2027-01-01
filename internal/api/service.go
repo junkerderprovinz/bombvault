@@ -479,6 +479,11 @@ type Service struct {
 	// of the backups at either of its places never start together.
 	moving map[string][2]string
 
+	// repairs are the repairs at work, by section and source. Guarded by
+	// repairMu.
+	repairMu sync.Mutex
+	repairs  map[string]*repairRun
+
 	// backupCancels does the same for backups. It is a map of its own, apart
 	// from runCancels, because shutdown must stop one kind and never the other:
 	//
@@ -916,6 +921,7 @@ func (e *sectionBusyErr) Error() string {
 		"restore": "a restore",
 		"prune":   "a clean-up",
 		"check":   "a check",
+		"repair":  "a repair",
 	}[busyKind(e.op)]
 	if what == "" {
 		what = "another task"
@@ -945,6 +951,8 @@ func busyKind(op string) string {
 		return "prune"
 	case "verify", "unlock", "maintenance":
 		return "check"
+	case "repair":
+		return "repair"
 	}
 	return "other"
 }
@@ -18342,7 +18350,7 @@ func (s *Service) CheckDomain(ctx context.Context, domain, source string) (err e
 		s.unlockStale(ctx, r.Loc, rMode)
 		if err = s.engine.Check(ctx, r.Loc, rMode); err != nil {
 			err = fmt.Errorf("verifying %s: %w", s.refName(r), err)
-			if errors.Is(err, restic.ErrRepoDamaged) {
+			if restic.FoundDamage(err) {
 				s.recordDamage(domain, source, err)
 			}
 			return err

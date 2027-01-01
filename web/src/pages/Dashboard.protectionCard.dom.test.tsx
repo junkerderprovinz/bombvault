@@ -160,6 +160,13 @@ describe("ProtectionWindow", () => {
     expect(window.getByText(verifiedDetail).closest("details")?.open).toBe(false);
   });
 
+  it("turns into the repair of a damaged section", async () => {
+    server.damaged = [{ domain: "containers", source: "local", name: "" }];
+    const window = renderWindow(domain({ lastVerified: NOW - HOUR, lastVerifiedOK: false }));
+    fireEvent.click(await window.findByRole("button", { name: en["repair.button"] }));
+    expect(screen.getByRole("dialog").textContent).toContain(en["repair.disk"]);
+  });
+
   it("says that a check failed instead of calling it verified", () => {
     const window = renderWindow(domain({ lastVerified: NOW - HOUR, lastVerifiedOK: false, lastOffsiteSubsetAt: NOW - HOUR, lastOffsiteSubsetOK: false }));
     const failed = en["verify.failed"];

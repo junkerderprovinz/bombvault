@@ -28,9 +28,17 @@ Eine Sperre, die nach einem Neustart zurückbleibt, entfernt BombVault nach zehn
 
 Ein Teil der gespeicherten Sicherungen ist beschädigt, oft durch eine defekte Festplatte oder eine abgebrochene Übertragung. Deine eigenen Dateien sind nicht betroffen, und das meiste lässt sich reparieren. Lass dir ruhig Zeit.
 
-**Sieh dir zuerst die Festplatte an.** Prüfe ihr Kabel und ihre SMART-Werte, die zeigen, wie gesund ein Laufwerk ist. In Unraid klickst du dafür auf der Seite **Main** auf die Festplatte. Auf einer defekten Platte macht eine Reparatur den Schaden nur größer. Kopiere in dem Fall zuerst den Speicherort, also den Ordner mit deinen Sicherungen, auf eine gesunde Platte und behalte den Pfad bei, damit BombVault ihn weiter findet. In Unraid bleibt ein Pfad wie `/mnt/user/backups` gleich, egal auf welcher Platte des Arrays der Ordner liegt. Ist die Platte in Ordnung, leg trotzdem eine Kopie des Ordners an, wenn Platz da ist, denn einige Schritte unten löschen Daten.
+**Sieh dir zuerst die Festplatte an.** Prüfe ihr Kabel und ihre SMART-Werte, die zeigen, wie gesund ein Laufwerk ist. In Unraid klickst du dafür auf der Seite **Main** auf die Festplatte. Auf einer defekten Platte macht eine Reparatur den Schaden nur größer. Kopiere in dem Fall zuerst den Speicherort, also den Ordner mit deinen Sicherungen, auf eine gesunde Platte und behalte den Pfad bei, damit BombVault ihn weiter findet. In Unraid bleibt ein Pfad wie `/mnt/user/backups` gleich, egal auf welcher Platte des Arrays der Ordner liegt. Ist die Platte in Ordnung, leg trotzdem eine Kopie des Ordners an, wenn Platz da ist, denn eine Reparatur löscht, was nicht mehr lesbar ist.
 
-**Öffne dann restic**, das Programm hinter den Sicherungen. Nimm dir eine Zeit, in der keine geplante Sicherung ansteht, und gib im Terminal deines Servers ein:
+**Klicke dann auf Reparieren**, und zwar beim Bereich unter **Einstellungen > Prüfung > Sicherungen prüfen**. BombVault liest alles, rettet, was noch lesbar ist, und sichert dann alles neu. So kommt zurück, was noch auf deinem Server liegt. Das kann Stunden dauern, das Fenster darfst du so lange schließen. Bevor BombVault etwas löscht, zeigt es dir, was wegfällt, und wartet auf deine Antwort. Ist die letzte Prüfung sauber, verschwindet die rote Markierung.
+
+Ist eine der neuen Sicherungen fehlgeschlagen, nennt das Fenster sie. Sieh im Protokoll nach, woran es lag, behebe es und klicke auf **Noch einmal sichern**, bevor du etwas entfernst.
+
+### Von Hand reparieren {#repair-by-hand}
+
+Der Knopf **Reparieren** fehlt, wo BombVault nicht reparieren darf: bei einem Speicherort, der kein Löschen erlaubt, bei einem, in den auch andere Server schreiben, und bei einem empfangenen Repository. Dort machst du es selbst.
+
+Öffne restic, das Programm hinter den Sicherungen. Nimm dir eine Zeit, in der keine geplante Sicherung ansteht, und gib im Terminal deines Servers ein:
 
 ```sh
 docker exec -it BombVault bash

@@ -3033,6 +3033,73 @@ export function pruneDomain(
   return fetchKeyJSON(`/api/prune/${domain}${srcParam(source)}`, { method: "POST" });
 }
 
+/** A section at a source whose last check found damage a repair can work on.
+ *  `name` is the off-site target's, empty for the section's own storage. */
+export interface DamagedPlace {
+  domain: string;
+  source: string;
+  name: string;
+}
+
+export type RepairStage =
+  | "index"
+  | "read"
+  | "ask-remove"
+  | "remove"
+  | "backup"
+  | "preview"
+  | "ask-trim"
+  | "trim"
+  | "copy"
+  | "verify"
+  | "done"
+  | "stuck"
+  | "failed";
+
+/** What a repair that waits is told: to remove what it asked about, to back
+ *  everything up once more first, or to go on where it broke off. */
+export type RepairAnswer = "remove" | "backup" | "trim" | "again";
+
+/** The repair of a section at a source. */
+export interface Repair {
+  domain: string;
+  source: string;
+  /** The off-site target's name, empty for the section's own storage. */
+  place: string;
+  stage: RepairStage;
+  /** False for a stage of work that a restart broke off. */
+  running: boolean;
+  /** How many damaged files and unreadable backups the next step removes. */
+  packs: number;
+  snapshots: number;
+  /** What old backups lose: how many become shorter, how many go, and the
+   *  files, with a count of those not listed. */
+  shortened: number;
+  gone: number;
+  lost: string[];
+  lostMore: number;
+  /** The entries the new backup failed for. */
+  notBackedUp: string[];
+  error?: string;
+  errorCode?: string;
+  failedAt?: RepairStage;
+}
+
+/** GET /api/repair lists the repairs and the places one can be started for. */
+export function listRepairs(): Promise<OkEnvelope & { repairs?: Repair[]; damaged?: DamagedPlace[] }> {
+  return fetchJSON("/api/repair");
+}
+
+/** POST /api/repair/{domain} starts a repair, or answers the one that waits. */
+export function startRepair(domain: string, source: string, answer: RepairAnswer | "" = ""): Promise<OkEnvelope> {
+  return fetchKeyJSON(`/api/repair/${domain}${srcParam(source)}`, { method: "POST", body: JSON.stringify({ answer }) });
+}
+
+/** DELETE /api/repair/{domain} ends a repair, or puts a finished one away. */
+export function stopRepair(domain: string, source: string): Promise<OkEnvelope> {
+  return fetchKeyJSON(`/api/repair/${domain}${srcParam(source)}`, { method: "DELETE" });
+}
+
 /** One snapshot in a retention preview, as restic reports it. */
 export type RetentionPreviewSnapshot = {
   id: string;

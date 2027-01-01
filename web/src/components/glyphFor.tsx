@@ -15,7 +15,7 @@ import {
   IconSync,
   IconTrash,
 } from "./Sidebar";
-import { IconFolderAdd } from "./navGlyphs";
+import { IconFolderAdd, IconTabAdvanced } from "./navGlyphs";
 import {
   IconApply,
   IconBack,
@@ -92,6 +92,13 @@ const RULES: Rule[] = [
   [/^version\.guide$/, () => <IconInfo />],
   [/^version\.plugins$/, () => <IconForward />],
   [/^components\.update$/, () => <IconDownload />],
+
+  // Above the pairing rule, which finds its word in "repair".
+  [/^repair\.button$/, () => <IconTabAdvanced />],
+  [/^repair\.again$/, () => <IconRetry />],
+  [/^repair\.stop$/, () => <IconStop />],
+  [/^repair\.remove$/, () => <IconTrash />],
+  [/^repair\.backup$/, () => <IconBackupNow />],
 
   // Backups and restores, the app's own verbs, before anything generic.
   [/backupNow|backupAll|backupSelected|runNow/i, () => <IconBackupNow />],
