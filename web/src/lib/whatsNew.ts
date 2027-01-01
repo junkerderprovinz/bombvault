@@ -70,6 +70,10 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "11.0.1",
+    changes: [{ id: "repair", text: "whatsNew.repair" }],
+  },
+  {
     version: "11.0.0",
     changes: [
       {

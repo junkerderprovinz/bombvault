@@ -2404,9 +2404,21 @@ func commandRunError(args []string, runErr error, stderr string) error {
 	return stderrError(args, strings.Join(reason, "\n"))
 }
 
-// stderrError is the concise, path-scrubbed error runError returns.
+// stderrError is the concise, path-scrubbed error runError returns. That of a
+// check carries what it found damaged.
 func stderrError(args []string, stderr string) error {
 	sub := subcommand(args)
+	err := reasonError(sub, stderr)
+	if sub != "check" {
+		return err
+	}
+	if d := (Damage{Packs: damagedPacks(stderr), Snapshots: damagedSnapshots(stderr)}); len(d.Packs)+len(d.Snapshots) > 0 {
+		return &damageErr{error: err, damage: d}
+	}
+	return err
+}
+
+func reasonError(sub, stderr string) error {
 	reason := lastReason(stderr)
 	if sub == "check" && strings.Contains(reason, damageTally) {
 		reason = checkReason(reason, stderr)

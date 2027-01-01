@@ -74,6 +74,7 @@ func TestADesktopAnswersEveryOtherSectionAsNotOffered(t *testing.T) {
 		"GET /api/stacks/web/dir",
 		"POST /api/config/backup",
 		"POST /api/prune/containers",
+		"POST /api/repair/vms",
 		"GET /api/retention/preview/vms",
 		"GET /api/items/zfs/tank/timeline",
 		"PUT /api/storage/sections/flash/local",

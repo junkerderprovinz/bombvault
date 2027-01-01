@@ -14,6 +14,7 @@ const pushed: { message: string; severity?: string }[] = [];
 vi.mock("../../lib/api", async () => {
   const { domain } = await import("../overview/overview.testsupport");
   return {
+  listRepairs: vi.fn().mockResolvedValue({ ok: true, repairs: [], damaged: [] }),
   unlockDomain: (...a: unknown[]) => unlockDomain(...a),
   checkDomain: vi.fn().mockResolvedValue({ ok: true }),
   pruneDomain: vi.fn().mockResolvedValue({ ok: true }),

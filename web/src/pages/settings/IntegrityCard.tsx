@@ -1,11 +1,13 @@
 // IntegrityCard is a row per section with the four checks the overview
 // measures it by, and a menu with what can be run on its backups by hand: a
 // check of the repositories here and off site, a trial restore, the test of
-// the delete protection, unlocking and pruning.
+// the delete protection, unlocking and pruning. A section whose backups are
+// damaged gets a button for their repair.
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { MenuAction } from "../../components/backups/ActionMenu";
 import { MoreMenu } from "../../components/backups/MoreMenu";
 import { KIND_LABEL, KindGlyph } from "../../components/backups/kinds";
+import { Button } from "../../components/Button";
 import { IconPrune, IconShieldOn, IconUnlock } from "../../components/glyphs";
 import { IconCheck } from "../../components/Sidebar";
 import { IconCloud, IconRestore } from "../../components/navGlyphs";
@@ -23,6 +25,7 @@ import {
   tamperTest,
   unlockDomain,
   type BackupItem,
+  type DamagedPlace,
   type DomainStatus,
 } from "../../lib/api";
 import { isErrorCode } from "../../lib/errorCode";
@@ -30,9 +33,11 @@ import { useT, type TranslationKey } from "../../lib/i18n";
 import { STALE_MS, useProgress, type ProgressState } from "../../lib/progress";
 import { useToast } from "../../lib/toast";
 import { useOwnLogin } from "../../lib/useOwnLogin";
+import { placeToRepair, useRepairs } from "../../lib/useRepairs";
 import { useTipBubble } from "../../lib/useTipBubble";
 import { CHECK_LABEL, canDrill, drilledText, sectionsOf, type Check, type Section } from "../overview/protectionChecks";
 import { TONE_DOT } from "../overview/ProtectionCard";
+import { RepairWindow } from "../overview/RepairWindow";
 import { Card } from "./shared";
 
 type T = ReturnType<typeof useT>["t"];
@@ -83,6 +88,9 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
   const [domains, setDomains] = useState<DomainStatus[]>([]);
   const [items, setItems] = useState<BackupItem[]>([]);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const repairs = useRepairs();
+  const readRepairs = repairs.reload;
+  const [repairing, setRepairing] = useState<DamagedPlace | null>(null);
 
   const resolveName: ResolveName = (key, params, count) => {
     let s = t(key as TranslationKey, count);
@@ -101,7 +109,8 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
         if (r.ok) setItems(r.items ?? []);
       })
       .catch(() => undefined);
-  }, []);
+    void readRepairs();
+  }, [readRepairs]);
   useEffect(reload, [reload]);
 
   // A run keeps sending events, if only a repeat of its last one, so a bar
@@ -110,7 +119,7 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
   // dead run sends nothing that would re-render the card.
   const [now, setNow] = useState(() => Date.now());
   const liveKeys = Object.keys(progressMap)
-    .filter((k) => /^(verify|prune|drill|drdrill):/.test(k) && progressMap[k].active && !progressMap[k].finished)
+    .filter((k) => /^(verify|repair|prune|drill|drdrill):/.test(k) && progressMap[k].active && !progressMap[k].finished)
     .sort()
     .join("|");
   useEffect(() => {
@@ -135,6 +144,7 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
   function runningOf(domain: string): { state: ProgressState; label: string } | null {
     const ops: [string, TranslationKey][] = [
       [`verify:${domain}`, "integrity.checking"],
+      [`repair:${domain}`, "integrity.repairing"],
       [`prune:${domain}`, "integrity.pruning"],
       [`drill:${domain}`, "verify.running"],
       [`drdrill:${domain}`, "overview.check.drillRunning"],
@@ -234,6 +244,7 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
         {sections.map((section) => {
           const live = runningOf(section.status.domain);
           const name = t(KIND_LABEL[section.kind]);
+          const damaged = placeToRepair(repairs, section.status.domain);
           return (
             <li key={section.kind} data-domain={section.status.domain} className="flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -248,6 +259,9 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
                     <CheckDot key={check.key} check={check} t={t} />
                   ))}
                 </span>
+                {damaged && (
+                  <Button label={t("repair.button")} labelKey="repair.button" tone="accent" onClick={() => setRepairing(damaged)} />
+                )}
                 <MoreMenu label={name} actions={actionsOf(section)} />
               </div>
               {live && (
@@ -262,6 +276,7 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
           );
         })}
       </Rows>
+      {repairing && <RepairWindow place={repairing} found={repairs} t={t} onClose={() => setRepairing(null)} />}
       {ownLogin.dialog}
     </Card>
   );

@@ -433,6 +433,9 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/checks/starttest/{id}", h.handleStartTest)
 	mux.HandleFunc("POST /api/unlock/{domain}", h.handleUnlock)
 	mux.HandleFunc("POST /api/prune/{domain}", h.handlePrune)
+	mux.HandleFunc("GET /api/repair", h.handleRepairs)
+	mux.HandleFunc("POST /api/repair/{domain}", h.handleStartRepair)
+	mux.HandleFunc("DELETE /api/repair/{domain}", h.handleStopRepair)
 	// What the prune above WOULD remove, without removing it. Read-only, so a
 	// GET: no CSRF token needed, and it answers while a backup is running.
 	mux.HandleFunc("GET /api/retention/preview/{domain}", h.handleRetentionPreview)

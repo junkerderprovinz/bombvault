@@ -3,7 +3,7 @@ import type { TranslationKey } from "./i18n";
 import { DOMAIN_LABEL } from "./sectionLabels";
 
 /** What holds a section, as a refusal names it. */
-export type BusyKind = "backup" | "copy" | "restore" | "prune" | "check" | "other";
+export type BusyKind = "backup" | "copy" | "restore" | "prune" | "check" | "repair" | "other";
 
 const BUSY_KEYS: Record<BusyKind, TranslationKey> = {
   backup: "busy.backup",
@@ -11,6 +11,7 @@ const BUSY_KEYS: Record<BusyKind, TranslationKey> = {
   restore: "busy.restore",
   prune: "busy.prune",
   check: "busy.check",
+  repair: "busy.repair",
   other: "busy.other",
 };
 

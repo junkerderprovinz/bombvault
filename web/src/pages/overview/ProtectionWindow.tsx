@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { AnomalyWindow } from "../../components/anomalies/AnomalyWindow";
@@ -7,13 +8,15 @@ import { Button } from "../../components/Button";
 import { ErrorExplanation } from "../../components/ErrorExplanation";
 import { useScheduleSentence } from "../../components/EffectiveScheduleLine";
 import { IconForward, IconPlay } from "../../components/glyphs";
-import type { BackupItem } from "../../lib/api";
+import type { BackupItem, DamagedPlace } from "../../lib/api";
 import { entryTarget, protection, waitingLabel, type Protection } from "../../lib/backupList";
 import { isErrorCode } from "../../lib/errorCode";
 import type { TranslationKey, useT } from "../../lib/i18n";
 import { formatTs, relativeTime } from "../../lib/reltime";
+import { placeToRepair, useRepairs } from "../../lib/useRepairs";
 import { TONE_DOT } from "./ProtectionCard";
 import { canDrill, drilledText, verdictOf, type CheckTone, type Section } from "./protectionChecks";
+import { RepairWindow } from "./RepairWindow";
 import type { TrialRestore } from "./useTrialRestore";
 
 type T = ReturnType<typeof useT>["t"];
@@ -87,7 +90,7 @@ function EntryRow({ item, t }: { item: BackupItem; t: T }) {
 /**
  * ProtectionWindow shows what stands behind a section's four dots: each check
  * with its age, what the last verifications found, the trial restore with its
- * button, and the section's entries.
+ * button, the repair of damaged backups, and the section's entries.
  */
 export function ProtectionWindow({
   section,
@@ -101,6 +104,9 @@ export function ProtectionWindow({
   onClose: () => void;
 }) {
   const { status, checks, tally } = section;
+  const repairs = useRepairs();
+  const damaged = placeToRepair(repairs, status.domain);
+  const [repairing, setRepairing] = useState<DamagedPlace | null>(null);
   const drilling = trial.running === status.domain;
   const refused = trial.refused[status.domain];
   const drillable = status.offsiteConfigured && canDrill(status.domain);
@@ -129,25 +135,37 @@ export function ProtectionWindow({
     },
   ];
 
+  if (repairing) return <RepairWindow place={repairing} found={repairs} t={t} onClose={onClose} />;
+
+  const actions = (damaged || drillable) && (
+    <>
+      {drillable && (
+        <Button
+          label={t(status.lastDrDrillAt > 0 ? "overview.drill.again" : "overview.drill.start")}
+          labelKey={status.lastDrDrillAt > 0 ? "overview.drill.again" : "overview.drill.start"}
+          glyph={<IconPlay />}
+          tone={damaged ? "neutral" : undefined}
+          onClick={() => trial.start(status.domain)}
+          disabled={drilling}
+          busy={drilling}
+          title={drilling ? t("overview.check.drillRunning") : undefined}
+          className="glim-btn-wrap pointer-coarse:[--btn-h:2.75rem]"
+        />
+      )}
+      {damaged && (
+        <Button
+          label={t("repair.button")}
+          labelKey="repair.button"
+          tone="accent"
+          onClick={() => setRepairing(damaged)}
+          className="pointer-coarse:[--btn-h:2.75rem]"
+        />
+      )}
+    </>
+  );
+
   return (
-    <AnomalyWindow
-      title={t(KIND_LABEL[section.kind])}
-      onClose={onClose}
-      actions={
-        drillable && (
-          <Button
-            label={t(status.lastDrDrillAt > 0 ? "overview.drill.again" : "overview.drill.start")}
-            labelKey={status.lastDrDrillAt > 0 ? "overview.drill.again" : "overview.drill.start"}
-            glyph={<IconPlay />}
-            onClick={() => trial.start(status.domain)}
-            disabled={drilling}
-            busy={drilling}
-            title={drilling ? t("overview.check.drillRunning") : undefined}
-            className="glim-btn-wrap pointer-coarse:[--btn-h:2.75rem]"
-          />
-        )
-      }
-    >
+    <AnomalyWindow title={t(KIND_LABEL[section.kind])} onClose={onClose} actions={actions}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-stone-textSub">{t("dashboard.protectionTitle")}</span>
         <Badge tone={VERDICT_BADGE[section.tone]}>{t(verdictOf(section))}</Badge>

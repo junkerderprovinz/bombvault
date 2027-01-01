@@ -9,6 +9,7 @@ const getStatus = vi.fn();
 let progressMap: ProgressMap = {};
 
 vi.mock("../../lib/api", () => ({
+  listRepairs: vi.fn().mockResolvedValue({ ok: true, repairs: [], damaged: [] }),
   unlockDomain: vi.fn(),
   checkDomain: vi.fn().mockResolvedValue({ ok: true }),
   pruneDomain: vi.fn().mockResolvedValue({ ok: true }),

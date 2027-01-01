@@ -43,7 +43,7 @@ export type LogDomain = "containers" | "vms" | "flash" | "config" | "files" | "z
  *  backup) has no filter chip but still carries a kind for search. "drill" is
  *  the local restore drill and "drdrill" the off-site DR check; rows recorded
  *  before the two were split stay "drill". */
-export type LogKind = "backup" | "restore" | "prune" | "verify" | "offsite" | "update" | "drill" | "drdrill" | "tamper" | "export" | "dbdump" | "";
+export type LogKind = "backup" | "restore" | "prune" | "verify" | "repair" | "offsite" | "update" | "drill" | "drdrill" | "tamper" | "export" | "dbdump" | "";
 
 export interface LogLine {
   /** Stable React key. */
@@ -164,7 +164,7 @@ type ParsedKey =
   | { scope: "item"; domain: "container" | "vm" | "files" | "zfs" | "flash" | "config"; name: string }
   | { scope: "batch"; domain: string }
   | { scope: "replica"; id: string }
-  | { scope: "offsite" | "prune" | "verify" | "drill" | "drdrill" | "tamper" | "export" | "import"; domain: string }
+  | { scope: "offsite" | "prune" | "verify" | "repair" | "drill" | "drdrill" | "tamper" | "export" | "import"; domain: string }
   | { scope: "check"; check: "probe" | "start"; domain: string; name: string };
 
 /**
@@ -185,6 +185,7 @@ function parseProgressKey(key: string): ParsedKey | null {
   if (key.startsWith("offsite:")) return { scope: "offsite", domain: key.slice("offsite:".length) };
   if (key.startsWith("prune:")) return { scope: "prune", domain: key.slice("prune:".length) };
   if (key.startsWith("verify:")) return { scope: "verify", domain: key.slice("verify:".length) };
+  if (key.startsWith("repair:")) return { scope: "repair", domain: key.slice("repair:".length) };
   if (key.startsWith("drill:")) return { scope: "drill", domain: key.slice("drill:".length) };
   if (key.startsWith("drdrill:")) return { scope: "drdrill", domain: key.slice("drdrill:".length) };
   if (key.startsWith("tamper:")) return { scope: "tamper", domain: key.slice("tamper:".length) };
@@ -266,9 +267,10 @@ export function countProgressText(resolveName: ResolveName, state: ProgressState
 
 /** Live-line text per domain-scoped operation. The export line takes no
  *  {domain}: the flash ZIP export is flash-only, so its text names flash. */
-const DOMAIN_OP_RUNNING_KEYS: Record<"prune" | "verify" | "drill" | "drdrill" | "tamper" | "export" | "import", string> = {
+const DOMAIN_OP_RUNNING_KEYS: Record<"prune" | "verify" | "repair" | "drill" | "drdrill" | "tamper" | "export" | "import", string> = {
   prune: "activityLog.linePruneRunning",
   verify: "activityLog.lineVerifyRunning",
+  repair: "activityLog.lineRepairRunning",
   drill: "activityLog.lineDrillRunning",
   drdrill: "activityLog.lineDRDrillRunning",
   tamper: "activityLog.lineTamperRunning",
@@ -418,7 +420,7 @@ function buildLiveLines(
       continue;
     }
 
-    // prune, verify, drill, drdrill, tamper and export: domain-wide
+    // prune, verify, repair, drill, drdrill, tamper and export: domain-wide
     // operations that record a Run row on the domain target the same way.
     const domain = normalizeDomain(parsed.domain);
     const domainText = domainLabel(resolveName, domain);
@@ -475,6 +477,14 @@ function finishedLineText(resolveName: ResolveName, run: Run, domain: LogDomain,
       ? { status: "success", text: resolveName("activityLog.lineVerifySuccess", { domain: domainText }) }
       : run.status === "failed"
         ? { status: "failed", text: resolveName("activityLog.lineVerifyFailed", { domain: domainText, error: reasonText(run.error, resolveName) }) }
+        : { status: "info", text: resolveName("activityLog.lineOther", { name: domainText, kind: run.kind, status: run.status }) };
+  }
+
+  if (run.kind === "repair") {
+    return run.status === "success"
+      ? { status: "success", text: resolveName("activityLog.lineRepairSuccess", { domain: domainText, duration }) }
+      : run.status === "failed"
+        ? { status: "failed", text: resolveName("activityLog.lineRepairFailed", { domain: domainText, error: reasonText(run.error, resolveName) }) }
         : { status: "info", text: resolveName("activityLog.lineOther", { name: domainText, kind: run.kind, status: run.status }) };
   }
 
@@ -669,6 +679,7 @@ function asLogKind(kind: string): LogKind {
     kind === "restore" ||
     kind === "prune" ||
     kind === "verify" ||
+    kind === "repair" ||
     kind === "update" ||
     kind === "offsite" ||
     kind === "drill" ||
@@ -685,7 +696,7 @@ function asLogKind(kind: string): LogKind {
  *  domainRunTargetID): their targetId is the domain literal or the flash or
  *  config singleton id, never an item id. */
 function isDomainOpKind(kind: string): boolean {
-  return kind === "prune" || kind === "verify" || kind === "offsite" || kind === "pull" || kind === "drill" || kind === "drdrill" || kind === "tamper" || kind === "export";
+  return kind === "prune" || kind === "verify" || kind === "repair" || kind === "offsite" || kind === "pull" || kind === "drill" || kind === "drdrill" || kind === "tamper" || kind === "export";
 }
 
 /** The suffixes that name what started a run from outside the web interface. */
@@ -889,7 +900,7 @@ export type LogFilterDomain = "all" | "containers" | "vms" | "flash" | "config" 
  *  leaves out "update". "drill" and "drdrill" are separate values (local
  *  subset check and off-site DR restore check); DR rows recorded before the
  *  split say "drill" and keep matching the drill filter. */
-export type LogFilterKind = "all" | "backup" | "restore" | "dbdump" | "prune" | "verify" | "offsite" | "drill" | "drdrill" | "tamper" | "export";
+export type LogFilterKind = "all" | "backup" | "restore" | "dbdump" | "prune" | "verify" | "repair" | "offsite" | "drill" | "drdrill" | "tamper" | "export";
 
 /** The filter bar's options as value and translation-key pairs. The activity
  *  log's bar and the error panel's both read them from here, so a new kind
@@ -912,6 +923,7 @@ export const LOG_FILTER_KINDS: { value: LogFilterKind; key: string }[] = [
   { value: "dbdump", key: "run.kindDbDump" },
   { value: "prune", key: "activityLog.typePrune" },
   { value: "verify", key: "activityLog.typeVerify" },
+  { value: "repair", key: "run.kindRepair" },
   { value: "offsite", key: "activityLog.typeOffsite" },
   // drill and tamper reuse the job labels, drdrill the Run History kind label.
   { value: "drill", key: "activityLog.jobDrill" },

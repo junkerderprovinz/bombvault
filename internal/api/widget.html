@@ -214,6 +214,9 @@
       case "verify":
         return ok ? "Verify passed: " + dom :
           failed ? "Verify failed (" + dom + "): " + r.error : other(dom, r);
+      case "repair":
+        return ok ? "Repair step done: " + dom + " (" + dur + ")" :
+          failed ? "Repair failed (" + dom + "): " + r.error : other(dom, r);
       case "offsite":
         return ok ? "Off-site replication done: " + dom + " (" + dur + ")" :
           failed ? "Off-site replication failed (" + dom + "): " + r.error : other(dom, r);
