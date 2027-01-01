@@ -63,6 +63,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/selfrestore"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 	"github.com/junkerderprovinz/bombvault/internal/template"
+	"github.com/junkerderprovinz/bombvault/internal/trust"
 	"github.com/junkerderprovinz/bombvault/internal/virshcli"
 	"github.com/junkerderprovinz/bombvault/internal/zfs"
 	"github.com/junkerderprovinz/parleyport/kit/relay"
@@ -20048,7 +20049,7 @@ func (s *Service) rcloneConfPath() string { return filepath.Join(s.cfg.DataDir, 
 // remotes runs rclone against this instance's own config file.
 func (s *Service) remotes() *remotes.Rclone {
 	s.rcloneOnce.Do(func() {
-		s.rclone = &remotes.Rclone{Bin: s.cfg.RcloneBinary, Config: s.rcloneConfPath(), Env: []string{lockbox.RcloneEnv(s.cfg.AppKey)}}
+		s.rclone = &remotes.Rclone{Bin: s.cfg.RcloneBinary, Config: s.rcloneConfPath(), Env: []string{lockbox.RcloneEnv(s.cfg.AppKey)}, CertDir: trust.Dir(s.cfg.DataDir)}
 	})
 	return s.rclone
 }

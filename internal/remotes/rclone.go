@@ -41,6 +41,8 @@ type Rclone struct {
 	// Env is what rclone needs besides Config, such as the password of an
 	// encrypted one.
 	Env []string
+	// CertDir is the folder of certificates to trust beside the system's.
+	CertDir string
 
 	mu       sync.Mutex
 	backends map[string]Backend
@@ -56,7 +58,7 @@ type Draft struct {
 	Stored   map[string]string
 	// Learned is what rclone wrote into the remote while it reached it: a
 	// refreshed token, the session a sign-in opened, or what its own setup
-	// found.
+	// found. The path FindPath added to the address is kept with it.
 	Learned map[string]string
 	// Asks says that whoever sent the draft can be asked for a typed answer
 	// while it is set up, and Paused where its setup waits for one.
@@ -105,7 +107,7 @@ var hints = []struct {
 }{
 	{"unable to authenticate", "the server did not accept BombVault's SSH key. Add the public key the form shows to the authorized keys of this user on the server, then test again", true},
 	{"Non-anonymous sessions must use encryption", "the server only takes encrypted logins. Set Encryption to Explicit TLS, or to Implicit TLS for a server that expects FTPS on port 990", true},
-	{"the remote url looks incorrect", "this is not the address Nextcloud keeps files under. Use https://cloud.example.com/remote.php/dav/files/USER/ with your Nextcloud user name in place of USER", false},
+	{"the remote url looks incorrect", "BombVault found no Nextcloud files under this address. Enter the server address alone, such as https://cloud.example.com. If Nextcloud runs in a folder of that server, enter https://cloud.example.com/FOLDER/remote.php/dav/files/USER/ with your own folder and user name", false},
 	{"AuthorizationHeaderMalformed", "the server signs for another region than the form names, and an empty region means us-east-1. Fill in the region the server is set up with: for Garage it is s3_region in garage.toml, garage unless it was changed", true},
 }
 
@@ -366,27 +368,26 @@ func (r *Rclone) target(ctx context.Context, remote string, d *Draft) (env []str
 // is not what seed gave it, so the next call starts from there.
 func (d *Draft) learn(conf string, seed map[string]string) {
 	for k, v := range sectionValues(conf, DraftName) {
-		if k == "type" || v == seed[k] {
-			continue
+		if k != "type" && v != seed[k] {
+			d.keep(k, v)
 		}
-		if d.Learned == nil {
-			d.Learned = map[string]string{}
-		}
-		d.Learned[k] = v
-		d.Settings[k] = v
 	}
+}
+
+// keep puts a setting into the draft and remembers it.
+func (d *Draft) keep(name, value string) {
+	if d.Learned == nil {
+		d.Learned = map[string]string{}
+	}
+	d.Learned[name] = value
+	d.Settings[name] = value
 }
 
 // forget drops a setting from the draft and from what is remembered of it.
 func (d *Draft) forget(name string) {
-	if d.Settings[name] == "" {
-		return
+	if d.Settings[name] != "" {
+		d.keep(name, "")
 	}
-	d.Settings[name] = ""
-	if d.Learned == nil {
-		d.Learned = map[string]string{}
-	}
-	d.Learned[name] = ""
 }
 
 func readFile(path string) string {

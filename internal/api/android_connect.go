@@ -85,6 +85,7 @@ func (s *Service) connectRemote(ctx context.Context, req connectRequest) (connec
 	if d.Backend == "webdav" && d.Settings["vendor"] == "" && d.Stored["vendor"] == "" {
 		d.Settings["vendor"] = "other"
 	}
+	s.remotes().FindPath(ctx, &d)
 	defer func() { s.drafts.keep(key, d) }()
 	question, err := s.remotes().Setup(ctx, &d, answers)
 	if question == nil && err == nil && d.Backend == "kdrive" && d.Settings["drive_id"] == "" && d.Stored["drive_id"] == "" {
@@ -154,18 +155,20 @@ func pickKDrive(ctx context.Context, d *remotes.Draft) *remotes.Question {
 	return nil
 }
 
-// filesAddress completes the address of a cloud, as people have it in their
-// browser, to the one its files are under.
+// filesAddress completes the address of a cloud that runs in a folder of its
+// server, as people have it in their browser, to the one its files are under.
+// For a server alone FindPath does that.
 func filesAddress(p remotes.Provider, typed, user string) string {
 	addr := strings.TrimSpace(typed)
 	if !strings.Contains(addr, "://") {
 		addr = "https://" + addr
 	}
-	at := strings.Index(p.URLHint, "/remote.php/")
-	if at < 0 || strings.Contains(addr, "/remote.php/") {
+	at, err := url.Parse(addr)
+	vendor := p.Preset["vendor"]
+	if vendor == "" || err != nil || strings.Trim(at.Path, "/") == "" || strings.Contains(addr, "/remote.php/") {
 		return addr
 	}
-	return strings.TrimRight(addr, "/") + strings.Replace(p.URLHint[at:], "USER", url.PathEscape(strings.TrimSpace(user)), 1)
+	return strings.TrimRight(addr, "/") + "/" + remotes.DAVPaths(vendor, user)[0]
 }
 
 // POST /api/android/connect

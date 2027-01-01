@@ -45,6 +45,7 @@ For anything else, **Own rclone configuration** takes remotes pasted from an `rc
 | **S3 addresses** | Paste an address with the bucket on it and BombVault splits it. IDrive e2 needs the endpoint from its dashboard. |
 | **Google Drive, OneDrive** | Pruned data skips the trash, where it would use up your quota. A Google shared drive goes under **More settings**. |
 | **SMB** | If the server does not list its shares, type the name into **Share**. |
+| **WebDAV, Nextcloud, ownCloud, OpenCloud** | The server address is enough, such as `https://cloud.example.com`. BombVault finds the WebDAV path itself. If the cloud runs in a folder of the server, enter the full WebDAV address. For Nextcloud that is `https://example.com/cloud/remote.php/dav/files/USER/` with your user name at the end. |
 | **FTP** | Choose the **Encryption** the server offers. |
 | **NFS** | Mount it on the host and add it as **Local folder**. |
 | **Own certificate** | Put the PEM file into `/config/certs` (`appdata/bombvault/certs` on Unraid). No restart needed. |

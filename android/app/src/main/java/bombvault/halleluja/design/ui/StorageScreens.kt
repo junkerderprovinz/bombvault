@@ -465,7 +465,7 @@ private fun SlotField(slot: Slot, state: TextFieldState, bucket: Boolean, provid
         Slot.Url -> if (bucket) {
             Field(stringResource(R.string.ui_f_endpoint), state, provider?.place ?: "s3.example.org", KeyboardType.Uri)
         } else {
-            Field(stringResource(R.string.ui_f_url), state, "https://nas.example.org/dav", KeyboardType.Uri)
+            Field(stringResource(R.string.ui_f_url), state, "https://nas.example.org", KeyboardType.Uri)
         }
         Slot.Share -> if (bucket) Field(stringResource(R.string.ui_f_bucket), state, "my-bucket") else Field(stringResource(R.string.ui_f_share), state, "backup")
         Slot.Dir -> Field(stringResource(R.string.ui_card_folder), state, "/backup")
