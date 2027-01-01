@@ -74,7 +74,7 @@ func (b *repairBench) files(dir string) []string {
 
 func (b *repairBench) damage(p string) string {
 	b.t.Helper()
-	raw, err := os.ReadFile(p)
+	raw, err := os.ReadFile(p) //nolint:gosec // G304: a pack of this test's repository
 	if err != nil {
 		b.t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func (b *repairBench) damage(p string) string {
 		b.t.Fatal(err)
 	}
 	copy(raw[len(raw)/3:], "damaged")
-	if err := os.WriteFile(p, raw, 0o600); err != nil {
+	if err := os.WriteFile(p, raw, 0o600); err != nil { //nolint:gosec // G703: as above
 		b.t.Fatal(err)
 	}
 	return filepath.Base(p)

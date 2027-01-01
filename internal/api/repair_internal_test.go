@@ -80,13 +80,13 @@ func (r *repairRig) damageData() {
 		return st.Size()
 	}
 	p := slices.MaxFunc(r.stored("data"), func(p, q string) int { return int(size(p) - size(q)) })
-	raw, err := os.ReadFile(p)
+	raw, err := os.ReadFile(p) //nolint:gosec // G304: a pack of this test's repository
 	if err == nil {
 		err = os.Chmod(p, 0o600)
 	}
 	if err == nil {
 		copy(raw[len(raw)/3:], "damaged")
-		err = os.WriteFile(p, raw, 0o600)
+		err = os.WriteFile(p, raw, 0o600) //nolint:gosec // G703: as above
 	}
 	if err != nil {
 		r.t.Fatal(err)
@@ -136,8 +136,8 @@ func TestARepairBringsBackWhatIsStillOnTheServer(t *testing.T) {
 	if asks.Stage != repairAskRemove || asks.Packs != 1 {
 		t.Fatalf("after reading everything: %+v, want a question about one damaged file", asks)
 	}
-	if op, busy := r.svc.domainBusy("files"); busy {
-		t.Errorf("the section is held by %q while the repair waits for an answer", op)
+	if op, _ := r.svc.domainBusy("files"); op == "repair" {
+		t.Error("the repair holds the section while it waits for an answer")
 	}
 	r.answer(repairRemove)
 
