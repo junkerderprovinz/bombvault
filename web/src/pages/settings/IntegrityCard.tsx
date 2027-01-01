@@ -248,7 +248,7 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
           return (
             <li key={section.kind} data-domain={section.status.domain} className="flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="flex min-w-0 flex-1 items-center gap-2.5 text-sm font-semibold text-stone-text">
+                <span className="flex min-w-max flex-1 items-center gap-2.5 text-sm font-semibold text-stone-text">
                   <span aria-hidden="true" className="inline-flex text-accentGlyph [&_svg]:h-4 [&_svg]:w-4">
                     <KindGlyph kind={section.kind} />
                   </span>
@@ -259,10 +259,12 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
                     <CheckDot key={check.key} check={check} t={t} />
                   ))}
                 </span>
-                {damaged && (
-                  <Button label={t("repair.button")} labelKey="repair.button" tone="accent" onClick={() => setRepairing(damaged)} />
-                )}
-                <MoreMenu label={name} actions={actionsOf(section)} />
+                <span className="ms-auto flex gap-2">
+                  {damaged && (
+                    <Button label={t("repair.button")} labelKey="repair.button" tone="accent" onClick={() => setRepairing(damaged)} />
+                  )}
+                  <MoreMenu label={name} actions={actionsOf(section)} />
+                </span>
               </div>
               {live && (
                 <ProgressBar
