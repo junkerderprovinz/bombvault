@@ -122,7 +122,6 @@ func TestAnAddressStaysAsTypedWhereNoPathIsMissing(t *testing.T) {
 	socket.Settings["unix_socket"] = "/run/dav.sock"
 	for name, d := range map[string]*Draft{
 		"a path":          davDraft(server+"/cloud", "nextcloud"),
-		"no scheme":       davDraft("cloud.example.com", "other"),
 		"no address":      davDraft("", "other"),
 		"a SharePoint":    davDraft(server, "sharepoint"),
 		"a socket":        socket,
@@ -144,6 +143,40 @@ func TestAServerThatAnswersAtItsAddressKeepsIt(t *testing.T) {
 		_, server := serveDAV(t, map[string]int{"/": status, "/webdav/": 207})
 		if got := findPath(davDraft(server+"/", "other")); got != server+"/" {
 			t.Errorf("status %d: url = %q", status, got)
+		}
+	}
+}
+
+func TestARefusedLoginDoesNotHideThePath(t *testing.T) {
+	// Nextcloud answers every page with 401 once the login is wrong.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _, sent := r.BasicAuth()
+		if sent || strings.HasPrefix(r.URL.Path, "/remote.php/") {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		w.WriteHeader(http.StatusMethodNotAllowed)
+	}))
+	defer srv.Close()
+
+	if got := findPath(davDraft(srv.URL, "nextcloud")); got != srv.URL+"/remote.php/dav/files/anna/" {
+		t.Errorf("url = %q, want the path, so the test names the login", got)
+	}
+}
+
+func TestAnAddressWithoutASchemeIsTakenAsHTTPS(t *testing.T) {
+	srv := httptest.NewTLSServer(&davServer{statuses: map[string]int{"/webdav/": 207}})
+	defer srv.Close()
+	r := &Rclone{CertDir: trusting(t, srv)}
+	host := strings.TrimPrefix(srv.URL, "https://")
+	for typed, want := range map[string]string{
+		" " + host + " ": srv.URL + "/webdav/",
+		host + "/cloud":  srv.URL + "/cloud",
+	} {
+		d := davDraft(typed, "other")
+		r.FindPath(context.Background(), d)
+		if got := d.Settings["url"]; got != want || d.Learned["url"] != want {
+			t.Errorf("%q = %q, remembered as %q, want %q", typed, got, d.Learned["url"], want)
 		}
 	}
 }
