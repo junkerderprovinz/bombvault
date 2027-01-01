@@ -111,7 +111,7 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 }
 
 dependencies {
-    implementation("com.github.junkerderprovinz:glimstone:v5.5.2")
+    implementation("com.github.junkerderprovinz:glimstone:v5.5.3")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
