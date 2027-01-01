@@ -247,7 +247,7 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
           const damaged = placeToRepair(repairs, section.status.domain);
           return (
             <li key={section.kind} data-domain={section.status.domain} className="flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-2 md:gap-x-4">
                 <span className="flex min-w-max flex-1 items-center gap-2.5 text-sm font-semibold text-stone-text">
                   <span aria-hidden="true" className="inline-flex text-accentGlyph [&_svg]:h-4 [&_svg]:w-4">
                     <KindGlyph kind={section.kind} />
