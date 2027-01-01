@@ -45,6 +45,7 @@ class Pairing(
     private val context: Context,
     private val servers: Servers,
     private val servedEveryMs: Long = SERVED_EVERY_MS,
+    private val askAgainMs: Long = ASK_AGAIN_MS,
     private val onChange: () -> Unit,
 ) {
     private val prefs = context.getSharedPreferences("group", Context.MODE_PRIVATE)
@@ -409,47 +410,50 @@ class Pairing(
     fun trustKey(member: String, key: ByteArray) = servers.pinMemberKey(member, key, replace = true)
 
     /**
-     * Asks each instance that turned up which id it goes by and where its
-     * pages are, and puts it in the list. One that keeps the phone waiting
-     * is asked again a little later.
+     * Takes each instance that turned up into the list. One that keeps the
+     * phone waiting, or whose answer got lost, is asked again a little later.
      */
     private fun adoptMembers() {
         val r = relay ?: return
         for (s in r.siblings) {
             if (!asked.add(s.id)) continue
             scope.launch {
-                val hello = try {
-                    r.call(s.id, "GET", HELLO)
-                } catch (_: Exception) {
-                    asked.remove(s.id)
-                    return@launch
-                }
-                // A phone that left the group meanwhile takes no answer of it.
+                if (adopt(r, s)) return@launch
+                delay(askAgainMs)
+                // A phone that left the group meanwhile asks nobody of it.
                 if (r !== relay) return@launch
-                note(s.id, hello)
-                if (hello.status != 200) {
-                    delay(ASK_AGAIN_MS)
-                    asked.remove(s.id)
-                    if (r === relay) adoptMembers()
-                    return@launch
-                }
-                val o = runCatching { JSONObject(String(hello.body)) }.getOrNull()
-                val member = o?.optString("instanceId").orEmpty()
-                if (member.isEmpty()) return@launch
-                // The key is pinned on first contact, before anybody could
-                // take the member's place.
-                if (runCatching { memberKey(r, member, s.id) }.getOrNull() == null) asked.remove(s.id)
-                if (r !== relay || relayId(member) != s.id) return@launch
-                relayIds[member] = s.id
-                val url = o?.optString("directUrl").orEmpty()
-                servers.adopt(member, s.name, if (url.isEmpty()) "" else url.trimEnd('/') + "/", nowSeconds())
-                onChange()
-                noteServed(r, s.id, o?.optString("servedRelay").orEmpty())
-                follow(r, member, s.id)
-                readRoster(r)
+                asked.remove(s.id)
+                adoptMembers()
             }
         }
         readRoster(r)
+    }
+
+    /**
+     * Asks [s] which id it goes by and where its pages are, and puts it in the
+     * list. It returns false when [s] is worth asking again.
+     */
+    private suspend fun adopt(r: Relay, s: Sibling): Boolean {
+        val hello = runCatching { r.call(s.id, "GET", HELLO) }.getOrNull() ?: return false
+        // A phone that left the group meanwhile takes no answer of it.
+        if (r !== relay) return true
+        note(s.id, hello)
+        if (hello.status != 200) return false
+        val o = runCatching { JSONObject(String(hello.body)) }.getOrNull()
+        val member = o?.optString("instanceId").orEmpty()
+        if (member.isEmpty()) return true
+        // The key is pinned on first contact, before anybody could take the
+        // member's place.
+        runCatching { memberKey(r, member, s.id) }.getOrNull() ?: return false
+        if (r !== relay || relayId(member) != s.id) return true
+        relayIds[member] = s.id
+        val url = o?.optString("directUrl").orEmpty()
+        servers.adopt(member, s.name, if (url.isEmpty()) "" else url.trimEnd('/') + "/", nowSeconds())
+        onChange()
+        noteServed(r, s.id, o?.optString("servedRelay").orEmpty())
+        follow(r, member, s.id)
+        readRoster(r)
+        return true
     }
 
     /**

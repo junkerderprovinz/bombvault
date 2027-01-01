@@ -76,6 +76,12 @@ class PairingTest {
     }
 
     @Test
+    fun anInstanceWhoseHelloGotLostIsAskedAgain() = takenInAfterLosing(HELLO)
+
+    @Test
+    fun anInstanceWhoseKeyGotLostIsAskedAgain() = takenInAfterLosing(KEY)
+
+    @Test
     fun thePinnedMemberMovesItsOwnAddress() {
         servers.adopt(nas.member, "NAS", "https://nas.local/", 0)
         servers.pinMemberKey(nas.member, nas.key)
@@ -196,6 +202,24 @@ class PairingTest {
             fake.serve(keys, nas, forMs = 1_000) { path -> if (path == HELLO) hello(nas.member, "https://nas.lan/") else null }
             assertEquals("close", served.next())
         }
+    }
+
+    private fun takenInAfterLosing(lost: String) {
+        pairing.stop()
+        pairing = Pairing(context, servers, askAgainMs = 200) {}
+        connect()
+        fake.announce(keys, nas)
+        var answered = false
+        val once = { path: String -> path == lost && !answered.also { answered = true } }
+        fake.serve(keys, nas, lose = once) { path ->
+            when (path) {
+                HELLO -> hello(nas.member, "https://nas.lan/")
+                KEY -> keyOf(nas)
+                else -> null
+            }
+        }
+
+        assertEquals("https://nas.lan/", servers.forMember(nas.member)?.url)
     }
 
     private fun connect() {

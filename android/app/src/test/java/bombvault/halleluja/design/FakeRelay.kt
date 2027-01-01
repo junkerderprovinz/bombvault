@@ -81,9 +81,10 @@ class FakeRelay(private val readTimeoutMs: Int = 5_000) : AutoCloseable {
     /**
      * Answers the phone's calls to [instance] until it goes quiet or [forMs]
      * passed, each with the body [answer] gives for its path, signed with the
-     * instance's key. A call [answer] has nothing for stays unanswered.
+     * instance's key. A call [answer] has nothing for stays unanswered, and
+     * one to a path [lose] names gets the relay's word that nobody answered.
      */
-    fun serve(keys: GroupKeys, instance: GroupInstance, forMs: Long = Long.MAX_VALUE, answer: (String) -> String?) {
+    fun serve(keys: GroupKeys, instance: GroupInstance, forMs: Long = Long.MAX_VALUE, lose: (String) -> Boolean = { false }, answer: (String) -> String?) {
         val until = System.currentTimeMillis() + forMs.coerceAtMost(Long.MAX_VALUE / 2)
         while (System.currentTimeMillis() < until) {
             val f = try {
@@ -100,6 +101,10 @@ class FakeRelay(private val readTimeoutMs: Int = 5_000) : AutoCloseable {
             if (target != instance.id) continue
             val sealed = Base64.getDecoder().decode(d.getString("sealed"))
             val call = JSONObject(String(Relay.open(keys.frameKey, "proxy-request\u0000$rid\u0000$target", sealed)!!))
+            if (lose(call.getString("path"))) {
+                send("proxy-response", JSONObject().put("requestId", rid).put("error", "timeout"))
+                continue
+            }
             val body = answer(call.getString("path"))?.toByteArray() ?: continue
             val sig = Proof.sign(instance.seed, MemberKey.message(MemberKey.RESULT, 200, rid.toByteArray(), target.toByteArray(), MemberKey.sha256(sealed), body))
             val b64 = Base64.getEncoder()
