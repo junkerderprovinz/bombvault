@@ -267,6 +267,7 @@ func (s *Service) editRemoteConnection(ctx context.Context, d store.OffsiteTarge
 	if err != nil {
 		return store.OffsiteTarget{}, err
 	}
+	s.remotes().FindPath(ctx, &remotes.Draft{Backend: draft.Backend, Settings: draft.Settings, Stored: stored})
 	options, err := s.layOver(ctx, stored, draft)
 	if err != nil {
 		return store.OffsiteTarget{}, err

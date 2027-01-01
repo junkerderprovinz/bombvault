@@ -291,13 +291,14 @@ type DraftCheck struct {
 
 // wizardDraft is the draft of a wizard's fields with what its earlier calls
 // learned, and the name that is kept under.
-func (s *Service) wizardDraft(p remotes.Provider, settings map[string]string) (remotes.Draft, string, error) {
+func (s *Service) wizardDraft(ctx context.Context, p remotes.Provider, settings map[string]string) (remotes.Draft, string, error) {
 	d, err := s.draftFor(p, settings)
 	if err != nil {
 		return remotes.Draft{}, "", err
 	}
 	key := draftKey(p.ID, "", settings)
 	s.drafts.recall(key, &d)
+	s.remotes().FindPath(ctx, &d)
 	return d, key, nil
 }
 
@@ -363,7 +364,7 @@ func (s *Service) CheckDraft(ctx context.Context, req draftRequest) (DraftCheck,
 		}
 		return DraftCheck{Reachable: true}, nil
 	}
-	d, key, err := s.wizardDraft(p, req.Settings)
+	d, key, err := s.wizardDraft(ctx, p, req.Settings)
 	if err != nil {
 		return DraftCheck{}, err
 	}
@@ -471,7 +472,7 @@ func (s *Service) walkDraft(ctx context.Context, p remotes.Provider, req draftRe
 	if req.Destination != "" && p.Route == remotes.RouteRclone {
 		d, key, saved, err = s.savedDraft(ctx, p, req)
 	} else {
-		d, key, err = s.wizardDraft(p, req.Settings)
+		d, key, err = s.wizardDraft(ctx, p, req.Settings)
 	}
 	if err != nil {
 		return remotes.Draft{}, "", "", err
@@ -504,6 +505,7 @@ func (s *Service) savedDraft(ctx context.Context, p remotes.Provider, req draftR
 	if err != nil {
 		return remotes.Draft{}, "", "", err
 	}
+	s.remotes().FindPath(ctx, &remotes.Draft{Backend: form.Backend, Settings: form.Settings, Stored: stored})
 	options, err := s.layOver(ctx, stored, form)
 	if err != nil {
 		return remotes.Draft{}, "", "", err
@@ -750,7 +752,7 @@ func (s *Service) SaveNewDestination(ctx context.Context, req draftRequest) (sto
 		if atShares(p, dir) {
 			return store.OffsiteTarget{}, errPickShare
 		}
-		draft, _, err := s.wizardDraft(p, req.Settings)
+		draft, _, err := s.wizardDraft(ctx, p, req.Settings)
 		if err != nil {
 			return store.OffsiteTarget{}, err
 		}

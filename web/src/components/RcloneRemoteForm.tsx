@@ -111,7 +111,13 @@ export function RcloneRemoteForm({
         ) : (
           <>
             <SettingRow label={t("rcloneRemote.url")} htmlFor={`${fid}-url`}>
-              <input id={`${fid}-url`} className={text} value={url} onChange={(e) => setUrl(e.target.value)} />
+              <input
+                id={`${fid}-url`}
+                className={text}
+                value={url}
+                placeholder="https://cloud.example.com"
+                onChange={(e) => setUrl(e.target.value)}
+              />
             </SettingRow>
             <SettingRow label={t("rcloneRemote.vendor")} htmlFor={`${fid}-vendor`}>
               <SelectField

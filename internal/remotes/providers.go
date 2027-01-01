@@ -45,8 +45,7 @@ type Provider struct {
 	// which beats a mark of the wrong service.
 	Mark string `json:"mark,omitempty"`
 
-	// URLHint is the shape of the address where it is not the one people have
-	// in their browser.
+	// URLHint is the shape of the address.
 	URLHint string `json:"urlHint,omitempty"`
 
 	Auth AuthStyle `json:"auth,omitempty"`
@@ -155,9 +154,9 @@ func cloud(id, name, backend, mark string, auth AuthStyle) Provider {
 	return Provider{ID: id, Name: name, Backend: backend, Group: GroupCloud, Route: RouteRclone, Mark: mark, Auth: auth}
 }
 
-func webdavCloud(id, name, vendor, mark, hint string) Provider {
+func webdavCloud(id, name, vendor, mark string) Provider {
 	return Provider{ID: id, Name: name, Backend: "webdav", Group: GroupCloud, Route: RouteRclone,
-		Preset: map[string]string{"vendor": vendor}, Mark: mark, URLHint: hint, Auth: AuthAppPassword, SelfHosted: true}
+		Preset: map[string]string{"vendor": vendor}, Mark: mark, URLHint: "https://cloud.example.com", Auth: AuthAppPassword, SelfHosted: true}
 }
 
 // sftpOwnKey are the sftp options that would sign in with something other
@@ -219,7 +218,7 @@ var providers = []Provider{
 	{ID: "smb", Name: "SMB share", Backend: "smb", Group: GroupServer, Route: RouteRclone, Mark: "IconFolder", Auth: AuthLogin,
 		Shares: true},
 	{ID: "webdav", Name: "WebDAV", Backend: "webdav", Group: GroupServer, Route: RouteRclone, Mark: "IconLink",
-		Auth: AuthAppPassword, URLHint: "https://server.example.com/dav/"},
+		Auth: AuthAppPassword, URLHint: "https://server.example.com"},
 	{ID: "ftp", Name: "FTP", Backend: "ftp", Group: GroupServer, Route: RouteRclone, Mark: "IconTransfer", Auth: AuthLogin},
 	{ID: "hdfs", Name: "HDFS", Backend: "hdfs", Group: GroupServer, Route: RouteRclone, Mark: "IconHadoop"},
 	{ID: "path", Name: "Mounted path", Group: GroupServer, Route: RoutePath, Mark: "IconDrive"},
@@ -259,11 +258,11 @@ var providers = []Provider{
 	cloud("filelu", "FileLu", "filelu", "filelu", AuthAPIKey),
 	cloud("drime", "Drime", "drime", "drime", AuthAPIKey),
 	cloud("shade", "Shade", "shade", "shade", AuthAPIKey),
-	webdavCloud("nextcloud", "Nextcloud", "nextcloud", "IconNextcloud", "https://cloud.example.com/remote.php/dav/files/USER/"),
-	webdavCloud("owncloud", "ownCloud", "owncloud", "IconOwncloud", "https://cloud.example.com/remote.php/webdav/"),
+	webdavCloud("nextcloud", "Nextcloud", "nextcloud", "IconNextcloud"),
+	webdavCloud("owncloud", "ownCloud", "owncloud", "IconOwncloud"),
 	// OpenCloud forked ownCloud Infinite Scale, whose dialect is not that of
 	// the older PHP ownCloud.
-	webdavCloud("opencloud", "OpenCloud", "infinitescale", "IconOpencloud", "https://cloud.example.com/remote.php/webdav"),
+	webdavCloud("opencloud", "OpenCloud", "infinitescale", "IconOpencloud"),
 	{ID: "seafile", Name: "Seafile", Backend: "seafile", Group: GroupCloud, Route: RouteRclone, Mark: "IconSeafile",
 		Auth: AuthAppPassword, SelfHosted: true, URLHint: "https://seafile.example.com/"},
 }

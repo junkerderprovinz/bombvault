@@ -60,12 +60,12 @@ func TestAStorageThatDoesNotAnswerIsNotKept(t *testing.T) {
 	}
 }
 
-func TestACloudAddressIsCompletedToWhereItsFilesAre(t *testing.T) {
+func TestTheAddressOfACloudInAFolderIsCompletedToWhereItsFilesAre(t *testing.T) {
 	for _, c := range []struct{ provider, typed, want string }{
-		{"nextcloud", "cloud.example.com", "https://cloud.example.com/remote.php/dav/files/anna%20b/"},
+		{"nextcloud", "cloud.example.com", "https://cloud.example.com"},
 		{"nextcloud", "https://example.com/cloud/", "https://example.com/cloud/remote.php/dav/files/anna%20b/"},
 		{"nextcloud", "https://cloud.example.com/remote.php/dav/files/x/", "https://cloud.example.com/remote.php/dav/files/x/"},
-		{"owncloud", "http://nas:8080", "http://nas:8080/remote.php/webdav/"},
+		{"owncloud", "http://nas:8080/oc", "http://nas:8080/oc/remote.php/webdav/"},
 		{"seafile", "seafile.example.com", "https://seafile.example.com"},
 		{"webdav", "https://nas.example.org/dav", "https://nas.example.org/dav"},
 	} {

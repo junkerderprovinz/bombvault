@@ -57,6 +57,8 @@ type rcloneRemote struct {
 	// "sharepoint", "other"). Left empty it falls back to "other", which costs
 	// modification times on a Nextcloud server.
 	Vendor string
+	// ChunkSize is rclone's nextcloud_chunk_size, left out when empty.
+	ChunkSize string
 
 	User string
 	// ObscuredPass is the password in rclone's own obscured form, never the
@@ -138,6 +140,9 @@ func rcloneSection(r rcloneRemote) string {
 			vendor = "other"
 		}
 		fmt.Fprintf(&b, "vendor = %s\n", vendor)
+		if r.ChunkSize != "" {
+			fmt.Fprintf(&b, "nextcloud_chunk_size = %s\n", r.ChunkSize)
+		}
 	}
 	fmt.Fprintf(&b, "user = %s\n", r.User)
 	fmt.Fprintf(&b, "pass = %s\n", r.ObscuredPass)
@@ -247,8 +252,9 @@ func splitRcloneSections(conf string) []rcloneBlock {
 
 // AddRcloneRemote stores a destination described by a form.
 //
-// The plaintext password exists for exactly as long as it takes to obscure it:
-// it is never written to the settings, never logged, and never returned.
+// The plaintext password is obscured and, for WebDAV, signs in while FindPath
+// looks for the path. It is never written to the settings, never logged, and
+// never returned.
 func (s *Service) AddRcloneRemote(ctx context.Context, r rcloneRemote, plainPassword string) error {
 	if r.Type == rcloneTypeS3 {
 		r.SecretKey = plainPassword
@@ -261,6 +267,11 @@ func (s *Service) AddRcloneRemote(ctx context.Context, r rcloneRemote, plainPass
 		return err
 	}
 	r.ObscuredPass = obscured
+	if r.Type == rcloneTypeWebDAV {
+		d := remotes.Draft{Backend: r.Type, Settings: map[string]string{"url": r.URL, "vendor": r.Vendor, "user": r.User, "pass": plainPassword}}
+		s.remotes().FindPath(ctx, &d)
+		r.URL, r.ChunkSize = d.Settings["url"], d.Settings["nextcloud_chunk_size"]
+	}
 	return s.editRcloneConf(func(conf string) (string, error) {
 		return appendRcloneSection(conf, r)
 	})
