@@ -4820,7 +4820,7 @@ a.glim-version-number {
     caret-color: currentColor;
   }
   .glim-give-free input::placeholder { color: var(--field-placeholder); }
-  .glim-give-amounts:has(> .glim-give-free[data-placed]) [data-sel-id="other"] > * { opacity: 0; }
+  .glim-give-amounts:has(> .glim-give-free[data-placed]) [data-sel-id="other"] > [data-sel-label] { opacity: 0; }
   @media (forced-colors: active) {
     [data-sel] [data-sel-id].glim-active {
       forced-color-adjust: none;
@@ -8022,7 +8022,7 @@ a.glim-version-number {
   }
   /* A strip short of room drops its glyphs before its words. A segment that
      only ever shows its glyph keeps it. */
-  .glim-sel--words .glim-sel-seg:has(> [data-sel-label]) > :not([data-sel-label]) {
+  .glim-sel--words .glim-sel-seg > :not([data-sel-label], :only-child) {
     display: none;
   }
   .glim-sel-list {
@@ -9619,7 +9619,8 @@ a.glim-version-number {
         .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card)))),
         .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card), .glim-empty-foot)))
       )
-      > * {
+      > :where(.glim-panel-heading, .glim-empty, .glim-empty-foot),
+    :where(.glim-panel > .glim-panel-heading:first-child + :last-child:has(> .glim-empty:not(.glim-card):first-child):not(:has(> :not(.glim-empty:not(.glim-card), .glim-empty-foot)))) {
       grid-area: 1 / 1;
     }
     .glim-panel > .glim-panel-heading:first-child { align-self: start; }
