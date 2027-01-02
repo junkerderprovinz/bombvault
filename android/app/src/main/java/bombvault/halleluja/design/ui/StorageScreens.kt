@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,6 +35,7 @@ import bombvault.halleluja.design.model.SignInStep
 import bombvault.halleluja.design.model.Storage
 import bombvault.halleluja.design.model.askText
 import io.github.junkerderprovinz.glimstone.GlimBrandMark
+import io.github.junkerderprovinz.glimstone.GlimButtonRow
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -82,7 +83,7 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
             }
         }
         if (room.cardMissing) GlimNotice(stringResource(R.string.ui_need_card), tone = GlimNoticeTone.Warn)
-        if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End).padding(top = GlimMetrics.space4))
+        if (room.full) CardActions { Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }) }
         if (c.phoneMode && c.storageChoice != null) CheckRows(c)
     }
     Card(stringResource(R.string.ui_stor_new)) {
@@ -295,12 +296,12 @@ private fun CloudFormPage(c: AppController, p: Provider, service: CloudService, 
                 if (p.mark != null) ProviderHead(p.name, p.mark)
                 service.note?.let { GlimNotice(stringResource(it, p.name)) }
                 typed.forEach { (field, state) -> CloudInput(field, state, p.name) }
-                service.keyPage?.let { page ->
-                    Btn(stringResource(R.string.ui_cloud_open, p.name), GlimGlyphs.externalLink, { c.host.link(page) }, Modifier.fillMaxWidth(), key = true)
-                }
                 val connect = { work = c.scope.launch { if (again == null) c.cloud.connect(service, values()) else c.cloud.renew(again, values()) } }
                 val ready = if (again == null) service.ready(values()) else service.readyToRenew(values())
-                Btn(stringResource(if (again == null) R.string.ui_connect else R.string.cloud_again), GlimGlyphs.link, if (ready) connect else null, Modifier.fillMaxWidth(), main = true, key = true)
+                GlimButtonRow {
+                    service.keyPage?.let { page -> Btn(stringResource(R.string.ui_cloud_open, p.name), GlimGlyphs.externalLink, { c.host.link(page) }, key = true) }
+                    Btn(stringResource(if (again == null) R.string.ui_connect else R.string.cloud_again), GlimGlyphs.link, if (ready) connect else null, main = true, key = true)
+                }
             }
         }
         CloudStep.Waiting -> WaitCard(stringResource(R.string.ui_conn_waiting), onCancel = ::reset)
@@ -477,10 +478,8 @@ private fun SlotField(slot: Slot, state: TextFieldState, bucket: Boolean, provid
 @Composable
 private fun ConnFailed(hint: String, onRetry: () -> Unit, onBack: () -> Unit) =
     GlimEmptyState(stringResource(R.string.ui_failed_title), art = GlimPictures.statusFail, hint = hint) {
-        Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-            Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, onRetry, Modifier.fillMaxWidth(), main = true, key = true)
-            Btn(stringResource(R.string.ui_back), GlimGlyphs.back, onBack, Modifier.fillMaxWidth(), key = true)
-        }
+        Btn(stringResource(R.string.ui_back), GlimGlyphs.back, onBack, Modifier.fillMaxWidth(), key = true)
+        Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, onRetry, Modifier.fillMaxWidth(), main = true, key = true)
     }
 
 @Composable

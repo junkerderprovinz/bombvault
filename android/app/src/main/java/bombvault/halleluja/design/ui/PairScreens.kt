@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.Server
@@ -22,6 +24,7 @@ import bombvault.halleluja.design.model.report
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimBusyRing
 import io.github.junkerderprovinz.glimstone.GlimBusyRingSize
+import io.github.junkerderprovinz.glimstone.GlimButtonRow
 import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -44,14 +47,15 @@ fun ServersPage(c: AppController, host: HostState) = SubPage(c, stringResource(R
     }
     Card {
         servers.forEach { server ->
-            ActRow(server.name, GlimGlyphs.server, kindText(c.serverUi(server).report) ?: server.url.takeIf { it.isNotEmpty() }?.let { server.origin.substringAfter("://") }) {
-                ReachBadge(c.serverUi(server))
+            ActRow(server.name, GlimGlyphs.server, kindText(c.serverUi(server).report) ?: server.url.takeIf { it.isNotEmpty() }?.let { server.origin.substringAfter("://") }) { asking ->
+                // The question reaches over the badge, whose room stays free so that the button keeps its place.
+                Box(Modifier.alpha(if (asking) 0f else 1f)) { ReachBadge(c.serverUi(server)) }
                 AskBtn(stringResource(R.string.ui_unpair), GlimGlyphs.unlink, stringResource(R.string.ui_unpair_ask), { c.unpair(server) }, lone = true)
             }
             PlanRow(c, host, server)
         }
     }
-    CardActions { Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true) }
+    GlimButtonRow { Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true) }
 }
 
 /** Lets [server] change the schedule and the selection of this phone, where it knows how to. */
@@ -106,7 +110,7 @@ fun PairPage(c: AppController) = SubPage(c, stringResource(R.string.ui_pair_serv
                     stringResource(R.string.ui_pair_intro),
                     fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: ui.refused?.let { phraseError(it) },
                 )
-                CardActions {
+                CardActions(GlimMetrics.space6) {
                     PasteWords(c, fields) { fields = it }
                     Btn(stringResource(R.string.ui_scan), QrGlyph, { c.window = Window.Scan }, key = true)
                     Btn(stringResource(R.string.ui_pair_go), GlimGlyphs.link, if (fields.complete) ({ c.pairGo(fields.phrase) }) else null, main = true, key = true)
@@ -129,7 +133,7 @@ fun PasteWords(c: AppController, fields: PhraseFields, onPaste: (PhraseFields) -
 
 /** Stands in for a form while a server or a storage answers. */
 @Composable
-fun WaitCard(title: String, hint: String = stringResource(R.string.ui_conn_waiting_sub), onCancel: (() -> Unit)? = null) = GlimCard {
+fun WaitCard(title: String, hint: String? = stringResource(R.string.ui_conn_waiting_sub), onCancel: (() -> Unit)? = null) = GlimCard {
     Column(
         Modifier.fillMaxWidth().padding(vertical = GlimMetrics.space8),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -137,7 +141,7 @@ fun WaitCard(title: String, hint: String = stringResource(R.string.ui_conn_waiti
     ) {
         GlimBusyRing(size = GlimBusyRingSize.Large)
         GlimText(title)
-        GlimText(hint, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
-        if (onCancel != null) Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, onCancel)
+        if (hint != null) GlimText(hint, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        if (onCancel != null) Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, onCancel, Modifier.padding(top = GlimMetrics.space2).wideOnPhone())
     }
 }

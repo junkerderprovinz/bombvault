@@ -93,13 +93,13 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
                 FormRow(stringResource(R.string.ui_copies_folder), stringResource(R.string.ui_copies_folder_tip)) {
                     GlimText(copies.folder.ifEmpty { DownloadsShelf.FOLDER.trimEnd('/') }, color = GlimTheme.colors.stoneTextSub)
                 }
-                CardActions {
+                CardActions(0.dp) {
                     if (copies.folder.isNotEmpty()) Btn(stringResource(R.string.ui_reset), GlimGlyphs.undo, { change { setFolder("", "") } })
                     Btn(stringResource(R.string.ui_copies_folder_pick), GlimGlyphs.folderOpen, c.host::pickCopyFolder)
                 }
             }
             PasswordBand(copies.locked)
-            CardActions {
+            CardActions(GlimMetrics.space6) {
                 if (copies.locked) AskBtn(stringResource(R.string.ui_file_password_remove), GlimGlyphs.trash, stringResource(R.string.ui_remove_ask), { change { setPassword(null) } })
                 Btn(passwordAsk, GlimGlyphs.key, { asking = passwordAsk })
             }
@@ -118,7 +118,7 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
                     tone = GlimNoticeTone.Fail, onDismiss = c.host.importing::cancel, dismissLabel = stringResource(R.string.ui_close),
                 )
             }
-            CardActions {
+            CardActions(GlimMetrics.space6) {
                 Btn(stringResource(R.string.ui_file_import), GlimGlyphs.importGlyph, c.host::pickSettings)
                 Btn(stringResource(R.string.ui_file_export), GlimGlyphs.exportGlyph, { startExport(copies.locked, { exporting = true }) { c.host.exportSettings("") } })
             }
@@ -268,7 +268,7 @@ private fun WordsSheet(c: AppController, error: PhraseError?) {
             stringResource(R.string.ui_file_words), fields, { fields = it }, stringResource(R.string.ui_file_ask_words),
             fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: error?.let { phraseError(it) },
         )
-        CardActions { PasteWords(c, fields) { fields = it } }
+        CardActions(GlimMetrics.space4) { PasteWords(c, fields) { fields = it } }
     }
 }
 

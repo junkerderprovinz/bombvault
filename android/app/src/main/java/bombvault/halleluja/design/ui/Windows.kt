@@ -58,7 +58,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -68,7 +67,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
@@ -79,6 +77,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import bombvault.halleluja.design.R
 import io.github.junkerderprovinz.glimstone.GlimArt
 import io.github.junkerderprovinz.glimstone.GlimArtData
+import io.github.junkerderprovinz.glimstone.GlimButtonRow
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -163,7 +162,7 @@ fun BottomSheet(
                 if (brand != null) {
                     BrandHead(brand, title)
                     Column(Modifier.weight(1f).padding(horizontal = GlimMetrics.space4).padding(top = GlimMetrics.space4), content = content)
-                    if (actions != null) EqualButtons { actions(leave) }
+                    if (actions != null) GlimButtonRow(Modifier.padding(GlimMetrics.space8)) { actions(leave) }
                     return@Column
                 }
                 Column(Modifier.fillMaxWidth().draggable(rememberDraggableState(drag), Orientation.Vertical, onDragStopped = { drop(it) })) {
@@ -197,7 +196,7 @@ fun BottomSheet(
                         content = list,
                     )
                 }
-                if (actions != null) EqualButtons { actions(leave) }
+                if (actions != null) GlimButtonRow(Modifier.padding(GlimMetrics.space8)) { actions(leave) }
             }
         }
     }
@@ -252,30 +251,6 @@ private fun PictureBand(picture: GlimArtData) {
 
 @Composable
 private fun Grip(modifier: Modifier, color: Color) = Box(modifier.size(36.dp, 4.dp).glimSurface(color, glimOutline(2f)))
-
-// The buttons of a window stand at its end, each as wide as the widest of them, or one above the other
-// where their words do not fit side by side. The second set is only measured: a least width from outside
-// takes the place of a button's own, which leaves the room its words need.
-@Composable
-private fun EqualButtons(buttons: @Composable () -> Unit) = Layout(listOf(buttons, buttons), Modifier.fillMaxWidth().padding(GlimMetrics.space8)) { (items, probes), constraints ->
-    val gap = GlimMetrics.space4.roundToPx()
-    val room = (constraints.maxWidth - gap * (items.size - 1)) / items.size
-    if (probes.maxOf { it.measure(Constraints(minWidth = 1)).width } > room) {
-        val placed = items.map { it.measure(Constraints.fixedWidth(constraints.maxWidth)) }
-        return@Layout layout(constraints.maxWidth, placed.sumOf { it.height } + gap * (items.size - 1)) {
-            var y = 0
-            placed.asReversed().forEach { b ->
-                b.placeRelative(0, y)
-                y += b.height + gap
-            }
-        }
-    }
-    val width = items.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }.coerceAtMost(room)
-    val placed = items.map { it.measure(Constraints.fixedWidth(width)) }
-    layout(constraints.maxWidth, placed.maxOf { it.height }) {
-        placed.forEachIndexed { i, b -> b.placeRelative(constraints.maxWidth - (items.size - i) * width - (items.size - 1 - i) * gap, 0) }
-    }
-}
 
 // What the body cannot scroll any further moves the window instead.
 private class PullDown(private val drag: (Float) -> Unit, private val drop: (Float) -> Unit, private val moved: () -> Boolean) : NestedScrollConnection {

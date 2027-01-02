@@ -69,11 +69,9 @@ import io.github.junkerderprovinz.glimstone.statusWarnBg
 fun OverviewScreen(c: AppController, host: HostState) = TabPage(c, stringResource(R.string.ui_tab_overview)) {
     if (!c.phoneMode && host.servers.isEmpty()) {
         GlimEmptyState(stringResource(R.string.ui_setup_none), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_setup_none_sub)) {
-            Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                Btn(stringResource(R.string.ui_welcome_phone), GlimGlyphs.phone, c::addPhone, Modifier.fillMaxWidth(), main = true, key = true)
-                Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, Modifier.fillMaxWidth(), key = true)
-                Btn(stringResource(R.string.ui_move), GlimGlyphs.phone, c::startMove, Modifier.fillMaxWidth(), key = true)
-            }
+            Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, Modifier.fillMaxWidth(), key = true)
+            Btn(stringResource(R.string.ui_move), GlimGlyphs.phone, c::startMove, Modifier.fillMaxWidth(), key = true)
+            Btn(stringResource(R.string.ui_welcome_phone), GlimGlyphs.phone, c::addPhone, Modifier.fillMaxWidth(), main = true, key = true)
         }
         return@TabPage
     }
@@ -106,22 +104,22 @@ private fun HeroCard(c: AppController, host: HostState, ui: BackupUi) {
             if (ui.problem != null) GlimNotice(stringResource(R.string.ui_engine_problem), tone = GlimNoticeTone.Warn)
             when (ui.hero) {
                 Hero.NoStorage -> StatusCard(GlimRowTone.Warn, stringResource(R.string.ui_hero_nostorage), stringResource(R.string.ui_hero_nostorage_sub)) {
-                    CardActions { Btn(stringResource(R.string.ui_hero_nostorage_go), GlimGlyphs.tabStorage, { c.go(AppController.STORAGE) }, main = true, key = true) }
+                    CardActions(GlimMetrics.space5) { Btn(stringResource(R.string.ui_hero_nostorage_go), GlimGlyphs.tabStorage, { c.go(AppController.STORAGE) }, main = true, key = true) }
                 }
                 Hero.NoAccess -> StatusCard(GlimRowTone.Warn, stringResource(R.string.ui_hero_noaccess), stringResource(R.string.ui_hero_noaccess_sub)) {
-                    CardActions { Btn(stringResource(R.string.ui_hero_noaccess_go), GlimGlyphs.tabSecurity, { c.go(AppController.ACCESS) }, main = true, key = true) }
+                    CardActions(GlimMetrics.space5) { Btn(stringResource(R.string.ui_hero_noaccess_go), GlimGlyphs.tabSecurity, { c.go(AppController.ACCESS) }, main = true, key = true) }
                 }
                 Hero.Running -> StatusCard(
                     GlimRowTone.Active, stringResource(R.string.ui_hero_running),
                     ui.going?.let { stringResource(R.string.ui_started, timeAgoInText(it.startedAt)) }.orEmpty(), nextLine(c),
                 )
                 Hero.Failed -> StatusCard(GlimRowTone.Fail, stringResource(R.string.ui_hero_failed), (ui.run.failures.firstOrNull() ?: ui.last?.failure)?.let { reasonOf(it) } ?: stringResource(R.string.ui_hero_failed_sub), nextLine(c)) {
-                    CardActions { Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, c::backupNow, main = true, key = true) }
+                    CardActions(GlimMetrics.space5) { Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, c::backupNow, main = true, key = true) }
                 }
                 Hero.Empty -> GlimCard {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
                         PictureHead(GlimPictures.emptyBackups, stringResource(R.string.ui_hero_empty), sub = stringResource(R.string.ui_hero_empty_sub))
-                        Btn(stringResource(R.string.ui_backup_now), GlimGlyphs.backupNow, c::backupNow, main = true, key = true)
+                        Btn(stringResource(R.string.ui_backup_now), GlimGlyphs.backupNow, c::backupNow, Modifier.padding(top = GlimMetrics.space2).wideOnPhone(), main = true, key = true)
                     }
                 }
                 Hero.Done -> {

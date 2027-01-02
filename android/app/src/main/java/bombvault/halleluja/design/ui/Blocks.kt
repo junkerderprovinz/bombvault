@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,6 +48,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -70,8 +70,10 @@ import androidx.compose.ui.window.PopupProperties
 import bombvault.halleluja.design.R
 import io.github.junkerderprovinz.glimstone.GlimArt
 import io.github.junkerderprovinz.glimstone.GlimArtData
+import io.github.junkerderprovinz.glimstone.GlimAskRow
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimBadgeTone
+import io.github.junkerderprovinz.glimstone.GlimButtonRow
 import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
@@ -111,14 +113,14 @@ fun Card(title: String? = null, tip: String? = null, modifier: Modifier = Modifi
     }
 }
 
-/** The buttons of a card at its end, wrapping where one line is too short for them. */
-@OptIn(ExperimentalLayoutApi::class)
+/** The buttons under a card's content, the main one last. [spaced] is the room the column around them leaves above them anyway. */
 @Composable
-fun CardActions(modifier: Modifier = Modifier, buttons: @Composable () -> Unit) = FlowRow(
-    modifier.fillMaxWidth().padding(top = GlimMetrics.space3),
-    horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4, Alignment.End),
-    verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4),
-) { buttons() }
+fun CardActions(spaced: Dp = GlimMetrics.space1, buttons: @Composable () -> Unit) =
+    GlimButtonRow(Modifier.padding(top = GlimMetrics.space8 - spaced), buttons)
+
+/** Lets a button under a centred picture fill the width of a phone. */
+@Composable
+fun Modifier.wideOnPhone(): Modifier = if (LocalWindowInfo.current.containerDpSize.width < 600.dp) fillMaxWidth() else this
 
 @Composable
 private fun TipNotch(title: String, tip: String) {
@@ -260,10 +262,12 @@ private const val NAME_ROOM = 7
 /** A button in a row, which is no wider than its words need so that the name keeps its room. */
 fun Modifier.snug(): Modifier = widthIn(min = GlimMetrics.btnWXs)
 
-/** A row of a list with buttons at its end, or below the name where they would squeeze it. */
+/** A row of a list with buttons at its end, or below the name where they would squeeze it. [acts] hears whether one of them asks. */
 @Composable
-fun ActRow(name: String, glyph: GlimGlyphData?, sub: String?, onClick: (() -> Unit)? = null, acts: @Composable RowScope.() -> Unit) =
-    NameAndEnd({ ListRow(name, glyph = glyph, sub = sub, onClick = onClick) }, acts, Modifier.fillMaxWidth(), lead = if (glyph == null) 0.dp else 40.dp + GlimMetrics.space5)
+fun ActRow(name: String, glyph: GlimGlyphData?, sub: String?, onClick: (() -> Unit)? = null, acts: @Composable RowScope.(asking: Boolean) -> Unit) =
+    GlimAskRow(Modifier.fillMaxWidth()) { asking ->
+        NameAndEnd({ ListRow(name, glyph = glyph, sub = sub, onClick = onClick) }, { acts(asking) }, Modifier, lead = if (glyph == null) 0.dp else 40.dp + GlimMetrics.space5)
+    }
 
 /** Puts [end] beside [name], or below it where the name would keep too little room. [lead] is what stands before the name in its own row. */
 @Composable

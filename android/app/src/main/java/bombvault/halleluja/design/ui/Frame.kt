@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bombvault.halleluja.design.R
+import io.github.junkerderprovinz.glimstone.GlimButtonRow
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -134,9 +135,9 @@ fun WelcomeScreen(c: AppController) {
             }
             Card { TipRow(stringResource(R.string.ui_move), stringResource(R.string.ui_move_tip), GlimGlyphs.phone, onClick = c::startMove) }
         }
-        Column(Modifier.padding(top = GlimMetrics.space6), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-            Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (phone || server) ({ c.welcomeDone(phone, server) }) else null, Modifier.fillMaxWidth(), main = true, key = true)
-            Btn(stringResource(R.string.ui_skip), GlimGlyphs.signOut, c::skipWelcome, Modifier.fillMaxWidth())
+        GlimButtonRow(Modifier.padding(top = GlimMetrics.space8)) {
+            Btn(stringResource(R.string.ui_skip), GlimGlyphs.signOut, c::skipWelcome, key = true)
+            Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (phone || server) ({ c.welcomeDone(phone, server) }) else null, main = true, key = true)
         }
     }
 }

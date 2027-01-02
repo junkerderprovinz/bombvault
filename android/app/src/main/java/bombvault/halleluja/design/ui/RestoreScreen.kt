@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -92,7 +90,6 @@ fun stored(version: String, more: String): String = if (version.isEmpty()) more 
 private fun shownApps(ui: RestoreUi): List<String> = ui.run?.packages.orEmpty().sortedBy { (ui.labels[it]?.label ?: it).lowercase() }.take(FIRST_APPS)
 
 /** Shows why there is no backup to choose from, and returns whether it did. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun noBackups(c: AppController, host: HostState, ui: RestoreUi, empty: Boolean = ui.runs.isEmpty()): Boolean {
     when {
@@ -101,13 +98,8 @@ fun noBackups(c: AppController, host: HostState, ui: RestoreUi, empty: Boolean =
                 stringResource(R.string.ui_restore_fail) + " " + stringResource(R.string.ui_restore_fail_sub), tone = GlimNoticeTone.Fail,
             )
             GlimEmptyState(stringResource(R.string.ui_restore_nolink), art = GlimPictures.emptyDrives, hint = stringResource(R.string.ui_restore_nolink_sub)) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4),
-                ) {
-                    Btn(stringResource(R.string.ui_check_storage), GlimGlyphs.tabStorage, { c.go(AppController.STORAGE) })
-                    Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, { c.scope.launch { c.restore.refresh() } }, main = true)
-                }
+                Btn(stringResource(R.string.ui_check_storage), GlimGlyphs.tabStorage, { c.go(AppController.STORAGE) })
+                Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, { c.scope.launch { c.restore.refresh() } }, main = true)
             }
         }
         host.access.engine != EngineState.Running || !ui.loaded -> repeat(2) { GlimCard { Column { repeat(3) { GlimSkeletonRow(index = it) } } } }

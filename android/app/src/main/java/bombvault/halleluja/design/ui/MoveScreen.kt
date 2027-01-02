@@ -20,8 +20,6 @@ import bombvault.halleluja.design.model.MoveUi
 import bombvault.halleluja.design.model.PhraseFields
 import bombvault.halleluja.design.model.RootStep
 import bombvault.halleluja.design.model.isDesktopKey
-import io.github.junkerderprovinz.glimstone.GlimBusyRing
-import io.github.junkerderprovinz.glimstone.GlimBusyRingSize
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
@@ -48,7 +46,7 @@ fun MoveScreen(c: AppController) = SubPage(c, stringResource(R.string.ui_move_pa
         c.moveWaits -> WaitCard(stringResource(R.string.ui_engine_wait), onCancel = { c.back() })
         ui.step == MoveStep.Where -> WhereCard(c)
         ui.step == MoveStep.Key -> KeyCard(c, ui)
-        ui.step == MoveStep.Search -> GlimEmptyState(stringResource(R.string.ui_move_opening), hint = ui.place?.label) { GlimBusyRing(size = GlimBusyRingSize.Large) }
+        ui.step == MoveStep.Search -> WaitCard(stringResource(R.string.ui_move_opening), ui.place?.label)
         ui.step == MoveStep.Found -> Found(c, ui)
         ui.step == MoveStep.Run -> RunningCard(ui)
         else -> DoneCard(c, ui)
@@ -77,7 +75,7 @@ private fun KeyCard(c: AppController, ui: MoveUi) {
                 if (isDesktopKey(text)) c.moveLook(text) else if (text.isNotBlank()) fields = fields.put(0, text)
             }
             val ready = fields.complete || isDesktopKey(fields.phrase)
-            CardActions {
+            CardActions(GlimMetrics.space6) {
                 Btn(stringResource(R.string.ui_pair_paste), GlimGlyphs.paste, paste, key = true)
                 Btn(stringResource(R.string.ui_move_open), GlimGlyphs.unlock, if (ready) ({ c.moveLook(fields.phrase) }) else null, main = true, key = true)
             }

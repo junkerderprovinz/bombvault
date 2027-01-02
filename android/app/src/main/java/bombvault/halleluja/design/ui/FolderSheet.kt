@@ -175,7 +175,7 @@ private fun NewFolder(picker: FolderPicker, onCancel: () -> Unit, onDone: () -> 
             name, label, Modifier.fillMaxWidth(), label,
             error = fault?.let { stringResource(if (it == NameFault.Taken) R.string.ui_folder_taken else R.string.ui_pick_bad_name) },
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4, Alignment.End)) {
+        CardActions(GlimMetrics.space4) {
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, onCancel)
             val create = {
                 fault = picker.create(name.text.toString())

@@ -3,6 +3,7 @@ package bombvault.halleluja.design.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,9 +49,11 @@ fun InfoPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.st
             GlimText(stringResource(R.string.app_name), Modifier.weight(1f), weight = GlimType.strong)
             VersionLink(c, host.version, page)
         }
-        Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
-            NewsDot(c)
-            Btn(stringResource(R.string.ui_news), GlimGlyphs.whatsNew, c::openNews)
+        CardActions {
+            Box(propagateMinConstraints = true) {
+                Btn(stringResource(R.string.ui_news), GlimGlyphs.whatsNew, c::openNews)
+                NewsDot(c, Modifier.align(Alignment.TopEnd).padding(GlimMetrics.space4))
+            }
         }
     }
     Card(stringResource(R.string.ui_card_components)) {
