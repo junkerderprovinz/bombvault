@@ -5476,6 +5476,7 @@ const tr: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Nextcloud'u veya başka bir WebDAV bulutunu bağlamak için yalnızca sunucusunun adresini girmen yeterli.",
   "whatsNew.windowPlace": "Masaüstü uygulaması, penceresini bıraktığın yerde ve aynı boyutta açılır.",
   "whatsNew.repair": "BombVault hasarlı yedekleri kendisi onarır. Bir denetim nerede hasar bulursa orada “Onar” düğmesi çıkar.",
+  "whatsNew.copyRoom": "Kopyalama, hedef dolmadan durur ve BombVault nedenini söyler.",
   "shared.title": "Ortak depo",
   "shared.hint": "Grubundaki örneklerin birlikte kopyaladığı tek bir depo. Ortak olan veriler yalnızca bir kez saklanır, böylece hepsi daha az yer kullanır. Kendi hedeflerinden katılmak isterler, sen de burada evet ya da hayır dersin. Depoyu bu sunucu budar, diğerleri yalnızca ekleme yapabilir.",
   "shared.none": "Henüz ortak depo yok",

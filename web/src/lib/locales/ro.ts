@@ -5476,6 +5476,7 @@ const ro: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Ca să conectezi un Nextcloud sau alt cloud WebDAV, introduci doar adresa serverului.",
   "whatsNew.windowPlace": "Aplicația desktop se deschide unde i-ai lăsat fereastra, la aceeași mărime.",
   "whatsNew.repair": "BombVault repară singur copiile de rezervă deteriorate. Acolo unde o verificare găsește deteriorări, primești un buton „Repară”.",
+  "whatsNew.copyRoom": "Copierea se oprește înainte ca destinația să se umple, iar BombVault spune motivul.",
   "shared.title": "Depozit comun",
   "shared.hint": "Un depozit în care instanțele din grupul tău copiază împreună. Ce au în comun se păstrează o singură dată, așa că toate au nevoie de mai puțin spațiu. Ele cer să intre din destinațiile lor, iar tu spui aici da sau nu. Acest server îl curăță, celelalte pot doar adăuga.",
   "shared.none": "Încă nu există un depozit comun",

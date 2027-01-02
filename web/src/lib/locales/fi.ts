@@ -5477,6 +5477,7 @@ const fi: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Nextcloudin tai muun WebDAV-pilven yhdistämiseen riittää, että annat sen palvelimen osoitteen.",
   "whatsNew.windowPlace": "Työpöytäsovellus avautuu siihen, mihin jätit sen ikkunan, ja samankokoisena.",
   "whatsNew.repair": "BombVault korjaa vioittuneet varmuuskopiot itse. Kun tarkistus löytää vaurioita, saat siihen ”Korjaa”-painikkeen.",
+  "whatsNew.copyRoom": "Kopiointi pysähtyy ennen kuin kohde täyttyy, ja BombVault kertoo syyn.",
   "shared.title": "Jaettu arkisto",
   "shared.hint": "Yksi arkisto, johon ryhmäsi instanssit kopioivat yhdessä. Yhteinen sisältö tallentuu vain kerran, joten kaikki tarvitsevat vähemmän tilaa. Ne pyytävät liittyä omista kohteistaan, ja sinä vastaat täällä kyllä tai ei. Tämä palvelin karsii arkistoa, muut voivat vain lisätä.",
   "shared.none": "Ei vielä jaettua arkistoa",

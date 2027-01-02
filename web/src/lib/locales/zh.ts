@@ -5467,6 +5467,7 @@ const zh: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "连接 Nextcloud 或其他 WebDAV 云时，只需输入其服务器的地址。",
   "whatsNew.windowPlace": "桌面应用会在你上次放置窗口的位置打开，大小也保持不变。",
   "whatsNew.repair": "BombVault 会自己修复损坏的备份。检查在哪里发现损坏，哪里就会出现“修复”按钮。",
+  "whatsNew.copyRoom": "复制会在存储位置写满之前停止，BombVault 会说明原因。",
   "shared.title": "共享仓库",
   "shared.hint": "组内实例一起复制到的一个仓库。它们共有的数据只存一份，所以大家都更省空间。它们从各自的存储位置申请加入，你在这里同意或拒绝。这台服务器负责清理，其他实例只能添加。",
   "shared.none": "还没有共享仓库",

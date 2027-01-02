@@ -5485,6 +5485,7 @@ const lv: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Lai pievienotu Nextcloud vai citu WebDAV mākoni, pietiek ievadīt tā servera adresi.",
   "whatsNew.windowPlace": "Darbvirsmas lietotne atveras tur, kur atstājāt tās logu, un tādā pašā izmērā.",
   "whatsNew.repair": "BombVault pats salabo bojātas rezerves kopijas. Tur, kur pārbaude atrod bojājumus, parādās poga “Labot”.",
+  "whatsNew.copyRoom": "Kopēšana apstājas, pirms mērķis ir pilns, un BombVault norāda iemeslu.",
   "shared.title": "Kopīgs repozitorijs",
   "shared.hint": "Viens repozitorijs, kurā jūsu grupas instances kopē kopā. Tas, kas tām ir kopīgs, tiek glabāts tikai vienreiz, tāpēc visām vajag mazāk vietas. Tās lūdz pievienoties no saviem mērķiem, un jūs šeit sakāt jā vai nē. Šis serveris to tīra, un pārējās var tikai pievienot.",
   "shared.none": "Vēl nav kopīga repozitorija",

@@ -5477,6 +5477,7 @@ const no: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "For å koble til en Nextcloud eller en annen WebDAV-sky skriver du bare inn adressen til serveren.",
   "whatsNew.windowPlace": "Skrivebordsappen åpner der du forlot vinduet, i samme størrelse.",
   "whatsNew.repair": "BombVault reparerer skadde sikkerhetskopier selv. Der en kontroll finner skader, får du en knapp «Reparer».",
+  "whatsNew.copyRoom": "En kopi stopper før målet er fullt, og BombVault sier hvorfor.",
   "shared.title": "Felles repositorium",
   "shared.hint": "Ett repositorium som instansene i gruppen din kopierer til sammen. Det de har felles, lagres bare én gang, så alle trenger mindre plass. De ber om å bli med fra målene sine, og du sier ja eller nei her. Denne serveren beskjærer det, de andre kan bare legge til.",
   "shared.none": "Ingen felles repositorium ennå",

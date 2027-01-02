@@ -5475,6 +5475,7 @@ const cs: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Pro připojení Nextcloudu nebo jiného cloudu WebDAV stačí zadat adresu jeho serveru.",
   "whatsNew.windowPlace": "Desktopová aplikace se otevře tam, kde bylo její okno naposledy, a ve stejné velikosti.",
   "whatsNew.repair": "BombVault opraví poškozené zálohy sám. Kde kontrola najde poškození, objeví se tlačítko „Opravit“.",
+  "whatsNew.copyRoom": "Kopírování se zastaví dřív, než se úložiště zaplní, a BombVault uvede důvod.",
   "shared.title": "Sdílený repozitář",
   "shared.hint": "Jeden repozitář, do kterého instance tvé skupiny kopírují společně. Co mají společné, se uloží jen jednou, takže všechny potřebují méně místa. O připojení požádají ze svých cílů a ty tady řekneš ano, nebo ne. Tento server ho čistí a ostatní mohou jen přidávat.",
   "shared.none": "Zatím žádný sdílený repozitář",

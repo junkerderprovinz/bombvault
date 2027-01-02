@@ -5485,6 +5485,7 @@ const lt: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Norint prijungti Nextcloud ar kitą WebDAV debesį, užtenka įvesti jo serverio adresą.",
   "whatsNew.windowPlace": "Darbalaukio programa atsidaro ten, kur palikai jos langą, ir tokio pat dydžio.",
   "whatsNew.repair": "BombVault pats taiso pažeistas atsargines kopijas. Ten, kur patikra randa pažeidimų, atsiranda mygtukas „Taisyti“.",
+  "whatsNew.copyRoom": "Kopijavimas sustoja anksčiau, nei prisipildo paskirties vieta, o BombVault nurodo priežastį.",
   "shared.title": "Bendra saugykla",
   "shared.hint": "Viena saugykla, į kurią tavo grupės egzemplioriai kopijuoja kartu. Kas jiems bendra, saugoma tik kartą, todėl visiems reikia mažiau vietos. Jie prašosi prisijungti iš savo paskirties vietų, o tu čia sakai taip arba ne. Šis serveris ją valo, o kiti gali tik pridėti.",
   "shared.none": "Bendros saugyklos dar nėra",

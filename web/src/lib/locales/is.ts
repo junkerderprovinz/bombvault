@@ -5485,6 +5485,7 @@ const is: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Til að tengja Nextcloud eða annað WebDAV-ský slærðu bara inn slóð þjónsins.",
   "whatsNew.windowPlace": "Skjáborðsforritið opnast þar sem þú skildir við gluggann, í sömu stærð.",
   "whatsNew.repair": "BombVault gerir sjálft við skemmd afrit. Þar sem athugun finnur skemmdir birtist hnappurinn „Gera við“.",
+  "whatsNew.copyRoom": "Afritun stöðvast áður en áfangastaðurinn fyllist og BombVault segir frá ástæðunni.",
   "shared.title": "Sameiginlegt geymslusafn",
   "shared.hint": "Eitt geymslusafn sem tilvikin í hópnum þínum afrita í saman. Það sem þau eiga sameiginlegt er aðeins geymt einu sinni, svo þau þurfa öll minna pláss. Þau biðja um aðild frá áfangastöðum sínum og þú segir já eða nei hér. Þessi þjónn hreinsar það og hin geta aðeins bætt við.",
   "shared.none": "Ekkert sameiginlegt geymslusafn enn",

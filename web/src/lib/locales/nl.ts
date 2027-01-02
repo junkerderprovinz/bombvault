@@ -5478,6 +5478,7 @@ const nl: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Om een Nextcloud of een andere WebDAV-cloud te verbinden, vul je alleen het adres van de server in.",
   "whatsNew.windowPlace": "De desktopapp opent waar je het venster had achtergelaten, even groot als toen.",
   "whatsNew.repair": "BombVault repareert beschadigde back-ups zelf. Vindt een controle schade, dan krijg je daar een knop “Repareren”.",
+  "whatsNew.copyRoom": "Een kopie stopt voordat de bestemming vol is, en BombVault zegt waarom.",
   "shared.title": "Gedeelde repository",
   "shared.hint": "Eén repository waar de instanties van je groep samen naartoe kopiëren. Wat ze gemeen hebben, wordt maar één keer opgeslagen, dus hebben ze allemaal minder ruimte nodig. Ze vragen vanuit hun bestemmingen om mee te doen, en jij zegt hier ja of nee. Deze server schoont hem op, de anderen kunnen alleen toevoegen.",
   "shared.none": "Nog geen gedeelde repository",

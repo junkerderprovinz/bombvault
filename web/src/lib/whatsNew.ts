@@ -70,6 +70,10 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "11.0.2",
+    changes: [{ id: "copy-room", text: "whatsNew.copyRoom" }],
+  },
+  {
     version: "11.0.1",
     changes: [
       // The button stands at a damaged section only, so a dot on it would

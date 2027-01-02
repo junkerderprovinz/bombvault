@@ -5475,6 +5475,7 @@ const es: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Para conectar un Nextcloud u otra nube WebDAV, solo tienes que escribir la dirección de su servidor.",
   "whatsNew.windowPlace": "La aplicación de escritorio se abre donde dejaste su ventana y con el mismo tamaño.",
   "whatsNew.repair": "BombVault repara por sí solo las copias dañadas. Donde una comprobación encuentra daños, aparece el botón «Reparar».",
+  "whatsNew.copyRoom": "Una copia se detiene antes de que se llene la ubicación de almacenamiento, y BombVault indica el motivo.",
   "shared.title": "Repositorio compartido",
   "shared.hint": "Un repositorio en el que las instancias de tu grupo copian juntas. Lo que tienen en común se guarda una sola vez, así que todas necesitan menos espacio. Piden unirse desde sus destinos y tú dices sí o no aquí. Este servidor lo poda, y las demás solo pueden añadir.",
   "shared.none": "Todavía no hay ningún repositorio compartido",

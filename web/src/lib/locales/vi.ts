@@ -5467,6 +5467,7 @@ const vi: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Để kết nối Nextcloud hoặc một đám mây WebDAV khác, bạn chỉ cần nhập địa chỉ máy chủ của nó.",
   "whatsNew.windowPlace": "Ứng dụng máy tính mở đúng chỗ bạn để cửa sổ lần trước, với cùng kích thước.",
   "whatsNew.repair": "BombVault tự sửa chữa các bản sao lưu bị hỏng. Khi một lần kiểm tra phát hiện hư hỏng ở đâu, bạn sẽ thấy nút “Sửa chữa” ở đó.",
+  "whatsNew.copyRoom": "Việc sao chép dừng lại trước khi đích sao lưu đầy, và BombVault cho biết lý do.",
   "shared.title": "Kho chung",
   "shared.hint": "Một kho mà các phiên bản trong nhóm của bạn cùng sao chép vào. Phần dữ liệu giống nhau chỉ được lưu một lần, nên tất cả đều tốn ít dung lượng hơn. Chúng xin tham gia từ đích sao lưu của mình, còn bạn đồng ý hay từ chối tại đây. Máy chủ này dọn bớt kho, các phiên bản khác chỉ có thể thêm vào.",
   "shared.none": "Chưa có kho chung",

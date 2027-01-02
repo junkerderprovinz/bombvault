@@ -5467,6 +5467,7 @@ const ko: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Nextcloud나 다른 WebDAV 클라우드를 연결할 때 서버 주소만 입력하면 됩니다.",
   "whatsNew.windowPlace": "데스크톱 앱이 마지막으로 창을 두었던 자리에 같은 크기로 열립니다.",
   "whatsNew.repair": "BombVault가 손상된 백업을 스스로 복구합니다. 검사에서 손상이 발견된 곳에 “복구” 버튼이 나타납니다.",
+  "whatsNew.copyRoom": "저장 위치가 가득 차기 전에 복사가 멈추고, BombVault가 그 이유를 알려 줍니다.",
   "shared.title": "공유 저장소",
   "shared.hint": "그룹의 인스턴스가 함께 복사하는 하나의 저장소입니다. 서로 겹치는 데이터는 한 번만 저장되므로 모두가 공간을 덜 씁니다. 각 인스턴스는 자기 저장 위치에서 참여를 요청하고, 여기서 승인하거나 거절합니다. 정리는 이 서버가 하고, 다른 인스턴스는 추가만 할 수 있습니다.",
   "shared.none": "아직 공유 저장소가 없습니다",

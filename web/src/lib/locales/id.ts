@@ -5485,6 +5485,7 @@ const id: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Untuk menghubungkan Nextcloud atau cloud WebDAV lain, Anda cukup memasukkan alamat servernya.",
   "whatsNew.windowPlace": "Aplikasi desktop terbuka di tempat terakhir jendelanya berada, dengan ukuran yang sama.",
   "whatsNew.repair": "BombVault memperbaiki sendiri cadangan yang rusak. Jika pemeriksaan menemukan kerusakan, tombol “Perbaiki” muncul di sana.",
+  "whatsNew.copyRoom": "Penyalinan berhenti sebelum tujuan penyimpanan penuh, dan BombVault menyebutkan alasannya.",
   "shared.title": "Repositori bersama",
   "shared.hint": "Satu repositori tempat instance di grup Anda menyalin bersama. Yang sama di antara mereka hanya disimpan sekali, jadi semuanya butuh lebih sedikit ruang. Mereka meminta bergabung dari tujuan masing-masing, dan Anda menjawab ya atau tidak di sini. Server ini yang mem-prune-nya, yang lain hanya bisa menambah.",
   "shared.none": "Belum ada repositori bersama",

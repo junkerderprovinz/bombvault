@@ -5477,6 +5477,7 @@ const da: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Når du vil forbinde en Nextcloud eller en anden WebDAV-sky, skriver du bare adressen på dens server.",
   "whatsNew.windowPlace": "Skrivebordsappen åbner der, hvor du forlod dens vindue, og i samme størrelse.",
   "whatsNew.repair": "BombVault reparerer selv beskadigede sikkerhedskopier. Hvor et tjek finder skader, får du knappen »Reparer«.",
+  "whatsNew.copyRoom": "En kopi stopper, før lagerpladsen er fuld, og BombVault siger hvorfor.",
   "shared.title": "Delt arkiv",
   "shared.hint": "Ét arkiv, som instanserne i din gruppe kopierer til sammen. Det, de har til fælles, gemmes kun én gang, så alle bruger mindre plads. De beder om at komme med fra deres destinationer, og du siger ja eller nej her. Denne server beskærer det, og de andre kan kun tilføje.",
   "shared.none": "Intet delt arkiv endnu",

@@ -5486,6 +5486,7 @@ const et: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Nextcloudi või muu WebDAV-pilve ühendamiseks sisestad ainult selle serveri aadressi.",
   "whatsNew.windowPlace": "Töölauarakendus avaneb seal, kuhu sa selle akna jätsid, ja sama suurena.",
   "whatsNew.repair": "BombVault parandab kahjustatud varundused ise. Kui kontroll leiab kahjustusi, on seal nupp „Paranda“.",
+  "whatsNew.copyRoom": "Kopeerimine peatub enne, kui salvestuskoht täis saab, ja BombVault ütleb põhjuse.",
   "shared.title": "Ühine hoidla",
   "shared.hint": "Üks hoidla, kuhu sinu grupi eksemplarid koos kopeerivad. Mis neil ühist on, salvestatakse ainult korra, nii et kõik vajavad vähem ruumi. Nad paluvad liituda oma sihtkohtadest ja sina ütled siin jah või ei. See server puhastab seda, teised saavad ainult lisada.",
   "shared.none": "Ühist hoidlat veel pole",

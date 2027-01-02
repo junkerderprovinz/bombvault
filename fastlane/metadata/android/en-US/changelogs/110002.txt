@@ -1,0 +1,1 @@
+Some of our buttons were so small that hitting them counted as exercise. In BombVault 11.0.2 they stretch across the whole screen, and where two fit, they share a line like good neighbours. Unpair has settled down as well: when it asks whether you mean it, it stays under your finger and no longer runs off. Your thumb can retire from target practice.

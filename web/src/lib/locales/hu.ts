@@ -5475,6 +5475,7 @@ const hu: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Egy Nextcloud vagy más WebDAV-felhő csatlakoztatásához elég megadnod a szervere címét.",
   "whatsNew.windowPlace": "Az asztali alkalmazás ott és akkora méretben nyílik meg, ahol és ahogy az ablakát hagytad.",
   "whatsNew.repair": "A BombVault maga javítja meg a sérült mentéseket. Ahol egy ellenőrzés sérülést talál, ott megjelenik a „Javítás” gomb.",
+  "whatsNew.copyRoom": "A másolás leáll, mielőtt a cél megtelne, és a BombVault megmondja az okát.",
   "shared.title": "Közös tároló",
   "shared.hint": "Egy tároló, amelybe a csoportod példányai együtt másolnak. Ami közös bennük, az csak egyszer kerül bele, így mindegyiknek kevesebb hely kell. A saját céljaikról kérik a csatlakozást, te pedig itt mondasz igent vagy nemet. Ez a szerver nyesi, a többiek csak hozzáadni tudnak.",
   "shared.none": "Még nincs közös tároló",

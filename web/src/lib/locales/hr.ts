@@ -5486,6 +5486,7 @@ const hr: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Za povezivanje Nextclouda ili drugog WebDAV oblaka dovoljno je unijeti adresu njegova poslužitelja.",
   "whatsNew.windowPlace": "Aplikacija za radnu površinu otvara se ondje gdje ste ostavili njezin prozor, u istoj veličini.",
   "whatsNew.repair": "BombVault sam popravlja oštećene sigurnosne kopije. Ondje gdje provjera pronađe oštećenja dobivate gumb „Popravi”.",
+  "whatsNew.copyRoom": "Kopiranje stane prije nego što se odredište napuni, a BombVault navodi razlog.",
   "shared.title": "Zajednički repozitorij",
   "shared.hint": "Jedan repozitorij u koji instance vaše skupine kopiraju zajedno. Ono što im je zajedničko sprema se samo jednom, pa svima treba manje prostora. One traže pristup sa svojih odredišta, a vi ovdje kažete da ili ne. Ovaj poslužitelj ga čisti, a ostali mogu samo dodavati.",
   "shared.none": "Još nema zajedničkog repozitorija",

@@ -5486,6 +5486,7 @@ const eu: Partial<Translations> = {
   "whatsNew.shortCloudAddress": "Nextcloud bat edo beste WebDAV hodei bat konektatzeko, nahikoa da haren zerbitzariaren helbidea sartzea.",
   "whatsNew.windowPlace": "Mahaigaineko aplikazioa leihoa utzi zenuen lekuan irekitzen da, tamaina berean.",
   "whatsNew.repair": "BombVaultek bere kabuz konpontzen ditu hondatutako babeskopiak. Egiaztapen batek kalteak aurkitzen dituen lekuan, «Konpondu» botoia agertzen da.",
+  "whatsNew.copyRoom": "Kopia biltegiratze-kokalekua bete aurretik gelditzen da, eta BombVaultek zergatia esaten du.",
   "shared.title": "Biltegi partekatua",
   "shared.hint": "Zure taldeko instantziek elkarrekin kopiatzen duten biltegi bakarra. Komunean dutena behin bakarrik gordetzen da, eta denek leku gutxiago behar dute. Beren helmugetatik eskatzen dute sartzea, eta zuk hemen esaten duzu bai ala ez. Zerbitzari honek garbitzen du, eta besteek gehitu besterik ezin dute egin.",
   "shared.none": "Oraindik ez dago biltegi partekaturik",
