@@ -16,15 +16,18 @@
 // and links it with the Wails CLI of the version go.mod names. Windows links
 // without cgo, Linux against GTK 3 and WebKitGTK 4.1, macOS against the
 // system's WebKit. Needs web/node_modules and @resvg/resvg-js installed
-// globally. BV_VERSION sets the version the program reports.
+// globally, on macOS also Xcode 26 for the icon. BV_VERSION sets the version
+// the program reports.
 
 import { execSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
+
+import { writeMacIcon } from './macicon.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = dirname(here)
@@ -248,14 +251,17 @@ if (windows) {
   run('go', ['build', '-tags', 'production', '-trimpath', '-buildvcs=false', '-ldflags', ldflags, '-o', join(contents, 'MacOS', 'BombVault'), '.'],
     here, { CGO_ENABLED: '1', CGO_CFLAGS: `-mmacosx-version-min=${floor}`, CGO_LDFLAGS: `-mmacosx-version-min=${floor}` })
 
-  const iconset = join(build, 'AppIcon.iconset')
-  mkdirSync(iconset, { recursive: true })
-  for (const size of [16, 32, 128, 256, 512]) {
-    writeFileSync(join(iconset, `icon_${size}x${size}.png`), render(size).asPng())
-    writeFileSync(join(iconset, `icon_${size}x${size}@2x.png`), render(size * 2).asPng())
+  writeMacIcon(join(build, 'BombVault.icon'))
+  run('xcrun', ['actool', join(build, 'BombVault.icon'), '--compile', join(contents, 'Resources'), '--app-icon', 'BombVault',
+    '--platform', 'macosx', '--target-device', 'mac', '--minimum-deployment-target', floor,
+    '--output-partial-info-plist', join(build, 'icon.plist'), '--output-format', 'human-readable-text', '--warnings', '--errors'])
+  // An Xcode older than 26 writes nothing and still reports success.
+  for (const file of ['Assets.car', 'BombVault.icns']) {
+    if (!existsSync(join(contents, 'Resources', file))) {
+      console.error(`actool wrote no ${file}, the icon needs Xcode 26 or later`)
+      process.exit(1)
+    }
   }
-  run('iconutil', ['-c', 'icns', iconset, '-o', join(contents, 'Resources', 'BombVault.icns')])
-  rmSync(iconset, { recursive: true, force: true })
 
   writeFileSync(join(contents, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -266,6 +272,8 @@ if (windows) {
 	<key>CFBundleExecutable</key>
 	<string>BombVault</string>
 	<key>CFBundleIconFile</key>
+	<string>BombVault</string>
+	<key>CFBundleIconName</key>
 	<string>BombVault</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.junkerderprovinz.bombvault.desktop</string>

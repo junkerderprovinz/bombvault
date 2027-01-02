@@ -16,6 +16,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
@@ -26,6 +27,15 @@ import (
 
 //go:embed build/appicon.png
 var appIcon []byte
+
+// windowIcon leaves the icon to the bundle on macOS, where Wails would put a
+// fixed picture over the one that follows the system's look.
+func windowIcon() []byte {
+	if runtime.GOOS == "darwin" {
+		return nil
+	}
+	return appIcon
+}
 
 // The restic and rclone programs for this system, gzipped by build.mjs.
 //
@@ -96,7 +106,7 @@ func main() {
 	}
 	app := application.New(application.Options{
 		Name:   "BombVault",
-		Icon:   appIcon,
+		Icon:   windowIcon(),
 		Assets: application.AssetOptions{Handler: oneShotEvents(in.Pages), DisableLogging: true},
 		Windows: application.WindowsOptions{
 			DisableQuitOnLastWindowClosed: true,
@@ -128,7 +138,7 @@ func main() {
 func showRunning(paths config.NativePaths, uniqueID string, inTray bool) {
 	app := application.New(application.Options{
 		Name:           "BombVault",
-		Icon:           appIcon,
+		Icon:           windowIcon(),
 		Windows:        application.WindowsOptions{WebviewUserDataPath: filepath.Join(paths.DataDir, "webview")},
 		Linux:          application.LinuxOptions{ApplicationID: flatpak.ID(), ProgramName: programName()},
 		SingleInstance: &application.SingleInstanceOptions{UniqueID: uniqueID},

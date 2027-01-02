@@ -97,6 +97,11 @@ jobs:
           npm ci --prefix web
           npm install --global @resvg/resvg-js@2.6.2
 
+      # This runner picks Xcode 16, which cannot compile the app's icon.
+      - name: Use Xcode 26
+        if: matrix.os == 'macos-15-intel'
+        run: echo "DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer" >> "$GITHUB_ENV"
+
       - name: Build
         env:
           BV_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}

@@ -82,7 +82,7 @@ func runRescue(onLAN bool) {
 	}
 	app := application.New(application.Options{
 		Name:       "BombVault Rescue",
-		Icon:       appIcon,
+		Icon:       windowIcon(),
 		Assets:     application.AssetOptions{Handler: oneShotEvents(r.Handler(nil, "")), DisableLogging: true},
 		Linux:      application.LinuxOptions{ProgramName: "BombVault"},
 		OnShutdown: r.Close,
