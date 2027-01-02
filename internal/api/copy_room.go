@@ -7,7 +7,6 @@ import (
 	"log"
 	"time"
 
-	"github.com/junkerderprovinz/bombvault/internal/errcode"
 	"github.com/junkerderprovinz/bombvault/internal/locstate"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
@@ -85,8 +84,9 @@ func (s *Service) leavingRoom(ctx context.Context, dest string, run func(context
 		}
 	}()
 	err = run(copyCtx)
-	// A fast copy can fill the place between two looks.
-	if errcode.ClassifyError(err) == errcode.DiskFull {
+	// A fast copy can fill the place between two looks, and not every server
+	// says that this is why it refused.
+	if err != nil && ctx.Err() == nil && !errors.Is(err, errTargetNearlyFull) {
 		if room, rErr := s.roomOf(ctx, dest); rErr == nil && nearlyFull(room) {
 			return fmt.Errorf("%w: %w", errTargetNearlyFull, err)
 		}

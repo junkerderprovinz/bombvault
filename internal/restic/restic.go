@@ -2765,6 +2765,7 @@ var repoUserinfoRe = regexp.MustCompile(`\b(rclone|sftp|rest|s3|b2|azure|gs|swif
 // only fall back to the literal last line when nothing better is present.
 func lastReason(stderr string) string {
 	stderr = gluedFatalRe.ReplaceAllString(plainExitErrors(stderr), "$1\nFatal:")
+	stderr = stackFrameRe.ReplaceAllString(stderr, "")
 	var lines []string
 	for _, line := range strings.Split(stderr, "\n") {
 		if s := strings.TrimSpace(line); s != "" {
@@ -2829,6 +2830,10 @@ func lastReason(stderr string) string {
 	}
 	return reason
 }
+
+// stackFrameRe matches one call of the stack restic prints below an error it
+// did not expect.
+var stackFrameRe = regexp.MustCompile(`(?m)^\S+\n\t\S+\.(?:go|s):\d+$`)
 
 // gluedFatalRe finds a "Fatal:" that does not start its line: restic prints
 // some warnings without a newline, and the fatal error lands behind them.

@@ -161,7 +161,7 @@ func TestACopyThatFillsTheDiskBetweenTwoLooksStopsTheSameWay(t *testing.T) {
 	localRoomEvery = time.Hour
 	d.copying = func(context.Context, string, string) error {
 		d.free.Store(0)
-		return errors.New("restic copy failed: write /usb/data/ab/abcdef: no space left on device")
+		return errors.New(`restic copy failed: sftp: "Failure" (SSH_FX_FAILURE)`)
 	}
 
 	d.wantStopped(d.replicate())
