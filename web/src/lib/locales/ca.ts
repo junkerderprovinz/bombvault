@@ -6456,6 +6456,8 @@ const ca: Partial<Translations> = {
   "errorCode.repo-missing.next": "Comprova que la ruta sigui correcta i que la unitat estigui connectada. La primera còpia crea el repositori.",
   "errorCode.disk-full.what": "Ja no queda espai al disc.",
   "errorCode.disk-full.next": "Allibera espai o tria una ubicació d'emmagatzematge més gran.",
+  "errorCode.nearly-full.what": "La còpia s'ha aturat perquè la ubicació d'emmagatzematge és gairebé plena.",
+  "errorCode.nearly-full.next": "Envia-hi menys elements o conserva-hi menys còpies. El que ja hi ha encara es pot restaurar.",
   "errorCode.permission-denied.what": "BombVault no té permís per fer servir una carpeta.",
   "errorCode.permission-denied.next": "Comprova els permisos de la carpeta i del recurs compartit on es troba.",
   "errorCode.dns-failed.what": "No s'ha trobat l'adreça del servidor.",

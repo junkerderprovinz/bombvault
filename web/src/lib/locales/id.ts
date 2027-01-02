@@ -6455,6 +6455,8 @@ const id: Partial<Translations> = {
   "errorCode.repo-missing.next": "Pastikan path-nya benar dan drive tersambung. Cadangan pertama akan membuat repositorinya.",
   "errorCode.disk-full.what": "Ruang di disk sudah habis.",
   "errorCode.disk-full.next": "Kosongkan sebagian ruang atau pilih tujuan penyimpanan yang lebih besar.",
+  "errorCode.nearly-full.what": "Penyalinan berhenti karena tujuan penyimpanan hampir penuh.",
+  "errorCode.nearly-full.next": "Kirim lebih sedikit entri ke sana atau simpan lebih sedikit cadangan di sana. Yang sudah ada di sana tetap bisa dipulihkan.",
   "errorCode.permission-denied.what": "BombVault tidak diizinkan memakai sebuah folder.",
   "errorCode.permission-denied.next": "Periksa izin folder dan share tempat folder itu berada.",
   "errorCode.dns-failed.what": "Alamat server tidak ditemukan.",

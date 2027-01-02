@@ -6455,6 +6455,8 @@ const is: Partial<Translations> = {
   "errorCode.repo-missing.next": "Athugaðu að slóðin sé rétt og drifið tengt. Fyrsta afritið býr til afritasafnið.",
   "errorCode.disk-full.what": "Diskurinn er orðinn fullur.",
   "errorCode.disk-full.next": "Losaðu um pláss eða veldu stærri áfangastað.",
+  "errorCode.nearly-full.what": "Afritunin stöðvaðist því áfangastaðurinn er næstum fullur.",
+  "errorCode.nearly-full.next": "Sendu færri færslur þangað eða geymdu færri afrit þar. Það sem er þegar þar má áfram endurheimta.",
   "errorCode.permission-denied.what": "BombVault má ekki nota möppu.",
   "errorCode.permission-denied.next": "Athugaðu heimildir möppunnar og deilingarinnar sem hún er á.",
   "errorCode.dns-failed.what": "Heimilisfang þjónsins fannst ekki.",

@@ -6445,6 +6445,8 @@ const hu: Partial<Translations> = {
   "errorCode.repo-missing.next": "Ellenőrizd, hogy az elérési út helyes-e, és a meghajtó csatlakoztatva van-e. Az első biztonsági mentés létrehozza a repositoryt.",
   "errorCode.disk-full.what": "Elfogyott a hely a lemezen.",
   "errorCode.disk-full.next": "Szabadíts fel helyet, vagy válassz nagyobb célt.",
+  "errorCode.nearly-full.what": "A másolás leállt, mert a cél majdnem megtelt.",
+  "errorCode.nearly-full.next": "Küldj oda kevesebb elemet, vagy tarts meg ott kevesebb mentést. Ami már ott van, az továbbra is visszaállítható.",
   "errorCode.permission-denied.what": "A BombVault nem használhat egy mappát.",
   "errorCode.permission-denied.next": "Ellenőrizd a mappa és a megosztás jogosultságait, amelyen található.",
   "errorCode.dns-failed.what": "A szerver címe nem található.",

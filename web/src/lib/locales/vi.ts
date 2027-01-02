@@ -6437,6 +6437,8 @@ const vi: Partial<Translations> = {
   "errorCode.repo-missing.next": "Hãy kiểm tra đường dẫn có đúng và ổ đĩa đã được kết nối chưa. Lần sao lưu đầu tiên sẽ tạo kho.",
   "errorCode.disk-full.what": "Ổ đĩa đã hết dung lượng.",
   "errorCode.disk-full.next": "Hãy giải phóng dung lượng hoặc chọn một đích sao lưu lớn hơn.",
+  "errorCode.nearly-full.what": "Việc sao chép đã dừng vì đích sao lưu gần đầy.",
+  "errorCode.nearly-full.next": "Hãy gửi ít mục hơn đến đó hoặc giữ ít bản sao lưu hơn ở đó. Những gì đã có ở đó vẫn khôi phục được.",
   "errorCode.permission-denied.what": "BombVault không được phép dùng một thư mục.",
   "errorCode.permission-denied.next": "Hãy kiểm tra quyền của thư mục và của thư mục chia sẻ chứa nó.",
   "errorCode.dns-failed.what": "Không tìm thấy địa chỉ của máy chủ.",

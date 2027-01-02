@@ -6456,6 +6456,8 @@ const sk: Partial<Translations> = {
   "errorCode.repo-missing.next": "Skontroluj, či je cesta správna a disk pripojený. Prvá záloha repozitár vytvorí.",
   "errorCode.disk-full.what": "Na disku nezostalo miesto.",
   "errorCode.disk-full.next": "Uvoľni miesto alebo vyber väčší cieľ.",
+  "errorCode.nearly-full.what": "Kopírovanie sa zastavilo, lebo cieľ je takmer plný.",
+  "errorCode.nearly-full.next": "Posielaj tam menej položiek alebo tam nechaj menej záloh. Čo tam už je, sa dá stále obnoviť.",
   "errorCode.permission-denied.what": "BombVault nemá povolený prístup k priečinku.",
   "errorCode.permission-denied.next": "Skontroluj oprávnenia priečinka a zdieľania, na ktorom leží.",
   "errorCode.dns-failed.what": "Adresa servera sa nenašla.",

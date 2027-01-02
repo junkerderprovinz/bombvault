@@ -6456,6 +6456,8 @@ const et: Partial<Translations> = {
   "errorCode.repo-missing.next": "Kontrolli, kas tee on õige ja ketas ühendatud. Esimene varundus loob hoidla.",
   "errorCode.disk-full.what": "Kettal pole enam ruumi.",
   "errorCode.disk-full.next": "Vabasta ruumi või vali suurem salvestuskoht.",
+  "errorCode.nearly-full.what": "Kopeerimine peatus, sest salvestuskoht on peaaegu täis.",
+  "errorCode.nearly-full.next": "Saada sinna vähem kirjeid või hoia seal vähem varundusi. Seda, mis seal juba on, saab endiselt taastada.",
   "errorCode.permission-denied.what": "BombVaultil pole luba ühte kausta kasutada.",
   "errorCode.permission-denied.next": "Kontrolli kausta ja selle jaotatud ressursi õigusi.",
   "errorCode.dns-failed.what": "Serveri aadressi ei leitud.",

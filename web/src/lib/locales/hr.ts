@@ -6456,6 +6456,8 @@ const hr: Partial<Translations> = {
   "errorCode.repo-missing.next": "Provjerite je li putanja ispravna i je li pogon spojen. Prva sigurnosna kopija stvara repozitorij.",
   "errorCode.disk-full.what": "Na disku nema više mjesta.",
   "errorCode.disk-full.next": "Oslobodite malo prostora ili odaberite veće odredište.",
+  "errorCode.nearly-full.what": "Kopiranje je stalo jer je odredište gotovo puno.",
+  "errorCode.nearly-full.next": "Šaljite onamo manje stavki ili ondje čuvajte manje sigurnosnih kopija. Ono što je već ondje i dalje se može vratiti.",
   "errorCode.permission-denied.what": "BombVault ne smije koristiti jednu mapu.",
   "errorCode.permission-denied.next": "Provjerite dozvole mape i dijeljenja na kojem se nalazi.",
   "errorCode.dns-failed.what": "Adresa poslužitelja nije pronađena.",

@@ -6445,6 +6445,8 @@ const cs: Partial<Translations> = {
   "errorCode.repo-missing.next": "Zkontroluj, zda je cesta správná a disk připojený. První záloha repozitář vytvoří.",
   "errorCode.disk-full.what": "Na disku už není místo.",
   "errorCode.disk-full.next": "Uvolni místo nebo vyber větší úložiště.",
+  "errorCode.nearly-full.what": "Kopírování se zastavilo, protože úložiště je skoro plné.",
+  "errorCode.nearly-full.next": "Posílej tam méně položek nebo tam nech méně záloh. Co už tam je, jde dál obnovit.",
   "errorCode.permission-denied.what": "BombVault nemá oprávnění používat jednu složku.",
   "errorCode.permission-denied.next": "Zkontroluj oprávnění složky a sdílené položky, na které leží.",
   "errorCode.dns-failed.what": "Adresa serveru nebyla nalezena.",

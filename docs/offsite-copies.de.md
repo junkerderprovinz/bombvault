@@ -38,6 +38,21 @@ Das alles findest du in der Karte **Verbindung** eines Speicherorts.
 | **Kompression** | **Aus**, **Automatisch** oder **Maximum**. |
 | **Gleichzeitige Verbindungen** | 1 bis 32, leer heißt 5. Probiere bei einer weiten Leitung mehr, bei einem bremsenden Anbieter weniger. |
 
+## Auf eine kleinere Platte kopieren {#smaller-disk}
+
+Ist eine Platte kleiner als deine Daten, schick nur einen Teil deiner [Einträge](glossary.md) dorthin, zum Beispiel das Ordner-Set mit deinen Fotos:
+
+1. Soll von einem großen Ordner-Set nur ein Teil dorthin, öffne zuerst **Ordner**, klicke auf **Ordner-Set hinzufügen** und leg ein zweites Set nur mit diesen Ordnern an.
+2. [Füge die Platte](storage-locations.md) als Speicherort hinzu. Lass im letzten Schritt alle Bereiche ohne Haken, sonst geht der ganze Bereich dorthin.
+3. Öffne einen Eintrag, der dorthin soll. Schalte in seinem Tab **Einstellungen** in der Karte **Zeitplan und Speicherort** die Platte ein. Mach das bei jedem dieser Einträge.
+4. Wähle auf der Seite der Platte unter [**Wie lange aufheben**](retention.md), wie viele Sicherungen dort bleiben.
+
+### Wenn der Platz ausgeht {#almost-full}
+
+BombVault hält eine Kopie an, bevor der Speicherort voll ist. 2 % seiner Größe bleiben frei, ab 500 GB sind es immer 10 GB. Beim Lauf steht dann, dass der Speicherort fast voll ist. Alte Sicherungen, die deine Regel dort nicht mehr braucht, räumt BombVault trotzdem weg, und die nächste Kopie macht mit dem weiter, was fehlt.
+
+Das klappt, wo BombVault den freien Platz sieht: auf Platten, über SFTP und bei den meisten Cloud-Speichern. S3-Dienste, Backblaze B2 und ein rest-server melden ihn nicht. Setze dafür ein [Wachstumsbudget](#growth-budget). Es warnt dich, hält aber keine Kopie an.
+
 ## Warnung, bevor es zu groß wird {#growth-budget}
 
 Klicke bei **Off-site-Kopien** in der Zeile des Bereichs auf **Bearbeiten** und setze ein **Wachstumsbudget**. BombVault warnt dich oberhalb dieser Größe und löscht nichts. Hat eine Kopie Löschschutz, brauchst du es auf jeden Fall, denn dort räumt BombVault nicht auf, und sie wächst immer weiter.

@@ -6437,6 +6437,8 @@ const ko: Partial<Translations> = {
   "errorCode.repo-missing.next": "경로가 맞는지, 드라이브가 연결되어 있는지 확인하세요. 저장소는 첫 백업 때 만들어집니다.",
   "errorCode.disk-full.what": "디스크에 남은 공간이 없습니다.",
   "errorCode.disk-full.next": "공간을 확보하거나 더 큰 저장 위치를 선택하세요.",
+  "errorCode.nearly-full.what": "저장 위치가 거의 가득 차서 복사를 멈췄습니다.",
+  "errorCode.nearly-full.next": "그곳으로 보내는 항목을 줄이거나 그곳에 보관하는 백업 수를 줄이세요. 이미 있는 백업은 계속 복원할 수 있습니다.",
   "errorCode.permission-denied.what": "BombVault가 폴더를 사용할 권한이 없습니다.",
   "errorCode.permission-denied.next": "폴더와 그 폴더가 있는 공유의 권한을 확인하세요.",
   "errorCode.dns-failed.what": "서버 주소를 찾을 수 없었습니다.",

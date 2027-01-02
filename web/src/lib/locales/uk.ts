@@ -6445,6 +6445,8 @@ const uk: Partial<Translations> = {
   "errorCode.repo-missing.next": "Перевірте, чи правильний шлях і чи підключено диск. Перша резервна копія створить репозиторій.",
   "errorCode.disk-full.what": "На диску не лишилося місця.",
   "errorCode.disk-full.next": "Звільніть місце або виберіть більше місце призначення.",
+  "errorCode.nearly-full.what": "Копіювання зупинилося, бо місце призначення майже заповнене.",
+  "errorCode.nearly-full.next": "Надсилайте туди менше записів або зберігайте там менше копій. Те, що там уже є, і далі можна відновити.",
   "errorCode.permission-denied.what": "BombVault не має доступу до теки.",
   "errorCode.permission-denied.next": "Перевірте права на теку та на спільний ресурс, де вона лежить.",
   "errorCode.dns-failed.what": "Адресу сервера не знайдено.",

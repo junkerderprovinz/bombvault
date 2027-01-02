@@ -16,7 +16,7 @@ private const val PHONE_FULL = "phone-full"
 internal fun reasonText(code: String): Int? = when (code) {
     "dns-failed", "network-failed", "timeout" -> R.string.why_unreachable
     EngineApi.SIGNED_OUT, "storage-access", "ssh-auth", "cloud-sign-in" -> R.string.why_sign_in
-    "disk-full" -> R.string.why_full
+    "disk-full", "nearly-full" -> R.string.why_full
     "permission-denied" -> R.string.why_denied
     "set-path-missing", "source-unreachable" -> R.string.why_folder
     "wrong-password" -> R.string.why_key

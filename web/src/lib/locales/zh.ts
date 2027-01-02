@@ -6437,6 +6437,8 @@ const zh: Partial<Translations> = {
   "errorCode.repo-missing.next": "请确认路径正确且驱动器已连接。第一次备份会创建仓库。",
   "errorCode.disk-full.what": "磁盘已经没有空间了。",
   "errorCode.disk-full.next": "请腾出一些空间，或选择更大的存储位置。",
+  "errorCode.nearly-full.what": "复制已停止，因为存储位置快满了。",
+  "errorCode.nearly-full.next": "请减少送往那里的条目，或在那里保留更少的备份。已在那里的备份仍可恢复。",
   "errorCode.permission-denied.what": "BombVault 无权使用某个文件夹。",
   "errorCode.permission-denied.next": "请检查该文件夹及其所在共享的权限。",
   "errorCode.dns-failed.what": "找不到服务器的地址。",

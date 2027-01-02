@@ -177,6 +177,9 @@ type Mode struct {
 	// MaxUnused is the share of unused space in percent a prune may leave
 	// behind instead of repacking it. Zero leaves restic's own limit.
 	MaxUnused int
+	// MaxRepack is how many bytes a prune may repack, which it writes anew
+	// before it deletes the old packs. Zero sets no limit.
+	MaxRepack int64
 }
 
 // BackupHost is the --host a backup under m carries.
@@ -1495,7 +1498,11 @@ func PruneArgs(repo string, m Mode) []string {
 	if !m.Encrypted {
 		args = append(args, insecureFlag)
 	}
-	return append(args, maxUnusedFlags(m.MaxUnused)...)
+	args = append(args, maxUnusedFlags(m.MaxUnused)...)
+	if m.MaxRepack > 0 {
+		args = append(args, "--max-repack-size", strconv.FormatInt(m.MaxRepack, 10))
+	}
+	return args
 }
 
 // CacheCleanupArgs returns the argv slice for `restic cache --cleanup`, which

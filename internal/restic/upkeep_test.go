@@ -57,6 +57,16 @@ func TestAPruneLeavesAsMuchUnusedSpaceAsTheModeAllows(t *testing.T) {
 	}
 }
 
+func TestAPruneRepacksNoMoreThanTheModeAllows(t *testing.T) {
+	args := restic.PruneArgs("/repo", restic.Mode{MaxRepack: 4096})
+	if i := slices.Index(args, "--max-repack-size"); i < 0 || i+1 >= len(args) || args[i+1] != "4096" {
+		t.Fatalf("args %v, want --max-repack-size 4096", args)
+	}
+	if slices.Contains(restic.PruneArgs("/repo", restic.Mode{}), "--max-repack-size") {
+		t.Fatal("a prune without a limit of its own sets --max-repack-size")
+	}
+}
+
 // Two servers that back up the same folder each count all of its data, while
 // the repository holds it once.
 func TestEachServersShareOfASharedRepositoryCountsTheDataItUses(t *testing.T) {

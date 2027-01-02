@@ -6446,6 +6446,8 @@ const pl: Partial<Translations> = {
   "errorCode.repo-missing.next": "Sprawdź, czy ścieżka jest poprawna i dysk jest podłączony. Repozytorium tworzy pierwsza kopia zapasowa.",
   "errorCode.disk-full.what": "Na dysku nie ma już miejsca.",
   "errorCode.disk-full.next": "Zwolnij trochę miejsca albo wybierz większe miejsce docelowe.",
+  "errorCode.nearly-full.what": "Kopiowanie zatrzymało się, bo miejsce docelowe jest prawie pełne.",
+  "errorCode.nearly-full.next": "Wysyłaj tam mniej wpisów albo trzymaj tam mniej kopii. To, co już tam jest, nadal można przywrócić.",
   "errorCode.permission-denied.what": "BombVault nie ma uprawnień do folderu.",
   "errorCode.permission-denied.next": "Sprawdź uprawnienia folderu i udziału, w którym się znajduje.",
   "errorCode.dns-failed.what": "Nie znaleziono adresu serwera.",

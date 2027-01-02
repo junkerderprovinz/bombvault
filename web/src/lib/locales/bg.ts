@@ -6456,6 +6456,8 @@ const bg: Partial<Translations> = {
   "errorCode.repo-missing.next": "Провери дали пътят е верен и дали устройството е свързано. Първото архивиране създава хранилището.",
   "errorCode.disk-full.what": "На диска не е останало място.",
   "errorCode.disk-full.next": "Освободи място или избери по-голямо място за съхранение.",
+  "errorCode.nearly-full.what": "Копирането спря, защото мястото за съхранение е почти пълно.",
+  "errorCode.nearly-full.next": "Изпращай по-малко записи там или пази там по-малко архиви. Вече записаното там може да се възстанови.",
   "errorCode.permission-denied.what": "BombVault няма право да използва една папка.",
   "errorCode.permission-denied.next": "Провери правата на папката и на споделения ресурс, на който се намира.",
   "errorCode.dns-failed.what": "Адресът на сървъра не беше намерен.",

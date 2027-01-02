@@ -168,8 +168,9 @@ type copyOutcome struct {
 	accounted     int // sources that answered for the domain: copied, or already held there
 	destIsASource bool
 	landed        []restic.Snapshot // source snapshots this pass put at the target
-	uncertain     bool              // a whole copy went ahead without knowing what it sent; landed does not cover it
+	uncertain     bool              // a copy sent something landed does not cover
 	deferred      bool              // the owner of the shared repository there prunes it, so nothing was tried
+	nearlyFull    bool              // the copy was stopped to leave room at the target, and the sources after it were not tried
 }
 
 // sourceCopy is one source planned for one target.
@@ -260,17 +261,43 @@ func (s *Service) copySources(ctx context.Context, settings store.Settings, doma
 			}
 			continue
 		}
-		var err error
+		if out.nearlyFull {
+			if c.answers {
+				out.accounted++
+			}
+			continue
+		}
 		var landed []restic.Snapshot
-		if c.whole {
-			if err = s.copyTo(withIndexOffset(copyCtx, done), domain, dest, c.loc, nil, lim, c.mode); err == nil {
+		run := func(ctx context.Context) (err error) {
+			if !c.whole {
+				landed, err = s.copyInChunks(ctx, domain, dest, c.loc, c.send, lim, c.mode, done)
+				return err
+			}
+			if err = s.copyTo(withIndexOffset(ctx, done), domain, dest, c.loc, nil, lim, c.mode); err == nil {
 				landed = c.send
 				if c.unmeasured {
 					out.uncertain = true
 				}
 			}
+			return err
+		}
+		var err error
+		if len(c.send) == 0 && !c.unmeasured {
+			err = run(copyCtx)
 		} else {
-			landed, err = s.copyInChunks(copyCtx, domain, dest, c.loc, c.send, lim, c.mode, done)
+			err = s.leavingRoom(copyCtx, dest, run)
+		}
+		if errors.Is(err, errTargetNearlyFull) {
+			log.Printf("api: offsite %s: stopped copying to %s to leave it some room: %v", domain, placementTargetName(target), scrubError(err)) //nolint:gosec // G706: domain is a fixed literal, the name is the row's own and the error scrubbed here
+			out.nearlyFull = true
+			out.errs = append(out.errs, fmt.Errorf("%s: %w", placementTargetName(target), err))
+			landed, listed := s.landedOf(ctx, dest, mode, c.send, landed)
+			out.landed = append(out.landed, landed...)
+			out.uncertain = out.uncertain || !listed || c.unmeasured
+			if c.answers {
+				out.accounted++
+			}
+			continue
 		}
 		out.landed = append(out.landed, landed...)
 		done += len(landed)
@@ -283,10 +310,27 @@ func (s *Service) copySources(ctx context.Context, settings store.Settings, doma
 		out.copied++
 		out.accounted++
 	}
-	if len(out.errs) > 0 {
+	if len(out.errs) > 0 && !out.nearlyFull {
 		s.copyWhatWasLeftOut(copyCtx, domain, dest, mode, lim, plan, done, &out)
 	}
 	return out
+}
+
+// landedOf lists dest after a stopped copy and returns which of send it holds,
+// or known and false when it does not list.
+func (s *Service) landedOf(ctx context.Context, dest string, mode restic.Mode, send, known []restic.Snapshot) ([]restic.Snapshot, bool) {
+	held, err := s.listSnapshots(ctx, dest, mode)
+	if err != nil {
+		return known, false
+	}
+	pending := snapshotIDs(pendingSnapshots(send, held))
+	return slices.DeleteFunc(slices.Clone(send), func(sn restic.Snapshot) bool { return slices.Contains(pending, sn.ID) }), true
+}
+
+// onlyNearlyFull reports whether the full target is all that went wrong, so
+// every source is there and the keep-policy may make room.
+func (o copyOutcome) onlyNearlyFull() bool {
+	return o.nearlyFull && len(o.errs) == 1
 }
 
 // copyWhatWasLeftOut sends what the keep-policy was expected to forget after a

@@ -6437,6 +6437,8 @@ const ja: Partial<Translations> = {
   "errorCode.repo-missing.next": "パスが正しいか、ドライブが接続されているか確認してください。リポジトリは最初のバックアップで作成されます。",
   "errorCode.disk-full.what": "ディスクの空き容量がありません。",
   "errorCode.disk-full.next": "空き容量を増やすか、もっと大きな保存先を選んでください。",
+  "errorCode.nearly-full.what": "保存先の空きがほとんどないため、コピーを止めました。",
+  "errorCode.nearly-full.next": "そこへ送る項目を減らすか、そこに残すバックアップの数を減らしてください。すでにあるバックアップは引き続き復元できます。",
   "errorCode.permission-denied.what": "BombVaultがフォルダを使う許可を得ていません。",
   "errorCode.permission-denied.next": "フォルダと、そのフォルダがある共有の権限を確認してください。",
   "errorCode.dns-failed.what": "サーバーのアドレスが見つかりませんでした。",

@@ -6456,6 +6456,8 @@ const hi: Partial<Translations> = {
   "errorCode.repo-missing.next": "जाँचें कि पाथ सही है और ड्राइव जुड़ी है। पहला बैकअप रिपॉज़िटरी बना देता है।",
   "errorCode.disk-full.what": "डिस्क में जगह नहीं बची।",
   "errorCode.disk-full.next": "कुछ जगह खाली करें या बड़ा गंतव्य चुनें।",
+  "errorCode.nearly-full.what": "कॉपी रुक गई क्योंकि गंतव्य लगभग भर गया है।",
+  "errorCode.nearly-full.next": "वहाँ कम प्रविष्टियाँ भेजें या वहाँ कम बैकअप रखें। जो पहले से वहाँ है, उसे अब भी पुनर्स्थापित किया जा सकता है।",
   "errorCode.permission-denied.what": "BombVault को एक फ़ोल्डर इस्तेमाल करने की अनुमति नहीं है।",
   "errorCode.permission-denied.next": "फ़ोल्डर की और जिस शेयर पर वह है उसकी अनुमतियाँ जाँचें।",
   "errorCode.dns-failed.what": "सर्वर का पता नहीं मिला।",

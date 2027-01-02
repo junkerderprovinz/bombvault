@@ -6447,6 +6447,8 @@ const fr: Partial<Translations> = {
   "errorCode.repo-missing.next": "Vérifiez que le chemin est correct et que le disque est connecté. La première sauvegarde crée le dépôt.",
   "errorCode.disk-full.what": "Il n'y a plus de place sur le disque.",
   "errorCode.disk-full.next": "Libérez de la place ou choisissez une destination plus grande.",
+  "errorCode.nearly-full.what": "La copie s'est arrêtée parce que la destination est presque pleine.",
+  "errorCode.nearly-full.next": "Envoyez-y moins d'éléments ou gardez-y moins de sauvegardes. Ce qui s'y trouve déjà peut toujours être restauré.",
   "errorCode.permission-denied.what": "BombVault n'a pas le droit d'utiliser un dossier.",
   "errorCode.permission-denied.next": "Vérifiez les droits du dossier et du partage qui le contient.",
   "errorCode.dns-failed.what": "L'adresse du serveur est introuvable.",

@@ -6446,6 +6446,8 @@ const ro: Partial<Translations> = {
   "errorCode.repo-missing.next": "Verifică dacă este corectă calea și dacă unitatea este conectată. Prima copie de rezervă creează depozitul.",
   "errorCode.disk-full.what": "Nu mai este loc pe disc.",
   "errorCode.disk-full.next": "Eliberează spațiu sau alege o destinație mai mare.",
+  "errorCode.nearly-full.what": "Copierea s-a oprit pentru că destinația este aproape plină.",
+  "errorCode.nearly-full.next": "Trimite acolo mai puține elemente sau păstrează acolo mai puține copii. Ce este deja acolo se poate restaura în continuare.",
   "errorCode.permission-denied.what": "BombVault nu are voie să folosească un dosar.",
   "errorCode.permission-denied.next": "Verifică permisiunile dosarului și ale partajării în care se află.",
   "errorCode.dns-failed.what": "Adresa serverului nu a fost găsită.",

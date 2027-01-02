@@ -6456,6 +6456,8 @@ const fa: Partial<Translations> = {
   "errorCode.repo-missing.next": "بررسی کن که مسیر درست باشد و درایو وصل باشد. اولین پشتیبان‌گیری مخزن را می‌سازد.",
   "errorCode.disk-full.what": "دیگر فضایی روی دیسک نیست.",
   "errorCode.disk-full.next": "کمی فضا خالی کن یا محل ذخیره‌سازی بزرگ‌تری انتخاب کن.",
+  "errorCode.nearly-full.what": "کپی متوقف شد، چون محل ذخیره‌سازی تقریباً پر است.",
+  "errorCode.nearly-full.next": "موردهای کمتری به آنجا بفرست یا پشتیبان‌های کمتری آنجا نگه دار. آنچه از قبل آنجاست همچنان قابل بازیابی است.",
   "errorCode.permission-denied.what": "BombVault اجازه استفاده از یک پوشه را ندارد.",
   "errorCode.permission-denied.next": "دسترسی‌های پوشه و اشتراکی که روی آن قرار دارد را بررسی کن.",
   "errorCode.dns-failed.what": "آدرس سرور پیدا نشد.",

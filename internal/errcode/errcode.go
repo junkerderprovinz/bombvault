@@ -21,6 +21,7 @@ const (
 	WrongPassword       = "wrong-password"
 	RepoMissing         = "repo-missing"
 	DiskFull            = "disk-full"
+	NearlyFull          = "nearly-full"
 	PermissionDenied    = "permission-denied"
 	DNSFailed           = "dns-failed"
 	NetworkFailed       = "network-failed"
@@ -65,6 +66,7 @@ var rules = []rule{
 	{SourceUnreachable, []string{"backup folders are not reachable right now", "data folders that could not be found"}},
 	{DBDumpLogin, []string{"database dump failed: the database refused the login", "database dump failed: the database user lacks a privilege", "database dump failed: no usable credentials", "asks for a login that is not in the container settings", "database dump failed: a password file could not be read"}},
 	{DBDumpFailed, []string{"database dump failed"}},
+	{NearlyFull, []string{"because this storage location is almost full"}},
 	{DiskFull, []string{"no space left on device", "disk quota exceeded", "not enough space on the disk", "storagequotaexceeded", "quotalimitreached", "insufficient_space", "insufficient storage"}},
 	{SSHHostKey, []string{"host key verification failed", "remote host identification has changed", "host key differs from the one pinned"}},
 	{SSHAuth, []string{"permission denied (publickey", "ssh: unable to authenticate", "server refused the password", "no supported methods remain"}},

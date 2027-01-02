@@ -5466,7 +5466,7 @@ func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settin
 	// Nothing arrived at all. The maintenance below is about what did arrive, so
 	// a forget and a prune over the destination after a completely failed pass
 	// would age a replica no fresh snapshot reached.
-	if copied == 0 {
+	if copied == 0 && !out.onlyNearlyFull() {
 		if copyErr != nil {
 			err = copyErr
 			return 0, err
@@ -5492,7 +5492,7 @@ func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settin
 		// only copy is the thing being pruned. Refused, and said out loud, because
 		// the run is otherwise reported as a partial success.
 		log.Printf("api: offsite %s: not applying retention - this destination is itself one of the sources, so its snapshots have no second copy", domain) //nolint:gosec // G706: domain is a fixed literal
-	case copyErr != nil:
+	case copyErr != nil && !out.onlyNearlyFull():
 		// Any source that failed stops the retention, not only a pass where every
 		// source failed. The destination then lacks exactly what the failed source
 		// was carrying, and aging it under the keep-policy deletes history against a
@@ -5539,6 +5539,9 @@ func (s *Service) copyToOffsiteTarget(ctx context.Context, domain string, settin
 		scope := ""
 		if isBuiltInOffsiteTarget(settings, domain, target) {
 			scope = domain
+		}
+		if out.nearlyFull {
+			mode = s.pruneInRoomOf(ctx, dest, mode)
 		}
 		settled = s.ageTarget(ctx, domain, scope, dest, mode, target, visit, dstSnaps, dstErr, out.landed)
 	}

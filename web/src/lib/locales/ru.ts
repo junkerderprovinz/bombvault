@@ -6446,6 +6446,8 @@ const ru: Partial<Translations> = {
   "errorCode.repo-missing.next": "Проверьте, верен ли путь и подключён ли диск. Первая резервная копия создаст репозиторий.",
   "errorCode.disk-full.what": "На диске не осталось места.",
   "errorCode.disk-full.next": "Освободите место или выберите место назначения побольше.",
+  "errorCode.nearly-full.what": "Копирование остановилось, потому что место назначения почти заполнено.",
+  "errorCode.nearly-full.next": "Отправляйте туда меньше записей или храните там меньше копий. То, что там уже есть, по-прежнему можно восстановить.",
   "errorCode.permission-denied.what": "У BombVault нет доступа к папке.",
   "errorCode.permission-denied.next": "Проверьте права на папку и на общий ресурс, где она находится.",
   "errorCode.dns-failed.what": "Адрес сервера не найден.",

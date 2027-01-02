@@ -6456,6 +6456,8 @@ const eu: Partial<Translations> = {
   "errorCode.repo-missing.next": "Egiaztatu bidea zuzena dela eta unitatea konektatuta dagoela. Lehen babeskopiak sortzen du biltegia.",
   "errorCode.disk-full.what": "Diskoan ez dago lekurik geratzen.",
   "errorCode.disk-full.next": "Egin lekua edo aukeratu biltegiratze-kokaleku handiago bat.",
+  "errorCode.nearly-full.what": "Kopia gelditu egin da, biltegiratze-kokalekua ia beteta dagoelako.",
+  "errorCode.nearly-full.next": "Bidali elementu gutxiago hara edo gorde babeskopia gutxiago han. Dagoeneko han dagoena leheneratu daiteke oraindik.",
   "errorCode.permission-denied.what": "BombVault-ek ez du baimenik karpeta bat erabiltzeko.",
   "errorCode.permission-denied.next": "Egiaztatu karpetaren eta dagoen partekatutako baliabidearen baimenak.",
   "errorCode.dns-failed.what": "Ez da zerbitzariaren helbidea aurkitu.",

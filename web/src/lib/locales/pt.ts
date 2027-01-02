@@ -6447,6 +6447,8 @@ const pt: Partial<Translations> = {
   "errorCode.repo-missing.next": "Verifica se o caminho está certo e a unidade ligada. O primeiro backup cria o repositório.",
   "errorCode.disk-full.what": "Já não há espaço no disco.",
   "errorCode.disk-full.next": "Liberta espaço ou escolhe um destino maior.",
+  "errorCode.nearly-full.what": "A cópia parou porque o destino está quase cheio.",
+  "errorCode.nearly-full.next": "Envia menos entradas para lá ou guarda lá menos backups. O que já lá está continua a poder ser restaurado.",
   "errorCode.permission-denied.what": "O BombVault não tem permissão para usar uma pasta.",
   "errorCode.permission-denied.next": "Verifica as permissões da pasta e da partilha onde ela está.",
   "errorCode.dns-failed.what": "Não foi possível encontrar o endereço do servidor.",

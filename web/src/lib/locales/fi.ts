@@ -6447,6 +6447,8 @@ const fi: Partial<Translations> = {
   "errorCode.repo-missing.next": "Tarkista, että polku on oikea ja asema on kytketty. Ensimmäinen varmuuskopio luo repositorion.",
   "errorCode.disk-full.what": "Levyllä ei ole enää tilaa.",
   "errorCode.disk-full.next": "Vapauta tilaa tai valitse isompi kohde.",
+  "errorCode.nearly-full.what": "Kopiointi pysähtyi, koska kohde on melkein täynnä.",
+  "errorCode.nearly-full.next": "Lähetä sinne vähemmän merkintöjä tai säilytä siellä vähemmän varmuuskopioita. Siellä jo olevat voi edelleen palauttaa.",
   "errorCode.permission-denied.what": "BombVault ei saa käyttää kansiota.",
   "errorCode.permission-denied.next": "Tarkista kansion ja sen jaon käyttöoikeudet.",
   "errorCode.dns-failed.what": "Palvelimen osoitetta ei löytynyt.",

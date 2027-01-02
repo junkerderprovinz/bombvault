@@ -6442,6 +6442,8 @@ const sr: Partial<Translations> = {
   "errorCode.repo-missing.next": "Провери да ли је путања тачна и да ли је диск повезан. Прва резервна копија прави репозиторијум.",
   "errorCode.disk-full.what": "На диску нема више места.",
   "errorCode.disk-full.next": "Ослободи простор или изабери веће одредиште.",
+  "errorCode.nearly-full.what": "Копирање је стало јер је одредиште скоро пуно.",
+  "errorCode.nearly-full.next": "Шаљи тамо мање ставки или тамо чувај мање копија. Оно што је већ тамо и даље може да се врати.",
   "errorCode.permission-denied.what": "BombVault нема приступ фасцикли.",
   "errorCode.permission-denied.next": "Провери дозволе фасцикле и дељеног ресурса на коме се налази.",
   "errorCode.dns-failed.what": "Адреса сервера није пронађена.",

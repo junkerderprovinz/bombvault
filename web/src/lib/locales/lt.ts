@@ -6455,6 +6455,8 @@ const lt: Partial<Translations> = {
   "errorCode.repo-missing.next": "Patikrink, ar kelias teisingas ir ar diskas prijungtas. Saugykla sukuriama per pirmą atsarginę kopiją.",
   "errorCode.disk-full.what": "Diske nebėra vietos.",
   "errorCode.disk-full.next": "Atlaisvink vietos arba pasirink didesnę paskirties vietą.",
+  "errorCode.nearly-full.what": "Kopijavimas sustojo, nes paskirties vieta beveik pilna.",
+  "errorCode.nearly-full.next": "Siųsk ten mažiau įrašų arba laikyk ten mažiau kopijų. Tai, kas ten jau yra, vis dar galima atkurti.",
   "errorCode.permission-denied.what": "BombVault neturi teisės naudoti aplanko.",
   "errorCode.permission-denied.next": "Patikrink aplanko ir bendrinamo ištekliaus, kuriame jis yra, teises.",
   "errorCode.dns-failed.what": "Serverio adreso rasti nepavyko.",

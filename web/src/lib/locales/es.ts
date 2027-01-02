@@ -6445,6 +6445,8 @@ const es: Partial<Translations> = {
   "errorCode.repo-missing.next": "Comprueba que la ruta sea correcta y que la unidad esté conectada. La primera copia crea el repositorio.",
   "errorCode.disk-full.what": "Ya no queda espacio en el disco.",
   "errorCode.disk-full.next": "Libera espacio o elige una ubicación de almacenamiento más grande.",
+  "errorCode.nearly-full.what": "La copia se detuvo porque la ubicación de almacenamiento está casi llena.",
+  "errorCode.nearly-full.next": "Envía menos elementos allí o conserva allí menos copias. Lo que ya está allí se puede seguir restaurando.",
   "errorCode.permission-denied.what": "BombVault no tiene permiso para usar una carpeta.",
   "errorCode.permission-denied.next": "Revisa los permisos de la carpeta y del recurso compartido donde está.",
   "errorCode.dns-failed.what": "No se encontró la dirección del servidor.",

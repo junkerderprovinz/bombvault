@@ -38,6 +38,21 @@ These are in the **Connection** card of a location.
 | **Compression** | **Off**, **Automatic** or **Maximum**. |
 | **Simultaneous connections** | 1 to 32, empty means 5. Try more on a distant line, fewer if the provider slows you down. |
 
+## Copy to a smaller disk {#smaller-disk}
+
+If a disk is smaller than your data, send only some [entries](glossary.md) there, such as the folder set with your photos:
+
+1. If only part of a large folder set should go there, first open **Folders**, click **Add folder set** and make a second set with just those folders.
+2. [Add the disk](storage-locations.md) as a storage location. Leave every section unticked in the last step, or the whole section goes there.
+3. Open an entry that should go there. In its **Settings** tab, switch the disk on in the **Schedule and storage location** card. Repeat this for each entry.
+4. On the disk's page, choose under [**How long to keep**](retention.md) how many backups stay there.
+
+### When the space runs out {#almost-full}
+
+BombVault stops a copy before the storage location is full. 2% of its size stays free, and from 500 GB on it is always 10 GB. The run then says that the location is almost full. BombVault still removes the old backups your keep rule no longer needs there, and the next copy continues with what is missing.
+
+This works where BombVault sees the free space: on disks, over SFTP and with most cloud drives. S3 services, Backblaze B2 and a rest-server do not report it. Set a [growth budget](#growth-budget) for those, which warns you but does not stop a copy.
+
 ## Get a warning before it grows too big {#growth-budget}
 
 In **Off-site copies**, click **Edit** in the section's row and set **Growth budget**. BombVault warns you above that size and deletes nothing. If a copy has delete protection, always set it, because BombVault does not clean up there and the copy keeps growing.

@@ -6445,6 +6445,8 @@ const th: Partial<Translations> = {
   "errorCode.repo-missing.next": "ตรวจสอบว่าเส้นทางถูกต้องและไดรฟ์เชื่อมต่ออยู่ การสำรองข้อมูลครั้งแรกจะสร้างคลังให้",
   "errorCode.disk-full.what": "ดิสก์ไม่มีพื้นที่เหลือแล้ว",
   "errorCode.disk-full.next": "เคลียร์พื้นที่หรือเลือกตำแหน่งจัดเก็บที่ใหญ่กว่า",
+  "errorCode.nearly-full.what": "การคัดลอกหยุดลงเพราะตำแหน่งจัดเก็บเกือบเต็มแล้ว",
+  "errorCode.nearly-full.next": "ส่งรายการไปที่นั่นให้น้อยลง หรือเก็บข้อมูลสำรองที่นั่นให้น้อยลง ข้อมูลที่อยู่ที่นั่นแล้วยังกู้คืนได้",
   "errorCode.permission-denied.what": "BombVault ไม่มีสิทธิ์ใช้โฟลเดอร์",
   "errorCode.permission-denied.next": "ตรวจสอบสิทธิ์ของโฟลเดอร์และของโฟลเดอร์ที่แชร์ซึ่งโฟลเดอร์นั้นอยู่",
   "errorCode.dns-failed.what": "ไม่พบที่อยู่ของเซิร์ฟเวอร์",

@@ -6447,6 +6447,8 @@ const he: Partial<Translations> = {
   "errorCode.repo-missing.next": "כדאי לוודא שהנתיב נכון ושהכונן מחובר. הגיבוי הראשון יוצר את המאגר.",
   "errorCode.disk-full.what": "נגמר המקום בדיסק.",
   "errorCode.disk-full.next": "אפשר לפנות מקום או לבחור יעד גדול יותר.",
+  "errorCode.nearly-full.what": "ההעתקה נעצרה כי היעד כמעט מלא.",
+  "errorCode.nearly-full.next": "אפשר לשלוח לשם פחות פריטים או לשמור שם פחות גיבויים. את מה שכבר נמצא שם עדיין אפשר לשחזר.",
   "errorCode.permission-denied.what": "ל-BombVault אין הרשאה להשתמש בתיקייה.",
   "errorCode.permission-denied.next": "כדאי לבדוק את ההרשאות של התיקייה ושל השיתוף שבו היא נמצאת.",
   "errorCode.dns-failed.what": "כתובת השרת לא נמצאה.",

@@ -11,6 +11,7 @@ class ReasonsTest {
             "network-failed" to R.string.why_unreachable,
             "signed-out" to R.string.why_sign_in,
             "disk-full" to R.string.why_full,
+            "nearly-full" to R.string.why_full,
             "permission-denied" to R.string.why_denied,
             "set-path-missing" to R.string.why_folder,
             "wrong-password" to R.string.why_key,

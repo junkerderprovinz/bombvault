@@ -21,6 +21,7 @@ export const ERROR_CODES = {
   "wrong-password": STORAGE,
   "repo-missing": STORAGE,
   "disk-full": undefined,
+  "nearly-full": STORAGE,
   "permission-denied": undefined,
   "dns-failed": undefined,
   "network-failed": undefined,

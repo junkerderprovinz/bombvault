@@ -6442,6 +6442,8 @@ const sl: Partial<Translations> = {
   "errorCode.repo-missing.next": "Preveri, ali je pot pravilna in ali je disk priključen. Prva varnostna kopija ustvari repozitorij.",
   "errorCode.disk-full.what": "Na disku ni več prostora.",
   "errorCode.disk-full.next": "Sprosti prostor ali izberi večji cilj.",
+  "errorCode.nearly-full.what": "Kopiranje se je ustavilo, ker je cilj skoraj poln.",
+  "errorCode.nearly-full.next": "Pošiljaj tja manj vnosov ali tam hrani manj varnostnih kopij. Kar je že tam, je še vedno mogoče obnoviti.",
   "errorCode.permission-denied.what": "BombVault nima dostopa do mape.",
   "errorCode.permission-denied.next": "Preveri pravice mape in skupne rabe, v kateri je.",
   "errorCode.dns-failed.what": "Naslova strežnika ni bilo mogoče najti.",

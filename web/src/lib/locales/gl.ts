@@ -6456,6 +6456,8 @@ const gl: Partial<Translations> = {
   "errorCode.repo-missing.next": "Comproba que a ruta é correcta e que a unidade está conectada. A primeira copia crea o repositorio.",
   "errorCode.disk-full.what": "Non queda espazo no disco.",
   "errorCode.disk-full.next": "Libera espazo ou escolle un destino máis grande.",
+  "errorCode.nearly-full.what": "A copia detívose porque o destino está case cheo.",
+  "errorCode.nearly-full.next": "Envía menos elementos alí ou conserva alí menos copias. O que xa está alí aínda se pode restaurar.",
   "errorCode.permission-denied.what": "BombVault non ten permiso para usar un cartafol.",
   "errorCode.permission-denied.next": "Comproba os permisos do cartafol e do recurso compartido no que está.",
   "errorCode.dns-failed.what": "Non se atopou o enderezo do servidor.",

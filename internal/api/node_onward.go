@@ -199,14 +199,22 @@ func (s *Service) copyNodeTo(ctx context.Context, settings store.Settings, domai
 		return err
 	}
 	copyMode.From = &src.from
-	landed, err := s.copyInChunks(ctx, domain, dest, loc, send, targetOffsiteLimits(t), copyMode, 0)
-	if err != nil {
+	var landed []restic.Snapshot
+	if len(send) > 0 {
+		err = s.leavingRoom(ctx, dest, func(ctx context.Context) (cErr error) {
+			landed, cErr = s.copyInChunks(ctx, domain, dest, loc, send, targetOffsiteLimits(t), copyMode, 0)
+			return cErr
+		})
+	}
+	full := errors.Is(err, errTargetNearlyFull)
+	if err != nil && !full || !ages {
 		return err
 	}
-	if !ages {
-		return nil
+	if full {
+		landed, _ = s.landedOf(ctx, dest, mode, send, landed)
+		mode = s.pruneInRoomOf(ctx, dest, mode)
 	}
-	return s.ageNodeCopies(ctx, dest, mode, p, append(held, landed...))
+	return errors.Join(err, s.ageNodeCopies(ctx, dest, mode, p, append(held, landed...)))
 }
 
 // forgottenPerEntry predicts what p forgets of snaps, one entry at a time.

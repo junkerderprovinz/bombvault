@@ -6446,6 +6446,8 @@ const tr: Partial<Translations> = {
   "errorCode.repo-missing.next": "Yolun doğru olduğunu ve sürücünün bağlı olduğunu kontrol et. İlk yedek depoyu oluşturur.",
   "errorCode.disk-full.what": "Diskte yer kalmadı.",
   "errorCode.disk-full.next": "Yer aç ya da daha büyük bir hedef seç.",
+  "errorCode.nearly-full.what": "Hedef neredeyse dolu olduğu için kopyalama durdu.",
+  "errorCode.nearly-full.next": "Oraya daha az öge gönder ya da orada daha az yedek tut. Orada zaten olanlar hâlâ geri yüklenebilir.",
   "errorCode.permission-denied.what": "BombVault bir klasörü kullanamıyor.",
   "errorCode.permission-denied.next": "Klasörün ve içinde bulunduğu paylaşımın izinlerini kontrol et.",
   "errorCode.dns-failed.what": "Sunucunun adresi bulunamadı.",

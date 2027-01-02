@@ -6446,6 +6446,8 @@ const ar: Partial<Translations> = {
   "errorCode.repo-missing.next": "تحقق من صحة المسار ومن اتصال القرص. أول نسخة احتياطية تنشئ المستودع.",
   "errorCode.disk-full.what": "لم يعد هناك مساحة على القرص.",
   "errorCode.disk-full.next": "حرّر بعض المساحة أو اختر موقع تخزين أكبر.",
+  "errorCode.nearly-full.what": "توقّف النسخ لأن موقع التخزين أوشك على الامتلاء.",
+  "errorCode.nearly-full.next": "أرسل عناصر أقل إليه أو احتفظ فيه بنسخ أقل. وما هو موجود هناك يمكن استعادته كالمعتاد.",
   "errorCode.permission-denied.what": "لا يُسمح لـ BombVault باستخدام مجلد.",
   "errorCode.permission-denied.next": "تحقق من صلاحيات المجلد ومن المشاركة التي يوجد عليها.",
   "errorCode.dns-failed.what": "تعذّر العثور على عنوان الخادم.",

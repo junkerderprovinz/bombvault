@@ -6448,6 +6448,8 @@ const nl: Partial<Translations> = {
   "errorCode.repo-missing.next": "Controleer of het pad klopt en de schijf is aangesloten. De eerste back-up maakt de repository aan.",
   "errorCode.disk-full.what": "Er is geen ruimte meer op de schijf.",
   "errorCode.disk-full.next": "Maak ruimte vrij of kies een grotere bestemming.",
+  "errorCode.nearly-full.what": "De kopie is gestopt omdat de bestemming bijna vol is.",
+  "errorCode.nearly-full.next": "Stuur er minder items heen of bewaar er minder back-ups. Wat er al staat, kun je nog steeds terugzetten.",
   "errorCode.permission-denied.what": "BombVault mag een map niet gebruiken.",
   "errorCode.permission-denied.next": "Controleer de rechten van de map en van de share waarop hij staat.",
   "errorCode.dns-failed.what": "Het adres van de server is niet gevonden.",

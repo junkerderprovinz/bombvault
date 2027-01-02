@@ -6446,6 +6446,8 @@ const sv: Partial<Translations> = {
   "errorCode.repo-missing.next": "Kontrollera att sökvägen stämmer och att disken är ansluten. Den första säkerhetskopian skapar repositoryt.",
   "errorCode.disk-full.what": "Det finns inget utrymme kvar på disken.",
   "errorCode.disk-full.next": "Frigör utrymme eller välj ett större mål.",
+  "errorCode.nearly-full.what": "Kopieringen stannade eftersom målet nästan är fullt.",
+  "errorCode.nearly-full.next": "Skicka färre poster dit eller behåll färre säkerhetskopior där. Det som redan finns där går fortfarande att återställa.",
   "errorCode.permission-denied.what": "BombVault får inte använda en mapp.",
   "errorCode.permission-denied.next": "Kontrollera behörigheterna för mappen och för resursen den ligger på.",
   "errorCode.dns-failed.what": "Serverns adress hittades inte.",

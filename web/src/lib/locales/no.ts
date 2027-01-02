@@ -6447,6 +6447,8 @@ const no: Partial<Translations> = {
   "errorCode.repo-missing.next": "Sjekk at stien stemmer og at stasjonen er koblet til. Den første sikkerhetskopien oppretter repositoryet.",
   "errorCode.disk-full.what": "Det er ikke mer plass på disken.",
   "errorCode.disk-full.next": "Frigjør plass eller velg et større mål.",
+  "errorCode.nearly-full.what": "Kopien stoppet fordi målet nesten er fullt.",
+  "errorCode.nearly-full.next": "Send færre elementer dit, eller behold færre sikkerhetskopier der. Det som allerede ligger der, kan fortsatt gjenopprettes.",
   "errorCode.permission-denied.what": "BombVault har ikke lov til å bruke en mappe.",
   "errorCode.permission-denied.next": "Sjekk tilgangene til mappen og til delingen den ligger på.",
   "errorCode.dns-failed.what": "Adressen til serveren ble ikke funnet.",

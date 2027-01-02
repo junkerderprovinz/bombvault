@@ -25,6 +25,8 @@ func TestClassifyMessage(t *testing.T) {
 		{"repository missing", "Fatal: repository does not exist: unable to open config file: stat /host/user/user/bombvault/vms/config: no such file or directory", errcode.RepoMissing},
 		{"rclone repository missing", "restic snapshots failed: Fatal: repository does not exist: unable to open config file: <config/> does not exist", errcode.RepoMissing},
 		{"disk full", "restic restore failed: no space left on device", errcode.DiskFull},
+		{"copy stopped with room left", "USB: the copy stopped because this storage location is almost full", errcode.NearlyFull},
+		{"copy that filled the disk", "USB: the copy stopped because this storage location is almost full: restic copy failed: no space left on device", errcode.NearlyFull},
 		{"google drive full", "googleapi: Error 403: The user's Drive storage quota has been exceeded., storageQuotaExceeded", errcode.DiskFull},
 		{"onedrive full", "quotaLimitReached: Insufficient Space Available: 507 Insufficient Storage", errcode.DiskFull},
 		{"dropbox full", "upload failed: path/insufficient_space/..", errcode.DiskFull},

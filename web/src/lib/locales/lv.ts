@@ -6455,6 +6455,8 @@ const lv: Partial<Translations> = {
   "errorCode.repo-missing.next": "Pārbaudiet, vai ceļš ir pareizs un disks pieslēgts. Repozitoriju izveido pirmā rezerves kopija.",
   "errorCode.disk-full.what": "Diskā vairs nav vietas.",
   "errorCode.disk-full.next": "Atbrīvojiet vietu vai izvēlieties lielāku mērķi.",
+  "errorCode.nearly-full.what": "Kopēšana apstājās, jo mērķis ir gandrīz pilns.",
+  "errorCode.nearly-full.next": "Sūtiet turp mazāk ierakstu vai glabājiet tur mazāk dublējumu. To, kas tur jau ir, joprojām var atjaunot.",
   "errorCode.permission-denied.what": "BombVault nav atļaujas izmantot mapi.",
   "errorCode.permission-denied.next": "Pārbaudiet mapes un koplietojuma, kurā tā atrodas, atļaujas.",
   "errorCode.dns-failed.what": "Servera adresi neizdevās atrast.",

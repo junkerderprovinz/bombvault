@@ -6456,6 +6456,8 @@ const ms: Partial<Translations> = {
   "errorCode.repo-missing.next": "Semak sama ada laluan betul dan pemacu disambungkan. Sandaran pertama akan mencipta repositori.",
   "errorCode.disk-full.what": "Tiada ruang lagi pada cakera.",
   "errorCode.disk-full.next": "Kosongkan sedikit ruang atau pilih destinasi yang lebih besar.",
+  "errorCode.nearly-full.what": "Penyalinan berhenti kerana destinasi hampir penuh.",
+  "errorCode.nearly-full.next": "Hantar lebih sedikit entri ke sana atau simpan lebih sedikit sandaran di sana. Yang sudah ada di sana masih boleh dipulihkan.",
   "errorCode.permission-denied.what": "BombVault tidak dibenarkan menggunakan sebuah folder.",
   "errorCode.permission-denied.next": "Semak kebenaran folder itu dan perkongsian tempat ia berada.",
   "errorCode.dns-failed.what": "Alamat pelayan tidak ditemui.",

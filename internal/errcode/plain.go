@@ -8,6 +8,7 @@ var plain = map[string]string{
 	WrongPassword:       "The storage location does not accept the saved password. Check the password of the location in Storage.",
 	RepoMissing:         "There is no repository at this storage location yet, or it moved. Check the path in Storage, the first backup creates it.",
 	DiskFull:            "The disk is full. Free some space on the storage location or add a bigger one.",
+	NearlyFull:          "The copy stopped because the storage location is almost full. Send fewer entries there or keep fewer backups there. What is already there can still be restored.",
 	PermissionDenied:    "BombVault is not allowed to read or write a folder. Check the permissions of the folder and of the share it sits on.",
 	DNSFailed:           "The address of the server could not be looked up. Check the host name and the DNS server of this machine.",
 	NetworkFailed:       "The server could not be reached. Check that it is on and that the network and the port are open.",
