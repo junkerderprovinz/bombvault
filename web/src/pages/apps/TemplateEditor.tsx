@@ -176,7 +176,7 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
           </label>
         </div>
       </Card>
-      <div ref={watchButtonRowFit} className="glim-button-row gap-2">
+      <div ref={watchButtonRowFit} className="glim-empty-foot items-center gap-2">
         <Button label={t("android.templates.cancel")} labelKey="android.templates.cancel" tone="neutral" onClick={onCancel} />
         <Button label={t("android.templates.save")} labelKey="android.templates.save" glyph={<IconCheck />} busy={busy} disabled={busy || draft.name.trim() === "" || draft.parts.length === 0} onClick={() => void save()} />
       </div>

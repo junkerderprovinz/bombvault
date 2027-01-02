@@ -138,7 +138,7 @@ export function ReplicaSnapshotsSheet({
             </>
           )}
 
-          <div ref={watchButtonRowFit} className="glim-button-row gap-2 pt-1">
+          <div ref={watchButtonRowFit} className="glim-empty-foot items-center gap-2 pt-1">
             <Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={onClose} />
             <ConfirmButton
               label={t("zfs.replica.restore")}

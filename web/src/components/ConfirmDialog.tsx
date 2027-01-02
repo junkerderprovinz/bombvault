@@ -170,7 +170,7 @@ export function ConfirmDialog({
               {extra !== undefined && <div className="mt-4">{extra}</div>}
             </div>
 
-            <div ref={watchButtonRowFit} data-dialog-actions className="glim-button-row gap-3 px-5 py-4">
+            <div ref={watchButtonRowFit} data-dialog-actions className="glim-empty-foot items-center gap-3 px-5 py-4">
               {answers}
             </div>
           </>

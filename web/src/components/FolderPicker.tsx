@@ -202,7 +202,7 @@ export function FolderPicker({ title, start, hostMountRoot, inPlace = false, nod
     return (
       <div ref={inPlaceRef} className="mt-1 rounded-card bg-stone-ground p-3 flex flex-col gap-2 scroll-mb-4">
         {body}
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <div className="glim-empty-foot items-center gap-2 pt-1">
           {!manualFallback && <span className="me-auto">{hiddenSwitch}</span>}
           <Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={onClose} className="shrink-0" />
           {!manualFallback && (

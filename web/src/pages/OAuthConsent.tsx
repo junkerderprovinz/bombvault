@@ -204,7 +204,7 @@ export function OAuthConsent() {
               {/* The page is often opened on a phone, straight from the
                   assistant, so under a touch pointer both answers get a 44px
                   height. */}
-              <div ref={watchButtonRowFit} className="glim-button-row gap-3">
+              <div ref={watchButtonRowFit} className="glim-empty-foot items-center gap-3">
                 <Button
                   label={t("oauth.decline")}
                   labelKey="oauth.decline"

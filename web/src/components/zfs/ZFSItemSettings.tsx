@@ -290,7 +290,7 @@ export function ZFSItemSettings({
         />
       </SettingRow>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="glim-empty-foot items-center justify-start gap-2">
         <Button
           label={t("zfs.probe")}
           labelKey="zfs.probe"

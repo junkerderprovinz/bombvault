@@ -215,7 +215,7 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
       </SubCard>
       <div className="flex flex-col gap-3">
         <VerdictLine verdict={check.verdict} />
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="glim-empty-foot items-center gap-2">
           <ConfirmButton
             label={t("zfs.replica.server.forgetHostKey")}
             labelKey="zfs.replica.server.forgetHostKey"
@@ -249,7 +249,7 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
         )}
       </SubCard>
 
-      <div ref={watchButtonRowFit} className="glim-button-row gap-2">
+      <div ref={watchButtonRowFit} className="glim-empty-foot items-center gap-2">
         <Button label={t("common.back")} labelKey="common.back" tone="neutral" onClick={onBack} />
         <ConfirmButton
           label={t("zfs.replica.server.remove")}

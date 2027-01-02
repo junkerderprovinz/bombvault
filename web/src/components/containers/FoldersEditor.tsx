@@ -638,7 +638,7 @@ export function FoldersEditor({
       </div>
       {/* Neutral tone: the question and its warning carry the weight. The
           key remounts the wrapper so the shake replays. */}
-      <div className="flex justify-end pt-1" key={rowShake[RESET_ROW_KEY] ?? 0}>
+      <div className="glim-empty-foot pt-1" key={rowShake[RESET_ROW_KEY] ?? 0}>
         <ConfirmButton
           label={t("folders.resetSelection")}
           labelKey="folders.resetSelection"

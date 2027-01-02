@@ -280,7 +280,7 @@ export function BackupList({
       {recent.length > 0 && <Group label={t("entry.list.thisWeek")}>{recent.map(line)}</Group>}
       {older.length > 0 && <Group label={t("entry.list.older")}>{older.map(line)}</Group>}
       {unchecked.length > 0 && (
-        <div className="flex justify-end">
+        <div className="glim-empty-foot">
           <Button
             label={t("timeline.showOlder")}
             labelKey="timeline.showOlder"

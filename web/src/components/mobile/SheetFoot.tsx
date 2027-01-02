@@ -19,13 +19,11 @@ function buttonsOf(children: ReactNode, prefix = ""): ReactElement[] {
 
 /**
  * SheetFoot is the foot of a window shown as a sheet on a phone. Up to three
- * buttons stand in it as given. With more, it keeps the way out and the main
- * action, which stands last because forward is on the right, and the others
- * wait behind More in a sheet of their own.
+ * buttons stand in it, the way out first and the main action last. With more,
+ * it keeps those two, and the others wait behind More in a sheet of their own.
  */
 export function SheetFoot({ close, children }: {
-  /** The window's own way out, after the actions. Without it the first of
-   *  the children is the way out. */
+  /** The window's own way out. Without it the first of the children is it. */
   close?: ReactNode;
   children?: ReactNode;
 }) {
@@ -33,12 +31,10 @@ export function SheetFoot({ close, children }: {
   const [more, setMore] = useState(false);
   const buttons = buttonsOf(children);
   if (buttons.length + (close ? 1 : 0) <= ROOM) {
-    // The buttons share the width, so one that wraps to a row of its own
-    // spans it instead of standing alone at the end.
     return (
-      <div className="flex flex-wrap items-center justify-end gap-2 py-3 [&>*]:grow">
-        {children}
+      <div className="glim-empty-foot items-center gap-2 py-3">
         {close}
+        {children}
       </div>
     );
   }
@@ -52,17 +48,16 @@ export function SheetFoot({ close, children }: {
     if (e.target instanceof Element && e.target.closest(".glim-btn")) setMore(false);
   };
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 py-3">
-      <span className="me-auto flex">
-        <Button
-          label={t("nav.more")}
-          labelKey="nav.more"
-          glyph={<IconMore />}
-          tone="neutral"
-          ariaExpanded={more}
-          onClick={() => setMore(true)}
-        />
-      </span>
+    <div className="glim-empty-foot items-center gap-2 py-3">
+      <Button
+        label={t("nav.more")}
+        labelKey="nav.more"
+        glyph={<IconMore />}
+        tone="neutral"
+        ariaExpanded={more}
+        onClick={() => setMore(true)}
+        className="me-auto"
+      />
       {way}
       {main}
       <BottomSheet open={more} onClose={() => setMore(false)} title={t("nav.more")}>

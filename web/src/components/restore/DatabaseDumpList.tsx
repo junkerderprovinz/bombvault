@@ -398,17 +398,18 @@ function DumpRow({
               onChange={setFolder}
             />
           )}
-          <Button
-            label={t("common.confirm")}
-            labelKey="common.confirm"
-            tone="accent"
-            onClick={() => void fireSave()}
-            disabled={!folder.trim() || saving}
-            busy={saving}
-            title={saving ? t("dbdump.busySaving") : undefined}
-            hint={t("dbdump.saveHint")}
-            className="self-end"
-          />
+          <div className="glim-empty-foot">
+            <Button
+              label={t("common.confirm")}
+              labelKey="common.confirm"
+              tone="accent"
+              onClick={() => void fireSave()}
+              disabled={!folder.trim() || saving}
+              busy={saving}
+              title={saving ? t("dbdump.busySaving") : undefined}
+              hint={t("dbdump.saveHint")}
+            />
+          </div>
           <RestoreProgress
             state={saveState}
             isPending={saving}

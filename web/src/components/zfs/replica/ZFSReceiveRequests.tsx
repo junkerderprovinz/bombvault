@@ -188,7 +188,7 @@ function AskedRequest({
 
       {error && <p className="text-xs text-statusFail">{error}</p>}
 
-      <div ref={watchButtonRowFit} className="glim-button-row gap-2">
+      <div ref={watchButtonRowFit} className="glim-empty-foot items-center gap-2">
         <Button
           label={t("zfs.receive.decline")}
           labelKey="zfs.receive.decline"

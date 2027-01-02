@@ -241,7 +241,7 @@ describe("RunDetailSheet", () => {
     expect(verify.className).toContain("pointer-coarse:[--btn-h:2.75rem]");
   });
 
-  it("closes from the footer, after the actions, with no close button in the header", () => {
+  it("closes from the footer, before the actions, with no close button in the header", () => {
     const onClose = vi.fn();
     render(
       <I18nProvider>
@@ -251,7 +251,7 @@ describe("RunDetailSheet", () => {
     const closes = screen.getAllByRole("button", { name: en["common.close"] });
     expect(closes).toHaveLength(1);
     const verify = screen.getByRole("button", { name: en["integrity.verify"] });
-    expect(verify.compareDocumentPosition(closes[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(closes[0].compareDocumentPosition(verify) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(closes[0]);
     expect(onClose).toHaveBeenCalledTimes(1);
   });

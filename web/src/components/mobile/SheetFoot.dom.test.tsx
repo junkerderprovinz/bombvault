@@ -24,14 +24,14 @@ function renderFoot(node: React.ReactNode) {
 }
 
 describe("SheetFoot", () => {
-  it("shows three buttons as they are", () => {
+  it("shows up to three buttons, the way out first", () => {
     renderFoot(
       <SheetFoot close={action("Close")}>
         {action("Open item")}
         {action("Restore")}
       </SheetFoot>,
     );
-    expect(footLabels()).toEqual(["Open item", "Restore", "Close"]);
+    expect(footLabels()).toEqual(["Close", "Open item", "Restore"]);
   });
 
   it("keeps the window's close and the last action, and folds the rest behind More", () => {

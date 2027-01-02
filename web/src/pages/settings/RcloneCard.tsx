@@ -97,17 +97,19 @@ export function RcloneCard({
             dir="ltr"
             className="rounded-control bg-stone-surface2 text-stone-text text-xs font-mono px-3 py-2 glim-field-focus text-start"
           />
-          <Button
-            key={shake || 0}
-            label={t("rclone.save")}
-            labelKey="rclone.save"
-            tone="accent"
-            onClick={() => void handleSave()}
-            disabled={state === "saving" || conf.trim() === ""}
-            busy={state === "saving"}
-            title={state === "saving" ? t("auth.saving") : undefined}
-            className={shake ? "glim-shake self-end" : "self-end"}
-          />
+          <div className="glim-empty-foot">
+            <Button
+              key={shake || 0}
+              label={t("rclone.save")}
+              labelKey="rclone.save"
+              tone="accent"
+              onClick={() => void handleSave()}
+              disabled={state === "saving" || conf.trim() === ""}
+              busy={state === "saving"}
+              title={state === "saving" ? t("auth.saving") : undefined}
+              className={shake ? "glim-shake" : ""}
+            />
+          </div>
         </div>
       )}
     </Card>

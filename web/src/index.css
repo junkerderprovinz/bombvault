@@ -961,6 +961,46 @@
   justify-content: center;
 }
 [data-row-fit="words"] .glim-btn[aria-busy]:not(.glim-confirm-button--armed) > .glim-btn-glyph + .glim-btn-label { opacity: 0; }
+/* On a phone the buttons under a card and in a window's foot fill their row,
+   which a thumb hits more easily. A basis of a third lets two share a line and
+   never three, and of an odd number the last, the main one, takes a line whole. */
+@media (max-width: 600px) {
+  :is(.glim-modal-foot, .glim-window-actions, .glim-empty-foot, .glim-signin-tile-foot, .glim-notify-foot, .glim-backup-actions, .glim-backup-more, .glim-relay-foot, .glim-version-actions, .glim-steps-foot, .glim-signature-foot, .glim-fpanel-foot) { flex-wrap: wrap; }
+  :is(.glim-modal-foot, .glim-window-actions, .glim-empty-foot, .glim-signin-tile-foot, .glim-notify-foot, .glim-backup-actions, .glim-backup-more, .glim-relay-foot, .glim-version-actions, .glim-steps-foot, .glim-signature-foot, .glim-fpanel-foot) > * { --row-share: 34%; }
+  :is(.glim-modal-foot, .glim-window-actions, .glim-empty-foot, .glim-signin-tile-foot, .glim-notify-foot, .glim-backup-actions, .glim-backup-more, .glim-relay-foot, .glim-version-actions, .glim-steps-foot, .glim-signature-foot, .glim-fpanel-foot) > :last-child:nth-child(odd) { --row-share: 100%; }
+  :is(.glim-modal-foot, .glim-window-actions, .glim-empty-foot, .glim-signin-tile-foot, .glim-notify-foot, .glim-backup-actions, .glim-backup-more, .glim-relay-foot, .glim-version-actions, .glim-steps-foot, .glim-signature-foot, .glim-fpanel-foot) .glim-btn:has(> .glim-btn-label),
+  :is(.glim-modal-foot, .glim-window-actions, .glim-empty-foot, .glim-signin-tile-foot, .glim-notify-foot, .glim-backup-actions, .glim-backup-more, .glim-relay-foot, .glim-version-actions, .glim-steps-foot, .glim-signature-foot, .glim-fpanel-foot) .glim-tip-wrap:has(> .glim-btn > :where(.glim-btn-label)) {
+    flex: 1 1 var(--row-share);
+    min-width: fit-content;
+  }
+  /* A confirm button that warns and a button with an (i) or a dot of its own
+     stand in wrappers, which take the share for them. */
+  :is(.glim-modal-foot, .glim-window-actions, .glim-empty-foot, .glim-version-actions) > span:where(:not(.glim-tip-wrap):has(.glim-btn-label)),
+  :is(.glim-modal-foot, .glim-window-actions, .glim-empty-foot, .glim-version-actions) > span > span:where(:not(.glim-tip-wrap):has(.glim-btn-label)) {
+    flex: 1 1 var(--row-share);
+    min-width: fit-content;
+  }
+  :is(.glim-empty, .glim-conflict-both) :is(.glim-btn:has(> .glim-btn-label), .glim-tip-wrap:has(> .glim-btn > :where(.glim-btn-label))) { align-self: stretch; }
+  :is(.glim-empty, .glim-conflict-both) > .glim-tip-wrap > .glim-btn { flex: 1; }
+  :is(.glim-modal-foot, .glim-version-foot) > :is(.glim-window-start, .glim-window-actions, .glim-version-actions) { flex-basis: 100%; }
+  /* The tour's Skip stands beside the row that holds the rest, and counts with them. */
+  .glim-tour-foot > .glim-window-actions { display: contents; }
+  .glim-tour-foot > :nth-child(2) > :last-child:nth-child(odd) { --row-share: 34%; }
+  .glim-tour-foot > :nth-child(2) > :last-child:nth-child(even) { --row-share: 100%; }
+  .glim-signature-foot { margin-top: calc(var(--space-8) - var(--space-3)); }
+  .glim-empty > :is(.glim-btn, .glim-tip-wrap) { margin-top: var(--space-2); }
+  /* Words longer than the line run onto a second one. */
+  :is(.glim-modal-foot, .glim-window-actions, .glim-empty-foot, .glim-signin-tile-foot, .glim-notify-foot, .glim-backup-actions, .glim-backup-more, .glim-relay-foot, .glim-version-actions, .glim-steps-foot, .glim-signature-foot, .glim-fpanel-foot, .glim-empty) .glim-btn:where(:not(.glim-btn-key)):has(> .glim-btn-label) {
+    height: auto;
+    min-height: var(--btn-h);
+    padding-block: var(--space-3);
+  }
+  :is(.glim-modal-foot, .glim-window-actions, .glim-empty-foot, .glim-signin-tile-foot, .glim-notify-foot, .glim-backup-actions, .glim-backup-more, .glim-relay-foot, .glim-version-actions, .glim-steps-foot, .glim-signature-foot, .glim-fpanel-foot, .glim-empty) .glim-btn-label {
+    white-space: normal;
+    text-wrap: balance;
+    text-align: center;
+  }
+}
 /* A question with no room beside the other buttons lies over their line. Its
    wrapper keeps the place the button rests in and says where the line stands. */
 [data-row-asks] { position: relative; }

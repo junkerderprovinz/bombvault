@@ -166,7 +166,7 @@ export function ExcludePresetPanel({
       {open && (
         <div id={panelId} className="flex flex-col gap-3">
           <PresetRows entries={entries} picked={picked} onPick={(line, on) => setPicked((p) => ({ ...p, [line]: on }))} t={t} />
-          <div className="flex justify-end">
+          <div className="glim-empty-foot">
             <Button
               label={t("excludes.presetApply")}
               labelKey="excludes.presetApply"

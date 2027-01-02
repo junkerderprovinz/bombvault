@@ -320,7 +320,7 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        <div ref={watchButtonRowFit} className="glim-button-row gap-3 px-5 py-4">
+        <div ref={watchButtonRowFit} className="glim-empty-foot items-center gap-3 px-5 py-4">
           {!onPhone && (
             <Button
               label={t("errorPanel.resolveAll")}
